@@ -17,10 +17,11 @@ import {
   IndianRupee,
   Clock,
   AlertCircle,
+  X,
+  ChevronDown,
 } from "lucide-react";
 
 import { getMonthlyReportData } from "../services/reportService";
-
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
@@ -76,37 +77,124 @@ const REPORTS = [
   {
     category: "Events",
     items: [
-      {
-        id: "events",
-        label: "Event Report",
-        icon: CalendarDays,
-        disabled: true,
-      },
-      {
-        id: "eventPayments",
-        label: "Event Payment Report",
-        icon: Wallet,
-        disabled: true,
-      },
+      { id: "events", label: "Event Report", icon: CalendarDays, disabled: true },
+      { id: "eventPayments", label: "Event Payment Report", icon: Wallet, disabled: true },
     ],
+  },
+];
+
+const SUMMARY_ITEMS = [
+  {
+    key: "customers",
+    title: "Active customers",
+    detail: "Current active customer records",
+    icon: Users,
+  },
+  {
+    key: "jars",
+    title: "Jars delivered",
+    detail: "Delivery records",
+    icon: Droplets,
+  },
+  {
+    key: "delivery",
+    title: "Delivery value",
+    detail: "Recorded delivery value",
+    icon: FileText,
+  },
+  {
+    key: "collections",
+    title: "Collections",
+    detail: "Payments received this month",
+    icon: Wallet,
+  },
+  {
+    key: "expenses",
+    title: "Expenses",
+    detail: "Recorded expenses",
+    icon: Receipt,
+  },
+  {
+    key: "outstanding",
+    title: "Invoice outstanding",
+    detail: "Balance on invoices dated this month",
+    icon: Wallet,
+  },
+  {
+    key: "employees",
+    title: "Employees",
+    detail: "Dispatch trips",
+    icon: Truck,
+  },
+  {
+    key: "employeePayments",
+    title: "Employee transactions",
+    detail: "Recorded financial transactions",
+    icon: IndianRupee,
   },
 ];
 
 function Metric({ title, value, detail, icon: Icon }) {
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-slate-500">{title}</p>
-        <span className="rounded-xl bg-cyan-50 p-2 text-cyan-700">
-          <Icon size={19} />
+    <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[11px] font-medium leading-4 text-slate-500 sm:text-xs">
+          {title}
+        </p>
+
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 sm:h-9 sm:w-9">
+          <Icon size={16} />
         </span>
       </div>
-      <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+
+      <p className="mt-2 truncate text-lg font-bold tracking-tight text-slate-900 sm:mt-3 sm:text-xl">
         {value}
       </p>
-      <p className="mt-1 text-xs text-slate-500">{detail}</p>
+
+      <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-slate-400 sm:text-[11px]">
+        {detail}
+      </p>
     </article>
   );
+}
+
+function getSummaryMetrics(data) {
+  return [
+    {
+      ...SUMMARY_ITEMS[0],
+      value: data.summary.activeCustomers,
+    },
+    {
+      ...SUMMARY_ITEMS[1],
+      value: data.summary.deliveredJars.toLocaleString("en-IN"),
+      detail: `${data.deliveries.length} delivery records`,
+    },
+    {
+      ...SUMMARY_ITEMS[2],
+      value: money(data.summary.deliveryValue),
+    },
+    {
+      ...SUMMARY_ITEMS[3],
+      value: money(data.summary.collections),
+    },
+    {
+      ...SUMMARY_ITEMS[4],
+      value: money(data.summary.expenseTotal),
+    },
+    {
+      ...SUMMARY_ITEMS[5],
+      value: money(data.summary.outstandingInvoices),
+    },
+    {
+      ...SUMMARY_ITEMS[6],
+      value: data.summary.employeeCount,
+      detail: `${data.summary.employeeTrips} dispatch trips`,
+    },
+    {
+      ...SUMMARY_ITEMS[7],
+      value: money(data.summary.employeePayments),
+    },
+  ];
 }
 
 function buildReports(data) {
@@ -114,6 +202,7 @@ function buildReports(data) {
 
   data.deliveries.forEach((row) => {
     const id = row.customer_id || "unknown";
+
     const current = customerSales.get(id) || {
       customer: row.customers?.name || "Unknown Customer",
       deliveries: 0,
@@ -130,22 +219,10 @@ function buildReports(data) {
 
   return {
     monthlySales: [
-      {
-        metric: "Delivery records",
-        value: data.deliveries.length,
-      },
-      {
-        metric: "Total jars delivered",
-        value: data.summary.deliveredJars,
-      },
-      {
-        metric: "Delivery value",
-        value: data.summary.deliveryValue,
-      },
-      {
-        metric: "Payment collections",
-        value: data.summary.collections,
-      },
+      { metric: "Delivery records", value: data.deliveries.length },
+      { metric: "Total jars delivered", value: data.summary.deliveredJars },
+      { metric: "Delivery value", value: data.summary.deliveryValue },
+      { metric: "Payment collections", value: data.summary.collections },
     ],
 
     deliveries: data.deliveries.map((row) => ({
@@ -300,12 +377,39 @@ function getColumns(reportId) {
   return columns[reportId] || [];
 }
 
+const MONEY_KEYS = [
+  "amount",
+  "rate",
+  "total",
+  "paid",
+  "balance",
+  "monthly_salary",
+  "opening_balance",
+  "value",
+];
+
+function getCellValue(row, key) {
+  const value = row[key];
+
+  if (value == null || value === "") return "—";
+
+  if (typeof value === "number" && MONEY_KEYS.includes(key)) {
+    return money(value);
+  }
+
+  return String(value);
+}
+
 function ReportTable({ rows, columns }) {
   if (!rows.length) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
         <FileText className="mx-auto text-slate-300" size={34} />
-        <p className="mt-3 font-semibold text-slate-700">No records found</p>
+
+        <p className="mt-3 font-semibold text-slate-700">
+          No records found
+        </p>
+
         <p className="mt-1 text-sm text-slate-500">
           There are no records for this report in the selected month.
         </p>
@@ -314,38 +418,86 @@ function ReportTable({ rows, columns }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[650px] text-left text-sm">
-          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-            <tr>
-              {columns.map(([key, label]) => (
-                <th key={key} className="whitespace-nowrap px-5 py-3 font-semibold">
-                  {label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {rows.map((row, index) => (
-              <tr key={row.id || index} className="text-slate-700">
-                {columns.map(([key]) => (
-                  <td key={key} className="whitespace-nowrap px-5 py-3">
-                    {typeof row[key] === "number" &&
-                    ["amount", "rate", "total", "paid", "balance", "monthly_salary", "opening_balance", "value"].includes(key)
-                      ? money(row[key])
-                      : row[key] ?? "—"}
-                  </td>
+    <>
+      {/* Mobile cards */}
+      <div className="space-y-2.5 md:hidden">
+        {rows.map((row, index) => {
+          const primaryColumn = columns[0];
+          const secondaryColumns = columns.slice(1);
+
+          return (
+            <article
+              key={row.id || index}
+              className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+            >
+              <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-3 py-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    {primaryColumn?.[1] || "Record"}
+                  </p>
+
+                  <p className="mt-1 break-words text-sm font-bold text-slate-900">
+                    {getCellValue(row, primaryColumn?.[0])}
+                  </p>
+                </div>
+
+                <span className="shrink-0 rounded-lg bg-slate-50 px-2 py-1 text-[10px] font-medium text-slate-500">
+                  #{index + 1}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-x-3 gap-y-3 p-3">
+                {secondaryColumns.map(([key, label]) => (
+                  <div key={key} className="min-w-0">
+                    <p className="text-[10px] text-slate-400">{label}</p>
+
+                    <p className="mt-1 break-words text-xs font-semibold text-slate-700">
+                      {getCellValue(row, key)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Desktop table */}
+      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white md:block">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[650px] text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                {columns.map(([key, label]) => (
+                  <th
+                    key={key}
+                    className="whitespace-nowrap px-5 py-3 font-semibold"
+                  >
+                    {label}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+
+            <tbody className="divide-y divide-slate-100">
+              {rows.map((row, index) => (
+                <tr key={row.id || index} className="text-slate-700">
+                  {columns.map(([key]) => (
+                    <td key={key} className="whitespace-nowrap px-5 py-3">
+                      {getCellValue(row, key)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
+          {rows.length} records
+        </div>
       </div>
-      <div className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
-        {rows.length} records
-      </div>
-    </div>
+    </>
   );
 }
 
@@ -355,11 +507,13 @@ export default function ReportsPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showExportActions, setShowExportActions] = useState(false);
 
   useEffect(() => {
     const previousTitle = document.title;
     const description =
       "Monthly business, sales, delivery, payment, expense and employee reports for Amrit Jal.";
+
     let meta = document.querySelector('meta[name="description"]');
     let robots = document.querySelector('meta[name="robots"]');
 
@@ -409,13 +563,22 @@ export default function ReportsPage() {
 
   const reports = useMemo(() => (data ? buildReports(data) : {}), [data]);
 
+  const summaryMetrics = useMemo(
+    () => (data ? getSummaryMetrics(data) : []),
+    [data]
+  );
+
   const selectedRows = reports[selectedReport] || [];
   const columns = getColumns(selectedReport);
 
+  const selectedGroup =
+    REPORTS.find((group) =>
+      group.items.some((item) => item.id === selectedReport)
+    ) || REPORTS[0];
+
   const selectedLabel =
-    REPORTS.flatMap((group) => group.items).find(
-      (item) => item.id === selectedReport
-    )?.label || "Report";
+    selectedGroup.items.find((item) => item.id === selectedReport)?.label ||
+    "Report";
 
   const exportExcel = () => {
     if (!selectedRows.length) {
@@ -424,6 +587,7 @@ export default function ReportsPage() {
     }
 
     const worksheet = XLSX.utils.json_to_sheet(selectedRows);
+
     worksheet["!cols"] = columns.map(([key, label]) => ({
       wch: Math.max(
         label.length + 4,
@@ -433,7 +597,12 @@ export default function ReportsPage() {
     }));
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Monthly Report");
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      "Monthly Report"
+    );
 
     XLSX.writeFile(
       workbook,
@@ -488,134 +657,153 @@ export default function ReportsPage() {
   };
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-cyan-800">
-              <BarChart3 size={20} />
-              <span className="text-sm font-semibold">Business insights</span>
+    <main className="min-h-screen bg-slate-50 pb-24 md:min-h-[calc(100vh-4rem)] md:pb-8">
+      <div className="mx-auto max-w-7xl p-3 sm:p-6 lg:p-8">
+
+        {/* Header */}
+        <header className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-cyan-800">
+              <BarChart3 size={17} />
+              <span className="text-xs font-semibold">Business insights</span>
             </div>
-            <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+
+            <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Monthly Reports
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
+
+            <p className="mt-1 hidden text-sm text-slate-500 sm:block">
               Business performance, sales, finance and employee reporting.
             </p>
           </div>
 
           <button
+            type="button"
             onClick={load}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+            aria-label="Refresh reports"
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 sm:w-auto sm:px-4"
           >
-            <RefreshCw size={16} />
-            {loading ? "Refreshing..." : "Refresh"}
+            <RefreshCw
+              size={16}
+              className={loading ? "animate-spin" : ""}
+            />
+
+            <span className="ml-2 hidden text-sm font-semibold sm:inline">
+              {loading ? "Refreshing..." : "Refresh"}
+            </span>
           </button>
         </header>
 
-        <section className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-end">
-          <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
-            Reporting month
+        {/* Month selector */}
+        <section className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:mt-6 sm:gap-3 sm:p-4">
+          <label className="min-w-0 flex-1">
+            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-xs">
+              Reporting month
+            </span>
+
             <input
               type="month"
               value={month}
               max={currentMonth()}
               onChange={(event) => setMonth(event.target.value)}
-              className="rounded-lg border border-slate-200 px-3 py-2.5"
+              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-cyan-600 sm:h-10 sm:px-3 sm:text-sm"
             />
           </label>
 
           <button
+            type="button"
             onClick={() => setMonth(currentMonth())}
-            className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="mt-4 h-9 shrink-0 rounded-lg border border-slate-200 px-3 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 sm:h-10 sm:px-4 sm:text-sm"
           >
-            Current month
+            This month
           </button>
-
-          <p className="text-xs text-slate-500 sm:ml-auto">
-            {monthLabel(month)} · Actual saved records
-          </p>
         </section>
 
+        {/* Error */}
         {error && (
           <div
             role="alert"
-            className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+            className="mt-3 flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 sm:p-4 sm:text-sm"
           >
-            <span>{error}</span>
-            <button onClick={load} className="font-semibold underline">
+            <div className="flex items-start gap-2">
+              <AlertCircle size={16} className="mt-0.5 shrink-0" />
+              <span>{error}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={load}
+              className="shrink-0 font-semibold underline"
+            >
               Retry
             </button>
           </div>
         )}
 
+        {/* Loading */}
         {loading && !data ? (
-          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-500">
-            Loading monthly reports...
+          <div className="mt-5 rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+            <RefreshCw size={22} className="mx-auto animate-spin text-cyan-700" />
+            <p className="mt-3">Loading monthly reports...</p>
           </div>
         ) : data ? (
           <>
-            <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <Metric
-                title="Active customers"
-                value={data.summary.activeCustomers}
-                detail="Current active customer records"
-                icon={Users}
-              />
-              <Metric
-                title="Jars delivered"
-                value={data.summary.deliveredJars.toLocaleString("en-IN")}
-                detail={`${data.deliveries.length} delivery records`}
-                icon={Droplets}
-              />
-              <Metric
-                title="Delivery value"
-                value={money(data.summary.deliveryValue)}
-                detail="Recorded delivery value"
-                icon={FileText}
-              />
-              <Metric
-                title="Collections"
-                value={money(data.summary.collections)}
-                detail="Payments received this month"
-                icon={Wallet}
-              />
-              <Metric
-                title="Expenses"
-                value={money(data.summary.expenseTotal)}
-                detail="Recorded expenses"
-                icon={Receipt}
-              />
-              <Metric
-                title="Invoice outstanding"
-                value={money(data.summary.outstandingInvoices)}
-                detail="Balance on invoices dated this month"
-                icon={Wallet}
-              />
-              <Metric
-                title="Employees"
-                value={data.summary.employeeCount}
-                detail={`${data.summary.employeeTrips} dispatch trips`}
-                icon={Truck}
-              />
-              <Metric
-                title="Employee transactions"
-                value={money(data.summary.employeePayments)}
-                detail="Recorded financial transactions"
-                icon={IndianRupee}
-              />
+            {/* MOBILE SUMMARY DROPDOWN */}
+            <details className="group mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:mt-5 md:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-3.5 [&::-webkit-details-marker]:hidden">
+                <div>
+                  <p className="text-sm font-bold text-slate-800">
+                    Business Overview
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-slate-400">
+                    View all 8 monthly performance metrics
+                  </p>
+                </div>
+
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700 transition-transform group-open:rotate-180">
+                  <ChevronDown size={17} />
+                </span>
+              </summary>
+
+              <div className="grid grid-cols-2 gap-2 border-t border-slate-100 bg-slate-50/70 p-2">
+                {summaryMetrics.map((item) => (
+                  <Metric
+                    key={item.key}
+                    title={item.title}
+                    value={item.value}
+                    detail={item.detail}
+                    icon={item.icon}
+                  />
+                ))}
+              </div>
+            </details>
+
+            {/* DESKTOP SUMMARY GRID */}
+            <section className="mt-5 hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-4">
+              {summaryMetrics.map((item) => (
+                <Metric
+                  key={item.key}
+                  title={item.title}
+                  value={item.value}
+                  detail={item.detail}
+                  icon={item.icon}
+                />
+              ))}
             </section>
 
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 px-1 text-[10px] leading-4 text-slate-500 sm:text-xs">
               Collections minus expenses is a cash movement indicator, not
               statutory profit. Employee transactions are reported as recorded
               in the financial transaction table; this figure is not a
               verified payroll calculation.
             </p>
 
-            <div className="mt-7 grid gap-5 lg:grid-cols-[250px_minmax(0,1fr)]">
-              <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-4">
+            {/* Report navigation and content */}
+            <div className="mt-5 grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-5">
+
+              {/* Desktop sidebar */}
+              <aside className="hidden h-fit rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm lg:block sm:p-4">
                 <h2 className="mb-4 text-sm font-bold text-slate-900">
                   Report categories
                 </h2>
@@ -635,6 +823,7 @@ export default function ReportsPage() {
                           return (
                             <button
                               key={item.id}
+                              type="button"
                               disabled={item.disabled}
                               onClick={() => {
                                 setSelectedReport(item.id);
@@ -648,6 +837,7 @@ export default function ReportsPage() {
                             >
                               <Icon size={16} />
                               <span className="flex-1">{item.label}</span>
+
                               {item.disabled && (
                                 <span className="text-[10px]">Pending</span>
                               )}
@@ -660,31 +850,82 @@ export default function ReportsPage() {
                 </div>
               </aside>
 
+              {/* Mobile top subsection tabs */}
+              <section className="space-y-2 lg:hidden">
+                <p className="px-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  Choose a report
+                </p>
+
+                <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {REPORTS.map((group) => (
+                    <div key={group.category} className="shrink-0">
+                      <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                        {group.category}
+                      </p>
+
+                      <div className="flex gap-1.5">
+                        {group.items.map((item) => {
+                          const Icon = item.icon;
+                          const active = selectedReport === item.id;
+
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              disabled={item.disabled}
+                              onClick={() => {
+                                setSelectedReport(item.id);
+                                setError("");
+                              }}
+                              className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-2 text-[10px] font-semibold transition ${
+                                active
+                                  ? "border-cyan-700 bg-cyan-700 text-white shadow-sm"
+                                  : "border-slate-200 bg-white text-slate-600"
+                              } disabled:opacity-35`}
+                            >
+                              <Icon size={13} />
+                              {item.label
+                                .replace(" Report", "")
+                                .replace("Monthly ", "")}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Report content */}
               <section className="min-w-0">
-                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mb-3 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-4">
                   <div>
-                    <h2 className="text-lg font-bold text-slate-900">
+                    <h2 className="text-sm font-bold text-slate-900 sm:text-base">
                       {selectedLabel}
                     </h2>
+
                     <p className="mt-1 text-xs text-slate-500">
                       {monthLabel(month)} · {selectedRows.length} records
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  {/* Desktop export */}
+                  <div className="hidden flex-wrap gap-2 sm:flex">
                     <button
+                      type="button"
                       onClick={exportExcel}
                       disabled={!selectedRows.length}
-                      className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 sm:text-sm"
                     >
                       <FileSpreadsheet size={16} />
                       Excel
                     </button>
 
                     <button
+                      type="button"
                       onClick={exportPdf}
                       disabled={!selectedRows.length}
-                      className="inline-flex items-center gap-2 rounded-xl bg-cyan-700 px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-cyan-800 disabled:opacity-40"
+                      className="inline-flex items-center gap-2 rounded-xl bg-cyan-700 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-cyan-800 disabled:opacity-40 sm:text-sm"
                     >
                       <Download size={16} />
                       PDF
@@ -696,8 +937,10 @@ export default function ReportsPage() {
               </section>
             </div>
 
-            <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            {/* Event notice */}
+            <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-5 text-amber-900 sm:p-4 sm:text-sm">
               <AlertCircle size={18} className="mt-0.5 shrink-0" />
+
               <p>
                 Event Report and Event Payment Report are not enabled yet.
                 Their database schema and payment linkage need verification
@@ -706,7 +949,109 @@ export default function ReportsPage() {
             </div>
           </>
         ) : null}
+
+        {/* Mobile floating export menu */}
+        <div className="sm:hidden">
+          {showExportActions && (
+            <>
+              <button
+                type="button"
+                aria-label="Close export menu"
+                onClick={() => setShowExportActions(false)}
+                className="fixed inset-0 z-30 bg-slate-900/10"
+              />
+
+              <div className="fixed bottom-20 right-4 z-40 w-52 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                <button
+                  type="button"
+                  onClick={() => {
+                    exportExcel();
+                    setShowExportActions(false);
+                  }}
+                  disabled={!selectedRows.length}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                    <FileSpreadsheet size={17} />
+                  </span>
+                  Export Excel
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    exportPdf();
+                    setShowExportActions(false);
+                  }}
+                  disabled={!selectedRows.length}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-semibold text-slate-700 transition hover:bg-cyan-50 disabled:opacity-40"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
+                    <Download size={17} />
+                  </span>
+                  Export PDF
+                </button>
+              </div>
+            </>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowExportActions((open) => !open)}
+            aria-expanded={showExportActions}
+            aria-label={showExportActions ? "Close export menu" : "Open export menu"}
+            className="fixed bottom-5 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-cyan-700 text-white shadow-lg shadow-cyan-900/20 transition hover:bg-cyan-800 focus:outline-none focus:ring-4 focus:ring-cyan-100"
+          >
+            {showExportActions ? <X size={21} /> : <Download size={20} />}
+          </button>
+        </div>
       </div>
+
+      {/* Fixed mobile category navigation */}
+      <nav
+        aria-label="Report categories"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:hidden"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
+          {REPORTS.map((group, index) => {
+            const Icon = [TrendingUp, Wallet, UserRound, CalendarDays][index];
+
+            const selected = group.items.some(
+              (item) => item.id === selectedReport
+            );
+
+            return (
+              <button
+                key={group.category}
+                type="button"
+                onClick={() => {
+                  const firstAvailable = group.items.find(
+                    (item) => !item.disabled
+                  );
+
+                  if (firstAvailable) {
+                    setSelectedReport(firstAvailable.id);
+                    setError("");
+                  }
+                }}
+                aria-current={selected ? "page" : undefined}
+                className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center transition active:scale-95 ${
+                  selected
+                    ? "bg-cyan-50 text-cyan-800"
+                    : "text-slate-400 hover:bg-slate-50 hover:text-slate-700"
+                }`}
+              >
+                <Icon size={19} />
+                <span className="text-[9px] font-bold leading-3">
+                  {group.category === "Sales & Operations"
+                    ? "Sales"
+                    : group.category}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </main>
   );
 }
