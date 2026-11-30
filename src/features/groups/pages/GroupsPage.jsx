@@ -17,7 +17,6 @@ import {
 
 import useGroups from "../hooks/useGroups";
 import GroupForm from "../components/GroupForm";
-import GroupSummaryCards from "../components/GroupSummaryCards";
 
 const formatCurrency = (value) =>
   new Intl.NumberFormat("en-IN", {
@@ -175,41 +174,56 @@ export default function GroupsPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[#F4F7F8] px-3 pb-8 pt-3 text-slate-900 sm:px-6 sm:py-6 lg:px-8">
+    <main className="min-h-screen bg-slate-50 px-3 pb-24 pt-3 text-slate-900 sm:px-5 sm:pb-24 sm:pt-5 lg:px-7">
       <div className="mx-auto w-full max-w-[1500px] space-y-4 sm:space-y-5">
+
+
        
 
       
 
-        {/* Create / edit form */}
+        {/* CREATE / EDIT GROUP MODAL */}
         {showForm && (
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-3 sm:px-5 sm:py-4">
-              <div>
-                <h2 className="text-sm font-bold text-slate-900 sm:text-base">
-                  {editingGroup ? "Edit Group" : "Create a Group"}
-                </h2>
-                <p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">
-                  {editingGroup ? "Update group information." : "Add a new customer group."}
-                </p>
+          <div
+            className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 sm:items-center sm:p-4"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget && !saving) closeForm();
+            }}
+          >
+            <section className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[88vh] sm:rounded-2xl">
+              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3 sm:px-5 sm:py-4">
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                    {editingGroup ? "Edit Group" : "Create a Group"}
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">
+                    {editingGroup ? "Update group information." : "Add a new customer group."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeForm}
+                  disabled={saving}
+                  aria-label="Close form"
+                  className="flex size-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50 disabled:opacity-50"
+                >
+                  <X size={16} />
+                </button>
               </div>
-              <button type="button" onClick={closeForm} aria-label="Close form" className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50">
-                <X size={17} />
-              </button>
-            </div>
-            <div className="p-3.5 sm:p-5">
-              <GroupForm
-                initialData={editingGroup}
-                onSubmit={handleSubmit}
-                onCancel={closeForm}
-                saving={saving}
-              />
-            </div>
-          </section>
+              <div className="p-3.5 sm:p-5">
+                <GroupForm
+                  initialData={editingGroup}
+                  onSubmit={handleSubmit}
+                  onCancel={closeForm}
+                  saving={saving}
+                />
+              </div>
+            </section>
+          </div>
         )}
 
         {/* Search and quick filter chips */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+        <section className="rounded-xl border border-slate-200/90 bg-white px-2.5 py-2 shadow-sm sm:px-3 sm:py-2.5">
           <div className="flex items-center gap-2.5">
             <div className="relative min-w-0 flex-1">
               <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -219,7 +233,7 @@ export default function GroupsPage() {
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search groups..."
                 aria-label="Search groups"
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-9 text-sm outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100"
+                className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-9 text-xs outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100 sm:h-9"
               />
               {search && (
                 <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-200/70">
@@ -234,7 +248,7 @@ export default function GroupsPage() {
             )}
           </div>
 
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-1.5 flex items-center gap-1.5">
             <SlidersHorizontal size={14} className="shrink-0 text-slate-400" />
             <div className="flex min-w-0 gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {FILTERS.map((item) => {
@@ -245,7 +259,7 @@ export default function GroupsPage() {
                     type="button"
                     onClick={() => setFilter(item.id)}
                     aria-pressed={selected}
-                    className={`min-h-8 shrink-0 rounded-full border px-3 text-[10px] font-semibold transition sm:text-xs ${
+                    className={`min-h-7 shrink-0 rounded-md border px-2.5 text-[10px] font-semibold transition sm:min-h-7 sm:px-3 sm:text-[11px] ${
                       selected
                         ? "border-teal-700 bg-teal-700 text-white"
                         : "border-slate-200 bg-white text-slate-600 hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800"
@@ -260,7 +274,7 @@ export default function GroupsPage() {
         </section>
 
         {/* Groups list */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm">
          
 
           {loading ? (
@@ -284,7 +298,7 @@ export default function GroupsPage() {
                 </button>
               ) : (
                 <button type="button" onClick={openCreate} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-teal-700 px-4 text-xs font-bold text-white hover:bg-teal-800">
-                  <Plus size={15} /> Create Group
+                  <Plus size={15} /> <span className="hidden sm:inline">Create Group</span><span className="sm:hidden">Add</span>
                 </button>
               )}
             </div>
@@ -466,6 +480,18 @@ export default function GroupsPage() {
           </div>
         </section>
       </div>
+
+      {!showForm && (
+        <button
+          type="button"
+          onClick={openCreate}
+          aria-label="Create group"
+          className="fixed bottom-5 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-teal-700 px-5 text-sm font-semibold text-white shadow-lg shadow-teal-900/20 transition hover:bg-teal-800 active:scale-95 sm:bottom-7 sm:right-7 sm:h-12"
+        >
+          <Plus size={18} />
+          <span>Create Group</span>
+        </button>
+      )}
     </main>
   );
 }

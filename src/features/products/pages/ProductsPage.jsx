@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -72,23 +71,23 @@ function getStockStatus(quantity) {
 
 function StatCard({ title, value, subtitle, icon: Icon }) {
   return (
-    <div className="rounded-2xl border border-[#DCE8EA] bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-[#8299A5]">
-            {title}
-          </p>
-          <p className="mt-2 text-2xl font-bold text-[#102D3A]">
-            {value}
-          </p>
-          <p className="mt-1 text-xs text-[#8299A5]">
-            {subtitle}
-          </p>
-        </div>
+    <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-[#DCE8EA] bg-white px-3 py-2.5 shadow-sm sm:gap-3 sm:px-3.5 sm:py-3">
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#DDF4F1] text-[#087F8C] sm:size-9">
+        <Icon size={17} />
+      </div>
 
-        <div className="flex size-11 items-center justify-center rounded-xl bg-[#DDF4F1] text-[#087F8C]">
-          <Icon size={21} />
-        </div>
+      <div className="min-w-0">
+        <p className="truncate text-[10px] font-medium leading-4 text-[#8299A5] sm:text-xs">
+          {title}
+        </p>
+
+        <p className="mt-0.5 truncate text-base font-bold leading-5 text-[#102D3A] sm:text-lg">
+          {value}
+        </p>
+
+        <p className="mt-0.5 hidden truncate text-[10px] leading-3 text-[#8299A5] sm:block">
+          {subtitle}
+        </p>
       </div>
     </div>
   );
@@ -102,7 +101,12 @@ function ProductImage() {
   );
 }
 
-function ActionButton({ children, onClick, variant = "default", disabled }) {
+function ActionButton({
+  children,
+  onClick,
+  variant = "default",
+  disabled,
+}) {
   const styles = {
     default:
       "border border-[#DCE8EA] text-[#102D3A] hover:bg-[#F3F7F8]",
@@ -168,6 +172,7 @@ export default function ProductsPage() {
     return products.filter((product) => {
       const name = (product.name || "").toLowerCase();
       const sku = (product.sku || "").toLowerCase();
+
       const productCategory = (
         product.category || "other"
       ).toLowerCase();
@@ -258,6 +263,7 @@ export default function ProductsPage() {
       setSuccess("Product deleted successfully.");
     } catch (err) {
       console.error("Product delete error:", err);
+
       setError(
         err.message ||
           "Unable to delete product. It may be linked to existing records."
@@ -303,8 +309,6 @@ export default function ProductsPage() {
     category !== "all" ||
     stockFilter !== "all";
 
-
-
   // SEO METADATA
   useEffect(() => {
     const previousTitle = document.title;
@@ -312,6 +316,7 @@ export default function ProductsPage() {
     const descriptionMeta = document.querySelector(
       'meta[name="description"]'
     );
+
     const robotsMeta = document.querySelector(
       'meta[name="robots"]'
     );
@@ -375,17 +380,15 @@ export default function ProductsPage() {
     };
   }, []);
 
-  
   return (
-    <main className="min-h-screen bg-[#F3F7F8] px-4 py-5 text-[#102D3A] sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1500px] space-y-5">
+    <main className="min-h-screen bg-[#F3F7F8] px-3 pb-8 pt-3 text-[#102D3A] sm:px-5 sm:py-4 lg:px-7">
+      <div className="mx-auto max-w-[1500px] space-y-3 sm:space-y-4">
 
-      
         {/* ALERTS */}
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700"
           >
             <AlertCircle size={18} className="mt-0.5 shrink-0" />
             <span>{error}</span>
@@ -395,7 +398,7 @@ export default function ProductsPage() {
         {success && (
           <div
             role="status"
-            className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700"
+            className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs text-emerald-700"
           >
             <CheckCircle2 size={18} />
             {success}
@@ -403,7 +406,7 @@ export default function ProductsPage() {
         )}
 
         {/* SUMMARY */}
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-4">
           <StatCard
             title="Total Products"
             value={products.length}
@@ -435,14 +438,14 @@ export default function ProductsPage() {
 
         {/* ADD / EDIT PRODUCT */}
         {showForm && (
-          <section className="overflow-hidden rounded-2xl border border-[#DCE8EA] bg-white shadow-sm">
+          <section className="overflow-hidden rounded-xl border border-[#DCE8EA] bg-white shadow-sm">
             <div className="flex items-center justify-between gap-3 border-b border-[#DCE8EA] bg-[#F8FAFB] px-5 py-4 sm:px-6">
               <div>
-                <h2 className="text-lg font-bold text-[#102D3A]">
+                <h2 className="text-sm font-bold text-[#102D3A] sm:text-base">
                   {editingProduct ? "Edit Product" : "Add Product"}
                 </h2>
 
-                <p className="mt-1 text-sm text-[#8299A5]">
+                <p className="mt-0.5 text-[11px] text-[#8299A5] sm:text-xs">
                   Enter product details, pricing and inventory.
                 </p>
               </div>
@@ -458,7 +461,7 @@ export default function ProductsPage() {
               </button>
             </div>
 
-            <div className="p-5 sm:p-6">
+            <div className="p-3.5 sm:p-4">
               <ProductForm
                 initialData={editingProduct}
                 onSubmit={handleSave}
@@ -470,8 +473,8 @@ export default function ProductsPage() {
         )}
 
         {/* PRODUCT SEARCH */}
-        <section className="rounded-2xl border border-[#DCE8EA] bg-white p-4 shadow-sm sm:p-5">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <section className="rounded-xl border border-[#DCE8EA] bg-white p-2.5 shadow-sm sm:p-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search
                 size={19}
@@ -484,15 +487,15 @@ export default function ProductsPage() {
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search product..."
                 aria-label="Search products"
-                className="w-full rounded-xl border border-[#DCE8EA] bg-white py-3.5 pl-11 pr-4 text-sm text-[#102D3A] outline-none transition placeholder:text-[#8299A5] focus:border-[#087F8C] focus:ring-4 focus:ring-[#087F8C]/10"
+                className="h-9 w-full rounded-lg border border-[#DCE8EA] bg-white pl-9 pr-3 text-xs text-[#102D3A] outline-none transition placeholder:text-[#8299A5] focus:border-[#087F8C] focus:ring-2 focus:ring-[#087F8C]/10 sm:h-10 sm:text-sm"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setShowFilters((current) => !current)}
-                className={`inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition sm:h-10 sm:px-3.5 sm:text-sm ${
                   showFilters || hasFilters
                     ? "border-[#087F8C] bg-[#DDF4F1] text-[#087F8C]"
                     : "border-[#DCE8EA] bg-white text-[#102D3A] hover:bg-[#F3F7F8]"
@@ -500,18 +503,20 @@ export default function ProductsPage() {
               >
                 <Filter size={17} />
                 Filters
+
                 {hasFilters && (
                   <span className="size-2 rounded-full bg-[#087F8C]" />
                 )}
               </button>
-               <button
-              type="button"
-              onClick={startCreate}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#087F8C] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#066B76]"
-            >
-              <Plus size={18} />
-              Add Product
-            </button>
+
+              <button
+                type="button"
+                onClick={startCreate}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#087F8C] px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#066B76] sm:h-10 sm:px-4 sm:text-sm"
+              >
+                <Plus size={18} />
+                Add Product
+              </button>
 
               {hasFilters && (
                 <button
@@ -526,7 +531,7 @@ export default function ProductsPage() {
           </div>
 
           {showFilters && (
-            <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#DCE8EA] pt-4 sm:grid-cols-2">
+            <div className="mt-2.5 grid grid-cols-1 gap-2 border-t border-[#DCE8EA] pt-2.5 sm:grid-cols-2">
               <div>
                 <label className="mb-2 block text-xs font-semibold text-[#8299A5]">
                   Product Category
@@ -535,14 +540,17 @@ export default function ProductsPage() {
                 <select
                   value={category}
                   onChange={(event) => setCategory(event.target.value)}
-                  className="w-full rounded-xl border border-[#DCE8EA] bg-white px-3 py-3 text-sm outline-none focus:border-[#087F8C]"
+                  className="h-9 w-full rounded-lg border border-[#DCE8EA] bg-white px-3 text-xs outline-none focus:border-[#087F8C] sm:h-10 sm:text-sm"
                 >
                   <option value="all">All Categories</option>
-                  {Object.entries(categoryLabels).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
+
+                  {Object.entries(categoryLabels).map(
+                    ([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    )
+                  )}
                 </select>
               </div>
 
@@ -553,11 +561,15 @@ export default function ProductsPage() {
 
                 <select
                   value={stockFilter}
-                  onChange={(event) => setStockFilter(event.target.value)}
+                  onChange={(event) =>
+                    setStockFilter(event.target.value)
+                  }
                   className="w-full rounded-xl border border-[#DCE8EA] bg-white px-3 py-3 text-sm outline-none focus:border-[#087F8C]"
                 >
                   <option value="all">All Stock Statuses</option>
-                  <option value="available">Available (More than 10)</option>
+                  <option value="available">
+                    Available (More than 10)
+                  </option>
                   <option value="low">Low Stock (1–10)</option>
                   <option value="out">Out of Stock</option>
                 </select>
@@ -568,8 +580,7 @@ export default function ProductsPage() {
 
         {/* PRODUCT INVENTORY */}
         <section className="overflow-hidden rounded-2xl border border-[#DCE8EA] bg-white shadow-sm">
-
-          <div className="flex flex-col gap-1 border-b border-[#DCE8EA] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-center justify-between gap-2 border-b border-[#DCE8EA] px-3.5 py-2.5 sm:px-4 sm:py-3">
             <div>
               <h2 className="text-base font-bold text-[#102D3A]">
                 Product Inventory
@@ -630,139 +641,277 @@ export default function ProductsPage() {
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] text-left text-sm">
+            <>
+              {/* MOBILE PRODUCT CARDS */}
+              <div className="space-y-2.5 bg-[#F5F8F9] p-2.5 sm:hidden">
+                {visibleProducts.map((product) => {
+                  const stock =
+                    Number(product.stockQuantity) || 0;
 
-                <thead className="bg-[#F3F7F8] text-[#607987]">
-                  <tr>
-                    <th className="px-5 py-4 font-semibold">Product</th>
-                    <th className="px-5 py-4 font-semibold">Category</th>
-                    <th className="px-5 py-4 text-right font-semibold">
-                      Cost Price
-                    </th>
-                    <th className="px-5 py-4 text-right font-semibold">
-                      Price / Unit
-                    </th>
-                    <th className="px-5 py-4 text-right font-semibold">
-                      Stock
-                    </th>
-                    <th className="px-5 py-4 font-semibold">Status</th>
-                    <th className="px-5 py-4 text-right font-semibold">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
+                  const status = getStockStatus(stock);
 
-                <tbody className="divide-y divide-[#DCE8EA]">
-                  {visibleProducts.map((product) => {
-                    const stock =
-                      Number(product.stockQuantity) || 0;
+                  return (
+                    <article
+                      key={product.id}
+                      className="rounded-xl border border-[#DCE8EA] bg-white p-3 shadow-[0_1px_3px_rgba(16,45,58,0.05)]"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#E8F5F4] text-[#087F8C]">
+                          <Package size={20} />
+                        </div>
 
-                    const status = getStockStatus(stock);
+                        <div className="min-w-0 flex-1">
+                          <h3 className="truncate text-[13px] font-bold leading-5 text-[#102D3A]">
+                            {product.name}
+                          </h3>
 
-                    return (
-                      <tr
-                        key={product.id}
-                        className="transition hover:bg-[#F8FAFB]"
-                      >
-                        <td className="px-5 py-4">
-                          <div className="flex items-center gap-3">
-                            <ProductImage />
+                          <p className="mt-0.5 truncate text-[10px] text-[#8299A5]">
+                            SKU: {product.sku || "—"}
+                          </p>
 
-                            <div className="min-w-0">
-                              <p className="font-semibold text-[#102D3A]">
-                                {product.name}
-                              </p>
-
-                              <p className="mt-1 text-xs text-[#8299A5]">
-                                SKU: {product.sku || "—"}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-
-                        <td className="px-5 py-4">
-                          <span className="inline-flex rounded-full border border-[#DCE8EA] bg-[#F3F7F8] px-3 py-1.5 text-xs font-medium text-[#607987]">
+                          <p className="mt-1 inline-flex max-w-full truncate rounded-md bg-[#F3F7F8] px-1.5 py-0.5 text-[9px] font-medium text-[#607987]">
                             {categoryLabels[product.category] ||
                               product.category ||
                               "Other"}
-                          </span>
-                        </td>
+                          </p>
+                        </div>
 
-                        <td className="px-5 py-4 text-right text-[#607987]">
-                          {currency(product.costPrice)}
-                        </td>
-
-                        <td className="px-5 py-4 text-right font-semibold text-[#102D3A]">
-                          {currency(product.sellingPrice)}
-                        </td>
-
-                        <td className="px-5 py-4 text-right">
-                          <span className="font-semibold text-[#102D3A]">
-                            {stock}
-                          </span>
-
-                          <span className="ml-1 text-xs text-[#8299A5]">
-                            {product.unit || "jar"}
-                          </span>
-                        </td>
-
-                        <td className="px-5 py-4">
+                        <span
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[9px] font-semibold ${status.className}`}
+                        >
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${status.className}`}
+                            className={`size-1.5 rounded-full ${status.dot}`}
+                          />
+                          {status.label}
+                        </span>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-3 gap-1.5">
+                        <div className="rounded-lg bg-slate-50 px-2 py-1.5">
+                          <p className="text-[9px] text-[#8299A5]">
+                            Cost Price
+                          </p>
+
+                          <p className="mt-0.5 truncate text-[11px] font-semibold text-[#607987]">
+                            {currency(product.costPrice)}
+                          </p>
+                        </div>
+
+                        <div className="rounded-lg bg-[#F0F8F7] px-2 py-1.5">
+                          <p className="text-[9px] text-[#8299A5]">
+                            Selling Price
+                          </p>
+
+                          <p className="mt-0.5 truncate text-[11px] font-bold text-[#087F8C]">
+                            {currency(product.sellingPrice)}
+                          </p>
+                        </div>
+
+                        <div className="rounded-lg bg-slate-50 px-2 py-1.5">
+                          <p className="text-[9px] text-[#8299A5]">
+                            Stock
+                          </p>
+
+                          <p className="mt-0.5 truncate text-[11px] font-bold text-[#102D3A]">
+                            {stock}{" "}
+                            <span className="font-normal text-[#8299A5]">
+                              {product.unit || "jar"}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-2.5 flex items-center justify-between border-t border-[#EDF1F2] pt-2">
+                        <button
+                          type="button"
+                          onClick={() => openProductDetails(product)}
+                          className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[10px] font-semibold text-[#087F8C] transition hover:bg-[#DDF4F1]"
+                        >
+                          <Eye size={14} />
+                          View details
+                        </button>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(product)}
+                            aria-label={`Edit ${product.name}`}
+                            className="flex size-8 items-center justify-center rounded-lg border border-[#DCE8EA] text-[#607987] transition hover:border-[#087F8C] hover:bg-[#F0F8F7] hover:text-[#087F8C]"
                           >
+                            <Pencil size={14} />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(product)}
+                            disabled={deletingId === product.id}
+                            aria-label={`Delete ${product.name}`}
+                            className="flex size-8 items-center justify-center rounded-lg border border-red-100 text-red-500 transition hover:bg-red-50 disabled:opacity-50"
+                          >
+                            {deletingId === product.id ? (
+                              <LoaderCircle
+                                size={14}
+                                className="animate-spin"
+                              />
+                            ) : (
+                              <Trash2 size={14} />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* DESKTOP INVENTORY TABLE */}
+              <div className="hidden overflow-x-auto sm:block">
+                <table className="w-full min-w-[900px] text-left text-sm">
+                  <thead className="bg-[#F3F7F8] text-[#607987]">
+                    <tr>
+                      <th className="px-5 py-4 font-semibold">
+                        Product
+                      </th>
+
+                      <th className="px-5 py-4 font-semibold">
+                        Category
+                      </th>
+
+                      <th className="px-5 py-4 text-right font-semibold">
+                        Cost Price
+                      </th>
+
+                      <th className="px-5 py-4 text-right font-semibold">
+                        Price / Unit
+                      </th>
+
+                      <th className="px-5 py-4 text-right font-semibold">
+                        Stock
+                      </th>
+
+                      <th className="px-5 py-4 font-semibold">
+                        Status
+                      </th>
+
+                      <th className="px-5 py-4 text-right font-semibold">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-[#DCE8EA]">
+                    {visibleProducts.map((product) => {
+                      const stock =
+                        Number(product.stockQuantity) || 0;
+
+                      const status = getStockStatus(stock);
+
+                      return (
+                        <tr
+                          key={product.id}
+                          className="transition hover:bg-[#F8FAFB]"
+                        >
+                          <td className="px-5 py-4">
+                            <div className="flex items-center gap-3">
+                              <ProductImage />
+
+                              <div className="min-w-0">
+                                <p className="font-semibold text-[#102D3A]">
+                                  {product.name}
+                                </p>
+
+                                <p className="mt-1 text-xs text-[#8299A5]">
+                                  SKU: {product.sku || "—"}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="px-5 py-4">
+                            <span className="inline-flex rounded-full border border-[#DCE8EA] bg-[#F3F7F8] px-3 py-1.5 text-xs font-medium text-[#607987]">
+                              {categoryLabels[product.category] ||
+                                product.category ||
+                                "Other"}
+                            </span>
+                          </td>
+
+                          <td className="px-5 py-4 text-right text-[#607987]">
+                            {currency(product.costPrice)}
+                          </td>
+
+                          <td className="px-5 py-4 text-right font-semibold text-[#102D3A]">
+                            {currency(product.sellingPrice)}
+                          </td>
+
+                          <td className="px-5 py-4 text-right">
+                            <span className="font-semibold text-[#102D3A]">
+                              {stock}
+                            </span>
+
+                            <span className="ml-1 text-xs text-[#8299A5]">
+                              {product.unit || "jar"}
+                            </span>
+                          </td>
+
+                          <td className="px-5 py-4">
                             <span
-                              className={`size-1.5 rounded-full ${status.dot}`}
-                            />
-                            {status.label}
-                          </span>
-                        </td>
-
-                        <td className="px-5 py-4">
-                          <div className="flex justify-end gap-2">
-                            <ActionButton
-                              onClick={() => openProductDetails(product)}
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${status.className}`}
                             >
-                              <Eye size={15} />
-                              View
-                            </ActionButton>
+                              <span
+                                className={`size-1.5 rounded-full ${status.dot}`}
+                              />
+                              {status.label}
+                            </span>
+                          </td>
 
-                            <ActionButton
-                              onClick={() => startEdit(product)}
-                            >
-                              <Pencil size={14} />
-                              Edit
-                            </ActionButton>
+                          <td className="px-5 py-4">
+                            <div className="flex justify-end gap-2">
+                              <ActionButton
+                                onClick={() =>
+                                  openProductDetails(product)
+                                }
+                              >
+                                <Eye size={15} />
+                                View
+                              </ActionButton>
 
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(product)}
-                              disabled={deletingId === product.id}
-                              aria-label={`Delete ${product.name}`}
-                              title="Delete product"
-                              className="rounded-lg p-2 text-[#8299A5] transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                            >
-                              {deletingId === product.id ? (
-                                <LoaderCircle
-                                  size={17}
-                                  className="animate-spin"
-                                />
-                              ) : (
-                                <Trash2 size={17} />
-                              )}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                              <ActionButton
+                                onClick={() => startEdit(product)}
+                              >
+                                <Pencil size={14} />
+                                Edit
+                              </ActionButton>
+
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(product)}
+                                disabled={deletingId === product.id}
+                                aria-label={`Delete ${product.name}`}
+                                title="Delete product"
+                                className="rounded-lg p-2 text-[#8299A5] transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                              >
+                                {deletingId === product.id ? (
+                                  <LoaderCircle
+                                    size={17}
+                                    className="animate-spin"
+                                  />
+                                ) : (
+                                  <Trash2 size={17} />
+                                )}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
           {!loading && visibleProducts.length > 0 && (
-            <div className="flex flex-col gap-2 border-t border-[#DCE8EA] bg-[#F8FAFB] px-5 py-4 text-xs text-[#8299A5] sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-1.5 border-t border-[#DCE8EA] bg-[#F8FAFB] px-3.5 py-2.5 text-[10px] text-[#8299A5] sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:text-xs">
               <span>
                 Showing {visibleProducts.length} of {products.length} products
               </span>

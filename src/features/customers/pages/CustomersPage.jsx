@@ -17,13 +17,10 @@ import {
   CheckCircle2,
   AlertCircle,
   LoaderCircle,
-  UserCheck,
-  UserRoundX,
   Droplets,
   RotateCcw,
   Filter,
   ChevronDown,
-  Wallet,
   HandCoins,
   UserRound,
   Upload,
@@ -47,42 +44,6 @@ const compactCurrency = (value) =>
     minimumFractionDigits: 1,
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
-
-function SummaryCard({ title, value, subtitle, icon: Icon, tone }) {
-  const tones = {
-    teal: "bg-teal-50 text-teal-700",
-    blue: "bg-blue-50 text-blue-700",
-    amber: "bg-amber-50 text-amber-700",
-    violet: "bg-violet-50 text-violet-700",
-  };
-
-  return (
-    <article className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-2xl sm:p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-slate-500 sm:text-sm">
-            {title}
-          </p>
-
-          <p className="mt-1.5 text-xl font-bold tracking-tight text-slate-900 sm:mt-2 sm:text-2xl">
-            {value}
-          </p>
-
-          <p className="mt-1 hidden text-xs text-slate-400 sm:block">
-            {subtitle}
-          </p>
-        </div>
-
-        <div
-          className={`flex size-9 shrink-0 items-center justify-center rounded-lg sm:size-10 sm:rounded-xl ${tones[tone] || tones.teal
-            }`}
-        >
-          <Icon size={18} className="sm:size-5" />
-        </div>
-      </div>
-    </article>
-  );
-}
 
 function StatusBadge({ archived }) {
   return (
@@ -641,43 +602,7 @@ export default function CustomersPage() {
           </div>
         )}
 
-        {/* SUMMARY CARDS */}
-
-        <section className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
-          <SummaryCard
-            title="All Customers"
-            value={customers.length}
-            subtitle="Total customer records"
-            icon={Users}
-            tone="teal"
-          />
-
-          <SummaryCard
-            title="Active Customers"
-            value={activeCount}
-            subtitle="Available for regular service"
-            icon={UserCheck}
-            tone="blue"
-          />
-
-          <SummaryCard
-            title="Archived Customers"
-            value={archivedCount}
-            subtitle="Inactive customer records"
-            icon={UserRoundX}
-            tone="amber"
-          />
-
-          <SummaryCard
-            title="Total Outstanding"
-            value={
-              financeLoading ? "Loading..." : currency(totalDue)
-            }
-            subtitle="Active customer dues"
-            icon={Wallet}
-            tone="violet"
-          />
-        </section>
+        {/* SUBSCRIPTION USAGE */}
 
         <div className="-mt-1 min-w-0">
           <CustomerSubscriptionUsage
@@ -695,8 +620,8 @@ export default function CustomersPage() {
           {/* TOOLBAR */}
 
           <div className="border-b border-slate-100 p-3 sm:p-5">
-            <div className="flex flex-col gap-2.5">
-              <div className="flex min-w-0 items-center gap-2">
+            <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
+              <div className="flex min-w-0 items-center gap-2 md:flex-1">
                 <div className="relative min-w-0 flex-1">
                 <Search
                   size={18}
@@ -734,10 +659,10 @@ export default function CustomersPage() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 sm:gap-3">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 md:flex md:shrink-0">
                 <Link
                   to="/customers/import"
-                  className="inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border border-teal-200 bg-white px-2 text-[11px] font-semibold text-teal-800 shadow-sm transition hover:bg-teal-50 sm:h-11 sm:gap-2 sm:px-4 sm:text-sm"
+                  className="inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border border-teal-200 bg-white px-2 text-[11px] font-semibold text-teal-800 shadow-sm transition hover:bg-teal-50 sm:h-11 sm:gap-2 sm:px-4 sm:text-sm md:min-w-[150px]"
                 >
                   <Upload size={15} className="shrink-0 sm:size-[17px]" />
                   <span className="truncate">Import Customers</span>
@@ -745,7 +670,7 @@ export default function CustomersPage() {
 
                 <Link
                   to="/customers/new"
-                  className="inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl bg-teal-700 px-2 text-[11px] font-semibold text-white shadow-sm transition hover:bg-teal-800 sm:h-11 sm:gap-2 sm:px-4 sm:text-sm"
+                  className="inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl bg-teal-700 px-2 text-[11px] font-semibold text-white shadow-sm transition hover:bg-teal-800 sm:h-11 sm:gap-2 sm:px-4 sm:text-sm md:min-w-[150px]"
                 >
                   <UserRoundPlus size={15} className="shrink-0 sm:size-[17px]" />
                   <span className="truncate">Add Customer</span>

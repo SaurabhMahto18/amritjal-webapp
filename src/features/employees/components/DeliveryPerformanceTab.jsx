@@ -5,13 +5,13 @@ import {
   PackageX,
   Truck,
   Plus,
-  ChevronDown,
-  ChevronUp,
+  X,
   CalendarDays,
   MapPin,
   ClipboardList,
   RotateCcw,
   CheckCircle2,
+  ChevronDown,
 } from "lucide-react";
 
 import { employeeService } from "../services/employeeService";
@@ -72,7 +72,7 @@ function FormField({
         step={step}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
       />
     </label>
   );
@@ -86,8 +86,9 @@ export default function DeliveryPerformanceTab({ employee, month }) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Dropdown closed by default
+  // Dropdowns are collapsed by default
   const [formOpen, setFormOpen] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -226,43 +227,37 @@ export default function DeliveryPerformanceTab({ employee, month }) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3 sm:space-y-5 pb-24 sm:pb-0">
 
-      {/* PERFORMANCE SUMMARY */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <Metric
-          label="Total trips"
-          value={totals.trips}
-          icon={Truck}
-        />
+      {/* COLLAPSIBLE PERFORMANCE SUMMARY */}
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <button
+          type="button"
+          onClick={() => setSummaryOpen((open) => !open)}
+          aria-expanded={summaryOpen}
+          className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left transition hover:bg-slate-50 sm:px-4"
+        >
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-slate-900">Delivery Summary</span>
+            <span className="mt-0.5 block text-[11px] text-slate-500">{month} · {totals.trips} trips recorded</span>
+          </span>
+          <ChevronDown
+            size={18}
+            className={`shrink-0 text-slate-500 transition-transform ${summaryOpen ? "rotate-180" : ""}`}
+          />
+        </button>
 
-        <Metric
-          label="Jars taken"
-          value={totals.taken}
-        />
-
-        <Metric
-          label="Delivered"
-          value={totals.delivered}
-          icon={PackageCheck}
-        />
-
-        <Metric
-          label="Returned"
-          value={totals.returned}
-        />
-
-        <Metric
-          label="Damaged / missing"
-          value={totals.damaged + totals.missing}
-          icon={PackageX}
-        />
-
-        <Metric
-          label="Pending jars"
-          value={totals.pending}
-        />
-      </div>
+        {summaryOpen && (
+          <div className="grid grid-cols-3 gap-1.5 border-t border-slate-100 p-2 sm:grid-cols-3 sm:gap-2 sm:p-3 xl:grid-cols-6">
+            <Metric label="Total trips" value={totals.trips} icon={Truck} />
+            <Metric label="Jars taken" value={totals.taken} />
+            <Metric label="Delivered" value={totals.delivered} icon={PackageCheck} />
+            <Metric label="Returned" value={totals.returned} />
+            <Metric label="Damaged / missing" value={totals.damaged + totals.missing} icon={PackageX} />
+            <Metric label="Pending jars" value={totals.pending} />
+          </div>
+        )}
+      </section>
 
       <ErrorText error={error} />
 
@@ -273,252 +268,254 @@ export default function DeliveryPerformanceTab({ employee, month }) {
         </div>
       )}
 
-      {/* ADD TRIP ACCORDION */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      {/* FLOATING ADD TRIP ACTION */}
+      <button
+        type="button"
+        onClick={() => {
+          setFormOpen(true);
+          setError("");
+          setSuccess("");
+        }}
+        className="fixed bottom-20 right-4 z-40 inline-flex items-center gap-2 rounded-xl bg-cyan-700 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-cyan-800 sm:bottom-6 sm:right-6"
+      >
+        <Plus size={18} />
+        Add Trip
+      </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            setFormOpen((old) => !old);
-            setError("");
-            setSuccess("");
+      {/* ADD TRIP MODAL */}
+      {formOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !busy) {
+              setFormOpen(false);
+            }
           }}
-          aria-expanded={formOpen}
-          className="flex w-full items-center justify-between gap-3 p-4 text-left transition hover:bg-slate-50 sm:p-5"
         >
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
-              <Truck size={21} />
-            </div>
-
-            <div>
-              <h3 className="font-semibold text-slate-900">
-                Add Delivery Trip
-              </h3>
-
-              <p className="mt-0.5 text-xs text-slate-500">
-                Record trip details and jar movement
-              </p>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <span className="hidden rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 sm:inline">
-              {formOpen ? "Close form" : "Add new trip"}
-            </span>
-
-            {formOpen ? (
-              <ChevronUp size={20} className="text-slate-500" />
-            ) : (
-              <ChevronDown size={20} className="text-slate-500" />
-            )}
-          </div>
-        </button>
-
-        {formOpen && (
-          <div className="border-t border-slate-100 p-4 sm:p-5">
-
-            <form onSubmit={submit} className="space-y-6">
-
-              {/* SECTION 1: TRIP INFORMATION */}
-              <section>
-                <div className="mb-4 flex items-center gap-2">
-                  <CalendarDays size={18} className="text-cyan-700" />
-
-                  <h4 className="font-semibold text-slate-800">
-                    Trip Information
-                  </h4>
+          <div className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3 sm:px-5">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
+                  <Truck size={18} />
                 </div>
-
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
-                  <FormField
-                    label="Trip Date"
-                    type="date"
-                    value={form.dispatch_date}
-                    onChange={(v) => change("dispatch_date", v)}
-                    required
-                  />
-
-                  <FormField
-                    label="Trip / Shift"
-                    value={form.trip_label}
-                    onChange={(v) => change("trip_label", v)}
-                    placeholder="Morning / Evening / Trip 1"
-                  />
-
-                  <FormField
-                    label="Delivery Area"
-                    value={form.area}
-                    onChange={(v) => change("area", v)}
-                    placeholder="Area / Locality"
-                  />
-
-                  <FormField
-                    label="Vehicle Number"
-                    value={form.vehicle_number}
-                    onChange={(v) => change("vehicle_number", v)}
-                    placeholder="JH-01-AB-1234"
-                  />
-
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold text-slate-900 sm:text-base">Add Delivery Trip</h3>
+                  <p className="text-[11px] text-slate-500 sm:text-xs">Record trip details and jar movement</p>
                 </div>
-              </section>
-
-              <div className="border-t border-slate-100" />
-
-              {/* SECTION 2: JAR MOVEMENT */}
-              <section>
-                <div className="mb-4 flex items-center gap-2">
-                  <PackageCheck size={18} className="text-cyan-700" />
-
-                  <h4 className="font-semibold text-slate-800">
-                    Jar Movement Details
-                  </h4>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-
-                  <FormField
-                    label="Jars Taken *"
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={form.jars_taken}
-                    onChange={(v) => change("jars_taken", v)}
-                    placeholder="0"
-                    required
-                  />
-
-                  <FormField
-                    label="Jars Delivered"
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={form.jars_delivered}
-                    onChange={(v) => change("jars_delivered", v)}
-                    placeholder="0"
-                  />
-
-                  <FormField
-                    label="Jars Returned"
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={form.jars_returned}
-                    onChange={(v) => change("jars_returned", v)}
-                    placeholder="0"
-                  />
-
-                  <FormField
-                    label="Damaged Jars"
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={form.jars_damaged}
-                    onChange={(v) => change("jars_damaged", v)}
-                    placeholder="0"
-                  />
-
-                  <FormField
-                    label="Missing Jars"
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={form.jars_missing}
-                    onChange={(v) => change("jars_missing", v)}
-                    placeholder="0"
-                  />
-
-                </div>
-
-                {/* PENDING CALCULATION */}
-                <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-
-                    <div>
-                      <p className="text-sm font-medium text-slate-700">
-                        Pending Jars
-                      </p>
-
-                      <p className="mt-1 text-xs text-slate-500">
-                        Taken − Delivered − Returned − Damaged − Missing
-                      </p>
-                    </div>
-
-                    <div className="text-right">
-                      <p
-                        className={`text-2xl font-bold tabular-nums ${
-                          pendingPreview < 0
-                            ? "text-red-600"
-                            : "text-slate-900"
-                        }`}
-                      >
-                        {pendingPreview}
-                      </p>
-
-                      <p className="text-xs text-slate-500">
-                        Remaining jars
-                      </p>
-                    </div>
-                  </div>
-
-                  {pendingPreview < 0 && (
-                    <p className="mt-2 text-xs font-medium text-red-600">
-                      Jar quantities exceed the total jars taken.
-                    </p>
-                  )}
-                </div>
-              </section>
-
-              <div className="border-t border-slate-100" />
-
-              {/* SECTION 3: NOTES */}
-              <section>
-                <div className="mb-3 flex items-center gap-2">
-                  <ClipboardList size={18} className="text-cyan-700" />
-
-                  <h4 className="font-semibold text-slate-800">
-                    Additional Details
-                  </h4>
-                </div>
-
-                <label className="block text-sm font-medium text-slate-700">
-                  Trip Notes
-
-                  <textarea
-                    rows={3}
-                    value={form.notes}
-                    onChange={(e) => change("notes", e.target.value)}
-                    placeholder="Add any trip remarks, collection issues or other details..."
-                    className="mt-1.5 w-full resize-y rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
-                  />
-                </label>
-              </section>
-
-              {/* ACTIONS */}
-              <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
-
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  disabled={busy}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                >
-                  <RotateCcw size={16} />
-                  Reset
-                </button>
-
-                <LoadingButton busy={busy}>
-                  <Plus size={17} />
-                  Save Delivery Trip
-                </LoadingButton>
-
               </div>
+              <button
+                type="button"
+                onClick={() => !busy && setFormOpen(false)}
+                disabled={busy}
+                aria-label="Close dialog"
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-3 sm:p-5">
+              <form onSubmit={submit} className="space-y-6">
 
-            </form>
-          </div>
-        )}
+  {/* SECTION 1: TRIP INFORMATION */}
+  <section>
+    <div className="mb-4 flex items-center gap-2">
+      <CalendarDays size={18} className="text-cyan-700" />
+
+      <h4 className="font-semibold text-slate-800">
+        Trip Information
+      </h4>
+    </div>
+
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+      <FormField
+        label="Trip Date"
+        type="date"
+        value={form.dispatch_date}
+        onChange={(v) => change("dispatch_date", v)}
+        required
+      />
+
+      <FormField
+        label="Trip / Shift"
+        value={form.trip_label}
+        onChange={(v) => change("trip_label", v)}
+        placeholder="Morning / Evening / Trip 1"
+      />
+
+      <FormField
+        label="Delivery Area"
+        value={form.area}
+        onChange={(v) => change("area", v)}
+        placeholder="Area / Locality"
+      />
+
+      <FormField
+        label="Vehicle Number"
+        value={form.vehicle_number}
+        onChange={(v) => change("vehicle_number", v)}
+        placeholder="JH-01-AB-1234"
+      />
+
+    </div>
+  </section>
+
+  <div className="border-t border-slate-100" />
+
+  {/* SECTION 2: JAR MOVEMENT */}
+  <section>
+    <div className="mb-4 flex items-center gap-2">
+      <PackageCheck size={18} className="text-cyan-700" />
+
+      <h4 className="font-semibold text-slate-800">
+        Jar Movement Details
+      </h4>
+    </div>
+
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+
+      <FormField
+        label="Jars Taken *"
+        type="number"
+        min="1"
+        step="1"
+        value={form.jars_taken}
+        onChange={(v) => change("jars_taken", v)}
+        placeholder="0"
+        required
+      />
+
+      <FormField
+        label="Jars Delivered"
+        type="number"
+        min="0"
+        step="1"
+        value={form.jars_delivered}
+        onChange={(v) => change("jars_delivered", v)}
+        placeholder="0"
+      />
+
+      <FormField
+        label="Jars Returned"
+        type="number"
+        min="0"
+        step="1"
+        value={form.jars_returned}
+        onChange={(v) => change("jars_returned", v)}
+        placeholder="0"
+      />
+
+      <FormField
+        label="Damaged Jars"
+        type="number"
+        min="0"
+        step="1"
+        value={form.jars_damaged}
+        onChange={(v) => change("jars_damaged", v)}
+        placeholder="0"
+      />
+
+      <FormField
+        label="Missing Jars"
+        type="number"
+        min="0"
+        step="1"
+        value={form.jars_missing}
+        onChange={(v) => change("jars_missing", v)}
+        placeholder="0"
+      />
+
+    </div>
+
+    {/* PENDING CALCULATION */}
+    <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+
+        <div>
+          <p className="text-sm font-medium text-slate-700">
+            Pending Jars
+          </p>
+
+          <p className="mt-1 text-xs text-slate-500">
+            Taken − Delivered − Returned − Damaged − Missing
+          </p>
+        </div>
+
+        <div className="text-right">
+          <p
+            className={`text-2xl font-bold tabular-nums ${
+              pendingPreview < 0
+                ? "text-red-600"
+                : "text-slate-900"
+            }`}
+          >
+            {pendingPreview}
+          </p>
+
+          <p className="text-xs text-slate-500">
+            Remaining jars
+          </p>
+        </div>
       </div>
+
+      {pendingPreview < 0 && (
+        <p className="mt-2 text-xs font-medium text-red-600">
+          Jar quantities exceed the total jars taken.
+        </p>
+      )}
+    </div>
+  </section>
+
+  <div className="border-t border-slate-100" />
+
+  {/* SECTION 3: NOTES */}
+  <section>
+    <div className="mb-3 flex items-center gap-2">
+      <ClipboardList size={18} className="text-cyan-700" />
+
+      <h4 className="font-semibold text-slate-800">
+        Additional Details
+      </h4>
+    </div>
+
+    <label className="block text-sm font-medium text-slate-700">
+      Trip Notes
+
+      <textarea
+        rows={3}
+        value={form.notes}
+        onChange={(e) => change("notes", e.target.value)}
+        placeholder="Add any trip remarks, collection issues or other details..."
+        className="mt-1.5 w-full resize-y rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+      />
+    </label>
+  </section>
+
+  {/* ACTIONS */}
+  <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+
+    <button
+      type="button"
+      onClick={resetForm}
+      disabled={busy}
+      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+    >
+      <RotateCcw size={16} />
+      Reset
+    </button>
+
+    <LoadingButton busy={busy}>
+      <Plus size={17} />
+      Save Delivery Trip
+    </LoadingButton>
+
+  </div>
+
+</form>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* TRIP HISTORY */}
       <Panel

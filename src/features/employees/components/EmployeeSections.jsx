@@ -1,7 +1,13 @@
 import { useState } from "react";
 import {
-  CalendarDays, Truck, Wallet, FileText, Activity, Banknote,
+  CalendarDays,
+  Truck,
+  Wallet,
+  FileText,
+  Activity,
+  Banknote,
 } from "lucide-react";
+
 import AttendanceLeaveTab from "./AttendanceLeaveTab";
 import DeliveryPerformanceTab from "./DeliveryPerformanceTab";
 import SalaryHistoryTab from "./SalaryHistoryTab";
@@ -28,7 +34,7 @@ export default function EmployeeSections({ employee }) {
   if (!employee?.id) return null;
 
   const content = {
-    attendance: <AttendanceLeaveTab employee={employee} month={month} />,
+    attendance: <AttendanceLeaveTab employee={employee} month={month} onMonthChange={setMonth} />,
     performance: <DeliveryPerformanceTab employee={employee} month={month} />,
     salary: <SalaryHistoryTab employee={employee} month={month} />,
     wallet: <EmployeeWalletTab employee={employee} month={month} />,
@@ -37,33 +43,11 @@ export default function EmployeeSections({ employee }) {
   };
 
   return (
-    <section className="mt-6 space-y-5">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">Employee Management</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              {employee.name} · {String(employee.role || "Employee").replaceAll("_", " ")}
-            </p>
-          </div>
-          <label className="flex items-center gap-3 text-sm font-medium text-slate-600">
-            Month
-            <input
-              type="month"
-              value={month}
-              onChange={(event) => setMonth(event.target.value)}
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100"
-            />
-          </label>
-        </div>
-
-        {/* One horizontal row at every breakpoint. Mobile can scroll; it never wraps. */}
-        <div className="-mx-1 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]">
-          <div
-            role="tablist"
-            aria-label="Employee sections"
-            className="flex min-w-[720px] flex-nowrap gap-2"
-          >
+    <section className="mt-3 min-w-0 space-y-4 pb-24 sm:mt-5 sm:space-y-5 sm:pb-0">
+      {/* SECTION TABS - NO SEPARATE MANAGEMENT HEADER */}
+    
+        <div className="hidden overflow-x-auto pb-0.5 sm:block [scrollbar-width:thin]">
+          <div role="tablist" aria-label="Employee sections" className="flex min-w-[680px] flex-nowrap gap-1.5">
             {TABS.map(({ id, label, icon: Icon }) => {
               const selected = activeTab === id;
               return (
@@ -75,21 +59,22 @@ export default function EmployeeSections({ employee }) {
                   aria-selected={selected}
                   aria-controls={`employee-panel-${id}`}
                   onClick={() => setActiveTab(id)}
-                  className={`flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                  className={`flex min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-semibold transition ${
                     selected
                       ? "border-cyan-700 bg-cyan-700 text-white shadow-sm"
                       : "border-transparent bg-slate-50 text-slate-600 hover:border-slate-200 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
-                  <Icon size={16} />
+                  <Icon size={15} />
                   <span>{label}</span>
                 </button>
               );
             })}
           </div>
         </div>
-      </div>
+        
 
+      {/* ACTIVE TAB CONTENT */}
       <div
         id={`employee-panel-${activeTab}`}
         role="tabpanel"
@@ -98,6 +83,52 @@ export default function EmployeeSections({ employee }) {
       >
         {content[activeTab]}
       </div>
+
+      {/* MOBILE FIXED ICON NAVIGATION */}
+      <nav
+        aria-label="Employee management navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-1.5 pt-2 shadow-[0_-5px_20px_rgba(15,23,42,0.08)] backdrop-blur-md sm:hidden"
+        style={{ paddingBottom: "max(env(safe-area-inset-bottom), 8px)" }}
+      >
+        <div
+          role="tablist"
+          aria-label="Employee sections"
+          className="mx-auto grid max-w-lg grid-cols-6 gap-0.5"
+        >
+          {TABS.map(({ id, label, icon: Icon }) => {
+            const selected = activeTab === id;
+
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                id={`employee-mobile-tab-${id}`}
+                aria-label={label}
+                aria-selected={selected}
+                aria-controls={`employee-panel-${activeTab}`}
+                title={label}
+                onClick={() => setActiveTab(id)}
+                className={`relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 transition ${
+                  selected
+                    ? "text-cyan-700"
+                    : "text-slate-400 active:bg-slate-50 active:text-slate-700"
+                }`}
+              >
+                {selected && (
+                  <span className="absolute -top-2 left-1/2 h-0.5 w-7 -translate-x-1/2 rounded-full bg-cyan-700" />
+                )}
+                <Icon
+                  size={21}
+                  strokeWidth={selected ? 2.5 : 1.9}
+                  aria-hidden="true"
+                />
+                <span className="sr-only">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </section>
   );
 }

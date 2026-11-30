@@ -231,6 +231,7 @@ export default function GroupDetailPage() {
   const [saving, setSaving] = useState(false);
   const [editSaving, setEditSaving] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
+  const [showAddCustomerModal, setShowAddCustomerModal] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -325,6 +326,7 @@ export default function GroupDetailPage() {
       await groupService.addCustomer(id, selectedCustomer);
       setSelectedCustomer("");
       setSuccess("Customer added to group successfully.");
+      setShowAddCustomerModal(false);
       await loadGroup();
     } catch (err) {
       setError(err?.message || "Unable to add customer.");
@@ -430,64 +432,62 @@ export default function GroupDetailPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#F3F7F8] px-3 pb-6 pt-3 text-[#102D3A] sm:px-6 sm:py-6 lg:px-8">
-      <div className="mx-auto w-full max-w-[1300px] space-y-3.5 sm:space-y-5">
-        {/* GROUP HEADER — no back button; edit stays compact beside the title */}
-        <section className="flex items-center gap-3 rounded-2xl border border-[#DCE8EA] bg-white p-3 shadow-sm sm:p-4">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#DDF4F1] text-[#087F8C] sm:size-12">
-            <UsersRound size={22} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-base font-bold leading-5 text-[#102D3A] sm:text-lg">
-              {group.name}
-            </h1>
-            <p className="mt-1 text-[11px] text-[#8299A5] sm:text-xs">
-              {groupCustomers.length} assigned {groupCustomers.length === 1 ? "customer" : "customers"}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setError("");
-              setSuccess("");
-              setShowEditForm(true);
-            }}
-            aria-label="Edit group"
-            title="Edit group"
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[#DCE8EA] text-[#087F8C] transition hover:bg-[#EAF7F5] active:scale-95 sm:size-10"
-          >
-            <Pencil size={16} />
-          </button>
-        </section>
-
-        {/* COMPACT SUMMARY CARDS */}
-        <section className="grid grid-cols-3 gap-2 sm:gap-4">
-          {summaryItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="min-w-0 rounded-xl border border-[#DCE8EA] bg-white p-2.5 shadow-sm sm:rounded-2xl sm:p-5"
-              >
-                <div className="flex items-center justify-between gap-1.5 sm:gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-[10px] leading-4 text-[#8299A5] sm:text-sm">
-                      {item.title}
-                    </p>
-                    <p className="mt-1 truncate text-sm font-bold leading-5 text-[#102D3A] sm:mt-2 sm:text-xl">
-                      {item.value}
-                    </p>
-                  </div>
-                  <div className={`hidden size-10 shrink-0 items-center justify-center rounded-xl sm:flex ${item.tone}`}>
-                    <Icon size={19} />
-                  </div>
-                </div>
-                <div className={`mt-1 flex size-6 items-center justify-center rounded-md sm:hidden ${item.tone}`}>
-                  <Icon size={13} />
-                </div>
+    <main className="min-h-screen bg-[#F3F7F8] px-3 pb-24 pt-2.5 text-[#102D3A] sm:px-5 sm:pb-24 sm:pt-4 lg:px-7">
+      <div className="mx-auto w-full max-w-[1300px] space-y-2.5 sm:space-y-3.5">
+        {/* MERGED GROUP HEADER + SUMMARY */}
+        <section className="rounded-xl border border-[#DCE8EA] bg-white px-3 py-2.5 shadow-sm sm:px-4 sm:py-3">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+            <div className="flex min-w-0 items-center gap-2.5 sm:flex-1">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#DDF4F1] text-[#087F8C] sm:size-9">
+                <UsersRound size={18} />
               </div>
-            );
-          })}
+              <div className="min-w-0 flex-1">
+                <h1 className="truncate text-[14px] font-bold leading-5 text-[#102D3A] sm:text-base">
+                  {group.name}
+                </h1>
+                <p className="mt-0.5 text-[10px] leading-3.5 text-[#8299A5] sm:text-[11px]">
+                  {groupCustomers.length} assigned {groupCustomers.length === 1 ? "customer" : "customers"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setError("");
+                  setSuccess("");
+                  setShowEditForm(true);
+                }}
+                aria-label="Edit group"
+                title="Edit group"
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#DCE8EA] text-[#087F8C] transition hover:bg-[#EAF7F5] active:scale-95 sm:size-9"
+              >
+                <Pencil size={15} />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5 border-t border-[#EDF1F2] pt-2.5 sm:w-[min(62%,570px)] sm:shrink-0 sm:gap-2.5 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+              {summaryItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="flex min-w-0 items-center gap-1.5 rounded-lg bg-slate-50/80 px-2 py-1.5 sm:gap-2 sm:px-2.5 sm:py-2"
+                  >
+                    <div className={`flex size-6 shrink-0 items-center justify-center rounded-md sm:size-7 ${item.tone}`}>
+                      <Icon size={13} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-[9px] leading-3 text-[#8299A5] sm:text-[10px]">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 truncate text-[11px] font-bold leading-4 text-[#102D3A] sm:text-[13px]">
+                        {item.value}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </section>
 
         {/* ALERTS */}
@@ -502,48 +502,6 @@ export default function GroupDetailPage() {
             {success}
           </div>
         )}
-
-        {/* ADD CUSTOMER */}
-        <section className="rounded-2xl border border-[#DCE8EA] bg-white p-3.5 shadow-sm sm:p-6">
-          <div className="flex items-center gap-2">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#DDF4F1] text-[#087F8C]">
-              <Plus size={17} />
-            </span>
-            <div className="min-w-0">
-              <h2 className="text-sm font-bold text-[#102D3A] sm:text-base">Add Customer</h2>
-              <p className="mt-0.5 text-[10px] leading-4 text-[#8299A5] sm:text-xs">
-                Only unassigned customers are listed here.
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={handleAddCustomer} className="mt-3 flex flex-col gap-2 sm:flex-row sm:gap-3">
-            <select
-              value={selectedCustomer}
-              onChange={(event) => setSelectedCustomer(event.target.value)}
-              disabled={saving}
-              className="h-11 min-w-0 flex-1 rounded-xl border border-[#DCE8EA] bg-white px-3 text-sm outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#087F8C]/10 disabled:bg-slate-50 sm:px-4"
-            >
-              <option value="">Select customer</option>
-              {availableCustomers.map((customer) => (
-                <option key={customer.id} value={customer.id}>
-                  {customer.name}{customer.area ? ` — ${customer.area}` : ""}
-                </option>
-              ))}
-            </select>
-            <button
-              type="submit"
-              disabled={saving || !selectedCustomer}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#087F8C] px-4 text-xs font-semibold text-white transition hover:bg-[#066B76] disabled:cursor-not-allowed disabled:opacity-50 sm:h-11 sm:px-5 sm:text-sm"
-            >
-              {saving ? <LoaderCircle size={16} className="animate-spin" /> : <Plus size={16} />}
-              Add Customer
-            </button>
-          </form>
-          {availableCustomers.length === 0 && (
-            <p className="mt-2 text-[10px] text-[#8299A5] sm:text-xs">No unassigned customers available.</p>
-          )}
-        </section>
 
         {/* GROUP CUSTOMERS */}
         <section className="overflow-hidden rounded-2xl border border-[#DCE8EA] bg-white shadow-sm">
@@ -633,6 +591,91 @@ export default function GroupDetailPage() {
           )}
         </section>
       </div>
+
+      {/* FLOATING ADD CUSTOMER ACTION */}
+      <button
+        type="button"
+        onClick={() => {
+          setError("");
+          setSuccess("");
+          setShowAddCustomerModal(true);
+        }}
+        className="fixed bottom-5 right-4 z-40 inline-flex h-11 items-center gap-2 rounded-full bg-[#087F8C] px-4 text-xs font-semibold text-white shadow-lg shadow-[#087F8C]/25 transition hover:bg-[#066B76] active:scale-95 sm:bottom-7 sm:right-7 sm:h-12 sm:px-5 sm:text-sm"
+      >
+        <Plus size={17} />
+        Add Customer
+      </button>
+
+      {/* ADD CUSTOMER MODAL */}
+      {showAddCustomerModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 sm:items-center sm:p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !saving) {
+              setShowAddCustomerModal(false);
+            }
+          }}
+        >
+          <section className="w-full max-w-lg overflow-hidden rounded-t-2xl border border-[#DCE8EA] bg-white shadow-2xl sm:rounded-2xl">
+            <div className="flex items-center justify-between border-b border-[#E8EFF0] px-4 py-3.5 sm:px-5">
+              <div>
+                <h2 className="text-sm font-bold text-[#102D3A] sm:text-base">Add Customer</h2>
+                <p className="mt-0.5 text-[10px] text-[#8299A5] sm:text-xs">
+                  Only unassigned customers are listed here.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddCustomerModal(false)}
+                disabled={saving}
+                aria-label="Close add customer popup"
+                className="flex size-8 items-center justify-center rounded-lg border border-[#DCE8EA] text-[#607987] transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddCustomer} className="space-y-3 p-4 sm:p-5">
+              <select
+                value={selectedCustomer}
+                onChange={(event) => setSelectedCustomer(event.target.value)}
+                disabled={saving}
+                className="h-11 w-full rounded-xl border border-[#DCE8EA] bg-white px-3 text-sm outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#087F8C]/10 disabled:bg-slate-50"
+              >
+                <option value="">Select customer</option>
+                {availableCustomers.map((customer) => (
+                  <option key={customer.id} value={customer.id}>
+                    {customer.name}{customer.area ? ` — ${customer.area}` : ""}
+                  </option>
+                ))}
+              </select>
+
+              {availableCustomers.length === 0 && (
+                <p className="text-[11px] text-[#8299A5]">No unassigned customers available.</p>
+              )}
+
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowAddCustomerModal(false)}
+                  disabled={saving}
+                  className="inline-flex h-10 items-center justify-center rounded-lg border border-[#DCE8EA] px-4 text-xs font-semibold text-[#607987] transition hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving || !selectedCustomer}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#087F8C] px-4 text-xs font-semibold text-white transition hover:bg-[#066B76] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {saving ? <LoaderCircle size={15} className="animate-spin" /> : <Plus size={15} />}
+                  Add Customer
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
 
       {/* EDIT GROUP MODAL — compact pencil trigger keeps header uncluttered */}
       {showEditForm && (

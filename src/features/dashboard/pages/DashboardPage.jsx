@@ -92,15 +92,15 @@ function Section({
 }) {
   return (
     <section
-      className={`min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-2xl sm:p-6 ${className}`}
+      className={`min-w-0 rounded-lg border border-slate-200 bg-white p-3 shadow-sm sm:p-4 ${className}`}
     >
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2 sm:mb-5 sm:gap-3">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2 sm:mb-4 sm:gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
+          <h2 className="text-[13px] font-semibold text-slate-900 sm:text-sm">
             {title}
           </h2>
           {subtitle && (
-            <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">{subtitle}</p>
+            <p className="mt-1 text-[11px] leading-4 text-slate-500 sm:text-xs">{subtitle}</p>
           )}
         </div>
         {action}
@@ -121,13 +121,13 @@ function SummaryCard({
   const content = (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-xs font-medium text-slate-500 sm:text-sm">{title}</p>
-        <p className="mt-1.5 break-words text-lg font-bold tracking-tight text-slate-950 sm:mt-3 sm:text-2xl">
+        <p className="text-[11px] font-medium text-slate-500 sm:text-xs">{title}</p>
+        <p className="mt-1.5 break-words text-base font-bold tracking-tight text-slate-950 sm:mt-2 sm:text-xl">
           {value}
         </p>
-        <p className="mt-1 hidden text-xs text-slate-400 sm:block">{subtitle}</p>
+        <p className="mt-1 hidden text-[11px] text-slate-400 sm:block">{subtitle}</p>
       </div>
-      <div className={`shrink-0 rounded-lg p-2.5 sm:rounded-xl sm:p-3 ${color}`}>
+      <div className={`shrink-0 rounded-md p-2 sm:p-2.5 ${color}`}>
         {icon}
       </div>
     </div>
@@ -135,7 +135,7 @@ function SummaryCard({
 
   if (!onClick) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-2xl sm:p-5">
+      <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
         {content}
       </div>
     );
@@ -145,7 +145,7 @@ function SummaryCard({
     <button
       type="button"
       onClick={onClick}
-      className="group w-full rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-100 sm:rounded-2xl sm:p-5"
+      className="group w-full rounded-lg border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-100 sm:p-4"
     >
       {content}
     </button>
@@ -157,7 +157,7 @@ function TabButton({ active, icon, children, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition sm:rounded-xl sm:px-5 sm:py-3 ${
+      className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition sm:px-4 sm:py-2.5 ${
         active
           ? "bg-teal-800 text-white shadow-sm"
           : "text-slate-600 hover:bg-slate-100"
@@ -171,12 +171,12 @@ function TabButton({ active, icon, children, onClick }) {
 
 function InfoPlaceholder({ icon, title, description }) {
   return (
-    <div className="flex min-h-40 flex-col items-center justify-center px-5 py-8 text-center">
+    <div className="flex min-h-32 flex-col items-center justify-center px-4 py-6 text-center">
       <div className="mb-3 rounded-2xl bg-slate-100 p-3 text-slate-500">
         {icon}
       </div>
       <p className="font-semibold text-slate-800">{title}</p>
-      <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+      <p className="mt-2 max-w-sm text-xs leading-5 text-slate-500">
         {description}
       </p>
     </div>
@@ -189,14 +189,14 @@ function DataTable({ columns, rows, loading, emptyMessage, mobileColumns, compac
     column.render ? column.render(row) : row[column.key] ?? "—";
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {/* Mobile: concise records without horizontal scrolling */}
       <div className={`sm:hidden ${compactMobile ? "space-y-1.5" : "space-y-3"}`}>
         {loading ? (
           Array.from({ length: 3 }).map((_, index) => (
             <div
               key={index}
-              className="animate-pulse rounded-xl border border-slate-200 p-3"
+              className="animate-pulse rounded-lg border border-slate-200 p-3"
             >
               <div className="h-4 w-32 rounded bg-slate-200" />
               <div className="mt-3 grid grid-cols-2 gap-3">
@@ -235,7 +235,7 @@ function DataTable({ columns, rows, loading, emptyMessage, mobileColumns, compac
             </article>
           ))
         ) : (
-          <div className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">
+          <div className="rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center text-xs text-slate-500">
             {emptyMessage}
           </div>
         )}
@@ -249,7 +249,7 @@ function DataTable({ columns, rows, loading, emptyMessage, mobileColumns, compac
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className={`whitespace-nowrap px-4 py-3 font-medium text-slate-600 ${
+                  className={`whitespace-nowrap px-3 py-2.5 text-xs font-medium text-slate-600 ${
                     column.align === "right" ? "text-right" : ""
                   }`}
                 >
@@ -278,7 +278,7 @@ function DataTable({ columns, rows, loading, emptyMessage, mobileColumns, compac
                   {columns.map((column) => (
                     <td
                       key={column.key}
-                      className={`px-4 py-3.5 text-slate-700 ${
+                      className={`px-3 py-2.5 text-xs text-slate-700 ${
                         column.align === "right" ? "text-right" : ""
                       }`}
                     >
@@ -291,7 +291,7 @@ function DataTable({ columns, rows, loading, emptyMessage, mobileColumns, compac
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="px-4 py-9 text-center text-sm text-slate-500"
+                  className="px-4 py-9 text-center text-xs text-slate-500"
                 >
                   {emptyMessage}
                 </td>
@@ -315,14 +315,14 @@ function MetricCard({ label, value, icon, description, tone = "slate" }) {
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 p-3.5 sm:p-4">
+    <div className="rounded-lg border border-slate-200 p-3.5 sm:p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">{label}</p>
+        <p className="text-xs text-slate-500">{label}</p>
         <div className={`rounded-lg p-2 ${tones[tone]}`}>
           {icon}
         </div>
       </div>
-      <p className="mt-3 text-xl font-bold text-slate-900">
+      <p className="mt-3 text-lg font-bold text-slate-900">
         {value}
       </p>
       {description && (
@@ -353,10 +353,10 @@ function ExpenseCategoryList({ categories }) {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       {categories.map((item, index) => (
         <div key={item.category}>
-          <div className="mb-2 flex items-center justify-between gap-3">
+          <div className="mb-1.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-slate-800">
                 {item.category}
@@ -529,107 +529,40 @@ export default function DashboardPage() {
   ];
 
   return (
-    <main className="min-h-screen w-full overflow-x-clip bg-[#f4f7fa] px-3 pb-28 pt-3 font-sans text-slate-900 antialiased sm:px-6 sm:py-6 sm:pb-28 lg:px-8 md:pb-6">
-      <div className="mx-auto w-full max-w-[1600px] space-y-4 sm:space-y-5">
+    <main className="min-h-screen w-full overflow-x-clip bg-[#f4f7fa] px-3 pb-24 pt-3 font-sans text-slate-900 antialiased sm:px-5 sm:py-5 sm:pb-24 lg:px-6 md:pb-5">
+      <div className="mx-auto w-full max-w-[1600px] space-y-4 sm:space-y-4">
 
-        {/* MOBILE APP HEADER */}
-        <section className="md:hidden">
-          
-
-          <div className="mt-1 flex items-center justify-between rounded-2xl border border-teal-100 bg-white px-3.5 py-3 shadow-sm">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="rounded-xl bg-teal-50 p-2 text-teal-800">
-                <CalendarDays size={17} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Business overview</p>
-                <p className="mt-0.5 text-sm font-semibold text-slate-800">{formatDate(summary?.today)}</p>
-              </div>
-            </div>
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Live data
-            </span>
-          </div>
-
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            <button type="button" onClick={() => navigate("/payments")} className="flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold text-slate-700 shadow-sm active:scale-[0.98]">
-              <HandCoins size={19} className="text-teal-700" /> Payments
-            </button>
-            <button type="button" onClick={() => navigate("/invoices")} className="flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold text-slate-700 shadow-sm active:scale-[0.98]">
-              <Receipt size={19} className="text-amber-600" /> Invoices
-            </button>
-            <button type="button" onClick={() => navigate("/deliveries")} className="flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-2 py-2 text-[11px] font-semibold text-slate-700 shadow-sm active:scale-[0.98]">
-              <Package size={19} className="text-sky-700" /> Deliveries
-            </button>
-          </div>
-        </section>
-
-        {/* DESKTOP / TABLET HEADER */}
-
-        <header className="hidden flex-col justify-between gap-5 md:flex sm:flex-row sm:items-center">
-          <div>
-            <p className="text-sm font-semibold text-teal-800">
-              AMRIT JAL
+        {/* COMPACT RESPONSIVE HEADER */}
+        <header className="flex items-center justify-between gap-3 border-b border-slate-200 pb-3 md:pb-4">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-teal-800">
+              Amrit Jal
             </p>
-            <h1 className="mt-1 text-xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="mt-0.5 truncate text-base font-semibold tracking-tight text-slate-900 md:text-lg">
               Business Dashboard
             </h1>
-            <p className="mt-1.5 text-xs leading-5 text-slate-500 sm:mt-2 sm:text-base">
-              {summary?.business?.name
-                ? `Welcome to ${summary.business.name}.`
-                : "Your business overview at a glance."}
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              {formatDate(summary?.today)}
+              {summary?.business?.name ? ` · ${summary.business.name}` : ""}
             </p>
           </div>
 
-          <div className="flex w-full flex-col gap-2 min-[420px]:flex-row min-[420px]:items-center sm:w-auto sm:gap-3">
-            <div className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-600 shadow-sm sm:px-4 sm:text-sm">
-              <CalendarDays size={18} className="text-teal-700" />
-              {formatDate(summary?.today)}
-            </div>
-
-            <button
-              type="button"
-              onClick={loadDashboard}
-              disabled={loading}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-200 disabled:opacity-60 sm:px-4 sm:py-3"
-            >
-              <RefreshCw
-                size={16}
-                className={loading ? "animate-spin" : ""}
-              />
-              Refresh
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={loadDashboard}
+            disabled={loading}
+            aria-label="Refresh dashboard"
+            title="Refresh dashboard"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-200 disabled:opacity-60 md:h-9 md:w-auto md:gap-2 md:px-3"
+          >
+            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
+            <span className="hidden text-xs font-medium md:inline">Refresh</span>
+          </button>
         </header>
-
-        {/* STATUS BANNER */}
-
-        <div className="hidden flex-col gap-2 rounded-xl border border-teal-200 bg-teal-50 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-4 md:flex">
-          <div className="flex items-start gap-3">
-            <ShieldCheck
-              size={21}
-              className="mt-0.5 shrink-0 text-teal-800"
-            />
-            <div>
-              <p className="font-semibold text-slate-800">
-                Business overview
-              </p>
-              <p className="mt-1 text-xs leading-5 text-slate-600 sm:text-sm">
-                Monitor daily operations, financial performance and account
-                information from one place.
-              </p>
-            </div>
-          </div>
-
-          <span className="inline-flex items-center gap-2 text-xs font-medium text-teal-800">
-            <Activity size={15} />
-            Live database records
-          </span>
-        </div>
 
         {/* TABS */}
 
-        <div className="hidden w-full max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm sm:w-fit md:flex">
+        <div className="hidden w-full max-w-full gap-1 overflow-x-auto rounded-lg border border-slate-200 bg-white p-1 shadow-sm sm:w-fit md:flex">
           {tabs.map((tab) => (
             <TabButton
               key={tab.id}
@@ -672,7 +605,7 @@ export default function DashboardPage() {
 
         {activeTab === "today" && (
           <>
-            <section className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
+            <section className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
               <SummaryCard
                 title="Today's Payment"
                 value={currency(summary?.todayCollection)}
@@ -710,7 +643,7 @@ export default function DashboardPage() {
               />
             </section>
 
-            <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+            <section className="grid grid-cols-1 gap-3.5 xl:grid-cols-3">
               {/* EVENTS */}
 
               <Section
@@ -724,11 +657,11 @@ export default function DashboardPage() {
                 }
               >
                 {events.length ? (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {events.map((event) => (
                       <div
                         key={event.id}
-                        className="rounded-xl border border-slate-200 p-3"
+                        className="rounded-lg border border-slate-200 p-3"
                       >
                         <p className="font-semibold text-slate-800">
                           {event.title}
@@ -787,25 +720,25 @@ export default function DashboardPage() {
                   </button>
                 }
               >
-                <div className="mb-5">
+                <div className="mb-4">
                   <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
                     Total Outstanding Invoices
                   </p>
-                  <p className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
+                  <p className="mt-2 text-2xl font-bold tracking-tight text-slate-950">
                     {currency(invoiceSummary.outstanding)}
                   </p>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500">
                     {invoiceStats.unpaidCount} unpaid invoices in recent records
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
+                  <div className="rounded-lg border border-rose-200 bg-rose-50 p-3">
                     <p className="flex items-center gap-2 text-sm text-rose-700">
                       <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
                       Overdue
                     </p>
-                    <p className="mt-3 text-xl font-bold text-rose-700">
+                    <p className="mt-2 text-lg font-bold text-rose-700">
                       {currency(invoiceStats.overdueAmount)}
                     </p>
                     <p className="mt-1 text-xs text-rose-600">
@@ -813,12 +746,12 @@ export default function DashboardPage() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
                     <p className="flex items-center gap-2 text-sm text-amber-700">
                       <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
                       Not Due Yet
                     </p>
-                    <p className="mt-3 text-xl font-bold text-amber-700">
+                    <p className="mt-2 text-lg font-bold text-amber-700">
                       {currency(invoiceStats.notDueAmount)}
                     </p>
                     <p className="mt-1 text-xs text-amber-600">
@@ -827,7 +760,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="mt-5">
+                <div className="mt-4">
                   <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
                     <span>
                       Paid: {currency(invoiceSummary.totalPaid)}
@@ -947,7 +880,7 @@ export default function DashboardPage() {
 
             {/* RECENT RECORDS */}
 
-            <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <section className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
               <Section
                 title="Recent Deliveries"
                 subtitle="Today's latest delivery records"
@@ -966,10 +899,10 @@ export default function DashboardPage() {
                     {deliveries.map((row) => (
                       <div
                         key={row.id}
-                        className="flex items-center justify-between gap-3 py-4"
+                        className="flex items-center justify-between gap-3 py-3"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <div className="rounded-xl bg-teal-50 p-3 text-teal-800">
+                          <div className="rounded-lg bg-teal-50 p-2.5 text-teal-800">
                             <Droplets size={20} />
                           </div>
                           <div className="min-w-0">
@@ -1015,10 +948,10 @@ export default function DashboardPage() {
                     {payments.map((row) => (
                       <div
                         key={row.id}
-                        className="flex items-center justify-between gap-3 py-4"
+                        className="flex items-center justify-between gap-3 py-3"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <div className="rounded-xl bg-emerald-50 p-3 text-emerald-700">
+                          <div className="rounded-lg bg-emerald-50 p-2.5 text-emerald-700">
                             <ArrowDownLeft size={20} />
                           </div>
                           <div className="min-w-0">
@@ -1061,7 +994,7 @@ export default function DashboardPage() {
 
             {/* OVERVIEW METRICS */}
 
-            <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
+            <section className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-5">
               <MetricCard
                 label="Earning"
                 value={currency(financeTotals.earning)}
@@ -1109,31 +1042,31 @@ export default function DashboardPage() {
               title="Finance Overview"
               subtitle="Last 12 months of recorded financial activity"
             >
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-xl border border-blue-200 bg-blue-50 p-5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="rounded-lg border border-blue-200 bg-blue-50 p-3.5">
                   <p className="text-sm text-blue-800">Total Earning</p>
-                  <p className="mt-3 text-2xl font-bold text-blue-900">
+                  <p className="mt-3 text-xl font-bold text-blue-900">
                     {currency(financeTotals.earning)}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-5">
+                <div className="rounded-lg border border-rose-200 bg-rose-50 p-3.5">
                   <p className="text-sm text-rose-800">Total Expense</p>
-                  <p className="mt-3 text-2xl font-bold text-rose-900">
+                  <p className="mt-3 text-xl font-bold text-rose-900">
                     {currency(financeTotals.expense)}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5">
                   <p className="text-sm text-emerald-800">Total Payment</p>
-                  <p className="mt-3 text-2xl font-bold text-emerald-900">
+                  <p className="mt-3 text-xl font-bold text-emerald-900">
                     {currency(financeTotals.payment)}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
+                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3.5">
                   <p className="text-sm text-amber-800">Outstanding Due</p>
-                  <p className="mt-3 text-2xl font-bold text-amber-900">
+                  <p className="mt-3 text-xl font-bold text-amber-900">
                     {currency(summary?.outstandingBalance)}
                   </p>
                 </div>
@@ -1148,7 +1081,7 @@ export default function DashboardPage() {
 
             {/* CATEGORY + TOP PRODUCTS */}
 
-            <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <section className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
               <Section
                 title="Expenses by Category"
                 subtitle="Recorded expense distribution"
@@ -1181,7 +1114,7 @@ export default function DashboardPage() {
                 }
               >
                 {summary?.topSellingProducts?.length ? (
-                  <div className="space-y-4">
+                  <div className="space-y-3.5">
                     {summary.topSellingProducts.map((product, index) => (
                       <div
                         key={product.productId}
@@ -1192,7 +1125,7 @@ export default function DashboardPage() {
                             {index + 1}
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-slate-800">
+                            <p className="truncate text-[13px] font-semibold text-slate-800">
                               {product.productName}
                             </p>
                             <p className="mt-1 text-xs text-slate-400">
@@ -1201,7 +1134,7 @@ export default function DashboardPage() {
                             </p>
                           </div>
                         </div>
-                        <p className="shrink-0 text-sm font-bold text-slate-900">
+                        <p className="shrink-0 text-[13px] font-bold text-slate-900">
                           {currency(product.netSales)}
                         </p>
                       </div>
@@ -1268,21 +1201,43 @@ export default function DashboardPage() {
 
         {activeTab === "account" && (
           <>
-            <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+            <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-5">
               <SummaryCard
-                title="Active Customers"
-                value={summary?.activeCustomers ?? 0}
-                subtitle="Active customer accounts"
-                icon={<Users size={24} />}
+                title="All Customers"
+                value={summary?.totalCustomers ?? 0}
+                subtitle="Total customer records"
+                icon={<Users size={20} />}
                 color="bg-teal-50 text-teal-700"
                 onClick={() => navigate("/customers")}
               />
 
               <SummaryCard
-                title="Total Customers"
-                value={summary?.totalCustomers ?? 0}
-                subtitle="All customer accounts"
-                icon={<Users size={24} />}
+                title="Active Customers"
+                value={summary?.activeCustomers ?? 0}
+                subtitle="Available for regular service"
+                icon={<Users size={20} />}
+                color="bg-blue-50 text-blue-700"
+                onClick={() => navigate("/customers")}
+              />
+
+              <SummaryCard
+                title="Archived Customers"
+                value={Math.max(
+                  0,
+                  Number(summary?.totalCustomers || 0) -
+                    Number(summary?.activeCustomers || 0)
+                )}
+                subtitle="Inactive customer records"
+                icon={<Users size={20} />}
+                color="bg-amber-50 text-amber-700"
+                onClick={() => navigate("/customers")}
+              />
+
+              <SummaryCard
+                title="Total Outstanding"
+                value={currency(summary?.outstandingBalance)}
+                subtitle="Customer outstanding balance"
+                icon={<Wallet size={20} />}
                 color="bg-violet-50 text-violet-700"
                 onClick={() => navigate("/customers")}
               />
@@ -1291,7 +1246,7 @@ export default function DashboardPage() {
                 title="Products"
                 value={products.length}
                 subtitle="Saved product records"
-                icon={<Package size={24} />}
+                icon={<Package size={20} />}
                 color="bg-orange-50 text-orange-700"
                 onClick={() => navigate("/products")}
               />
@@ -1303,15 +1258,15 @@ export default function DashboardPage() {
               title="Subscription & Plans"
               subtitle="Your Amrit Jal app and web subscription overview"
             >
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4">
-                <div className="min-w-0 rounded-xl border border-teal-200 bg-teal-50/40 p-3 sm:rounded-2xl sm:p-5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+                <div className="min-w-0 rounded-lg border border-teal-200 bg-teal-50/40 p-3 sm:p-4">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-700 sm:h-11 sm:w-11 sm:rounded-xl">
                         <Smartphone size={19} />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-slate-900 sm:text-base">App Plan</h3>
+                        <h3 className="text-[13px] font-bold text-slate-900 sm:text-base">App Plan</h3>
                         <p className="text-[11px] text-slate-500 sm:text-xs">Mobile application</p>
                       </div>
                     </div>
@@ -1326,14 +1281,14 @@ export default function DashboardPage() {
                   <p className="mt-1.5 text-[10px] leading-4 text-slate-500 sm:text-xs sm:leading-5">App plan activation and renewal details will appear when subscription records are configured.</p>
                 </div>
 
-                <div className="min-w-0 rounded-xl border border-blue-200 bg-blue-50/40 p-3 sm:rounded-2xl sm:p-5">
+                <div className="min-w-0 rounded-lg border border-blue-200 bg-blue-50/40 p-3 sm:p-4">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-700 sm:h-11 sm:w-11 sm:rounded-xl">
                         <Globe size={19} />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-slate-900 sm:text-base">Web Plan</h3>
+                        <h3 className="text-[13px] font-bold text-slate-900 sm:text-base">Web Plan</h3>
                         <p className="text-[11px] text-slate-500 sm:text-xs">Web application</p>
                       </div>
                     </div>
@@ -1521,7 +1476,7 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 aria-current={activeTab === item.id ? "page" : undefined}
-                className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[10px] font-semibold transition active:scale-95 ${
+                className={`flex min-h-[50px] flex-col items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[10px] font-semibold transition active:scale-95 ${
                   activeTab === item.id
                     ? "bg-teal-50 text-teal-800"
                     : "text-slate-400 hover:bg-slate-50 hover:text-slate-700"

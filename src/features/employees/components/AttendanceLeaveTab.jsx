@@ -5,12 +5,14 @@ import {
   XCircle,
   Clock3,
   CalendarOff,
-  ChevronDown,
   Plus,
+  X,
+  ClipboardCheck,
+  CalendarPlus,
 } from "lucide-react";
 
 import { employeeService } from "../services/employeeService";
-import { ErrorText, LoadingButton, Metric, Panel } from "./shared";
+import { ErrorText, LoadingButton, Panel } from "./shared";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -111,37 +113,14 @@ const LEGEND = [
 const inputClass =
   "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100";
 
-function AccordionHeader({ title, subtitle, open, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-expanded={open}
-      className="flex w-full items-center justify-between gap-3 p-4 text-left transition hover:bg-slate-50"
-    >
-      <span>
-        <span className="block font-semibold text-slate-900">{title}</span>
-        <span className="mt-1 block text-xs text-slate-500">{subtitle}</span>
-      </span>
-
-      <ChevronDown
-        size={20}
-        className={`shrink-0 text-slate-500 transition-transform ${
-          open ? "rotate-180" : ""
-        }`}
-      />
-    </button>
-  );
-}
-
-export default function AttendanceLeaveTab({ employee, month }) {
+export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
   const initialDate = localToday();
   const [attendance, setAttendance] = useState([]);
   const [leaves, setLeaves] = useState([]);
 
-  // Both forms are collapsed by default and can be opened independently.
-  const [attendanceOpen, setAttendanceOpen] = useState(false);
-  const [leaveOpen, setLeaveOpen] = useState(false);
+  // One floating action button opens the two available actions.
+  const [actionMenuOpen, setActionMenuOpen] = useState(false);
+  const [activeModal, setActiveModal] = useState(null);
 
   const [selectedDate, setSelectedDate] = useState(
     initialDate.startsWith(month) ? initialDate : `${month}-01`
@@ -260,7 +239,7 @@ export default function AttendanceLeaveTab({ employee, month }) {
 
       await load();
       setSuccess("Attendance saved successfully.");
-      setAttendanceOpen(false);
+      setActiveModal(null);
     } catch (err) {
       setError(err?.message || "Unable to save attendance.");
     } finally {
@@ -298,7 +277,7 @@ export default function AttendanceLeaveTab({ employee, month }) {
       setReason("");
       await load();
       setSuccess("Leave saved successfully.");
-      setLeaveOpen(false);
+      setActiveModal(null);
     } catch (err) {
       setError(err?.message || "Unable to save leave.");
     } finally {
@@ -307,15 +286,25 @@ export default function AttendanceLeaveTab({ employee, month }) {
   }
 
   return (
-    <div className="space-y-5">
-      {/* MONTH SUMMARY */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <Metric label="Present" value={counts.present} icon={CheckCircle2} />
-        <Metric label="Absent" value={counts.absent} icon={XCircle} />
-        <Metric label="Half Days" value={counts.half_day} icon={Clock3} />
-        <Metric label="Leave" value={counts.leave} icon={CalendarOff} />
-        <Metric label="Not Marked" value={notMarked} icon={CalendarDays} />
-      </div>
+    <div className="space-y-3 pb-20 sm:space-y-5 sm:pb-24">
+      {/* COMPACT MONTH SUMMARY STRIP */}
+      <section className="grid grid-cols-5 divide-x divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        {[
+          { label: "Present", value: counts.present, icon: CheckCircle2, tone: "text-emerald-600" },
+          { label: "Absent", value: counts.absent, icon: XCircle, tone: "text-red-500" },
+          { label: "Half day", value: counts.half_day, icon: Clock3, tone: "text-orange-500" },
+          { label: "Leave", value: counts.leave, icon: CalendarOff, tone: "text-amber-600" },
+          { label: "Not marked", value: notMarked, icon: CalendarDays, tone: "text-slate-500" },
+        ].map(({ label, value, icon: Icon, tone }) => (
+          <div key={label} className="min-w-0 px-1 py-2.5 text-center sm:px-3 sm:py-3">
+            <div className={`mx-auto flex w-fit items-center gap-1 ${tone}`}>
+              <Icon size={13} />
+              <span className="truncate text-[9px] font-semibold sm:text-xs">{label}</span>
+            </div>
+            <p className="mt-1 text-base font-bold leading-5 text-slate-900 sm:text-lg">{value}</p>
+          </div>
+        ))}
+      </section>
 
       {/* FEEDBACK */}
       <ErrorText error={error} />
@@ -329,165 +318,229 @@ export default function AttendanceLeaveTab({ employee, month }) {
         </div>
       )}
 
-      {/* COLLAPSIBLE FORMS */}
-      <div className="space-y-3 flex flex-col sm:space-y-0 sm:space-x-3 sm:flex-row">
-        {/* ATTENDANCE ACCORDION */}
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <AccordionHeader
-            title="Mark Attendance"
-            subtitle="Add or update daily attendance"
-            open={attendanceOpen}
-            onClick={() => setAttendanceOpen((value) => !value)}
-          />
+      {/* FLOATING ACTION MENU */}
+      {actionMenuOpen && (
+        <div className="fixed inset-0 z-40" onClick={() => setActionMenuOpen(false)}>
+          <div
+            className="absolute bottom-24 right-4 flex w-56 flex-col gap-2 sm:bottom-24 sm:right-8"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setError("");
+                setActiveModal("attendance");
+                setActionMenuOpen(false);
+              }}
+              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-800 shadow-lg transition hover:bg-cyan-50"
+            >
+              <span className="flex size-9 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
+                <ClipboardCheck size={18} />
+              </span>
+              <span>
+                <span className="block">Mark Attendance</span>
+                <span className="mt-0.5 block text-[11px] font-normal text-slate-500">Add or update daily attendance</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setError("");
+                setActiveModal("leave");
+                setActionMenuOpen(false);
+              }}
+              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-800 shadow-lg transition hover:bg-amber-50"
+            >
+              <span className="flex size-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                <CalendarPlus size={18} />
+              </span>
+              <span>
+                <span className="block">Add Employee Leave</span>
+                <span className="mt-0.5 block text-[11px] font-normal text-slate-500">Record leave dates and reason</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
 
-          {attendanceOpen && (
-            <div className="border-t border-slate-100 p-4">
-              <form
-                onSubmit={saveAttendance}
-                className="grid gap-3 sm:grid-cols-2"
+      {/* FLOATING SINGLE ACTION BUTTON */}
+      <button
+        type="button"
+        onClick={() => setActionMenuOpen((value) => !value)}
+        aria-label={actionMenuOpen ? "Close attendance actions" : "Open attendance actions"}
+        aria-expanded={actionMenuOpen}
+        className="fixed bottom-5 right-5 z-50 flex h-12 items-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-semibold text-white shadow-xl transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-200 sm:bottom-7 sm:right-8"
+      >
+        {actionMenuOpen ? <X size={19} /> : <Plus size={19} />}
+        <span>{actionMenuOpen ? "Close" : "Actions"}</span>
+      </button>
+
+      {/* ACTION MODALS */}
+      {activeModal && (
+        <div
+          className="fixed inset-0 z-[60] flex items-end justify-center overflow-y-auto bg-slate-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !busy) setActiveModal(null);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="attendance-action-title"
+            className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:max-w-xl sm:rounded-2xl"
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3 sm:px-5">
+              <div>
+                <h3 id="attendance-action-title" className="text-base font-bold text-slate-900">
+                  {activeModal === "attendance" ? "Mark Attendance" : "Add Employee Leave"}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {activeModal === "attendance" ? "Add or update daily attendance" : "Record leave type, reason and date range"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => !busy && setActiveModal(null)}
+                disabled={busy}
+                aria-label="Close"
+                className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-50"
               >
-                <label className="text-sm font-medium text-slate-700">
-                  Selected Date
-                  <input
-                    required
-                    type="date"
-                    value={selectedDate}
-                    onChange={(event) => setSelectedDate(event.target.value)}
-                    className={inputClass}
-                  />
-                </label>
-
-                <label className="text-sm font-medium text-slate-700">
-                  Attendance Status
-                  <select
-                    value={status}
-                    onChange={(event) => setStatus(event.target.value)}
-                    className={inputClass}
-                  >
-                    <option value="present">Present</option>
-                    <option value="absent">Absent</option>
-                    <option value="half_day">Half Day</option>
-                    <option value="weekly_off">Weekly Off</option>
-                    <option value="holiday">Holiday</option>
-                  </select>
-                </label>
-
-                <label className="text-sm font-medium text-slate-700 sm:col-span-2">
-                  Notes (Optional)
-                  <input
-                    value={notes}
-                    onChange={(event) => setNotes(event.target.value)}
-                    placeholder="Late arrival, shift note..."
-                    className={inputClass}
-                  />
-                </label>
-
-                <div className="sm:col-span-2">
-                  <LoadingButton busy={busy}>
-                    {selectedRecord ? "Update Attendance" : "Save Attendance"}
-                  </LoadingButton>
-                </div>
-              </form>
+                <X size={19} />
+              </button>
             </div>
-          )}
-        </section>
 
-        {/* LEAVE ACCORDION */}
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <AccordionHeader
-            title="Add Employee Leave"
-            subtitle="Record leave type, reason and date range"
-            open={leaveOpen}
-            onClick={() => setLeaveOpen((value) => !value)}
-          />
+            <div className="p-4 sm:p-5">
+              {activeModal === "attendance" ? (
+                <form onSubmit={saveAttendance} className="grid gap-3 sm:grid-cols-2">
+                  <label className="text-sm font-medium text-slate-700">
+                    Selected Date
+                    <input
+                      required
+                      type="date"
+                      value={selectedDate}
+                      onChange={(event) => setSelectedDate(event.target.value)}
+                      className={inputClass}
+                    />
+                  </label>
 
-          {leaveOpen && (
-            <div className="border-t border-slate-100 p-4">
-              <form
-                onSubmit={saveLeave}
-                className="grid gap-3 sm:grid-cols-2"
-              >
-                <label className="text-sm font-medium text-slate-700">
-                  Leave Type
-                  <select
-                    value={leaveType}
-                    onChange={(event) => setLeaveType(event.target.value)}
-                    className={inputClass}
-                  >
-                    <option value="casual">Casual Leave</option>
-                    <option value="sick">Sick Leave</option>
-                    <option value="unpaid">Unpaid Leave</option>
-                    <option value="other">Other</option>
-                  </select>
-                </label>
+                  <label className="text-sm font-medium text-slate-700">
+                    Attendance Status
+                    <select
+                      value={status}
+                      onChange={(event) => setStatus(event.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="present">Present</option>
+                      <option value="absent">Absent</option>
+                      <option value="half_day">Half Day</option>
+                      <option value="weekly_off">Weekly Off</option>
+                      <option value="holiday">Holiday</option>
+                    </select>
+                  </label>
 
-                <label className="text-sm font-medium text-slate-700">
-                  Reason
-                  <input
-                    value={reason}
-                    onChange={(event) => setReason(event.target.value)}
-                    placeholder="Leave reason"
-                    className={inputClass}
-                  />
-                </label>
+                  <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+                    Notes (Optional)
+                    <input
+                      value={notes}
+                      onChange={(event) => setNotes(event.target.value)}
+                      placeholder="Late arrival, shift note..."
+                      className={inputClass}
+                    />
+                  </label>
 
-                <label className="text-sm font-medium text-slate-700">
-                  From
-                  <input
-                    required
-                    type="date"
-                    value={leaveStart}
-                    onChange={(event) => setLeaveStart(event.target.value)}
-                    className={inputClass}
-                  />
-                </label>
+                  <div className="sm:col-span-2">
+                    <LoadingButton busy={busy}>
+                      {selectedRecord ? "Update Attendance" : "Save Attendance"}
+                    </LoadingButton>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={saveLeave} className="grid gap-3 sm:grid-cols-2">
+                  <label className="text-sm font-medium text-slate-700">
+                    Leave Type
+                    <select
+                      value={leaveType}
+                      onChange={(event) => setLeaveType(event.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="casual">Casual Leave</option>
+                      <option value="sick">Sick Leave</option>
+                      <option value="unpaid">Unpaid Leave</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </label>
 
-                <label className="text-sm font-medium text-slate-700">
-                  To
-                  <input
-                    required
-                    type="date"
-                    min={leaveStart}
-                    value={leaveEnd}
-                    onChange={(event) => setLeaveEnd(event.target.value)}
-                    className={inputClass}
-                  />
-                </label>
+                  <label className="text-sm font-medium text-slate-700">
+                    Reason
+                    <input
+                      value={reason}
+                      onChange={(event) => setReason(event.target.value)}
+                      placeholder="Leave reason"
+                      className={inputClass}
+                    />
+                  </label>
 
-                <div className="sm:col-span-2">
-                  <LoadingButton busy={busy}>
-                    <Plus size={16} />
-                    Save Leave
-                  </LoadingButton>
-                </div>
-              </form>
+                  <label className="text-sm font-medium text-slate-700">
+                    From
+                    <input
+                      required
+                      type="date"
+                      value={leaveStart}
+                      onChange={(event) => setLeaveStart(event.target.value)}
+                      className={inputClass}
+                    />
+                  </label>
+
+                  <label className="text-sm font-medium text-slate-700">
+                    To
+                    <input
+                      required
+                      type="date"
+                      min={leaveStart}
+                      value={leaveEnd}
+                      onChange={(event) => setLeaveEnd(event.target.value)}
+                      className={inputClass}
+                    />
+                  </label>
+
+                  <div className="sm:col-span-2">
+                    <LoadingButton busy={busy}>
+                      <Plus size={16} />
+                      Save Leave
+                    </LoadingButton>
+                  </div>
+                </form>
+              )}
             </div>
-          )}
-        </section>
-      </div>
+          </section>
+        </div>
+      )}
 
       {/* MONTHLY CALENDAR */}
       <Panel
-        title="Monthly Attendance Calendar"
-        subtitle="Select any date to view or update attendance."
+        title="Attendance Calendar"
+        subtitle="Select a date to view or update attendance."
       >
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h3 className="text-lg font-bold text-slate-900">
+        <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-slate-900 sm:text-lg">
               {getMonthName(month)}
             </h3>
-            <p className="text-xs text-slate-500">
-              Employee attendance overview
-            </p>
+            <p className="text-[10px] text-slate-500 sm:text-xs">Attendance overview</p>
           </div>
-
-          <div className="rounded-xl bg-cyan-50 p-2.5 text-cyan-700">
-            <CalendarDays size={21} />
-          </div>
+          <label className="flex shrink-0 items-center gap-2 text-[10px] font-medium text-slate-500 sm:text-xs">
+            <span className="hidden sm:inline">Month</span>
+            <input
+              type="month"
+              value={month}
+              onChange={(event) => onMonthChange?.(event.target.value)}
+              className="h-8 max-w-[145px] rounded-lg border border-slate-200 bg-white px-2 text-[11px] text-slate-700 outline-none focus:border-cyan-600 sm:h-9 sm:px-3 sm:text-xs"
+            />
+          </label>
         </div>
 
         {/* COLOUR LEGEND */}
-        <div className="mb-5 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-600">
+        <div className="-mx-1 mb-3 flex gap-x-3 overflow-x-auto px-1 pb-1 text-[10px] text-slate-600 sm:mb-5 sm:flex-wrap sm:gap-x-4 sm:gap-y-2 sm:overflow-visible sm:text-xs">
           {LEGEND.map(([label, color]) => (
             <span key={label} className="inline-flex items-center gap-1.5">
               <span className={`h-2.5 w-2.5 rounded-full ${color}`} />
@@ -497,11 +550,11 @@ export default function AttendanceLeaveTab({ employee, month }) {
         </div>
 
         {/* CALENDAR GRID */}
-        <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+        <div className="grid grid-cols-7 gap-1 sm:gap-2">
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="py-2 text-center text-xs font-semibold text-slate-500"
+              className="py-1.5 text-center text-[10px] font-semibold text-slate-500 sm:py-2 sm:text-xs"
             >
               {day}
             </div>
@@ -523,11 +576,12 @@ export default function AttendanceLeaveTab({ employee, month }) {
                 type="button"
                 onClick={() => {
                   setSelectedDate(date);
-                  setAttendanceOpen(true);
+                  setError("");
+                  setActiveModal("attendance");
                 }}
                 aria-label={`${date}, ${dayStatus.replaceAll("_", " ")}`}
                 aria-pressed={selected}
-                className={`relative flex min-h-[58px] flex-col items-center justify-center rounded-xl border text-sm transition sm:min-h-[72px] ${
+                className={`relative flex min-h-[42px] flex-col items-center justify-center rounded-lg border text-xs transition sm:min-h-[72px] sm:rounded-xl sm:text-sm ${
                   DAY_STYLES[dayStatus] || DAY_STYLES.not_marked
                 } ${
                   selected ? "z-10 ring-2 ring-cyan-700 ring-offset-2" : ""
@@ -535,7 +589,7 @@ export default function AttendanceLeaveTab({ employee, month }) {
               >
                 <span className="font-bold">{dayNumber}</span>
 
-                <span className="mt-1 hidden text-[10px] font-semibold capitalize sm:block">
+                <span className="mt-0.5 hidden text-[10px] font-semibold capitalize sm:block">
                   {dayStatus.replaceAll("_", " ")}
                 </span>
 
@@ -548,23 +602,23 @@ export default function AttendanceLeaveTab({ employee, month }) {
         </div>
 
         {/* SELECTED DATE SUMMARY */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 p-2.5 sm:mt-5 sm:gap-3 sm:rounded-xl sm:p-3">
           <div>
-            <p className="text-xs text-slate-500">Selected Date</p>
-            <p className="mt-1 text-sm font-semibold text-slate-900">
+            <p className="text-[10px] text-slate-500 sm:text-xs">Selected Date</p>
+            <p className="mt-0.5 text-xs font-semibold text-slate-900 sm:mt-1 sm:text-sm">
               {formatDate(selectedDate)}
             </p>
           </div>
 
           <div className="text-right">
-            <p className="text-xs text-slate-500">Attendance Status</p>
+            <p className="text-[10px] text-slate-500 sm:text-xs">Attendance Status</p>
             <p className="mt-1 text-sm font-semibold capitalize text-slate-900">
               {getDayStatus(selectedDate).replaceAll("_", " ")}
             </p>
           </div>
         </div>
 
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-2 text-[10px] text-slate-500 sm:mt-3 sm:text-xs">
           Select a calendar date to open the attendance form for that day.
         </p>
       </Panel>

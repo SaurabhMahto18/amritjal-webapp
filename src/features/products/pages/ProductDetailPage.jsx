@@ -332,26 +332,21 @@ export default function ProductDetailPage() {
           };
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-800 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <main className="min-h-screen bg-[#F3F7F8] px-3 pb-8 pt-3 text-[#102D3A] sm:px-5 sm:py-4 lg:px-7">
+      <div className="mx-auto max-w-7xl space-y-3 sm:space-y-4">
 
-        {/* PRODUCT HEADER */}
-
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <button
-              type="button"
-              onClick={() => navigate("/products")}
-              className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-cyan-700 hover:text-cyan-900"
-            >
-              <ArrowLeft size={17} />
-              Back to Products
-            </button>
-
-          
+        {/* COMPACT PRODUCT HEADER */}
+        <header className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:px-4 sm:py-3">
+          <button type="button" onClick={() => navigate("/products")} aria-label="Back to Products" className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50">
+            <ArrowLeft size={16} />
+          </button>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-sm font-bold leading-5 text-[#102D3A] sm:text-base">{product.name}</h1>
+            <p className="mt-0.5 truncate text-[10px] text-slate-500 sm:text-xs">
+              {product.sku ? `SKU: ${product.sku} · ` : ""}{product.category || "Other"} · {product.unit || "jar"}
+            </p>
           </div>
-
-        
+          <span className={`shrink-0 rounded-md px-2 py-1 text-[9px] font-semibold sm:text-[10px] ${stockStatus.className}`}>{stockStatus.label}</span>
         </header>
 
         {/* FEEDBACK */}
@@ -359,7 +354,7 @@ export default function ProductDetailPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700"
           >
             {error}
           </div>
@@ -368,7 +363,7 @@ export default function ProductDetailPage() {
         {success && (
           <div
             role="status"
-            className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700"
+            className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs text-emerald-700"
           >
             <CheckCircle2 size={18} />
             {success}
@@ -377,7 +372,7 @@ export default function ProductDetailPage() {
 
         {/* PRODUCT SUMMARY */}
 
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-4">
           <StatCard
             title="Current Stock"
             value={`${stock} ${product.unit}`}
@@ -409,8 +404,8 @@ export default function ProductDetailPage() {
 
         {/* PRODUCT INFORMATION */}
 
-        <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+        <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4 lg:col-span-2">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-bold">
                 Product Information
@@ -423,7 +418,7 @@ export default function ProductDetailPage() {
               </span>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-2 sm:gap-4">
               <InfoItem label="Product Name" value={product.name} />
               <InfoItem label="SKU" value={product.sku || "—"} />
               <InfoItem
@@ -461,8 +456,8 @@ export default function ProductDetailPage() {
             </div>
 
             {product.description && (
-              <div className="mt-6 border-t border-slate-100 pt-5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <div className="mt-4 border-t border-slate-100 pt-3">
+                <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-500 sm:text-[10px]">
                   Description
                 </p>
 
@@ -475,7 +470,7 @@ export default function ProductDetailPage() {
 
           {/* STOCK MANAGEMENT */}
 
-          <div className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-sm">
+          <div className="rounded-xl border border-cyan-100 bg-white p-3.5 shadow-sm sm:p-4">
             <div className="flex items-center gap-2">
               <Package size={20} className="text-cyan-700" />
               <h2 className="text-lg font-bold">
@@ -483,7 +478,7 @@ export default function ProductDetailPage() {
               </h2>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setStockMode("add")}
@@ -514,7 +509,7 @@ export default function ProductDetailPage() {
 
             <form
               onSubmit={handleStockSubmit}
-              className="mt-5 space-y-4"
+              className="mt-3 space-y-3"
             >
               <div>
                 <label className="mb-1.5 block text-sm font-semibold">
@@ -537,7 +532,7 @@ export default function ProductDetailPage() {
                       : `Current stock: ${stock}`
                   }
                   required
-                  className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-cyan-600 focus:ring-4 focus:ring-cyan-100"
+                  className="h-10 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100 sm:text-sm"
                 />
 
                 {stockMode === "adjust" && (
@@ -560,7 +555,7 @@ export default function ProductDetailPage() {
                     setNotes(event.target.value)
                   }
                   placeholder="Reason for stock update..."
-                  className="w-full resize-none rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-cyan-600 focus:ring-4 focus:ring-cyan-100"
+                  className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100 sm:text-sm"
                 />
               </div>
 
@@ -592,8 +587,8 @@ export default function ProductDetailPage() {
 
         {/* STOCK TRANSACTION HISTORY */}
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-2 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3.5 py-2.5 sm:px-4 sm:py-3">
             <div>
               <h2 className="text-lg font-bold">
                 Stock Transaction History
@@ -624,16 +619,34 @@ export default function ProductDetailPage() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[750px] text-left text-sm">
+            <>
+              <div className="space-y-2 bg-[#F5F8F9] p-2.5 sm:hidden">
+                {transactions.map((transaction) => {
+                  const display = getMovementDisplay(transaction);
+                  return (
+                    <article key={transaction.id} className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-[#102D3A]">{display.label}</p>
+                          <p className="mt-0.5 text-[10px] text-slate-500">{dateFormat(transaction.transactionDate)}</p>
+                        </div>
+                        <span className={`shrink-0 text-xs font-bold ${display.className}`}>{display.quantityLabel}</span>
+                      </div>
+                      {transaction.notes && <p className="mt-2 border-t border-slate-100 pt-1.5 text-[10px] leading-4 text-slate-500">{transaction.notes}</p>}
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="hidden overflow-x-auto sm:block">
+<table className="w-full min-w-[750px] text-left text-sm">
                 <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
-                    <th className="px-5 py-4">Date</th>
-                    <th className="px-5 py-4">Movement</th>
-                    <th className="px-5 py-4 text-right">
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Movement</th>
+                    <th className="px-4 py-3 text-right">
                       Quantity
                     </th>
-                    <th className="px-5 py-4">Notes</th>
+                    <th className="px-4 py-3">Notes</th>
                   </tr>
                 </thead>
 
@@ -646,21 +659,21 @@ export default function ProductDetailPage() {
                         key={transaction.id}
                         className="hover:bg-slate-50"
                       >
-                        <td className="px-5 py-4 text-slate-600">
+                        <td className="px-4 py-3 text-slate-600">
                           {dateFormat(transaction.transactionDate)}
                         </td>
 
-                        <td className="px-5 py-4 font-medium">
+                        <td className="px-4 py-3 font-medium">
                           {display.label}
                         </td>
 
                         <td
-                          className={`px-5 py-4 text-right font-bold ${display.className}`}
+                          className={`px-4 py-3 text-right font-bold ${display.className}`}
                         >
                           {display.quantityLabel}
                         </td>
 
-                        <td className="max-w-sm px-5 py-4 text-slate-500">
+                        <td className="max-w-sm px-4 py-3 text-slate-500">
                           {transaction.notes || "—"}
                         </td>
                       </tr>
@@ -668,7 +681,8 @@ export default function ProductDetailPage() {
                   })}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </section>
       </div>
@@ -678,25 +692,12 @@ export default function ProductDetailPage() {
 
 function StatCard({ title, value, subtitle, icon }) {
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-slate-500">
-            {title}
-          </p>
-
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-            {value}
-          </p>
-
-          <p className="mt-1 text-xs text-slate-500">
-            {subtitle}
-          </p>
-        </div>
-
-        <div className="rounded-xl bg-cyan-50 p-3 text-cyan-700">
-          {icon}
-        </div>
+    <article className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:gap-3 sm:px-3.5 sm:py-3">
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700 sm:size-9">{icon}</div>
+      <div className="min-w-0">
+        <p className="truncate text-[10px] font-medium leading-4 text-slate-500 sm:text-xs">{title}</p>
+        <p className="mt-0.5 truncate text-sm font-bold leading-5 tracking-tight text-slate-900 sm:text-base">{value}</p>
+        <p className="mt-0.5 hidden truncate text-[10px] leading-3 text-slate-500 sm:block">{subtitle}</p>
       </div>
     </article>
   );
@@ -709,7 +710,7 @@ function InfoItem({ label, value }) {
         {label}
       </p>
 
-      <p className="mt-1 break-words text-sm font-semibold text-slate-800">
+      <p className="mt-0.5 break-words text-xs font-semibold text-slate-800 sm:text-sm">
         {value}
       </p>
     </div>

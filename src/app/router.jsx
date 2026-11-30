@@ -177,7 +177,6 @@ import ReportsPage from "../features/reports/pages/ReportsPage";
 // ========================================
 
 import GroupsPage from "../features/groups/pages/GroupsPage";
-import GroupCreatePage from "../features/groups/pages/GroupCreatePage";
 import GroupDetailPage from "../features/groups/pages/GroupDetailPage";
 
 // ========================================
@@ -461,10 +460,7 @@ export default function AppRouter() {
               element={<GroupsPage />}
             />
 
-            <Route
-              path="/groups/new"
-              element={<GroupCreatePage />}
-            />
+            
 
             <Route
               path="/groups/:id"
