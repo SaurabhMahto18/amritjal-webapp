@@ -10,10 +10,7 @@ const CUSTOMER_COLUMNS = `
   opening_balance, status, archived
 `;
 
-const DELIVERY_COLUMNS = `
-  id, customer_id, delivery_date,
-  jar_quantity, amount, notes, created_at
-`;
+const DELIVERY_COLUMNS = "*";
 
 const PAYMENT_COLUMNS = `
   id, customer_id, payment_date,
@@ -30,11 +27,7 @@ const EXPENSE_COLUMNS = `
   payment_method, notes, created_at
 `;
 
-const INVOICE_COLUMNS = `
-  id, customer_id, invoice_number, invoice_date, period_start,
-  period_end, due_date, subtotal, discount_amount, tax_amount,
-  total_amount, amount_paid, status
-`;
+const INVOICE_COLUMNS = "*";
 
 const numberValue = (value) => {
   const result = Number(value ?? 0);
@@ -427,12 +420,185 @@ async function fetchBusinessRows(
 }
 
 /* =========================================
+   CURRENT SUBSCRIPTION / PLAN LIMITS
+========================================= */
+
+function isSubscriptionAccessValid(subscription) {
+  if (!subscription) return false;
+
+  const now = Date.now();
+
+  const startsAt = subscription.starts_at
+    ? new Date(subscription.starts_at).getTime()
+    : NaN;
+
+  const endsAt = subscription.ends_at
+    ? new Date(subscription.ends_at).getTime()
+    : null;
+
+  const trialEndsAt = subscription.trial_ends_at
+    ? new Date(subscription.trial_ends_at).getTime()
+    : null;
+
+  if (!Number.isFinite(startsAt) || startsAt > now) {
+    return false;
+  }
+
+  if (subscription.status === "active") {
+    return endsAt === null || endsAt > now;
+  }
+
+  if (subscription.status === "cancelled") {
+    return endsAt !== null && endsAt > now;
+  }
+
+  if (subscription.status === "trialing") {
+    const trialValid =
+      trialEndsAt !== null
+        ? trialEndsAt > now
+        : endsAt !== null && endsAt > now;
+
+    return trialValid && (endsAt === null || endsAt > now);
+  }
+
+  return false;
+}
+
+async function getBusinessSubscription(businessId) {
+  const { data, error } = await supabase
+    .from("business_subscriptions")
+    .select(`
+      id,
+      status,
+      active_customer_count,
+      custom_customer_limit,
+      full_access_override,
+      access_expires_at,
+      is_complimentary,
+      starts_at,
+      ends_at,
+      trial_ends_at,
+      billing_cycle,
+      subscription_plans (
+        id,
+        code,
+        name,
+        description,
+        max_customers,
+        is_custom
+      )
+    `)
+    .eq("business_id", businessId)
+    .maybeSingle();
+
+  // Subscription data is optional for dashboard availability.
+  if (error) {
+    console.warn("Unable to load business subscription:", error.message);
+
+    return {
+      exists: false,
+      accessValid: false,
+      activeCount: 0,
+      limit: null,
+      remaining: null,
+      unlimited: false,
+      status: "unavailable",
+      planName: "Subscription unavailable",
+      isComplimentary: false,
+      overrideActive: false,
+      plan: null,
+    };
+  }
+
+  if (!data) {
+    return {
+      exists: false,
+      accessValid: false,
+      activeCount: 0,
+      limit: null,
+      remaining: null,
+      unlimited: false,
+      status: "missing",
+      planName: "No subscription",
+      isComplimentary: false,
+      overrideActive: false,
+      plan: null,
+    };
+  }
+
+  const accessValid = isSubscriptionAccessValid(data);
+
+  const overrideActive =
+    Boolean(data.full_access_override) &&
+    (
+      !data.access_expires_at ||
+      new Date(data.access_expires_at).getTime() > Date.now()
+    );
+
+  const rawPlan = Array.isArray(data.subscription_plans)
+    ? data.subscription_plans[0]
+    : data.subscription_plans;
+
+  const effectiveLimit =
+    data.custom_customer_limit ??
+    rawPlan?.max_customers ??
+    null;
+
+  const activeCount = Math.max(
+    0,
+    Number(data.active_customer_count || 0)
+  );
+
+  // Override bypasses only the customer limit,
+  // not subscription validity.
+  const unlimited = overrideActive && accessValid;
+
+  const numericLimit =
+    effectiveLimit == null ? null : Number(effectiveLimit);
+
+  return {
+    exists: true,
+    accessValid,
+    activeCount,
+    limit: numericLimit,
+    remaining: unlimited || numericLimit === null
+      ? null
+      : Math.max(numericLimit - activeCount, 0),
+    unlimited,
+    status: data.status || "unknown",
+    planName: rawPlan?.name || "Current plan",
+    isComplimentary: Boolean(data.is_complimentary),
+    overrideActive,
+    billingCycle: data.billing_cycle || null,
+    startsAt: data.starts_at || null,
+    endsAt: data.ends_at || null,
+    trialEndsAt: data.trial_ends_at || null,
+    accessExpiresAt: data.access_expires_at || null,
+    plan: rawPlan
+      ? {
+          id: rawPlan.id,
+          code: rawPlan.code,
+          name: rawPlan.name,
+          description: rawPlan.description,
+          maxCustomers:
+            rawPlan.max_customers == null
+              ? null
+              : Number(rawPlan.max_customers),
+          isCustom: Boolean(rawPlan.is_custom),
+        }
+      : null,
+  };
+}
+
+/* =========================================
    MAIN DASHBOARD SUMMARY
 ========================================= */
 
 async function getDashboardSummary() {
   const business = await getCurrentBusiness();
   const businessId = business.id;
+
+  const subscriptionPromise = getBusinessSubscription(businessId);
 
   const today = getBusinessDate(
     business.timezone || "Asia/Kolkata"
@@ -447,6 +613,7 @@ async function getDashboardSummary() {
     invoices,
     deliveryItems,
     events,
+    subscription,
   ] = await Promise.all([
     fetchBusinessRows(
       businessId,
@@ -507,6 +674,8 @@ async function getDashboardSummary() {
       "business_events",
       "*"
     ),
+
+    subscriptionPromise,
   ]);
 
   const customerMap = new Map(
@@ -783,6 +952,23 @@ async function getDashboardSummary() {
 
     today,
 
+    subscription: subscription
+      ? {
+          ...subscription,
+          activeCustomerCount: subscription.activeCount,
+          customerLimit: subscription.limit,
+          customerUsagePercent:
+            subscription.unlimited || subscription.limit == null
+              ? null
+              : subscription.limit > 0
+                ? Math.min(
+                    100,
+                    (subscription.activeCount / subscription.limit) * 100
+                  )
+                : null,
+        }
+      : null,
+
     /* Today */
 
     todayCollection,
@@ -805,6 +991,10 @@ async function getDashboardSummary() {
 
     recentDeliveries,
     recentPayments,
+
+    allDeliveries: deliveries,
+    allInvoices: invoices,
+    allExpenses: expenses,
 
     /* Finance */
 

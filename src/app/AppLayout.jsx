@@ -76,9 +76,8 @@ function getPageTitle(pathname) {
   const lastSegment = segments[segments.length - 1] || "Dashboard";
 
   if (["new", "create"].includes(lastSegment)) {
-    return `${
-      PAGE_TITLES[`/${segments[0]}`] || segments[0]
-    } - Create`;
+    return `${PAGE_TITLES[`/${segments[0]}`] || segments[0]
+      } - Create`;
   }
 
   if (lastSegment === "edit") {
@@ -265,6 +264,26 @@ export default function AppLayout() {
 
   const closeMobileMenu = useCallback(() => {
     setMobileMenuOpen(false);
+  }, []);
+
+
+  // OPEN SIDEBAR FROM MOBILE PAGE HEADER
+  useEffect(() => {
+    const handleOpenSidebar = () => {
+      setMobileMenuOpen(true);
+    };
+
+    window.addEventListener(
+      "amrit-jal-open-sidebar",
+      handleOpenSidebar
+    );
+
+    return () => {
+      window.removeEventListener(
+        "amrit-jal-open-sidebar",
+        handleOpenSidebar
+      );
+    };
   }, []);
 
   // BUSINESS PROFILE
@@ -545,9 +564,8 @@ export default function AppLayout() {
 
         <ChevronDown
           size={18}
-          className={`ml-1 shrink-0 text-slate-400 transition ${
-            profileMenuOpen ? "rotate-180" : ""
-          }`}
+          className={`ml-1 shrink-0 text-slate-400 transition ${profileMenuOpen ? "rotate-180" : ""
+            }`}
         />
       </button>
 
@@ -576,38 +594,38 @@ export default function AppLayout() {
   );
 
   // TEMPORARY: Detect actual browser reload vs component remount
-useEffect(() => {
-  console.log("APP LAYOUT MOUNTED");
+  useEffect(() => {
+    console.log("APP LAYOUT MOUNTED");
 
-  const navigationEntry =
-    performance.getEntriesByType("navigation")[0];
+    const navigationEntry =
+      performance.getEntriesByType("navigation")[0];
 
-  console.log("Navigation type:", navigationEntry?.type);
+    console.log("Navigation type:", navigationEntry?.type);
 
-  const handlePageShow = (event) => {
-    console.log("PAGESHOW:", {
-      persisted: event.persisted,
-      time: new Date().toISOString(),
-    });
-  };
+    const handlePageShow = (event) => {
+      console.log("PAGESHOW:", {
+        persisted: event.persisted,
+        time: new Date().toISOString(),
+      });
+    };
 
-  const handleVisibility = () => {
-    console.log("TAB VISIBILITY:", document.visibilityState);
-  };
+    const handleVisibility = () => {
+      console.log("TAB VISIBILITY:", document.visibilityState);
+    };
 
-  window.addEventListener("pageshow", handlePageShow);
-  document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pageshow", handlePageShow);
+    document.addEventListener("visibilitychange", handleVisibility);
 
-  return () => {
-    console.log("APP LAYOUT UNMOUNTED");
+    return () => {
+      console.log("APP LAYOUT UNMOUNTED");
 
-    window.removeEventListener("pageshow", handlePageShow);
-    document.removeEventListener(
-      "visibilitychange",
-      handleVisibility
-    );
-  };
-}, []);
+      window.removeEventListener("pageshow", handlePageShow);
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibility
+      );
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#EEF2F6] lg:flex">
@@ -623,8 +641,10 @@ useEffect(() => {
       {/* MAIN APPLICATION */}
       <div className="min-w-0 flex-1 lg:ml-64">
 
-        {/* SHARED HEADER */}
-        <header className="sticky top-0 z-30 flex min-h-[80px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 shadow-sm print:hidden sm:px-7 lg:px-10">
+        {/* SHARED HEADER
+            Hidden on mobile, visible from sm breakpoint onwards.
+        */}
+        <header className="sticky top-0 z-30 hidden min-h-[80px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 shadow-sm print:hidden sm:flex sm:px-7 lg:px-10">
 
           <div className="flex min-w-0 items-center gap-3">
             <button
