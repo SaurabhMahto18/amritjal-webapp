@@ -32,6 +32,7 @@ import {
   Route,
   MessageCircle,
   Megaphone,
+  Headphones,
 } from "lucide-react";
 
 // ========================================
@@ -178,6 +179,11 @@ const navigationGroups = [
     title: "Communication",
     items: [
       {
+        label: "Support & Complaints",
+        path: "/support",
+        icon: Headphones,
+      },
+      {
         label: "SMS Center",
         path: "/sms",
         icon: MessageSquare,
@@ -300,10 +306,9 @@ function Sidebar({ onNavigate, onLogout }) {
                   onClick={onNavigate}
                   title={label}
                   className={({ isActive }) =>
-                    `group relative flex min-h-[36px] items-center gap-2.5 overflow-hidden rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-all duration-200 ${
-                      isActive
-                        ? "bg-[#0D5263] text-white shadow-sm ring-1 ring-[#168C96]/30"
-                        : "text-slate-300 hover:bg-white/[0.055] hover:text-white"
+                    `group relative flex min-h-[36px] items-center gap-2.5 overflow-hidden rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-all duration-200 ${isActive
+                      ? "bg-[#0D5263] text-white shadow-sm ring-1 ring-[#168C96]/30"
+                      : "text-slate-300 hover:bg-white/[0.055] hover:text-white"
                     }`
                   }
                 >
@@ -315,11 +320,10 @@ function Sidebar({ onNavigate, onLogout }) {
 
                       {/* NAVIGATION ICON */}
                       <span
-                        className={`flex size-7 shrink-0 items-center justify-center rounded-md transition-all ${
-                          isActive
+                        className={`flex size-7 shrink-0 items-center justify-center rounded-md transition-all ${isActive
                             ? "bg-[#147C87]/40 text-[#75E4DF]"
                             : "text-[#91B3C1] group-hover:bg-white/[0.07] group-hover:text-[#67DBD6]"
-                        }`}
+                          }`}
                       >
                         <Icon size={16} strokeWidth={1.9} />
                       </span>

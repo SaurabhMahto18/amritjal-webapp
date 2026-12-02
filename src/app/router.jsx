@@ -77,6 +77,8 @@ import BusinessAnnouncementsPage from "../features/announcements/pages/BusinessA
 
 import DashboardPage from "../features/dashboard/pages/DashboardPage";
 
+import { SupportPage } from "../features/support";
+
 // ========================================
 // CUSTOMERS
 // ========================================
@@ -460,7 +462,7 @@ export default function AppRouter() {
               element={<GroupsPage />}
             />
 
-            
+
 
             <Route
               path="/groups/:id"
@@ -729,6 +731,11 @@ export default function AppRouter() {
             {/* =====================================
                 COMMUNICATION
             ===================================== */}
+
+            <Route
+              path="/support"
+              element={<SupportPage />}
+            />
 
             <Route
               path="/sms"
