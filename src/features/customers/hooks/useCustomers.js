@@ -11,6 +11,7 @@ export function useCustomers({ includeArchived = false } = {}) {
   const [subscriptionLoading, setSubscriptionLoading] = useState(true);
   const [subscriptionError, setSubscriptionError] = useState("");
 
+  // Load customers
   const refresh = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -25,6 +26,7 @@ export function useCustomers({ includeArchived = false } = {}) {
     }
   }, [includeArchived]);
 
+  // Load subscription usage
   const refreshSubscription = useCallback(async () => {
     setSubscriptionLoading(true);
     setSubscriptionError("");
@@ -41,6 +43,7 @@ export function useCustomers({ includeArchived = false } = {}) {
     }
   }, []);
 
+  // Initial loading and update listener
   useEffect(() => {
     refresh();
     refreshSubscription();
@@ -63,30 +66,43 @@ export function useCustomers({ includeArchived = false } = {}) {
     };
   }, [refresh, refreshSubscription]);
 
+  // Create customer
   const createCustomer = useCallback(async (input) => {
     return await customerService.create(input);
   }, []);
 
+  // Update customer
   const updateCustomer = useCallback(async (id, input) => {
     return await customerService.update(id, input);
   }, []);
 
+  // Archive customer
   const archiveCustomer = useCallback(async (id) => {
-    return await customerService.archive(id);
-  }, []);
+    const result = await customerService.archive(id);
+    await refresh();
+    return result;
+  }, [refresh]);
 
+  // Restore archived customer
   const restoreCustomer = useCallback(async (id) => {
-    return await customerService.restore(id);
-  }, []);
+    const result = await customerService.restore(id);
+    await refresh();
+    return result;
+  }, [refresh]);
 
   const deleteCustomer = useCallback(async (id) => {
     return await customerService.delete(id);
   }, []);
 
+  // Import customers
   const importCustomers = useCallback(async (rows) => {
-    return await customerService.importCustomers(rows);
-  }, []);
+    const result = await customerService.importCustomers(rows);
+    await refresh();
+    await refreshSubscription();
+    return result;
+  }, [refresh, refreshSubscription]);
 
+  // Get customer by ID
   const getCustomerById = useCallback(async (id) => {
     return await customerService.getById(id);
   }, []);

@@ -841,9 +841,9 @@ export const customerService = {
   },
 
 
-// ==========================================
-// CREATE CUSTOMER
-// ==========================================
+  // ==========================================
+  // CREATE CUSTOMER
+  // ==========================================
 
   async create(input) {
     const businessId = await getCurrentBusinessId();
@@ -989,31 +989,57 @@ export const customerService = {
   },
 
   // ==========================================
-  // DELETE CUSTOMER
+  // PERMANENTLY DELETE ARCHIVED CUSTOMER
   // ==========================================
 
   async delete(id) {
+    if (!id) {
+      throw new Error("Customer ID is required.");
+    }
+
     const businessId = await getCurrentBusinessId();
 
-    const { data, error } = await supabase
+    // Verify customer belongs to current business
+    const { data: customer, error: customerError } = await supabase
       .from("customers")
-      .delete()
+      .select("id, archived")
       .eq("id", id)
       .eq("business_id", businessId)
-      .select("id")
       .maybeSingle();
 
-    if (error) throw error;
+    if (customerError) throw customerError;
 
-    if (!data) {
+    if (!customer) {
+      throw new Error("Customer not found in this business.");
+    }
+
+    // Only archived customers can be permanently deleted
+    if (!customer.archived) {
       throw new Error(
-        "Customer not found or could not be deleted."
+        "Only archived customers can be permanently deleted. Archive the customer first."
       );
     }
 
-    notifyCustomersUpdated();
-  },
+    // Delete customer and related records using Supabase RPC
+    const { error: deleteError } = await supabase.rpc(
+      "permanently_delete_customer",
+      {
+        p_customer_id: id,
+        p_business_id: businessId,
+      }
+    );
 
+    if (deleteError) {
+      throwCustomerServiceError(deleteError);
+    }
+
+    notifyCustomersUpdated();
+
+    return {
+      success: true,
+      customerId: id,
+    };
+  },
   // ==========================================
   // AVAILABLE PRODUCTS
   // ==========================================
