@@ -1,11 +1,11 @@
-
 import { useMemo, useState } from "react";
+
 import {
   Search,
   SlidersHorizontal,
   MessageSquare,
-  RefreshCw,
   Loader2,
+  X,
 } from "lucide-react";
 
 import TicketCard from "./TicketCard";
@@ -19,7 +19,6 @@ export default function TicketList({
   tickets = [],
   loading = false,
   onSelectTicket,
-  onRefresh,
 }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -47,89 +46,143 @@ export default function TicketList({
     });
   }, [tickets, search, statusFilter, priorityFilter]);
 
+  const hasActiveFilters =
+    search.trim() !== "" ||
+    statusFilter !== "all" ||
+    priorityFilter !== "all";
+
+  const clearFilters = () => {
+    setSearch("");
+    setStatusFilter("all");
+    setPriorityFilter("all");
+  };
+
   return (
-    <section className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className="space-y-5">
+
+      {/* Section Heading */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
             Your Support Tickets
           </h2>
 
           <p className="mt-1 text-xs text-slate-500">
-            {filteredTickets.length} of {tickets.length} ticket(s)
+            Showing {filteredTickets.length} of {tickets.length} tickets
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={loading}
-          className="inline-flex h-9 items-center justify-center gap-2 self-start border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
-        >
-          <RefreshCw
-            size={14}
-            className={loading ? "animate-spin" : ""}
-          />
-          Refresh
-        </button>
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-cyan-50 px-3 py-1.5 text-xs font-semibold text-cyan-800">
+          <MessageSquare size={13} />
+          {tickets.length} Total Tickets
+        </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px_180px]">
-        <div className="relative">
-          <Search
-            size={17}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-          />
+      {/* Search and Filters */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:p-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px_180px]">
 
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by ticket ID or subject..."
-            className="h-10 w-full border border-slate-200 bg-white pl-10 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100"
-          />
+          {/* Search */}
+          <div className="relative">
+            <Search
+              size={17}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by ticket ID or subject..."
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-10 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-100"
+            />
+
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-200 hover:text-slate-700"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+
+          {/* Status Filter */}
+          <select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            aria-label="Filter by status"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-700 outline-none transition focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-100"
+          >
+            <option value="all">All Statuses</option>
+
+            {SUPPORT_STATUSES.map((status) => (
+              <option key={status.value} value={status.value}>
+                {status.label}
+              </option>
+            ))}
+          </select>
+
+          {/* Priority Filter */}
+          <select
+            value={priorityFilter}
+            onChange={(event) => setPriorityFilter(event.target.value)}
+            aria-label="Filter by priority"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm text-slate-700 outline-none transition focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-100"
+          >
+            <option value="all">All Priorities</option>
+
+            {SUPPORT_PRIORITIES.map((priority) => (
+              <option key={priority.value} value={priority.value}>
+                {priority.label}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <select
-          value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
-          aria-label="Filter by status"
-          className="h-10 border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-cyan-600"
-        >
-          <option value="all">All Statuses</option>
+        {/* Active Filters */}
+        {hasActiveFilters && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+              <SlidersHorizontal size={13} />
+              Filters applied
+            </span>
 
-          {SUPPORT_STATUSES.map((status) => (
-            <option key={status.value} value={status.value}>
-              {status.label}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={priorityFilter}
-          onChange={(event) => setPriorityFilter(event.target.value)}
-          aria-label="Filter by priority"
-          className="h-10 border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-cyan-600"
-        >
-          <option value="all">All Priorities</option>
-
-          {SUPPORT_PRIORITIES.map((priority) => (
-            <option key={priority.value} value={priority.value}>
-              {priority.label}
-            </option>
-          ))}
-        </select>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-cyan-700 transition hover:bg-cyan-50"
+            >
+              <X size={13} />
+              Clear all filters
+            </button>
+          </div>
+        )}
       </div>
 
+      {/* Ticket Results */}
       {loading ? (
-        <div className="flex min-h-48 flex-col items-center justify-center gap-3 border border-slate-200 bg-white text-slate-500">
-          <Loader2 size={24} className="animate-spin text-cyan-700" />
-          <p className="text-sm">Loading your support tickets...</p>
+        <div className="flex min-h-52 flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-cyan-50 text-cyan-700">
+            <Loader2 size={23} className="animate-spin" />
+          </div>
+
+          <div className="text-center">
+            <p className="text-sm font-semibold text-slate-800">
+              Loading your support tickets
+            </p>
+
+            <p className="mt-1 text-xs text-slate-500">
+              Please wait a moment...
+            </p>
+          </div>
         </div>
       ) : filteredTickets.length === 0 ? (
-        <div className="flex min-h-56 flex-col items-center justify-center border border-dashed border-slate-300 bg-white px-5 text-center">
-          <div className="flex size-12 items-center justify-center bg-slate-100 text-slate-500">
-            <MessageSquare size={22} />
+        <div className="flex min-h-60 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-5 py-10 text-center">
+          <div className="flex size-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-400">
+            <MessageSquare size={25} />
           </div>
 
           <h3 className="mt-4 text-sm font-bold text-slate-800">
@@ -138,28 +191,25 @@ export default function TicketList({
               : "No matching tickets found"}
           </h3>
 
-          <p className="mt-1 max-w-sm text-xs leading-5 text-slate-500">
+          <p className="mt-1.5 max-w-sm text-xs leading-5 text-slate-500">
             {tickets.length === 0
               ? "If you need help, raise a support ticket. Our team will assist you."
               : "Try changing your search or filters to find your ticket."}
           </p>
 
-          {(search || statusFilter !== "all" || priorityFilter !== "all") && (
+          {hasActiveFilters && (
             <button
               type="button"
-              onClick={() => {
-                setSearch("");
-                setStatusFilter("all");
-                setPriorityFilter("all");
-              }}
-              className="mt-4 text-xs font-semibold text-cyan-700 hover:text-cyan-900"
+              onClick={clearFilters}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-cyan-50 px-4 py-2 text-xs font-semibold text-cyan-800 transition hover:bg-cyan-100"
             >
+              <X size={13} />
               Clear all filters
             </button>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {filteredTickets.map((ticket) => (
             <TicketCard
               key={ticket.id}

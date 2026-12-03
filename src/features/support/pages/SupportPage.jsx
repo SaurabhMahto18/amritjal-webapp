@@ -1,13 +1,14 @@
-
 import { useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
   X,
   Plus,
-  Headphones,
-  RefreshCw,
   MessageSquareText,
+  Headphones,
+  ArrowUpRight,
+  ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 
 import SupportStats from "../components/SupportStats";
@@ -28,10 +29,8 @@ export default function SupportPage() {
     detailLoading,
     submitting,
     replying,
-    refreshing,
     error,
     success,
-    loadTickets,
     openTicket,
     closeTicket,
     createTicket,
@@ -44,98 +43,29 @@ export default function SupportPage() {
     setCreateOpen(false);
   };
 
-  const handleRefresh = async () => {
-    clearMessages();
-
-    try {
-      // Use returned data instead of stale React state.
-      const refreshedTickets = await loadTickets({ silent: true });
-
-      if (selectedTicket?.id) {
-        const refreshedTicket = refreshedTickets?.find(
-          (ticket) => ticket.id === selectedTicket.id
-        );
-
-        if (refreshedTicket) {
-          await openTicket(refreshedTicket);
-        }
-      }
-    } catch {
-      // Error is handled by the hook.
-    }
-  };
-
   return (
-    <main className="min-h-full bg-slate-50 px-4 py-5 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-[1340px] space-y-6">
-
-        {/* Page heading */}
-        <section className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center">
-          <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-slate-200 bg-white text-slate-700">
-              <Headphones size={21} strokeWidth={1.8} />
-            </div>
-
-            <div>
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                Help & Assistance
-              </p>
-
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
-                Support & Complaints
-              </h1>
-
-              <p className="mt-1 max-w-xl text-sm text-slate-500">
-                Raise an issue, track your requests and communicate with our support team.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={refreshing}
-              className="inline-flex h-10 items-center justify-center gap-2 border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <RefreshCw
-                size={15}
-                className={refreshing ? "animate-spin" : ""}
-              />
-              <span>Refresh</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                clearMessages();
-                setCreateOpen(true);
-              }}
-              className="inline-flex h-10 items-center justify-center gap-2 bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-700"
-            >
-              <Plus size={16} />
-              New Ticket
-            </button>
-          </div>
-        </section>
+    <main className="min-h-full bg-[#f6f8fc] px-3 py-4 sm:px-5 sm:py-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1340px] space-y-5">
 
         {/* Notifications */}
         <div className="space-y-3">
           {error && (
             <div
               role="alert"
-              className="flex items-start justify-between gap-3 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              className="flex items-start justify-between gap-3 rounded-2xl border border-red-200 bg-white px-4 py-3.5 shadow-sm"
             >
-              <div className="flex items-start gap-2">
-                <AlertCircle size={17} className="mt-0.5 shrink-0" />
-                <p>{error}</p>
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                  <AlertCircle size={18} />
+                </div>
+                <p className="pt-1 text-sm text-red-700">{error}</p>
               </div>
 
               <button
                 type="button"
                 onClick={clearMessages}
                 aria-label="Dismiss error"
-                className="shrink-0 text-red-500 hover:text-red-700"
+                className="shrink-0 rounded-xl p-2 text-red-500 transition hover:bg-red-50"
               >
                 <X size={17} />
               </button>
@@ -145,18 +75,20 @@ export default function SupportPage() {
           {success && (
             <div
               role="status"
-              className="flex items-start justify-between gap-3 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+              className="flex items-start justify-between gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3.5 shadow-sm"
             >
-              <div className="flex items-start gap-2">
-                <CheckCircle2 size={17} className="mt-0.5 shrink-0" />
-                <p>{success}</p>
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <CheckCircle2 size={18} />
+                </div>
+                <p className="pt-1 text-sm text-emerald-700">{success}</p>
               </div>
 
               <button
                 type="button"
                 onClick={clearMessages}
                 aria-label="Dismiss success message"
-                className="shrink-0 text-emerald-600 hover:text-emerald-800"
+                className="shrink-0 rounded-xl p-2 text-emerald-600 transition hover:bg-emerald-50"
               >
                 <X size={17} />
               </button>
@@ -164,9 +96,9 @@ export default function SupportPage() {
           )}
         </div>
 
-        {/* Ticket detail */}
+        {/* Ticket Detail */}
         {selectedTicket ? (
-          <div className="space-y-4">
+          <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
             <TicketDetails
               ticket={selectedTicket}
               messages={messages}
@@ -175,54 +107,122 @@ export default function SupportPage() {
               onBack={closeTicket}
               onSendReply={sendReply}
             />
-          </div>
+          </section>
         ) : (
-          <div className="space-y-6">
-            {/* Overview */}
-            <section>
-              <div className="mb-3 flex items-center justify-between">
+          <>
+            {/* Support Banner */}
+            <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-5 text-white shadow-lg shadow-slate-900/10 sm:p-7 lg:p-8">
+              <div className="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-28 right-1/3 -z-10 h-64 w-64 rounded-full bg-blue-400/10 blur-3xl" />
+
+              <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+                <div className="min-w-0 max-w-2xl">
+                  <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
+                    <Sparkles size={13} />
+                    Help Center
+                  </div>
+
+                  <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                    How can we help you?
+                  </h1>
+
+                  <p className="mt-2 max-w-lg text-sm leading-6 text-slate-300 sm:text-base">
+                    Have a question or facing an issue? Create a support
+                    request and our team will help you resolve it.
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearMessages();
+                      setCreateOpen(true);
+                    }}
+                    className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-slate-900 shadow-lg transition hover:bg-slate-100 active:scale-[0.98]"
+                  >
+                    <Plus size={17} />
+                    Raise a Support Ticket
+                    <ArrowUpRight size={15} />
+                  </button>
+                </div>
+
+                <div className="hidden shrink-0 sm:flex">
+                  <div className="flex h-28 w-28 items-center justify-center rounded-3xl border border-white/15 bg-white/10 shadow-inner backdrop-blur-sm">
+                    <Headphones
+                      size={54}
+                      strokeWidth={1.3}
+                      className="text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-xs text-slate-300">
+                <span className="inline-flex items-center gap-2">
+                  <ShieldCheck size={15} className="text-emerald-400" />
+                  Dedicated Support
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <MessageSquareText size={15} className="text-blue-300" />
+                  Track Your Requests
+                </span>
+              </div>
+            </section>
+
+            {/* Support Statistics */}
+            <section className="space-y-3">
+              <div className="flex items-center justify-between px-1">
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900">
+                  <h2 className="text-base font-bold tracking-tight text-slate-900">
                     Support Overview
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Summary of your support requests
-                  </p>
-                </div>
-              </div>
-
-              <SupportStats tickets={tickets} />
-            </section>
-
-            {/* Tickets */}
-            <section className="space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    Your Support Tickets
-                  </h2>
                   <p className="mt-1 text-xs text-slate-500">
-                    View and manage your submitted requests.
+                    Your support activity at a glance
                   </p>
                 </div>
 
-                <div className="hidden items-center gap-2 text-xs text-slate-500 sm:flex">
-                  <MessageSquareText size={15} />
-                  {tickets.length} {tickets.length === 1 ? "Request" : "Requests"}
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-sm">
+                  <MessageSquareText size={18} />
                 </div>
               </div>
 
-              <TicketList
-                tickets={tickets}
-                loading={loading}
-                onSelectTicket={openTicket}
-                onRefresh={handleRefresh}
-              />
+              <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+                <SupportStats tickets={tickets} />
+              </div>
             </section>
-          </div>
+
+            {/* Ticket List */}
+            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+
+              <div className="rounded-b-3xl p-3 sm:p-5">
+                <TicketList
+                  tickets={tickets}
+                  loading={loading}
+                  onSelectTicket={openTicket}
+                />
+              </div>
+            </section>
+
+            {/* Help Note */}
+            <section className="flex items-start gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-indigo-600 shadow-sm">
+                <Headphones size={19} />
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-slate-800">
+                  Need assistance?
+                </p>
+                <p className="mt-1 text-xs leading-5 text-slate-600">
+                  Create a ticket with your issue details. You can open your
+                  submitted ticket anytime to view replies and continue the
+                  conversation.
+                </p>
+              </div>
+            </section>
+          </>
         )}
 
-        {/* Create ticket modal */}
+        {/* Create Ticket Modal */}
         <CreateTicketForm
           open={createOpen}
           onClose={() => setCreateOpen(false)}

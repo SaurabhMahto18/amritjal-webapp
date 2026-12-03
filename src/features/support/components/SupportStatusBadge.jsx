@@ -1,4 +1,3 @@
-
 import {
   getStatusLabel,
   getStatusStyle,
@@ -11,9 +10,9 @@ import {
 export function SupportStatusBadge({ status }) {
   return (
     <span
-      className={`inline-flex items-center border px-2.5 py-1 text-xs font-semibold ${getStatusStyle(status)}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${getStatusStyle(status)}`}
     >
-      <span className="mr-1.5 size-1.5 bg-current" />
+      <span className="size-1.5 shrink-0 rounded-full bg-current" />
       {getStatusLabel(status)}
     </span>
   );
@@ -22,7 +21,7 @@ export function SupportStatusBadge({ status }) {
 export function SupportPriorityBadge({ priority }) {
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-1 text-xs font-semibold ${getPriorityStyle(priority)}`}
+      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${getPriorityStyle(priority)}`}
     >
       {getPriorityLabel(priority)}
     </span>
@@ -32,7 +31,7 @@ export function SupportPriorityBadge({ priority }) {
 export function SupportCategoryBadge({ category }) {
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-1 text-xs font-medium ${getCategoryStyle(category)}`}
+      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${getCategoryStyle(category)}`}
     >
       {getCategoryLabel(category)}
     </span>

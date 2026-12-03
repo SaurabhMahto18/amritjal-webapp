@@ -2,7 +2,6 @@
 export { default as SupportPage } from "./pages/SupportPage";
 export { useSupportTickets } from "./hooks/useSupportTickets";
 
-export { default as SupportHeader } from "./components/SupportHeader";
 export { default as SupportStats } from "./components/SupportStats";
 export { default as CreateTicketForm } from "./components/CreateTicketForm";
 export { default as TicketList } from "./components/TicketList";
