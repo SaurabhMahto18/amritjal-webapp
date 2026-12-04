@@ -287,17 +287,17 @@ const termsSections = [
 
 function LegalSection({ section }) {
   return (
-    <section className="border-b border-[#E7EAE8] pb-7 last:border-b-0">
-      <h2 className="text-base font-bold leading-7 text-[#173451] sm:text-lg">
+    <section className="border-b border-[#E7EAE8] pb-5 last:border-b-0 sm:pb-6">
+      <h2 className="text-[13px] font-bold leading-5 text-[#173451] sm:text-sm sm:leading-6">
         {section.title}
       </h2>
 
       {section.paragraphs && (
-        <div className="mt-4 space-y-4">
+        <div className="mt-2.5 space-y-2.5">
           {section.paragraphs.map((paragraph, index) => (
             <p
               key={index}
-              className="text-sm leading-7 text-[#405168] sm:text-[15px]"
+              className="text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]"
             >
               {paragraph}
             </p>
@@ -306,18 +306,18 @@ function LegalSection({ section }) {
       )}
 
       {section.subsections && (
-        <div className="mt-5 space-y-6">
+        <div className="mt-4 space-y-4">
           {section.subsections.map((subsection) => (
             <div key={subsection.title}>
-              <h3 className="text-sm font-bold text-[#263D55]">
+              <h3 className="text-[13px] font-bold text-[#263D55] sm:text-sm">
                 {subsection.title}
               </h3>
 
-              <div className="mt-3 space-y-3">
+              <div className="mt-2.5 space-y-2.5">
                 {subsection.paragraphs.map((paragraph, index) => (
                   <p
                     key={index}
-                    className="text-sm leading-7 text-[#405168] sm:text-[15px]"
+                    className="text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]"
                   >
                     {paragraph}
                   </p>
@@ -358,16 +358,16 @@ export default function TermsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-[#101F35]">
+    <div className="min-h-screen overflow-x-clip bg-[#F7FAFC] text-[#101F35] antialiased">
       <LandingNavbar />
 
-      <main>
-        <section className="px-5 py-12 sm:px-8 sm:py-16 lg:px-14">
-          <div className="mx-auto max-w-[1400px]">
+      <main id="main-content">
+        <section className="px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
+          <div className="mx-auto max-w-[1080px]">
 
             {/* PAGE TITLE */}
-            <div className="border-b border-[#E5E9ED] pb-7">
-              <div className="mb-4 flex items-center gap-2 text-xs text-[#64748B]">
+            <div className="border-b border-[#E5E9ED] pb-5 sm:pb-6">
+              <div className="mb-3 flex items-center gap-2 text-[10px] text-[#64748B] sm:text-xs">
                 <Link to="/" className="hover:text-[#087E85]">
                   Home
                 </Link>
@@ -377,15 +377,15 @@ export default function TermsPage() {
                 </span>
               </div>
 
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#087E85]">
+              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#087E85]">
                 Legal Information
               </p>
 
-              <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#173451] sm:text-4xl">
+              <h1 className="mt-2 text-[27px] font-extrabold tracking-tight text-[#173451] sm:text-[32px]">
                 Terms & Conditions
               </h1>
 
-              <p className="mt-4 max-w-4xl text-sm leading-7 text-[#405168] sm:text-[15px]">
+              <p className="mt-3 max-w-3xl text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
                 These Terms and Conditions describe the rules,
                 responsibilities and conditions applicable to your
                 access to and use of the Amrit Jal website and
@@ -393,14 +393,14 @@ export default function TermsPage() {
                 carefully before using our Services.
               </p>
 
-              <p className="mt-4 text-xs text-[#8291A2]">
+              <p className="mt-3 text-[10px] text-[#8291A2]">
                 Effective date: To be confirmed before publication
               </p>
             </div>
 
             {/* INTRODUCTION */}
-            <div className="py-8">
-              <p className="text-sm leading-7 text-[#405168] sm:text-[15px]">
+            <div className="py-5 sm:py-6">
+              <p className="text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
                 Amrit Jal provides digital tools for managing water
                 delivery and related business operations. By using
                 our platform, you agree to follow these Terms,
@@ -410,7 +410,7 @@ export default function TermsPage() {
             </div>
 
             {/* TERMS CONTENT */}
-            <div className="space-y-8">
+            <div className="space-y-5 sm:space-y-6">
               {termsSections.map((section) => (
                 <LegalSection
                   key={section.title}
@@ -420,29 +420,29 @@ export default function TermsPage() {
             </div>
 
             {/* PRIVACY LINK */}
-            <div className="mt-10 rounded-xl border border-[#E2E8E8] bg-[#F7F8F5] p-5">
-              <h2 className="text-sm font-bold text-[#173451]">
+            <div className="mt-7 rounded-xl border border-[#E2E8E8] bg-white p-4 sm:p-5">
+              <h2 className="text-[13px] font-bold text-[#173451]">
                 Also read our Privacy Policy
               </h2>
 
-              <p className="mt-2 text-sm leading-6 text-[#64748B]">
+              <p className="mt-1.5 text-[13px] leading-6 text-[#64748B]">
                 Learn how Amrit Jal handles account information
                 and business data.
               </p>
 
               <Link
                 to="/privacy-policy"
-                className="mt-3 inline-flex text-sm font-bold text-[#087E85] hover:underline"
+                className="mt-2.5 inline-flex text-[12px] font-bold text-[#087E85] hover:underline"
               >
                 Read Privacy Policy →
               </Link>
             </div>
 
             {/* BACK LINK */}
-            <div className="mt-10 border-t border-[#E5E9ED] pt-6">
+            <div className="mt-7 border-t border-[#E5E9ED] pt-5">
               <Link
                 to="/"
-                className="text-sm font-semibold text-[#087E85] hover:underline"
+                className="text-[13px] font-semibold text-[#087E85] hover:underline"
               >
                 ← Back to Amrit Jal
               </Link>

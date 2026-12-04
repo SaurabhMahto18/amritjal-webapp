@@ -1,39 +1,45 @@
-
 import { useEffect } from "react";
 
 import LandingNavbar from "../../../components/landing/LandingNavbar";
 import LandingFooter from "../../../components/landing/LandingFooter";
 import HeroSection from "../components/HeroSection";
-import TrustHighlights from "../components/TrustHighlights";
 import AboutSection from "../components/AboutSection";
 import FeaturesSection from "../components/FeaturesSection";
 import HowItWorksSection from "../components/HowItWorksSection";
 import TargetAudienceSection from "../components/TargetAudienceSection";
 import FAQSection from "../components/FAQSection";
-import CTASection from "../components/CTASection";
 import ContactSection from "../components/ContactSection";
 import BusinessChallengesSection from "../components/BusinessChallengesSection";
 import PricingSection from "../components/PricingSection";
 
 const SEO = {
-  title:
-    "Amrit Jal – Water Delivery & Jar Business Management Software",
+  title: "Amrit Jal | Water Delivery & Jar Business Management Software",
   description:
-    "Manage your water jar delivery business with Amrit Jal. Track customers, daily deliveries, jar inventory, payments, invoices, expenses and business performance in one platform.",
+    "Run your water jar and delivery business with Amrit Jal. Manage customers, daily deliveries, jar stock, payments, invoices, expenses and business reports from one easy platform.",
   keywords: [
     "water delivery management software",
-    "water jar delivery software",
-    "water supplier management system",
-    "water can business management software",
+    "water jar business software",
+    "water can delivery management",
+    "water supplier management software",
     "water delivery billing software",
     "water jar inventory management",
-    "water delivery business app",
-    "customer ledger management",
-    "water delivery invoice software",
+    "water delivery app for business",
+    "water delivery customer management",
+    "water delivery payment tracking",
+    "water jar invoice software",
+    "water business accounting software",
+    "Amrit Jal",
   ].join(", "),
 };
 
-function updateMetaTag(attribute, key, content) {
+const BRAND = {
+  name: "Amrit Jal",
+  themeColor: "#061722",
+};
+
+function setMetaTag(attribute, key, content) {
+  if (!content) return;
+
   let element = document.head.querySelector(
     `meta[${attribute}="${key}"]`
   );
@@ -47,90 +53,129 @@ function updateMetaTag(attribute, key, content) {
   element.setAttribute("content", content);
 }
 
-export default function LandingPage() {
-  useEffect(() => {
-    const canonicalUrl =
-      `${window.location.origin}${window.location.pathname}`;
+function setCanonical(url) {
+  let canonical = document.head.querySelector('link[rel="canonical"]');
 
-    // Basic SEO
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.setAttribute("rel", "canonical");
+    document.head.appendChild(canonical);
+  }
+
+  canonical.setAttribute("href", url);
+}
+
+function setStructuredData(id, data) {
+  let script = document.getElementById(id);
+
+  if (!script) {
+    script = document.createElement("script");
+    script.id = id;
+    script.type = "application/ld+json";
+    document.head.appendChild(script);
+  }
+
+  script.textContent = JSON.stringify(data);
+}
+
+function LandingSEO() {
+  useEffect(() => {
+    // Keep the canonical URL free of query strings and hash fragments.
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+
     document.title = SEO.title;
 
-    updateMetaTag("name", "description", SEO.description);
-    updateMetaTag("name", "keywords", SEO.keywords);
-    updateMetaTag("name", "robots", "index, follow");
-    updateMetaTag("name", "googlebot", "index, follow");
-    updateMetaTag("name", "author", "Amrit Jal");
-    updateMetaTag("name", "theme-color", "#F7FAFC");
+    setMetaTag("name", "description", SEO.description);
+    setMetaTag("name", "keywords", SEO.keywords);
+    setMetaTag("name", "robots", "index, follow, max-image-preview:large");
+    setMetaTag("name", "googlebot", "index, follow, max-image-preview:large");
+    setMetaTag("name", "author", BRAND.name);
+    setMetaTag("name", "theme-color", BRAND.themeColor);
 
-    // Canonical URL
-    let canonical = document.head.querySelector(
-      'link[rel="canonical"]'
-    );
+    // Open Graph
+    setMetaTag("property", "og:type", "website");
+    setMetaTag("property", "og:site_name", BRAND.name);
+    setMetaTag("property", "og:title", SEO.title);
+    setMetaTag("property", "og:description", SEO.description);
+    setMetaTag("property", "og:url", canonicalUrl);
+    setMetaTag("property", "og:locale", "en_IN");
 
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.setAttribute("rel", "canonical");
-      document.head.appendChild(canonical);
-    }
+    // X / Twitter
+    setMetaTag("name", "twitter:card", "summary_large_image");
+    setMetaTag("name", "twitter:title", SEO.title);
+    setMetaTag("name", "twitter:description", SEO.description);
 
-    canonical.setAttribute("href", canonicalUrl);
+    setCanonical(canonicalUrl);
 
-    // Open Graph SEO
-    updateMetaTag("property", "og:type", "website");
-    updateMetaTag("property", "og:site_name", "Amrit Jal");
-    updateMetaTag("property", "og:title", SEO.title);
-    updateMetaTag("property", "og:description", SEO.description);
-    updateMetaTag("property", "og:url", canonicalUrl);
-    updateMetaTag("property", "og:locale", "en_IN");
-
-    // Twitter Cards
-    updateMetaTag("name", "twitter:card", "summary_large_image");
-    updateMetaTag("name", "twitter:title", SEO.title);
-    updateMetaTag("name", "twitter:description", SEO.description);
-
-    // Structured Data: SoftwareApplication
-    const structuredData = {
+    // Structured data: organization, website and software application.
+    // No ratings, reviews, prices or unsupported claims are fabricated.
+    setStructuredData("amrit-jal-structured-data", {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      name: "Amrit Jal",
-      applicationCategory: "BusinessApplication",
-      operatingSystem: "Web",
-      description: SEO.description,
-      url: canonicalUrl,
-    };
-
-    let schemaScript = document.getElementById(
-      "amrit-jal-structured-data"
-    );
-
-    if (!schemaScript) {
-      schemaScript = document.createElement("script");
-      schemaScript.id = "amrit-jal-structured-data";
-      schemaScript.type = "application/ld+json";
-      document.head.appendChild(schemaScript);
-    }
-
-    schemaScript.textContent = JSON.stringify(structuredData);
-
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": `${canonicalUrl}#organization`,
+          name: BRAND.name,
+          url: canonicalUrl,
+        },
+        {
+          "@type": "WebSite",
+          "@id": `${canonicalUrl}#website`,
+          name: BRAND.name,
+          url: canonicalUrl,
+          inLanguage: "en-IN",
+          publisher: {
+            "@id": `${canonicalUrl}#organization`,
+          },
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": `${canonicalUrl}#software`,
+          name: BRAND.name,
+          applicationCategory: "BusinessApplication",
+          applicationSubCategory:
+            "Water delivery and jar business management software",
+          operatingSystem: "Web",
+          description: SEO.description,
+          url: canonicalUrl,
+          inLanguage: "en-IN",
+          publisher: {
+            "@id": `${canonicalUrl}#organization`,
+          },
+          featureList: [
+            "Customer management",
+            "Daily water delivery tracking",
+            "Jar and inventory management",
+            "Payment tracking",
+            "Invoices and billing",
+            "Expense tracking",
+            "Business performance reports",
+          ],
+        },
+      ],
+    });
   }, []);
 
+  return null;
+}
+
+export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#F7FAFC] text-slate-900">
+    <div className="relative min-h-screen overflow-x-clip bg-[#F7FAFC] text-[#101F35] antialiased">
+      <LandingSEO />
+
       <LandingNavbar />
 
-      <main>
+      <main id="main-content" className="relative">
         <HeroSection />
-        <TrustHighlights />
         <BusinessChallengesSection />
         <FeaturesSection />
         <HowItWorksSection />
         <PricingSection />
         <TargetAudienceSection />
-        <AboutSection/>
+        <AboutSection />
         <FAQSection />
-        <CTASection />
         <ContactSection />
-
       </main>
 
       <LandingFooter />

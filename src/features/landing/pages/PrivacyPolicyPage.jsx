@@ -266,17 +266,17 @@ const privacySections = [
 
 function PrivacySection({ section }) {
   return (
-    <section className="border-b border-[#E7EAE8] pb-7 last:border-b-0">
-      <h2 className="text-base font-bold leading-7 text-[#173451] sm:text-lg">
+    <section className="border-b border-[#E7EAE8] pb-6 last:border-b-0">
+      <h2 className="text-[15px] font-bold leading-7 text-[#173451] sm:text-[17px]">
         {section.title}
       </h2>
 
       {section.paragraphs && (
-        <div className="mt-4 space-y-4">
+        <div className="mt-2.5 space-y-3">
           {section.paragraphs.map((paragraph, index) => (
             <p
               key={index}
-              className="text-sm leading-7 text-[#405168] sm:text-[15px]"
+              className="text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]"
             >
               {paragraph}
             </p>
@@ -285,18 +285,18 @@ function PrivacySection({ section }) {
       )}
 
       {section.subsections && (
-        <div className="mt-5 space-y-6">
+        <div className="mt-4 space-y-5">
           {section.subsections.map((subsection) => (
             <div key={subsection.title}>
               <h3 className="text-sm font-bold text-[#263D55]">
                 {subsection.title}
               </h3>
 
-              <div className="mt-3 space-y-3">
+              <div className="mt-2.5 space-y-3">
                 {subsection.paragraphs.map((paragraph, index) => (
                   <p
                     key={index}
-                    className="text-sm leading-7 text-[#405168] sm:text-[15px]"
+                    className="text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]"
                   >
                     {paragraph}
                   </p>
@@ -308,7 +308,7 @@ function PrivacySection({ section }) {
       )}
 
       {section.bullets && (
-        <ul className="mt-4 list-disc space-y-2 pl-6 text-sm leading-7 text-[#405168] sm:text-[15px]">
+        <ul className="mt-4 list-disc space-y-2 pl-6 text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
           {section.bullets.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -320,7 +320,7 @@ function PrivacySection({ section }) {
           {section.extra.map((paragraph, index) => (
             <p
               key={index}
-              className="text-sm leading-7 text-[#405168] sm:text-[15px]"
+              className="text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]"
             >
               {paragraph}
             </p>
@@ -362,11 +362,11 @@ export default function PrivacyPolicyPage() {
       <LandingNavbar />
 
       <main>
-        <section className="px-5 py-12 sm:px-8 sm:py-16 lg:px-14">
-          <div className="mx-auto max-w-[1400px]">
+        <section className="px-5 py-9 sm:px-8 sm:py-12 lg:px-10">
+          <div className="mx-auto max-w-[1080px]">
 
             {/* PAGE HEADER */}
-            <div className="border-b border-[#E5E9ED] pb-7">
+            <div className="border-b border-[#E5E9ED] pb-6">
               <div className="mb-4 flex items-center gap-2 text-xs text-[#64748B]">
                 <Link to="/" className="hover:text-[#087E85]">
                   Home
@@ -381,11 +381,11 @@ export default function PrivacyPolicyPage() {
                 Legal Information
               </p>
 
-              <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#173451] sm:text-4xl">
+              <h1 className="mt-3 text-[27px] font-bold tracking-tight text-[#173451] sm:text-[32px]">
                 Privacy Policy
               </h1>
 
-              <p className="mt-4 max-w-4xl text-sm leading-7 text-[#405168] sm:text-[15px]">
+              <p className="mt-4 max-w-4xl text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
                 This Privacy Policy explains how Amrit Jal collects,
                 uses, stores, processes and protects information when
                 you visit our website or use our business management
@@ -400,7 +400,7 @@ export default function PrivacyPolicyPage() {
 
             {/* INTRODUCTION */}
             <div className="py-8">
-              <p className="text-sm leading-7 text-[#405168] sm:text-[15px]">
+              <p className="text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
                 We recognise that personal information and business
                 records are important. This policy describes the
                 categories of information that may be processed
@@ -410,7 +410,7 @@ export default function PrivacyPolicyPage() {
             </div>
 
             {/* POLICY CONTENT */}
-            <div className="space-y-8">
+            <div className="space-y-7">
               {privacySections.map((section) => (
                 <PrivacySection
                   key={section.title}
@@ -420,7 +420,7 @@ export default function PrivacyPolicyPage() {
             </div>
 
             {/* TERMS LINK */}
-            <div className="mt-10 rounded-xl border border-[#E2E8E8] bg-[#F7F8F5] p-5">
+            <div className="mt-8 rounded-xl border border-[#E2E8E8] bg-[#F7F8F5] p-5">
               <h2 className="text-sm font-bold text-[#173451]">
                 Also read our Terms & Conditions
               </h2>

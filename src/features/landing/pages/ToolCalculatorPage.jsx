@@ -149,11 +149,11 @@ export default function ToolCalculatorPage() {
 
   if (!tool) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#F7F8F5]">
+      <div className="flex min-h-screen flex-col bg-[#F7F9FA]">
         <LandingNavbar />
 
         <main className="flex flex-1 flex-col items-center justify-center px-5 py-24 text-center">
-          <h1 className="text-3xl font-black text-[#101F35]">
+          <h1 className="text-[28px] font-bold text-[#173451] sm:text-[32px]">
             Calculator not found
           </h1>
 
@@ -175,17 +175,17 @@ export default function ToolCalculatorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FCFCFA] text-[#101F35]">
+    <div className="min-h-screen bg-[#F7F9FA] text-[#101F35]">
       <LandingNavbar />
 
       <main>
         {/* HERO */}
-        <section className="tools-hero px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-10 lg:px-14">
-          <div className="relative z-10 mx-auto max-w-[1110px]">
+        <section className="tools-hero px-5 pb-8 pt-6 sm:px-8 sm:pb-10 sm:pt-8 lg:px-10">
+          <div className="relative z-10 mx-auto max-w-[1080px]">
 
             <nav
               aria-label="Breadcrumb"
-              className="mb-7 flex flex-wrap items-center gap-2 text-xs font-medium text-[#526171]"
+              className="mb-5 flex flex-wrap items-center gap-2 text-xs font-medium text-[#526171]"
             >
               <Link to="/" className="transition hover:text-[#087E85]">
                 Home
@@ -219,11 +219,11 @@ export default function ToolCalculatorPage() {
                   </span>
                 </div>
 
-                <h1 className="mt-4 text-balance text-[32px] font-black leading-[1.12] tracking-[-0.04em] text-[#101F35] sm:text-4xl lg:text-[46px]">
+                <h1 className="mt-4 text-balance text-[28px] font-bold leading-[1.18] tracking-tight text-[#173451] sm:text-[34px] lg:text-[38px]">
                   {tool.title}
                 </h1>
 
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-[#526171] sm:text-base">
+                <p className="mt-3 max-w-2xl text-[13px] leading-[1.75] text-[#526171] sm:text-[14px]">
                   {tool.description}
                 </p>
               </div>
@@ -232,19 +232,19 @@ export default function ToolCalculatorPage() {
         </section>
 
         {/* COMPACT CALCULATOR */}
-        <section className="bg-[#FCFCFA] px-5 py-9 sm:px-8 sm:py-12">
-          <div className="mx-auto max-w-[760px]">
+        <section className="bg-[#F7F9FA] px-5 py-7 sm:px-8 sm:py-9">
+          <div className="mx-auto max-w-[920px]">
 
-            <div className="rounded-[20px] border border-[#E0E7EC] bg-white p-5 shadow-[0_12px_35px_rgba(16,31,53,0.045)] sm:rounded-[24px] sm:p-7">
+            <div className="rounded-2xl border border-[#E1E8ED] bg-white p-4 shadow-[0_8px_28px_rgba(16,31,53,0.045)] sm:rounded-[20px] sm:p-6">
 
               {/* INPUTS */}
-              <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
 
                 {tool.fields.map((field) => (
                   <div key={field.name} className="min-w-0">
                     <label
                       htmlFor={field.name}
-                      className="mb-2 block text-xs font-semibold text-[#263D55]"
+                      className="mb-2 block text-[12px] font-semibold text-[#263D55]"
                     >
                       {field.label}
                     </label>
@@ -268,7 +268,7 @@ export default function ToolCalculatorPage() {
                         onChange={handleChange}
                         placeholder={field.placeholder}
                         aria-describedby={`${field.name}-unit`}
-                        className={`tools-input w-full rounded-xl border border-[#DDE4E9] bg-white py-3 text-sm font-medium text-[#263D55] outline-none transition focus:border-[#087E85] focus:ring-2 focus:ring-[#087E85]/10 ${
+                        className={`tools-input w-full rounded-xl border border-[#DDE4E9] bg-white py-3 text-[13px] font-medium text-[#263D55] outline-none transition focus:border-[#087E85] focus:ring-2 focus:ring-[#087E85]/10 ${
                           field.unit === "₹" ? "pl-8 pr-3" : "px-3 pr-20"
                         }`}
                       />
@@ -290,7 +290,7 @@ export default function ToolCalculatorPage() {
               <div
                 aria-live="polite"
                 aria-atomic="true"
-                className="mt-6 rounded-xl border border-[#DFE6ED] bg-[#F5F4EF] p-4 sm:p-5"
+                className="mt-5 rounded-xl border border-[#DDE8E8] bg-[#F4F8F7] p-4 sm:p-5"
               >
                 {result ? (
                   <>
@@ -298,7 +298,7 @@ export default function ToolCalculatorPage() {
                       {result.title}
                     </p>
 
-                    <p className="mt-1 break-words text-3xl font-black tracking-tight text-[#101F35] sm:text-4xl">
+                    <p className="mt-1 break-words text-[28px] font-bold tracking-tight text-[#173451] sm:text-[34px]">
                       {result.primaryValue}
                     </p>
 
@@ -314,7 +314,7 @@ export default function ToolCalculatorPage() {
                       </p>
                     )}
 
-                    <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[#DDE3E8] pt-4 sm:grid-cols-3">
+                    <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#DDE3E8] pt-4 sm:grid-cols-3">
                       {result.details.map((item) => (
                         <div key={item.label} className="min-w-0">
                           <p className="text-[10px] text-[#64748B]">
@@ -348,7 +348,7 @@ export default function ToolCalculatorPage() {
               </div>
 
               {/* RESET */}
-              <div className="mt-4 flex items-center justify-between gap-3">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[10px] leading-5 text-[#8291A0]">
                   Results update automatically as you edit the values.
                 </p>
@@ -370,11 +370,11 @@ export default function ToolCalculatorPage() {
         </section>
 
         {/* MORE FREE TOOLS */}
-        <section className="bg-[#F5F4EF] px-5 py-12 sm:px-8 sm:py-14 lg:px-14">
-          <div className="mx-auto max-w-[1110px]">
+        <section className="bg-[#EEF3F4] px-5 py-9 sm:px-8 sm:py-11 lg:px-10">
+          <div className="mx-auto max-w-[1080px]">
 
             <div className="mb-6 flex items-center justify-between gap-4">
-              <h2 className="text-xl font-black tracking-tight text-[#101F35] sm:text-2xl">
+              <h2 className="text-xl font-bold tracking-tight text-[#173451] sm:text-[22px]">
                 More free tools
               </h2>
 
@@ -386,7 +386,7 @@ export default function ToolCalculatorPage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {relatedTools.map((relatedTool) => (
                 <ToolCard key={relatedTool.id} tool={relatedTool} />
               ))}

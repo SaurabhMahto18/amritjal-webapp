@@ -8,6 +8,7 @@ import {
   Check,
   Droplets,
   FileText,
+  Sparkles,
 } from "lucide-react";
 
 const comparisons = [
@@ -17,54 +18,54 @@ const comparisons = [
     before:
       "Delivery details scattered across registers and WhatsApp messages.",
     after:
-      "Record daily deliveries and keep customer-wise delivery history organised.",
+      "Record daily deliveries with organised customer-wise delivery history.",
     accent: "teal",
   },
   {
     icon: Wallet,
     title: "Payments & Dues",
     before:
-      "Manually checking who paid, who owes money and which payments are pending.",
+      "Manually checking payments, pending dues and customer balances.",
     after:
-      "Track payments, outstanding balances and customer ledger records in one place.",
-    accent: "amber",
+      "Track payments, outstanding balances and customer ledgers in one place.",
+    accent: "blue",
   },
   {
     icon: Bell,
     title: "Customer Management",
     before:
-      "Searching for customer details and remembering delivery or payment updates.",
+      "Searching through records to find customer details and updates.",
     after:
       "Access customer information, delivery history and account details together.",
-    accent: "blue",
+    accent: "violet",
   },
   {
     icon: Truck,
     title: "Daily Operations",
     before:
-      "Managing delivery schedules, jar stock and business activities separately.",
+      "Managing delivery schedules, jar stock and business records separately.",
     after:
-      "Get a connected view of deliveries, jar operations and business records.",
-    accent: "purple",
+      "Keep deliveries, jar inventory and daily business activities connected.",
+    accent: "cyan",
   },
 ];
 
 const accentStyles = {
   teal: {
-    icon: "bg-[#EAF5F2] text-[#087E80]",
-    dot: "bg-[#087E80]",
-  },
-  amber: {
-    icon: "bg-[#FBF4E4] text-[#B58A35]",
-    dot: "bg-[#C28D32]",
+    icon: "bg-[#E8F7F5] text-[#087E80]",
+    line: "bg-[#13B8BA]",
   },
   blue: {
-    icon: "bg-[#EAF2F9] text-[#557FA9]",
-    dot: "bg-[#6EA6D5]",
+    icon: "bg-[#EDF4FC] text-[#477EBA]",
+    line: "bg-[#6B9DD2]",
   },
-  purple: {
-    icon: "bg-[#F0EDF9] text-[#8067B2]",
-    dot: "bg-[#9B85D1]",
+  violet: {
+    icon: "bg-[#F2EEFB] text-[#8266B5]",
+    line: "bg-[#9A83CB]",
+  },
+  cyan: {
+    icon: "bg-[#E8F6FA] text-[#278BA5]",
+    line: "bg-[#4AAFC5]",
   },
 };
 
@@ -73,184 +74,155 @@ export default function BusinessChallengesSection() {
     <section
       id="business-challenges"
       aria-labelledby="business-challenges-heading"
-      className="
-        relative isolate scroll-mt-24 overflow-hidden
-        border-y border-[#EDEAE0]
-        bg-white px-4 py-16
-        sm:px-6 sm:py-20
-        lg:px-10 lg:py-24
-      "
+      className="relative overflow-hidden bg-[#F5F9FC] px-4 py-14 sm:px-6 sm:py-16 lg:px-10 lg:py-[76px]"
     >
-      {/* Background accents */}
-      <div className="pointer-events-none absolute -left-32 top-0 -z-10 size-80 rounded-full bg-[#087E80]/[0.05] blur-[100px]" />
+      {/* Subtle background decoration */}
+      <div className="pointer-events-none absolute -left-32 top-10 h-72 w-72 rounded-full bg-[#13B8BA]/[0.07] blur-[100px]" />
+      <div className="pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-[#477EBA]/[0.07] blur-[110px]" />
 
-      <div className="pointer-events-none absolute -right-32 bottom-0 -z-10 size-80 rounded-full bg-[#E9CA43]/[0.08] blur-[100px]" />
+      <div className="relative mx-auto grid max-w-[1340px] items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16 xl:gap-20">
 
-      <div className="relative mx-auto grid max-w-[1440px] items-start gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:gap-14 xl:gap-20">
-        {/* Left content */}
-        <div className="relative self-start lg:sticky lg:top-24">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#EDEAE0] bg-[#F7F6F0] px-3.5 py-2">
-            <span className="size-2 rounded-full bg-[#087E80]" />
-
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#087E80]">
-              A better way to manage
+        {/* LEFT CONTENT */}
+        <div className="min-w-0">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#DCEBEF] bg-white px-3.5 py-2 shadow-sm">
+            <Sparkles size={14} className="text-[#0C9295]" />
+            <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#087E80]">
+              A smarter way to manage
             </span>
           </div>
 
           <h2
             id="business-challenges-heading"
-            className="
-              max-w-[620px] text-[36px] font-black
-              leading-[1.12] tracking-[-0.04em]
-              text-[#24262B]
-              sm:text-[46px] lg:text-[49px] xl:text-[56px]
-            "
+            className="max-w-[570px] text-[34px] font-extrabold leading-[1.13] tracking-[-0.045em] text-[#071B2D] sm:text-[43px] lg:text-[46px] xl:text-[51px]"
           >
-            Still running your water business on{" "}
-            <span className="relative inline-block text-[#A87525]">
-              scattered records?
-              <span className="absolute -bottom-1 left-0 h-[3px] w-full rounded-full bg-[#E9CA43]" />
+            Your water business deserves{" "}
+            <span className="text-[#0C9295]">
+              better management.
             </span>
           </h2>
 
-          <p className="mt-6 max-w-[530px] text-sm leading-7 text-[#777970] sm:text-base sm:leading-8">
-            Managing customers, deliveries, jar inventory and
-            payments separately can make everyday operations
-            harder to track. Amrit Jal brings these important
-            workflows together in one organised workspace.
+          <p className="mt-5 max-w-[490px] text-[14px] leading-7 text-[#647789] sm:text-[15px]">
+            Registers, spreadsheets and scattered messages make
+            everyday work harder than it needs to be. Bring your
+            customers, deliveries, inventory and payments together
+            with Amrit Jal.
           </p>
 
           {/* Highlight */}
-          <div className="mt-6 flex max-w-[520px] items-start gap-3 rounded-xl border border-[#EDEAE0] border-l-[3px] border-l-[#E9CA43] bg-[#F7F6F0] p-4">
-            <Droplets
-              size={21}
-              className="mt-0.5 shrink-0 text-[#087E80]"
-            />
+          <div className="mt-6 flex max-w-[470px] items-center gap-3 rounded-2xl border border-[#DCEBEF] bg-white p-4 shadow-[0_5px_20px_rgba(7,27,45,0.035)]">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F7F5]">
+              <Droplets size={21} className="text-[#087E80]" />
+            </div>
 
-            <p className="text-sm font-semibold leading-6 text-[#52635F]">
-              Less time searching for records.
-              More clarity across your daily business.
-            </p>
+            <div>
+              <p className="text-[13px] font-bold text-[#071B2D]">
+                Everything in one workspace
+              </p>
+              <p className="mt-0.5 text-xs leading-5 text-[#718395]">
+                Less manual work. More control over your business.
+              </p>
+            </div>
           </div>
 
           {/* CTA */}
           <a
             href="#features"
-            className="
-              group mt-7 inline-flex min-h-[50px]
-              items-center justify-center gap-2
-              rounded-full bg-[#087E80] px-6
-              text-sm font-extrabold text-white
-              shadow-[0_8px_22px_rgba(8,126,128,0.15)]
-              transition-all duration-300
-              hover:-translate-y-1 hover:bg-[#06696B]
-              hover:shadow-[0_12px_25px_rgba(8,126,128,0.2)]
-              focus-visible:outline-none
-              focus-visible:ring-4 focus-visible:ring-[#087E80]/20
-            "
+            className="group mt-7 inline-flex min-h-[48px] items-center gap-3 rounded-xl bg-[#087E80] px-5 text-[13px] font-bold text-white shadow-[0_8px_20px_rgba(8,126,128,0.17)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#06696B] hover:shadow-[0_12px_25px_rgba(8,126,128,0.22)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#087E80]/20"
           >
             Explore the solution
             <ArrowRight
-              size={17}
+              size={16}
               className="transition-transform group-hover:translate-x-1"
             />
           </a>
         </div>
 
-        {/* Right: Before / After comparison */}
-        <div className="min-w-0 space-y-4">
-          {comparisons.map((item) => {
-            const Icon = item.icon;
-            const styles = accentStyles[item.accent];
+        {/* RIGHT COMPARISON */}
+        <div className="min-w-0">
 
-            return (
-              <article
-                key={item.title}
-                className="
-                  group relative grid min-w-0 overflow-hidden
-                  rounded-2xl border border-[#EDEAE0]
-                  bg-white
-                  shadow-[0_4px_18px_rgba(36,38,43,0.025)]
-                  transition-all duration-300
-                  hover:-translate-y-1 hover:border-[#C9DDD5]
-                  hover:shadow-[0_14px_35px_rgba(36,38,43,0.06)]
-                  sm:grid-cols-[64px_minmax(0,1fr)]
-                "
-              >
-                {/* Icon column */}
-                <div className="hidden items-center justify-center border-r border-[#EDEAE0] sm:flex">
-                  <span
-                    className={`flex size-11 items-center justify-center rounded-xl ${styles.icon}`}
-                  >
-                    <Icon size={21} strokeWidth={1.9} />
-                  </span>
-                </div>
+          {/* Comparison heading */}
+          <div className="mb-4 flex items-center justify-between gap-3 px-1">
+            <div>
+              <p className="text-[13px] font-bold text-[#071B2D]">
+                The difference is clear
+              </p>
+              <p className="mt-1 text-[11px] text-[#8191A0]">
+                From scattered work to organised operations
+              </p>
+            </div>
 
-                {/* Comparison content */}
-                <div className="grid min-w-0 grid-cols-1 sm:grid-cols-2">
-                  {/* Before */}
-                  <div className="min-w-0 p-4 sm:p-5 lg:p-6">
-                    <div className="mb-3 flex items-center gap-2">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#F7F6F0] text-[#777970] sm:hidden">
-                        <Icon size={18} />
-                      </span>
+            <span className="hidden rounded-full border border-[#DCEBEF] bg-white px-3 py-1.5 text-[10px] font-bold text-[#087E80] sm:inline-flex">
+              BEFORE / AFTER
+            </span>
+          </div>
 
-                      <span className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#96968D]">
-                        Before
-                      </span>
+          <div className="space-y-3">
+            {comparisons.map((item, index) => {
+              const Icon = item.icon;
+              const styles = accentStyles[item.accent];
+
+              return (
+                <article
+                  key={item.title}
+                  className="group relative overflow-hidden rounded-2xl border border-[#E1EAF0] bg-white shadow-[0_4px_18px_rgba(7,27,45,0.035)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#C5DFE1] hover:shadow-[0_12px_28px_rgba(7,27,45,0.07)]"
+                >
+                  <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+
+                    {/* BEFORE */}
+                    <div className="flex min-w-0 gap-3 p-4 sm:p-4 lg:p-5">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#F0F3F6] text-[#708090] transition-colors group-hover:bg-[#E8F7F5] group-hover:text-[#087E80]">
+                        <Icon size={19} strokeWidth={1.8} />
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="mb-1.5 flex items-center gap-2">
+                          <span className="text-[9px] font-extrabold uppercase tracking-[0.13em] text-[#9AA7B2]">
+                            {String(index + 1).padStart(2, "0")} / Before
+                          </span>
+                        </div>
+
+                        <h3 className="text-[13px] font-bold text-[#263B4D]">
+                          {item.title}
+                        </h3>
+
+                        <p className="mt-1.5 text-[11px] leading-[1.7] text-[#81909E] sm:text-xs">
+                          {item.before}
+                        </p>
+                      </div>
                     </div>
 
-                    <h3 className="mb-2 text-sm font-extrabold text-[#24262B]">
-                      {item.title}
-                    </h3>
+                    {/* AFTER */}
+                    <div className="relative flex min-w-0 gap-3 border-t border-[#EAF0F3] bg-[#F5FAFA] p-4 sm:border-l sm:border-t-0 sm:p-4 lg:p-5">
+                      <div className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${styles.icon}`}>
+                        <Check size={19} strokeWidth={2.3} />
+                      </div>
 
-                    <p className="text-xs leading-6 text-[#777970] sm:text-[13px]">
-                      {item.before}
-                    </p>
+                      <div className="min-w-0">
+                        <div className="mb-1.5 flex items-center gap-2">
+                          <span className="text-[9px] font-extrabold uppercase tracking-[0.13em] text-[#087E80]">
+                            With Amrit Jal
+                          </span>
+                        </div>
+
+                        <p className="text-[11px] font-semibold leading-[1.7] text-[#385B60] sm:text-xs">
+                          {item.after}
+                        </p>
+                      </div>
+
+                      <div className={`absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-500 group-hover:w-full ${styles.line}`} />
+                    </div>
                   </div>
-
-                  {/* With Amrit Jal */}
-                  <div className="min-w-0 border-t border-[#EDEAE0] bg-[#F7F9F6] p-4 sm:border-l sm:border-t-0 sm:p-5 lg:p-6">
-                    <div className="mb-3 flex items-center gap-2">
-                      <span
-                        className={`size-2 shrink-0 rounded-full ${styles.dot}`}
-                      />
-
-                      <span className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#087E80]">
-                        With Amrit Jal
-                      </span>
-                    </div>
-
-                    <p className="text-xs font-medium leading-6 text-[#52635F] sm:text-[13px]">
-                      {item.after}
-                    </p>
-
-                    <div className="mt-3 flex items-center gap-1.5 text-[10px] font-bold text-[#087E80]">
-                      <Check size={13} />
-                      Organised workflow
-                    </div>
-                  </div>
-                </div>
-
-                {/* Top accent */}
-                <div
-                  className={`
-                    absolute left-0 top-0 h-[3px] w-0
-                    transition-all duration-300
-                    group-hover:w-full ${styles.dot}
-                  `}
-                />
-              </article>
-            );
-          })}
+                </article>
+              );
+            })}
+          </div>
 
           {/* Bottom note */}
-          <div className="flex items-center gap-2 px-2 pt-1 text-[11px] font-medium text-[#96968D]">
-            <FileText size={14} className="shrink-0 text-[#087E80]" />
-
-            <span>
-              One workspace for your everyday business records.
-            </span>
+          <div className="mt-4 flex items-center gap-2 px-1">
+            <FileText size={14} className="shrink-0 text-[#0C9295]" />
+            <p className="text-[11px] font-medium text-[#8191A0]">
+              One connected platform for your everyday water business.
+            </p>
           </div>
         </div>
       </div>

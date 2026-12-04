@@ -1,4 +1,5 @@
 
+import { useEffect, useState } from "react";
 import {
   Users,
   Truck,
@@ -15,11 +16,10 @@ import {
   CalendarDays,
   ClipboardList,
   Boxes,
+  Sparkles,
+  X,
+  CheckCircle2,
 } from "lucide-react";
-
-/* =========================================
-   FEATURE DATA
-========================================= */
 
 const features = [
   {
@@ -29,7 +29,7 @@ const features = [
       "Record daily deliveries, track quantities and maintain customer-wise delivery history.",
     icon: Truck,
     type: "delivery",
-    span: "lg:col-span-7 lg:row-span-2",
+    span: "lg:col-span-7",
   },
   {
     number: "02",
@@ -107,13 +107,13 @@ const additionalCapabilities = [
   "Customer follow-ups",
 ];
 
-/* =========================================
+/* -----------------------------------------
    SHARED COMPONENTS
-========================================= */
+----------------------------------------- */
 
 function FeatureIcon({ icon: Icon }) {
   return (
-    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#DDECE5] bg-[#EAF5F0] text-[#087E80]">
+    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#D5EEEE] bg-[#EAF8F7] text-[#087E80]">
       <Icon size={21} strokeWidth={1.9} />
     </span>
   );
@@ -121,7 +121,7 @@ function FeatureIcon({ icon: Icon }) {
 
 function PreviewPanel({ children }) {
   return (
-    <div className="mt-6 rounded-2xl border border-[#E9ECE5] bg-[#F8FAF6] p-4 sm:p-5">
+    <div className="mt-5 rounded-xl border border-[#E4EDF1] bg-[#F6FAFC] p-3.5 sm:p-4">
       {children}
     </div>
   );
@@ -132,36 +132,41 @@ function PreviewHeading({ icon: Icon, title, subtitle }) {
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
         {Icon && (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#087E80] shadow-sm">
-            <Icon size={17} />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#087E80] shadow-sm">
+            <Icon size={16} />
           </span>
         )}
 
         <div className="min-w-0">
-          <p className="text-[11px] font-extrabold text-[#34413D]">
+          <p className="text-[11px] font-bold text-[#183449]">
             {title}
           </p>
-
           {subtitle && (
-            <p className="mt-1 text-[9px] text-[#87928A]">
+            <p className="mt-0.5 text-[9px] text-[#8395A3]">
               {subtitle}
             </p>
           )}
         </div>
       </div>
 
-      <span className="shrink-0 rounded-full border border-[#DCEBE3] bg-white px-2.5 py-1 text-[9px] font-bold text-[#087E80]">
+      <span className="shrink-0 rounded-full border border-[#D8EDEC] bg-white px-2.5 py-1 text-[9px] font-bold text-[#087E80]">
         Preview
       </span>
     </div>
   );
 }
 
-/* =========================================
+/* -----------------------------------------
    01. DELIVERY PREVIEW
-========================================= */
+----------------------------------------- */
 
 function DeliveryPreview() {
+  const items = [
+    { label: "Delivery records", icon: ClipboardList },
+    { label: "Customer history", icon: Users },
+    { label: "Pending deliveries", icon: Clock3 },
+  ];
+
   return (
     <PreviewPanel>
       <PreviewHeading
@@ -170,33 +175,17 @@ function DeliveryPreview() {
         subtitle="Organise your daily delivery operations"
       />
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {[
-          {
-            label: "Delivery records",
-            icon: ClipboardList,
-          },
-          {
-            label: "Customer history",
-            icon: Users,
-          },
-          {
-            label: "Pending deliveries",
-            icon: Clock3,
-          },
-        ].map((item, index) => {
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        {items.map((item) => {
           const Icon = item.icon;
 
           return (
             <div
               key={item.label}
-              className={`rounded-xl border border-[#E8ECE5] bg-white p-3 ${
-                index === 2 ? "col-span-2 sm:col-span-1" : ""
-              }`}
+              className="rounded-lg border border-[#E7EEF1] bg-white p-2.5"
             >
-              <Icon size={17} className="text-[#087E80]" />
-
-              <p className="mt-3 text-[10px] font-bold leading-5 text-[#45534D]">
+              <Icon size={16} className="text-[#087E80]" />
+              <p className="mt-2 text-[9px] font-semibold leading-4 text-[#526878]">
                 {item.label}
               </p>
             </div>
@@ -204,20 +193,19 @@ function DeliveryPreview() {
         })}
       </div>
 
-      <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#E7ECE5] bg-white p-3">
-        <CalendarDays size={17} className="shrink-0 text-[#087E80]" />
-
-        <span className="text-[10px] font-semibold text-[#68766D]">
-          Maintain customer-wise delivery records
+      <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#E7EEF1] bg-white p-2.5">
+        <CalendarDays size={15} className="shrink-0 text-[#087E80]" />
+        <span className="text-[10px] font-medium text-[#647989]">
+          Customer-wise delivery records
         </span>
       </div>
     </PreviewPanel>
   );
 }
 
-/* =========================================
+/* -----------------------------------------
    02. BILLING PREVIEW
-========================================= */
+----------------------------------------- */
 
 function BillingPreview() {
   return (
@@ -228,43 +216,40 @@ function BillingPreview() {
         subtitle="Organised billing records"
       />
 
-      <div className="mt-5 space-y-3">
+      <div className="mt-4 space-y-3 rounded-lg border border-[#E7EEF1] bg-white p-3">
         <div className="flex items-center justify-between text-[10px]">
-          <span className="text-[#87928A]">Customer</span>
-          <span className="font-semibold text-[#34413D]">
+          <span className="text-[#8395A3]">Customer</span>
+          <span className="font-semibold text-[#344E60]">
             Customer account
           </span>
         </div>
 
         <div className="flex items-center justify-between text-[10px]">
-          <span className="text-[#87928A]">Billing period</span>
-          <span className="font-semibold text-[#34413D]">
+          <span className="text-[#8395A3]">Billing period</span>
+          <span className="font-semibold text-[#344E60]">
             Monthly
           </span>
         </div>
 
-        <div className="border-t border-dashed border-[#DCE4DC] pt-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-[#53615A]">
-              Invoice total
-            </span>
-
-            <span className="text-sm font-black text-[#087E80]">
-              ₹ —
-            </span>
-          </div>
+        <div className="flex items-center justify-between border-t border-dashed border-[#DFE8EC] pt-3">
+          <span className="text-[10px] font-bold text-[#526878]">
+            Invoice total
+          </span>
+          <span className="text-sm font-extrabold text-[#087E80]">
+            ₹ —
+          </span>
         </div>
       </div>
     </PreviewPanel>
   );
 }
 
-/* =========================================
+/* -----------------------------------------
    03. CUSTOMER PREVIEW
-========================================= */
+----------------------------------------- */
 
 function CustomerPreview() {
-  const customerItems = [
+  const items = [
     {
       icon: Users,
       title: "Customer profile",
@@ -279,32 +264,31 @@ function CustomerPreview() {
 
   return (
     <PreviewPanel>
-      <div className="space-y-2.5">
-        {customerItems.map((item) => {
+      <div className="space-y-2">
+        {items.map((item) => {
           const Icon = item.icon;
 
           return (
             <div
               key={item.title}
-              className="flex items-center gap-3 rounded-xl border border-[#E8ECE5] bg-white p-3"
+              className="flex items-center gap-3 rounded-lg border border-[#E7EEF1] bg-white p-3"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF5F0] text-[#087E80]">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF8F7] text-[#087E80]">
                 <Icon size={17} />
               </span>
 
               <div className="min-w-0">
-                <p className="text-[10px] font-bold text-[#34413D]">
+                <p className="text-[10px] font-bold text-[#344E60]">
                   {item.title}
                 </p>
-
-                <p className="mt-1 text-[9px] text-[#87928A]">
+                <p className="mt-0.5 text-[9px] text-[#8395A3]">
                   {item.subtitle}
                 </p>
               </div>
 
               <ArrowUpRight
                 size={14}
-                className="ml-auto shrink-0 text-[#9AA69E]"
+                className="ml-auto shrink-0 text-[#91A2AE]"
               />
             </div>
           );
@@ -314,11 +298,17 @@ function CustomerPreview() {
   );
 }
 
-/* =========================================
+/* -----------------------------------------
    04. INVENTORY PREVIEW
-========================================= */
+----------------------------------------- */
 
 function InventoryPreview() {
+  const items = [
+    "Stock records",
+    "Jar tracking",
+    "Inventory view",
+  ];
+
   return (
     <PreviewPanel>
       <PreviewHeading
@@ -327,31 +317,29 @@ function InventoryPreview() {
         subtitle="Inventory management overview"
       />
 
-      <div className="mt-5 flex items-center gap-3">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#EAF5F0] text-[#087E80]">
-          <Boxes size={22} />
+      <div className="mt-4 flex items-center gap-3">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF8F7] text-[#087E80]">
+          <Boxes size={21} />
         </span>
 
         <div>
-          <p className="text-[11px] font-bold text-[#34413D]">
+          <p className="text-[11px] font-bold text-[#344E60]">
             Jar operations
           </p>
-
-          <p className="mt-1 text-[9px] text-[#87928A]">
+          <p className="mt-1 text-[9px] leading-4 text-[#8395A3]">
             Monitor inventory records and stock movement
           </p>
         </div>
       </div>
 
       <div className="mt-4 grid grid-cols-3 gap-2">
-        {["Stock records", "Jar tracking", "Inventory view"].map((label) => (
+        {items.map((label) => (
           <div
             key={label}
-            className="rounded-lg border border-[#E8ECE5] bg-white px-2 py-3 text-center"
+            className="rounded-lg border border-[#E7EEF1] bg-white px-2 py-3 text-center"
           >
             <Check size={14} className="mx-auto text-[#087E80]" />
-
-            <p className="mt-2 text-[9px] font-semibold leading-4 text-[#68766D]">
+            <p className="mt-1.5 text-[9px] font-semibold leading-4 text-[#647989]">
               {label}
             </p>
           </div>
@@ -361,9 +349,9 @@ function InventoryPreview() {
   );
 }
 
-/* =========================================
+/* -----------------------------------------
    05. PAYMENTS PREVIEW
-========================================= */
+----------------------------------------- */
 
 function PaymentsPreview() {
   return (
@@ -374,21 +362,17 @@ function PaymentsPreview() {
         subtitle="Organised transaction tracking"
       />
 
-      <div className="mt-5 space-y-3">
-        {[
-          "Cash",
-          "UPI",
-          "Bank transfer",
-        ].map((method) => (
+      <div className="mt-4 space-y-2">
+        {["Cash", "UPI", "Bank transfer"].map((method) => (
           <div
             key={method}
-            className="flex items-center gap-3 rounded-lg border border-[#E8ECE5] bg-white px-3 py-2.5"
+            className="flex items-center gap-3 rounded-lg border border-[#E7EEF1] bg-white px-3 py-2"
           >
-            <span className="flex size-7 items-center justify-center rounded-lg bg-[#EAF5F0] text-[#087E80]">
+            <span className="flex size-7 items-center justify-center rounded-lg bg-[#EAF8F7] text-[#087E80]">
               <Wallet size={14} />
             </span>
 
-            <span className="text-[10px] font-semibold text-[#53615A]">
+            <span className="text-[10px] font-semibold text-[#526878]">
               {method}
             </span>
 
@@ -403,11 +387,13 @@ function PaymentsPreview() {
   );
 }
 
-/* =========================================
+/* -----------------------------------------
    06. REPORTS PREVIEW
-========================================= */
+----------------------------------------- */
 
 function ReportsPreview() {
+  const heights = [35, 55, 42, 72, 58, 88, 68, 95, 74, 82, 60, 90];
+
   return (
     <PreviewPanel>
       <PreviewHeading
@@ -416,31 +402,28 @@ function ReportsPreview() {
         subtitle="Review your business activity"
       />
 
-      <div className="mt-5 rounded-xl border border-[#E8ECE5] bg-white p-4">
+      <div className="mt-4 rounded-lg border border-[#E7EEF1] bg-white p-3">
         <div className="flex items-center justify-between">
-          <p className="text-[10px] font-bold text-[#53615A]">
+          <p className="text-[10px] font-bold text-[#526878]">
             Business insights
           </p>
-
           <ChartNoAxesCombined
-            size={18}
+            size={17}
             className="text-[#087E80]"
           />
         </div>
 
-        <div className="mt-5 flex h-16 items-end gap-2">
-          {[35, 55, 42, 72, 58, 88, 68, 95, 74, 82, 60, 90].map(
-            (height, index) => (
-              <span
-                key={index}
-                className="flex-1 rounded-t-sm bg-[#87CFC2]"
-                style={{ height: `${height}%` }}
-              />
-            )
-          )}
+        <div className="mt-4 flex h-14 items-end gap-1.5">
+          {heights.map((height, index) => (
+            <span
+              key={index}
+              className="flex-1 rounded-t-sm bg-[#77C9C3]"
+              style={{ height: `${height}%` }}
+            />
+          ))}
         </div>
 
-        <p className="mt-3 text-[9px] text-[#87928A]">
+        <p className="mt-2 text-[9px] text-[#8395A3]">
           Illustrative report visual
         </p>
       </div>
@@ -448,11 +431,17 @@ function ReportsPreview() {
   );
 }
 
-/* =========================================
+/* -----------------------------------------
    07. EMPLOYEE PREVIEW
-========================================= */
+----------------------------------------- */
 
 function EmployeePreview() {
+  const items = [
+    "Employee records",
+    "Team information",
+    "Work organisation",
+  ];
+
   return (
     <PreviewPanel>
       <PreviewHeading
@@ -461,19 +450,14 @@ function EmployeePreview() {
         subtitle="Organise employee information"
       />
 
-      <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
-        {[
-          "Employee records",
-          "Team information",
-          "Work organisation",
-        ].map((label) => (
+      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {items.map((label) => (
           <div
             key={label}
-            className="flex items-center gap-2 rounded-xl border border-[#E8ECE5] bg-white p-3"
+            className="flex items-center gap-2 rounded-lg border border-[#E7EEF1] bg-white p-3"
           >
             <Check size={14} className="shrink-0 text-[#087E80]" />
-
-            <span className="text-[9px] font-semibold leading-4 text-[#53615A]">
+            <span className="text-[9px] font-semibold leading-4 text-[#526878]">
               {label}
             </span>
           </div>
@@ -483,50 +467,47 @@ function EmployeePreview() {
   );
 }
 
-/* =========================================
+/* -----------------------------------------
    08. COMMUNICATION PREVIEW
-========================================= */
+----------------------------------------- */
 
 function CommunicationPreview() {
   return (
     <PreviewPanel>
       <div className="flex items-center gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF5F0] text-[#087E80]">
-          <MessageCircle size={20} />
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF8F7] text-[#087E80]">
+          <MessageCircle size={19} />
         </span>
 
         <div className="min-w-0">
-          <p className="text-[11px] font-bold text-[#34413D]">
+          <p className="text-[11px] font-bold text-[#344E60]">
             Customer communication
           </p>
-
-          <p className="mt-1 text-[9px] leading-5 text-[#87928A]">
+          <p className="mt-1 text-[9px] leading-4 text-[#8395A3]">
             Tools for customer updates and follow-ups.
           </p>
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {[
-          "Customer updates",
-          "Follow-ups",
-          "Communication",
-        ].map((label) => (
-          <span
-            key={label}
-            className="rounded-lg border border-[#DCEBE3] bg-white px-3 py-2 text-[9px] font-semibold text-[#53615A]"
-          >
-            {label}
-          </span>
-        ))}
+        {["Customer updates", "Follow-ups", "Communication"].map(
+          (label) => (
+            <span
+              key={label}
+              className="rounded-lg border border-[#DCEBEF] bg-white px-3 py-2 text-[9px] font-semibold text-[#526878]"
+            >
+              {label}
+            </span>
+          )
+        )}
       </div>
     </PreviewPanel>
   );
 }
 
-/* =========================================
+/* -----------------------------------------
    PREVIEW MAPPING
-========================================= */
+----------------------------------------- */
 
 const previews = {
   delivery: DeliveryPreview,
@@ -539,168 +520,304 @@ const previews = {
   communication: CommunicationPreview,
 };
 
-/* =========================================
+/* -----------------------------------------
    FEATURE CARD
-========================================= */
+----------------------------------------- */
 
-function FeatureBentoCard({ feature }) {
+const featureDetails = {
+  delivery: [
+    "Maintain daily delivery entries for each customer.",
+    "Review delivery quantities and customer-wise history.",
+    "Keep pending and completed delivery information organised.",
+  ],
+  billing: [
+    "Prepare and maintain customer-wise invoices.",
+    "Keep monthly billing records in one place.",
+    "Make it easier to review billed amounts and invoice history.",
+  ],
+  customers: [
+    "Keep customer contact and account information together.",
+    "Review each customer's delivery history.",
+    "Access customer records without searching through separate registers.",
+  ],
+  inventory: [
+    "Maintain visibility into jar stock and inventory records.",
+    "Track jar-related operations and stock movement.",
+    "Keep inventory information organised for daily business use.",
+  ],
+  payments: [
+    "Record customer payments and transaction details.",
+    "Review outstanding balances and ledger entries.",
+    "Keep cash, UPI and bank transfer records organised.",
+  ],
+  reports: [
+    "Review key business activity in one place.",
+    "Understand delivery, billing and payment trends.",
+    "Use organised reports to support day-to-day decisions.",
+  ],
+  employees: [
+    "Maintain employee and team information.",
+    "Keep work-related details organised.",
+    "Access employee records from one workspace.",
+  ],
+  communication: [
+    "Keep customer updates and follow-up activity organised.",
+    "Make customer communication easier to manage.",
+    "Keep follow-up information accessible alongside customer records.",
+  ],
+};
+
+function FeatureBentoCard({ feature, onSelect }) {
   const Icon = feature.icon;
-  const Preview = previews[feature.type];
 
   return (
-    <article
-      className={`
-        group relative flex min-w-0 flex-col overflow-hidden
-        rounded-[22px] border border-[#E7E9E1]
-        bg-white p-5
-        shadow-[0_4px_18px_rgba(36,38,43,0.035)]
+    <button
+      type="button"
+      onClick={() => onSelect(feature)}
+      aria-label={`View details about ${feature.title}`}
+      className="
+        group relative flex min-h-[142px] w-full min-w-0 flex-col
+        overflow-hidden rounded-2xl border border-[#E2EBF0]
+        bg-white p-4 text-left
+        shadow-[0_3px_16px_rgba(7,27,45,0.035)]
         transition-all duration-300
-        hover:-translate-y-1
-        hover:border-[#B9DAD0]
-        hover:shadow-[0_16px_36px_rgba(36,38,43,0.08)]
-        sm:p-6
-        ${feature.span}
-      `}
+        hover:-translate-y-1 hover:border-[#A9D8D5]
+        hover:shadow-[0_12px_28px_rgba(7,27,45,0.08)]
+        focus-visible:outline-none focus-visible:ring-4
+        focus-visible:ring-[#087E80]/20
+      "
     >
-      {/* CARD HEADER */}
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex w-full items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <FeatureIcon icon={Icon} />
-
-          <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#087E80] sm:text-[10px]">
-            {feature.number} · {feature.title}
+          <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#0C9295]">
+            FEATURE {feature.number}
           </span>
         </div>
-
-        <span className="shrink-0 text-xl font-black text-[#E8ECE5]">
+        <span className="text-lg font-extrabold text-[#E8EFF2]">
           {feature.number}
         </span>
       </div>
 
-      {/* CARD CONTENT */}
-      <h3 className="mt-5 max-w-lg text-[19px] font-extrabold leading-tight tracking-tight text-[#24262B] sm:text-[21px]">
+      <h3 className="mt-4 text-[15px] font-extrabold leading-tight tracking-tight text-[#071B2D]">
         {feature.title}
       </h3>
-
-      <p className="mt-2 max-w-lg text-[12px] leading-6 text-[#737E78] sm:text-[13px]">
+      <p className="mt-1.5 line-clamp-2 text-[11px] leading-5 text-[#718596]">
         {feature.description}
       </p>
 
-      {/* FEATURE PREVIEW */}
-      {Preview && <Preview />}
-    </article>
+      <span className="mt-auto flex items-center gap-1.5 pt-3 text-[10px] font-bold text-[#087E80]">
+        Explore feature
+        <ArrowUpRight
+          size={13}
+          className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+        />
+      </span>
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[#13B8BA] transition-transform duration-300 group-hover:scale-x-100" />
+    </button>
   );
 }
 
-/* =========================================
+function FeatureDetailsModal({ feature, onClose }) {
+  const Icon = feature?.icon;
+  const Preview = feature ? previews[feature.type] : null;
+
+  useEffect(() => {
+    if (!feature) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [feature, onClose]);
+
+  if (!feature) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#071B2D]/60 p-3 backdrop-blur-sm sm:p-6"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="feature-modal-title"
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/70 bg-white p-5 shadow-[0_24px_80px_rgba(7,27,45,0.25)] sm:p-7"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close feature details"
+          className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border border-[#E3ECEF] bg-white text-[#526878] transition hover:bg-[#F1F7F8] hover:text-[#087E80] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#087E80]/20"
+        >
+          <X size={18} />
+        </button>
+
+        <div className="flex items-start gap-3 pr-10">
+          <FeatureIcon icon={Icon} />
+          <div className="min-w-0">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#0C9295]">
+              FEATURE {feature.number} · AMRIT JAL
+            </p>
+            <h3
+              id="feature-modal-title"
+              className="mt-1 text-xl font-extrabold tracking-tight text-[#071B2D] sm:text-2xl"
+            >
+              {feature.title}
+            </h3>
+          </div>
+        </div>
+
+        <p className="mt-5 text-sm leading-7 text-[#647989]">
+          {feature.description}
+        </p>
+
+        <div className="mt-5 rounded-2xl border border-[#E2EBF0] bg-[#F7FAFC] p-3 sm:p-4">
+          <div className="mb-1 flex items-center gap-2">
+            <span className="flex size-7 items-center justify-center rounded-lg bg-[#EAF8F7] text-[#087E80]">
+              <Sparkles size={15} />
+            </span>
+            <p className="text-xs font-extrabold text-[#183449]">
+              Feature overview
+            </p>
+          </div>
+          {Preview && <Preview />}
+        </div>
+
+        <div className="mt-5">
+          <h4 className="text-sm font-extrabold text-[#071B2D]">
+            What you can do
+          </h4>
+          <ul className="mt-3 space-y-3">
+            {(featureDetails[feature.type] || []).map((item) => (
+              <li key={item} className="flex items-start gap-2.5 text-xs leading-5 text-[#526878]">
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#0C9295]" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-7 flex flex-col-reverse gap-2 border-t border-[#E8EFF2] pt-5 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-10 rounded-xl border border-[#DCE7EC] px-4 text-xs font-bold text-[#526878] transition hover:bg-[#F5F9FC]"
+          >
+            Close
+          </button>
+          <a
+            href="#contact"
+            onClick={onClose}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#087E80] px-4 text-xs font-bold text-white transition hover:bg-[#06696B]"
+          >
+            Book a Free Demo
+            <ArrowUpRight size={14} />
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -----------------------------------------
    MAIN FEATURES SECTION
-========================================= */
+----------------------------------------- */
 
 export default function FeaturesSection() {
+  const [selectedFeature, setSelectedFeature] = useState(null);
+
   return (
     <section
       id="features"
-      className="relative isolate scroll-mt-24 overflow-hidden bg-[#F7F6F0] px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-24 xl:px-16"
+      aria-labelledby="features-heading"
+      className="relative scroll-mt-24 overflow-hidden bg-white px-4 py-11 sm:px-6 sm:py-14 lg:px-10 lg:py-16"
     >
-      {/* BACKGROUND ACCENTS */}
-      <div className="pointer-events-none absolute -left-40 top-10 -z-10 size-[420px] rounded-full bg-[#CDEBE3]/35 blur-[120px]" />
-
-      <div className="pointer-events-none absolute -right-40 bottom-10 -z-10 size-[420px] rounded-full bg-[#E9CA43]/10 blur-[120px]" />
-
-      <div className="mx-auto max-w-[1440px]">
-
-        {/* SECTION INTRO */}
-        <div className="mb-9 flex flex-col justify-between gap-5 sm:mb-12 lg:flex-row lg:items-end">
-
+      <div className="relative mx-auto max-w-[1340px]">
+        <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-
-            {/* EYEBROW */}
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#DDE8DD] bg-white px-3.5 py-2">
-              <span className="size-1.5 rounded-full bg-[#087E80]" />
-
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#087E80]">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#DCEBEF] bg-[#F5FAFA] px-3 py-1.5">
+              <Sparkles size={13} className="text-[#087E80]" />
+              <span className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#087E80]">
                 Everything your business needs
               </span>
             </div>
 
-            {/* HEADING */}
-            <h2 className="text-balance text-[34px] font-extrabold leading-[1.1] tracking-[-0.04em] text-[#24262B] sm:text-[44px] lg:text-[52px]">
-              One app.
-              <br />
-
-              A whole water business{" "}
-              <span className="text-[#087E80]">
-                organised.
-              </span>
+            <h2
+              id="features-heading"
+              className="text-balance text-[32px] font-extrabold leading-[1.12] tracking-[-0.045em] text-[#071B2D] sm:text-[42px] lg:text-[48px]"
+            >
+              One platform. Complete business{" "}
+              <span className="text-[#0C9295]">control.</span>
             </h2>
 
-            {/* DESCRIPTION */}
-            <p className="mt-4 max-w-xl text-sm leading-7 text-[#737E78] sm:text-base sm:leading-8">
-              Everything you need to manage customers, deliveries,
-              inventory, billing and everyday operations — in one
-              connected workspace.
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[#718596]">
+              Manage customers, deliveries, inventory, billing and everyday
+              operations — all in one connected workspace.
             </p>
           </div>
 
-          {/* SECTION CTA */}
           <a
             href="#contact"
-            className="group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-[#DDE5DA] bg-white px-5 text-xs font-bold text-[#34413D] transition hover:border-[#087E80] hover:text-[#087E80] lg:self-end"
+            className="group inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-[#087E80] px-4 text-xs font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#06696B] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#087E80]/20 lg:self-end"
           >
             Book a Free Demo
-
-            <ArrowUpRight
-              size={15}
-              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
+            <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>
         </div>
 
-        {/* FEATURES BENTO GRID */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:auto-rows-auto">
-
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature) => (
             <FeatureBentoCard
               key={feature.number}
               feature={feature}
+              onSelect={setSelectedFeature}
             />
           ))}
-
         </div>
 
-        {/* ADDITIONAL CAPABILITIES */}
-        <div className="mt-8 border-t border-[#E1E5DC] pt-7 sm:mt-10 sm:pt-8">
-
-          <div className="flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-[#EAF5F0] text-[#087E80]">
-              <Check size={15} />
+        <div className="mt-7 rounded-2xl border border-[#E1EAF0] bg-[#F5F9FC] p-4 sm:p-5">
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-8 items-center justify-center rounded-lg bg-[#EAF8F7] text-[#087E80]">
+              <Check size={16} />
             </span>
-
-            <h3 className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#53615A]">
-              Also included in your workspace
-            </h3>
+            <div>
+              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#183449]">
+                Also included in your workspace
+              </h3>
+              <p className="mt-0.5 text-[10px] text-[#8395A3]">
+                More tools to keep your daily operations organised.
+              </p>
+            </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
-
+          <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3 lg:grid-cols-4">
             {additionalCapabilities.map((item) => (
               <div
                 key={item}
-                className="flex min-w-0 items-start gap-2 text-[11px] font-medium leading-5 text-[#737E78] sm:text-xs"
+                className="flex min-w-0 items-start gap-2 text-[11px] font-medium leading-5 text-[#647989] sm:text-xs"
               >
-                <Check
-                  size={14}
-                  className="mt-0.5 shrink-0 text-[#087E80]"
-                />
-
+                <Check size={14} className="mt-0.5 shrink-0 text-[#0C9295]" />
                 <span>{item}</span>
               </div>
             ))}
-
           </div>
         </div>
-
       </div>
+
+      <FeatureDetailsModal
+        feature={selectedFeature}
+        onClose={() => setSelectedFeature(null)}
+      />
     </section>
   );
 }

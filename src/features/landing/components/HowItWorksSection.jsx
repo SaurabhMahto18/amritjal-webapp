@@ -1,5 +1,4 @@
-
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   UserPlus,
   ContactRound,
@@ -11,6 +10,7 @@ import {
   Check,
   Droplets,
   CircleCheck,
+  Sparkles,
 } from "lucide-react";
 
 const steps = [
@@ -20,8 +20,13 @@ const steps = [
     title: "Set up your business",
     subtitle: "Start with your workspace",
     description:
-      "Access your business workspace and configure the essentials to get started.",
+      "Access your Amrit Jal business workspace and configure the essentials for managing your water delivery operations.",
     detail: "Business workspace",
+    points: [
+      "Get your business workspace ready.",
+      "Set up the essentials for daily operations.",
+      "Keep your business activity organised in one place.",
+    ],
   },
   {
     number: "02",
@@ -29,8 +34,13 @@ const steps = [
     title: "Add your customers",
     subtitle: "Build your customer database",
     description:
-      "Create customer records and keep your customer information organised in one place.",
+      "Create customer records and keep contact details and account information organised in one central place.",
     detail: "Customer management",
+    points: [
+      "Create and maintain customer profiles.",
+      "Keep contact and account information together.",
+      "Access customer records when you need them.",
+    ],
   },
   {
     number: "03",
@@ -38,8 +48,13 @@ const steps = [
     title: "Record daily deliveries",
     subtitle: "Stay on top of operations",
     description:
-      "Maintain daily delivery records and track customer-wise operational activity.",
+      "Maintain daily delivery records and review customer-wise delivery activity to keep routine operations organised.",
     detail: "Delivery tracking",
+    points: [
+      "Record daily customer deliveries.",
+      "Review customer-wise delivery history.",
+      "Keep delivery activity organised.",
+    ],
   },
   {
     number: "04",
@@ -47,8 +62,13 @@ const steps = [
     title: "Manage billing & payments",
     subtitle: "Keep finances organised",
     description:
-      "Record payments, review ledger entries and manage customer invoices.",
+      "Record customer payments, review ledger entries and manage invoices with a more organised billing workflow.",
     detail: "Billing & ledger",
+    points: [
+      "Maintain customer payment records.",
+      "Review ledger entries and outstanding balances.",
+      "Manage customer invoices in one workflow.",
+    ],
   },
   {
     number: "05",
@@ -56,333 +76,215 @@ const steps = [
     title: "Review your performance",
     subtitle: "Understand your business",
     description:
-      "Use reports to review business activity, monitor trends and understand performance.",
+      "Use business reports to review activity, monitor trends and understand how your water delivery operations are performing.",
     detail: "Reports & analytics",
+    points: [
+      "Review business activity through reports.",
+      "Understand operational trends.",
+      "Use organised information to plan ahead.",
+    ],
   },
 ];
 
 export default function HowItWorksSection() {
-  const sectionRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const reducedMotion =
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
-      false;
-
-    if (
-      reducedMotion ||
-      typeof IntersectionObserver === "undefined"
-    ) {
-      setIsVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 }
-    );
-
-    observer.observe(section);
-
-    return () => observer.disconnect();
-  }, []);
+  const active = steps[activeStep];
+  const ActiveIcon = active.icon;
 
   return (
     <section
-      ref={sectionRef}
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="relative isolate overflow-hidden bg-white px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28"
+      className="relative isolate overflow-hidden bg-[#061522] px-4 py-12 text-white sm:px-6 sm:py-14 lg:px-8 lg:py-16"
     >
-      {/* BACKGROUND */}
+      {/* Subtle background lighting */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-48 top-10 -z-10 h-[420px] w-[420px] rounded-full bg-[#EAF4EF] blur-[110px]"
+        className="pointer-events-none absolute -left-40 top-0 -z-10 h-80 w-80 rounded-full bg-[#087E80]/20 blur-[100px]"
       />
-
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-[400px] w-[400px] rounded-full bg-[#F7F2D9]/70 blur-[110px]"
+        className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-80 w-80 rounded-full bg-[#13B8BA]/10 blur-[100px]"
       />
 
-      <div className="mx-auto max-w-[1320px]">
-        {/* INTRO */}
-        <div
-          className={`grid gap-8 transition-all duration-700 lg:grid-cols-[0.9fr_1.1fr] lg:items-end ${
-            isVisible
-              ? "translate-y-0 opacity-100"
-              : "translate-y-6 opacity-0"
-          }`}
-        >
+      <div className="mx-auto max-w-[1240px]">
+        {/* Section intro */}
+        <div className="grid gap-4 sm:gap-5 lg:grid-cols-[1fr_0.8fr] lg:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#DDE9E1] bg-[#F7FAF7] px-3.5 py-2">
-              <Droplets size={15} className="text-[#087E80]" />
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-[#087E80]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5">
+              <Droplets size={14} className="text-[#39D0CB]" />
+              <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#A8DAD8]">
                 How Amrit Jal works
               </span>
             </div>
 
             <h2
               id="how-it-works-heading"
-              className="mt-6 max-w-xl text-[36px] font-extrabold leading-[1.12] tracking-[-0.045em] text-[#24262B] sm:text-5xl lg:text-[54px]"
+              className="mt-4 max-w-2xl text-[30px] font-extrabold leading-[1.12] tracking-[-0.04em] text-white sm:text-[38px] lg:text-[44px]"
             >
-              From daily tasks to
-              <span className="block text-[#087E80]">
-                organised business.
+              Run your water delivery business
+              <span className="block text-[#39D0CB]">
+                in five simple steps.
               </span>
             </h2>
           </div>
 
-          <div className="max-w-lg lg:justify-self-end lg:pb-2">
-            <p className="text-sm leading-7 text-[#737E78] sm:text-base sm:leading-8">
-              Running a water delivery business involves many moving
-              parts. Amrit Jal brings your daily workflow together
-              in one organised workspace, step by step.
+          <div className="max-w-xl lg:justify-self-end">
+            <p className="text-xs leading-6 text-slate-300 sm:text-sm sm:leading-7">
+              Amrit Jal brings customer management, daily delivery tracking,
+              billing and business reports into one organised workspace.
+              Follow a simple workflow to manage everyday operations.
             </p>
-
             <a
               href="/signup"
-              className="group mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#087E80] transition hover:text-[#06696B]"
+              className="group mt-3 inline-flex min-h-9 items-center gap-2 text-xs font-bold text-[#55D8D2] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39D0CB] focus-visible:ring-offset-4 focus-visible:ring-offset-[#061522]"
             >
               Get started with Amrit Jal
               <ArrowUpRight
-                size={17}
+                size={15}
                 className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               />
             </a>
           </div>
         </div>
 
-        {/* WORKFLOW PANEL */}
-        <div className="mt-14 overflow-hidden rounded-[28px] border border-[#E9E8DF] bg-[#F8F8F4] shadow-[0_18px_55px_rgba(36,38,43,0.045)] sm:mt-20">
-          <div className="grid lg:grid-cols-[0.72fr_1.28fr]">
-            {/* LEFT PANEL */}
-            <div className="relative flex flex-col justify-between overflow-hidden bg-[#087E80] p-7 text-white sm:p-10 lg:min-h-[650px] lg:p-12">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full border border-white/10"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-12 -left-8 h-52 w-52 rounded-full border border-white/10"
-              />
+        {/* Compact workflow steps */}
+        <div className="mt-7 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:mt-9 lg:grid-cols-5">
+          {steps.map((step, index) => {
+            const Icon = step.icon;
+            const selected = activeStep === index;
 
-              <div className="relative">
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/65">
-                  Your business journey
+            return (
+              <button
+                key={step.number}
+                type="button"
+                onClick={() => setActiveStep(index)}
+                aria-pressed={selected}
+                aria-label={`View step ${step.number}: ${step.title}`}
+                className={`group flex min-h-[76px] items-center gap-3 rounded-xl border p-3 text-left transition duration-200 sm:min-h-[88px] sm:p-3.5 lg:min-h-[142px] lg:flex-col lg:items-start lg:justify-between ${
+                  selected
+                    ? "border-[#159E9D] bg-[#0C343D] shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
+                    : "border-white/10 bg-white/[0.045] hover:border-white/20 hover:bg-white/[0.08]"
+                }`}
+              >
+                <span
+                  className={`flex size-10 shrink-0 items-center justify-center rounded-xl transition ${
+                    selected
+                      ? "bg-[#13A5A4] text-white"
+                      : "bg-white/[0.08] text-[#8FCBC8] group-hover:bg-white/[0.12]"
+                  }`}
+                >
+                  <Icon size={19} strokeWidth={1.9} />
                 </span>
 
-                <h3 className="mt-5 max-w-sm text-3xl font-extrabold leading-tight tracking-tight sm:text-[38px]">
-                  Five simple steps.
-                  <span className="block text-[#E9CA43]">
-                    One connected workflow.
+                <span className="min-w-0 flex-1 lg:w-full">
+                  <span
+                    className={`block text-[9px] font-extrabold uppercase tracking-[0.14em] ${
+                      selected ? "text-[#59D9D2]" : "text-slate-500"
+                    }`}
+                  >
+                    Step {step.number}
                   </span>
+                  <span className="mt-1 block text-xs font-bold leading-5 text-white sm:text-[13px]">
+                    {step.title}
+                  </span>
+                  <span className="mt-0.5 hidden text-[10px] leading-4 text-slate-400 lg:block">
+                    {step.subtitle}
+                  </span>
+                </span>
+
+                <span
+                  className={`ml-auto flex size-7 shrink-0 items-center justify-center rounded-full lg:absolute lg:ml-0 ${
+                    selected
+                      ? "bg-[#13A5A4]/15 text-[#59D9D2]"
+                      : "text-slate-600 group-hover:text-slate-300"
+                  }`}
+                >
+                  {selected ? <Check size={15} /> : <span className="text-xs">↗</span>}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Selected step detail card */}
+        <div
+          aria-live="polite"
+          className="mt-3 overflow-hidden rounded-2xl border border-white/10 bg-[#0B2232] shadow-[0_16px_45px_rgba(0,0,0,0.2)]"
+        >
+          <div className="grid gap-5 p-4 sm:p-5 md:grid-cols-[0.9fr_1.1fr] md:items-center md:gap-8 lg:p-6">
+            <div className="flex items-start gap-3.5">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#1D7779]/40 bg-[#0D4148] text-[#59D9D2]">
+                <ActiveIcon size={21} />
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#59D9D2]">
+                    Step {active.number}
+                  </span>
+                  <span className="rounded-full border border-[#1D7779]/40 bg-[#0D4148]/60 px-2 py-0.5 text-[9px] font-semibold text-[#A8DAD8]">
+                    {active.detail}
+                  </span>
+                </div>
+                <h3 className="mt-1.5 text-lg font-extrabold tracking-tight text-white sm:text-xl">
+                  {active.title}
                 </h3>
-
-                <p className="mt-5 max-w-sm text-sm leading-7 text-white/75">
-                  Organise your business activities in a structured
-                  way, from setting up your workspace to reviewing
-                  your performance.
+                <p className="mt-1.5 max-w-xl text-xs leading-6 text-slate-300 sm:text-[13px]">
+                  {active.description}
                 </p>
               </div>
+            </div>
 
-              <div className="relative mt-12">
-                <div className="flex items-end gap-3">
-                  <span className="text-6xl font-extrabold tracking-tighter text-white">
-                    0{activeStep + 1}
-                  </span>
-
-                  <span className="mb-2 text-sm text-white/65">
-                    / 05 steps
-                  </span>
-                </div>
-
-                <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-white/20">
-                  <div
-                    className="h-full rounded-full bg-[#E9CA43] transition-all duration-500"
-                    style={{
-                      width: `${((activeStep + 1) / steps.length) * 100}%`,
-                    }}
+            <div className="grid gap-2 sm:grid-cols-3">
+              {active.points.map((point) => (
+                <div
+                  key={point}
+                  className="flex items-start gap-2 rounded-lg border border-white/[0.07] bg-white/[0.035] p-3"
+                >
+                  <CircleCheck
+                    size={15}
+                    className="mt-0.5 shrink-0 text-[#39D0CB]"
                   />
-                </div>
-
-                <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-white/65">
-                  Currently viewing
-                </p>
-
-                <p className="mt-2 text-lg font-bold text-white">
-                  {steps[activeStep].title}
-                </p>
-              </div>
-            </div>
-
-            {/* RIGHT TIMELINE */}
-            <div className="p-5 sm:p-9 lg:p-12">
-              <div className="mb-8 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#087E80]">
-                    The process
+                  <p className="text-[11px] leading-5 text-slate-300">
+                    {point}
                   </p>
-                  <h3 className="mt-1 text-lg font-extrabold text-[#24262B]">
-                    How your workflow unfolds
-                  </h3>
                 </div>
-
-                <span className="hidden rounded-full border border-[#E5E7DE] bg-white px-3 py-2 text-[10px] font-semibold text-slate-500 sm:inline-flex">
-                  5 easy steps
-                </span>
-              </div>
-
-              <div className="relative">
-                {/* CONNECTING LINE */}
-                <div className="absolute bottom-10 left-[22px] top-8 w-px bg-[#DDE5DC] sm:left-[27px]" />
-
-                <div className="space-y-3">
-                  {steps.map((step, index) => {
-                    const Icon = step.icon;
-                    const selected = activeStep === index;
-                    const completed = index < activeStep;
-
-                    return (
-                      <button
-                        key={step.number}
-                        type="button"
-                        onClick={() => setActiveStep(index)}
-                        aria-pressed={selected}
-                        className={`group relative flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-all duration-300 sm:gap-5 sm:p-5 ${
-                          selected
-                            ? "border-[#B7D9CC] bg-white shadow-[0_10px_30px_rgba(8,126,128,0.08)]"
-                            : "border-transparent bg-transparent hover:border-[#E7EAE2] hover:bg-white/80"
-                        }`}
-                      >
-                        {/* ICON */}
-                        <span
-                          className={`relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-300 sm:h-[54px] sm:w-[54px] ${
-                            selected
-                              ? "bg-[#087E80] text-white shadow-md shadow-[#087E80]/20"
-                              : completed
-                                ? "bg-[#E7F2EB] text-[#087E80]"
-                                : "border border-[#E7EAE2] bg-white text-[#839088] group-hover:text-[#087E80]"
-                          }`}
-                        >
-                          {completed ? (
-                            <Check size={20} strokeWidth={2.5} />
-                          ) : (
-                            <Icon size={21} strokeWidth={1.8} />
-                          )}
-                        </span>
-
-                        {/* CONTENT */}
-                        <span className="min-w-0 flex-1 pt-0.5">
-                          <span className="flex flex-wrap items-center gap-2">
-                            <span
-                              className={`text-[9px] font-extrabold uppercase tracking-[0.14em] ${
-                                selected
-                                  ? "text-[#087E80]"
-                                  : "text-[#9AA39B]"
-                              }`}
-                            >
-                              STEP {step.number}
-                            </span>
-
-                            {selected && (
-                              <span className="rounded-full bg-[#EAF4EF] px-2 py-0.5 text-[9px] font-bold text-[#087E80]">
-                                ACTIVE
-                              </span>
-                            )}
-                          </span>
-
-                          <span
-                            className={`mt-1.5 block text-sm font-extrabold sm:text-base ${
-                              selected
-                                ? "text-[#24262B]"
-                                : "text-[#46534B]"
-                            }`}
-                          >
-                            {step.title}
-                          </span>
-
-                          <span className="mt-1 block text-xs font-medium text-[#087E80]">
-                            {step.subtitle}
-                          </span>
-
-                          <span
-                            className={`grid transition-all duration-300 ${
-                              selected
-                                ? "mt-3 grid-rows-[1fr] opacity-100"
-                                : "mt-0 grid-rows-[0fr] opacity-0"
-                            }`}
-                          >
-                            <span className="overflow-hidden text-xs leading-6 text-[#737E78]">
-                              {step.description}
-                            </span>
-                          </span>
-                        </span>
-
-                        {/* RIGHT INDICATOR */}
-                        <span
-                          className={`mt-2 hidden h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all sm:flex ${
-                            selected
-                              ? "bg-[#EAF4EF] text-[#087E80]"
-                              : "text-[#B5BDB6] group-hover:text-[#087E80]"
-                          }`}
-                        >
-                          {selected ? (
-                            <ArrowRight size={16} />
-                          ) : (
-                            <span className="text-xs font-bold">
-                              {step.number}
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* BOTTOM NOTE */}
-              <div className="mt-7 flex items-center gap-3 border-t border-[#E7EAE2] pt-6">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EAF4EF] text-[#087E80]">
-                  <CircleCheck size={18} />
-                </span>
-
-                <p className="text-xs leading-5 text-[#737E78]">
-                  One organised workspace for your day-to-day
-                  water delivery business operations.
-                </p>
-              </div>
+              ))}
             </div>
+          </div>
+
+          <div className="flex items-center justify-between border-t border-white/[0.08] px-4 py-3 sm:px-5 lg:px-6">
+            <p className="text-[10px] font-medium text-slate-500">
+              Select any step above to explore the workflow.
+            </p>
+            <span className="text-[10px] font-bold tracking-wider text-[#59D9D2]">
+              {active.number} / 05
+            </span>
           </div>
         </div>
 
-        {/* BOTTOM CTA */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-5 rounded-2xl border border-[#E9E8DF] bg-white p-6 sm:flex-row sm:px-8">
-          <div className="text-center sm:text-left">
-            <h3 className="text-base font-extrabold text-[#24262B]">
-              Ready to organise your business?
-            </h3>
-            <p className="mt-1 text-xs leading-5 text-slate-500">
-              Get started with your Amrit Jal business workspace.
-            </p>
+        {/* Compact CTA */}
+        <div className="mt-5 flex flex-col gap-3 rounded-xl border border-[#1B7779]/30 bg-[#0A3038]/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div className="flex items-start gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#13A5A4]/15 text-[#59D9D2]">
+              <Sparkles size={17} />
+            </span>
+            <div>
+              <h3 className="text-xs font-extrabold text-white sm:text-sm">
+                Ready to organise your water delivery business?
+              </h3>
+              <p className="mt-1 text-[10px] leading-5 text-slate-400">
+                Bring your everyday business workflow together with Amrit Jal.
+              </p>
+            </div>
           </div>
 
           <a
             href="/signup"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#087E80] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#06696B] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#087E80]/20"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#13A5A4] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0F8D8E] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#39D0CB]/25"
           >
             Get Started
-            <ArrowRight size={16} />
+            <ArrowRight size={15} />
           </a>
         </div>
       </div>

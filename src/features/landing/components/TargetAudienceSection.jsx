@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   Droplet,
@@ -6,7 +5,6 @@ import {
   Truck,
   Building2,
   ArrowUpRight,
-  Check,
   Users,
   Package,
   Receipt,
@@ -22,7 +20,7 @@ const audiences = [
     description:
       "Manage recurring jar deliveries, customer accounts and daily supply operations.",
     accent: "#087E80",
-    background: "#EAF5F2",
+    background: "#E8F5F2",
     capabilities: [
       "Recurring customer deliveries",
       "Customer account records",
@@ -36,8 +34,8 @@ const audiences = [
     subtitle: "Local supply businesses",
     description:
       "Organise repeat orders, customer information, payments and delivery records.",
-    accent: "#B58A35",
-    background: "#FBF4E4",
+    accent: "#A87928",
+    background: "#F8F1E3",
     capabilities: [
       "Repeat order organisation",
       "Customer information",
@@ -51,8 +49,8 @@ const audiences = [
     subtitle: "Drivers & delivery teams",
     description:
       "Keep daily delivery activity, staff operations and collections organised.",
-    accent: "#557FA9",
-    background: "#EAF2F9",
+    accent: "#527DA5",
+    background: "#EAF1F8",
     capabilities: [
       "Daily delivery activity",
       "Team operations",
@@ -66,8 +64,8 @@ const audiences = [
     subtitle: "Expanding distribution agencies",
     description:
       "Bring customer accounts, jar operations, invoices and business records together.",
-    accent: "#8067B2",
-    background: "#F0EDF9",
+    accent: "#7965A8",
+    background: "#F0EDF8",
     capabilities: [
       "Customer account management",
       "Jar operations",
@@ -75,6 +73,8 @@ const audiences = [
     ],
   },
 ];
+
+const capabilityIcons = [Users, Package, Receipt];
 
 function AudienceCard({ audience, active, onSelect }) {
   const Icon = audience.icon;
@@ -84,92 +84,77 @@ function AudienceCard({ audience, active, onSelect }) {
       type="button"
       onClick={onSelect}
       aria-pressed={active}
-      className={`
-        group relative flex min-h-[225px] w-full flex-col
-        overflow-hidden rounded-[22px] border p-5 text-left
-        transition-all duration-300 sm:min-h-[245px] sm:p-6
-        ${
-          active
-            ? "border-[#087E80]/35 bg-white shadow-[0_14px_35px_rgba(8,126,128,0.09)]"
-            : "border-[#EDEAE0] bg-white hover:-translate-y-1 hover:border-[#C9DCD5] hover:shadow-[0_12px_28px_rgba(36,38,43,0.05)]"
-        }
-      `}
+      aria-label={`Explore ${audience.title}`}
+      className={[
+        "group relative flex min-h-[194px] w-full flex-col overflow-hidden rounded-[18px] border p-4 text-left backdrop-blur-sm",
+        "transition duration-300 ease-out focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#087E80]/15",
+        "sm:min-h-[205px] sm:p-[18px]",
+        active
+          ? "border-[#25C6BB]/65 bg-gradient-to-br from-[#10343A] to-[#0D2932] shadow-[0_12px_30px_rgba(0,0,0,0.24)] ring-1 ring-inset ring-[#25C6BB]/10"
+          : "border-white/[0.09] bg-gradient-to-br from-[#102631] to-[#0B202B] shadow-[0_5px_18px_rgba(0,0,0,0.14)] hover:-translate-y-1 hover:border-[#25C6BB]/40 hover:from-[#12313A] hover:to-[#0D2731] hover:shadow-[0_14px_30px_rgba(0,0,0,0.25)]",
+      ].join(" ")}
     >
-      {/* Card background decoration */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full opacity-60 transition-transform duration-500 group-hover:scale-125"
+        className="pointer-events-none absolute -right-12 -top-14 size-36 rounded-full opacity-70 transition-transform duration-500 group-hover:scale-125"
         style={{ backgroundColor: audience.background }}
       />
 
-      {/* Card header */}
-      <div className="relative flex items-center justify-between">
+      <span className="relative flex items-center justify-between">
         <span
-          className="flex size-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105"
-          style={{
-            backgroundColor: audience.background,
-            color: audience.accent,
-          }}
+          className="flex size-11 items-center justify-center rounded-[14px] ring-1 ring-inset ring-white/[0.07] transition duration-300 group-hover:scale-105"
+          style={{ backgroundColor: audience.background, color: audience.accent }}
         >
-          <Icon size={23} strokeWidth={1.8} />
+          <Icon size={21} strokeWidth={1.9} />
         </span>
-
-        <span className="text-[10px] font-extrabold tracking-[0.15em] text-[#A5A49B]">
+        <span className="text-[10px] font-bold tracking-[0.16em] text-[#A0AAA4]">
           {audience.number}
         </span>
-      </div>
+      </span>
 
-      {/* Card content */}
-      <div className="relative mt-7 flex-1">
-        <p
-          className="text-[9px] font-extrabold uppercase tracking-[0.13em]"
+      <span className="relative mt-4 flex-1">
+        <span
+          className="block text-[9px] font-extrabold uppercase tracking-[0.14em]"
           style={{ color: audience.accent }}
         >
           {audience.subtitle}
-        </p>
-
-        <h3 className="mt-2 text-lg font-extrabold leading-snug tracking-tight text-[#24262B] sm:text-xl">
+        </span>
+        <span className="mt-2 block text-[16px] font-extrabold leading-snug tracking-tight text-[#F2F8F6] sm:text-[17px]">
           {audience.title}
-        </h3>
-
-        <p className="mt-2 text-xs leading-6 text-[#777970]">
+        </span>
+        <span className="mt-1.5 block text-[11px] leading-[1.65] text-[#A6BBB5]">
           {audience.description}
-        </p>
-      </div>
-
-      {/* Card footer */}
-      <div className="relative mt-5 flex items-center justify-between border-t border-[#EDEAE0] pt-4">
-        <span
-          className="text-[10px] font-bold uppercase tracking-wider"
-          style={{ color: audience.accent }}
-        >
-          {active ? "Selected" : "Explore business type"}
         </span>
+      </span>
 
+      <span className="relative mt-4 flex items-center justify-between border-t border-white/[0.09] pt-3">
         <span
-          className={`
-            flex size-8 items-center justify-center rounded-full
-            transition-all duration-300
-            ${
-              active
-                ? "text-white"
-                : "bg-[#F7F6F0] text-[#777970] group-hover:text-white"
-            }
-          `}
-          style={{
-            backgroundColor: active ? audience.accent : undefined,
-          }}
+          className="text-[10px] font-extrabold uppercase tracking-[0.12em]"
+          style={{ color: active ? audience.accent : "#84918B" }}
         >
-          <ArrowUpRight size={16} />
+          {active ? "Currently selected" : "Explore business type"}
         </span>
-      </div>
+        <span
+          className={[
+            "flex size-8 items-center justify-center rounded-full transition duration-300",
+            active
+              ? "text-white"
+              : "bg-white/10 text-[#B6C9C3] group-hover:text-white",
+          ].join(" ")}
+          style={{ backgroundColor: active ? audience.accent : undefined }}
+        >
+          <ArrowUpRight
+            size={16}
+            className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </span>
+      </span>
     </button>
   );
 }
 
 export default function TargetAudienceSection() {
   const [activeIndex, setActiveIndex] = useState(0);
-
   const activeAudience = audiences[activeIndex];
   const ActiveIcon = activeAudience.icon;
 
@@ -177,43 +162,43 @@ export default function TargetAudienceSection() {
     <section
       id="who-its-for"
       aria-labelledby="audience-heading"
-      className="relative isolate overflow-hidden bg-[#EAF3F5] px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-24 xl:px-16"
+      className="relative isolate overflow-hidden bg-[#061722] px-4 py-9 sm:px-6 sm:py-11 lg:px-10 lg:py-12 xl:px-16"
     >
-      {/* Background decoration */}
-      <div className="pointer-events-none absolute -left-40 top-10 -z-10 size-80 rounded-full bg-[#087E80]/[0.05] blur-[100px]" />
+      {/* Soft background accents */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-40 top-0 -z-10 size-96 rounded-full bg-[#0D777A]/[0.13] blur-[100px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-40 bottom-0 -z-10 size-96 rounded-full bg-[#168D91]/[0.07] blur-[110px]"
+      />
 
-      <div className="pointer-events-none absolute -right-40 bottom-0 -z-10 size-80 rounded-full bg-[#E9CA43]/[0.09] blur-[100px]" />
-
-      <div className="mx-auto max-w-[1320px]">
-        {/* Section heading */}
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#EDEAE0] bg-white px-3.5 py-2 shadow-sm">
+      <div className="mx-auto max-w-[1240px]">
+        <header className="mx-auto max-w-[720px] text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5">
             <span className="size-1.5 rounded-full bg-[#087E80]" />
-
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#087E80]">
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.17em] text-[#087E80]">
               Who we serve
             </span>
           </div>
 
           <h2
             id="audience-heading"
-            className="mt-6 text-balance text-[34px] font-black leading-[1.1] tracking-[-0.045em] text-[#24262B] sm:text-[46px] lg:text-[54px] xl:text-[60px]"
+            className="mt-4 text-balance text-[28px] font-black leading-[1.12] tracking-[-0.04em] text-[#F2F8F6] sm:text-[36px] lg:text-[42px]"
           >
-            Made for your kind of
-            <span className="block text-[#087E80]">
-              water business.
-            </span>
+            Built for the way
+            <span className="block text-[#087E80]">your water business works.</span>
           </h2>
 
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#777970] sm:text-base sm:leading-8">
-            Whether you deliver water locally or manage a growing
-            distribution agency, Amrit Jal helps organise the
-            everyday work behind your business.
+          <p className="mx-auto mt-3 max-w-[600px] text-[12px] leading-6 text-[#A6BBB5] sm:text-[14px]">
+            From local water jar suppliers to expanding distribution agencies,
+            Amrit Jal brings your everyday customer, delivery and business
+            operations into one organised place.
           </p>
-        </div>
+        </header>
 
-        {/* Audience cards */}
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-5">
+        <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:mt-8 lg:grid-cols-4 lg:gap-3">
           {audiences.map((audience, index) => (
             <AudienceCard
               key={audience.number}
@@ -224,63 +209,56 @@ export default function TargetAudienceSection() {
           ))}
         </div>
 
-        {/* Selected audience detail panel */}
-        <div
-          className="mt-6 overflow-hidden rounded-[24px] border border-[#E5E2D8] bg-white shadow-[0_8px_28px_rgba(36,38,43,0.035)]"
+        <section
+          aria-label={`${activeAudience.title} details`}
           aria-live="polite"
+          className="mt-4 overflow-hidden rounded-[18px] border border-white/[0.10] bg-gradient-to-br from-[#102B36] to-[#0A202B] shadow-[0_10px_30px_rgba(0,0,0,0.20)]"
         >
-          <div className="grid items-center gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_1.2fr] lg:p-8">
-            {/* Selected business */}
-            <div className="flex items-start gap-4">
+          <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[0.85fr_1.5fr] lg:items-center lg:gap-6 lg:p-5">
+            <div className="flex items-start gap-3.5">
               <span
-                className="flex size-14 shrink-0 items-center justify-center rounded-2xl"
+                className="flex size-12 shrink-0 items-center justify-center rounded-2xl"
                 style={{
                   color: activeAudience.accent,
                   backgroundColor: activeAudience.background,
                 }}
               >
-                <ActiveIcon size={27} strokeWidth={1.8} />
+                <ActiveIcon size={23} strokeWidth={1.9} />
               </span>
 
               <div className="min-w-0">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#96968D]">
-                  Your selected business type
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#8FA9A1]">
+                  Selected business type
                 </p>
-
-                <h3 className="mt-1 text-lg font-black tracking-tight text-[#24262B] sm:text-xl">
+                <h3 className="mt-1 text-base font-extrabold tracking-tight text-[#F2F8F6] sm:text-lg">
                   {activeAudience.title}
                 </h3>
-
-                <p className="mt-1 text-xs leading-5 text-[#777970]">
+                <p className="mt-1 text-xs leading-5 text-[#A6BBB5]">
                   {activeAudience.subtitle}
                 </p>
               </div>
             </div>
 
-            {/* Capabilities */}
             <div>
-              <p className="mb-4 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#96968D]">
+              <p className="mb-2.5 text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#8FA9A1]">
                 Workflows that matter
               </p>
-
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-2 sm:grid-cols-3">
                 {activeAudience.capabilities.map((item, index) => {
-                  const icons = [Users, Package, Receipt];
-                  const CapabilityIcon = icons[index];
+                  const CapabilityIcon = capabilityIcons[index];
 
                   return (
                     <div
                       key={item}
-                      className="flex min-w-0 items-start gap-2.5 rounded-xl bg-[#F7F6F0] p-3"
+                      className="flex min-w-0 items-start gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.045] px-3 py-2.5"
                     >
                       <span
                         className="mt-0.5 shrink-0"
                         style={{ color: activeAudience.accent }}
                       >
-                        <CapabilityIcon size={16} />
+                        <CapabilityIcon size={15} strokeWidth={2} />
                       </span>
-
-                      <span className="text-[11px] font-semibold leading-5 text-[#62645D]">
+                      <span className="text-[11px] font-semibold leading-[1.55] text-[#C0D0CB]">
                         {item}
                       </span>
                     </div>
@@ -289,37 +267,34 @@ export default function TargetAudienceSection() {
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Bottom CTA strip */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-5 border-t border-[#E5E2D8] pt-7 sm:flex-row sm:items-center">
+        <footer className="mt-7 flex flex-col items-start justify-between gap-3 border-t border-white/[0.09] pt-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#EDEAE0] bg-white text-[#087E80]">
-              <Droplet size={21} />
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-[#42C5B8]">
+              <Sparkles size={18} />
             </span>
-
             <div>
-              <p className="text-sm font-extrabold text-[#24262B]">
+              <p className="text-[13px] font-extrabold text-[#EAF3F0]">
                 One platform. Different business needs.
               </p>
-
-              <p className="mt-1 text-xs leading-5 text-[#898A81]">
-                Designed for businesses that deliver water every day.
+              <p className="mt-1 text-[11px] leading-5 text-[#9BB0A9]">
+                Keep your water delivery business organised as it grows.
               </p>
             </div>
           </div>
 
           <a
             href="#contact"
-            className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-[#087E80] px-6 text-xs font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#06696B] hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#087E80]/20"
+            className="group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0D9F9B] px-5 text-xs font-bold text-white shadow-[0_6px_16px_rgba(8,126,128,0.16)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#0B8582] hover:shadow-[0_9px_22px_rgba(8,126,128,0.22)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#087E80]/20 sm:w-auto"
           >
             Talk to our team
             <ArrowUpRight
               size={15}
-              className="transition-transform group-hover:translate-x-1"
+              className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
           </a>
-        </div>
+        </footer>
       </div>
     </section>
   );
