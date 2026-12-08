@@ -16,8 +16,8 @@ const footerGroups = [
     links: [
       { label: "Features", href: "/features" },
       { label: "Pricing & Plans", href: "/pricing" },
-      { label: "How It Works", href: "/#how-it-works" },
-      { label: "Dashboard Preview", href: "/#product-preview" },
+      { label: "How It Works", href: "/how-it-works" },
+      { label: "Dashboard Preview", href: "/dashboard-preview" },
       { label: "Start Free Trial", href: "/signup" },
     ],
   },

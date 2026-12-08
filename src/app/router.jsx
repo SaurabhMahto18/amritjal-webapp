@@ -51,6 +51,10 @@ import ProtectedRoute from "../features/auth/components/ProtectedRoute";
 import LandingPage from "../features/landing/pages/LandingPage";
 import PrivacyPolicyPage from "../features/landing/pages/PrivacyPolicyPage";
 import TermsPage from "../features/landing/pages/TermsPage";
+import FeaturesPage from "../features/landing/pages/product/FeaturesPage";
+import PricingPage from "../features/landing/pages/product/PricingPage";
+import HowItWorksPage from "../features/landing/pages/product/HowItWorksPage";
+import DashboardPreviewPage from "../features/landing/pages/product/DashboardPreviewPage";
 
 // ========================================
 // PUBLIC TOOLS
@@ -359,6 +363,25 @@ export default function AppRouter() {
           element={<TermsPage />}
         />
 
+        <Route
+          path="/features"
+          element={<FeaturesPage />}
+        />
+        
+        <Route
+          path="/pricing"
+          element={<PricingPage />}
+        />
+
+        <Route
+          path="/how-it-works"
+          element={<HowItWorksPage />}
+        />
+
+        <Route
+          path="/dashboard-preview"
+          element={<DashboardPreviewPage />}
+        />
         {/* Free Tools */}
 
         <Route
