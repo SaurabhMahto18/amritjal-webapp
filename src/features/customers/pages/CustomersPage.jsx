@@ -5,22 +5,14 @@ import {
   Users,
   UserRoundPlus,
   Search,
-  RefreshCw,
   Phone,
-  MapPin,
-  Eye,
   Pencil,
-  Archive,
-  ArchiveRestore,
   Trash2,
   X,
   CheckCircle2,
   AlertCircle,
   LoaderCircle,
-  Droplets,
   RotateCcw,
-  Filter,
-  ChevronDown,
   HandCoins,
   UserRound,
   Upload,
@@ -44,24 +36,6 @@ const compactCurrency = (value) =>
     minimumFractionDigits: 1,
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
-
-function StatusBadge({ archived }) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${archived
-        ? "bg-slate-100 text-slate-600"
-        : "bg-emerald-50 text-emerald-700"
-        }`}
-    >
-      <span
-        className={`size-1.5 rounded-full ${archived ? "bg-slate-400" : "bg-emerald-500"
-          }`}
-      />
-
-      {archived ? "Archived" : "Active"}
-    </span>
-  );
-}
 
 function IconButton({
   title,
@@ -87,7 +61,7 @@ function IconButton({
   );
 }
 
-function EmptyState({ archived, hasSearch, onReset }) {
+function EmptyState({ hasSearch, onReset }) {
   return (
     <div className="flex flex-col items-center px-5 py-16 text-center">
       <div className="flex size-16 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
@@ -95,19 +69,13 @@ function EmptyState({ archived, hasSearch, onReset }) {
       </div>
 
       <h3 className="mt-5 text-lg font-bold text-slate-900">
-        {hasSearch
-          ? "No matching customers"
-          : archived
-            ? "No archived customers"
-            : "No customers yet"}
+        {hasSearch ? "No matching customers" : "No customers yet"}
       </h3>
 
       <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
         {hasSearch
           ? "Try a different name, mobile number, area, or customer code."
-          : archived
-            ? "Archived customers will appear here."
-            : "Add your first customer to start managing deliveries and account records."}
+          : "Add your first customer to start managing deliveries and account records."}
       </p>
 
       {hasSearch && (
@@ -121,7 +89,7 @@ function EmptyState({ archived, hasSearch, onReset }) {
         </button>
       )}
 
-      {!archived && !hasSearch && (
+      {!hasSearch && (
         <Link
           to="/customers/new"
           className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
@@ -199,19 +167,15 @@ export default function CustomersPage() {
     customers = [],
     loading,
     error,
-    archiveCustomer,
-    restoreCustomer,
     deleteCustomer,
 
     subscriptionUsage,
     subscriptionLoading,
     subscriptionError,
     refreshSubscription,
-  } = useCustomers({ includeArchived: true });
+  } = useCustomers();
 
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
-  const [showFilters, setShowFilters] = useState(false);
   const [actionError, setActionError] = useState("");
   const [actionSuccess, setActionSuccess] = useState("");
   const [actionLoading, setActionLoading] = useState("");
@@ -397,40 +361,12 @@ export default function CustomersPage() {
           String(value || "").toLowerCase().includes(query)
         );
 
-        const archived = Boolean(customer.archived);
-
-        const matchesStatus =
-          status === "all" ||
-          (status === "active" && !archived) ||
-          (status === "archived" && archived);
-
-        return matchesSearch && matchesStatus;
+        return matchesSearch;
       })
       .sort((a, b) =>
         String(a.name || "").localeCompare(String(b.name || ""))
       );
-  }, [customers, search, status]);
-
-  const activeCount = customers.filter(
-    (customer) => !customer.archived
-  ).length;
-
-  const archivedCount = customers.filter(
-    (customer) => customer.archived
-  ).length;
-
-  const totalDue = customers
-    .filter((customer) => !customer.archived)
-    .reduce((total, customer) => {
-      const finance = customerFinance[customer.id] || {};
-
-      const due =
-        Number(customer.openingBalance || 0) +
-        Number(finance.delivered || 0) -
-        Number(finance.paid || 0);
-
-      return total + Math.max(0, due);
-    }, 0);
+  }, [customers, search]);
 
   async function runAction(customer, action, successMessage) {
     if (typeof action !== "function") {
@@ -458,28 +394,6 @@ export default function CustomersPage() {
     }
   }
 
-  async function handleArchive(customer) {
-    const confirmed = window.confirm(
-      `Archive "${customer.name}"? You can restore this customer later.`
-    );
-
-    if (!confirmed) return;
-
-    await runAction(
-      customer,
-      archiveCustomer,
-      `${customer.name} has been archived.`
-    );
-  }
-
-  async function handleRestore(customer) {
-    await runAction(
-      customer,
-      restoreCustomer,
-      `${customer.name} has been restored.`
-    );
-  }
-
   async function handleDelete() {
     if (!confirmDelete) return;
 
@@ -495,7 +409,6 @@ export default function CustomersPage() {
 
   function clearFilters() {
     setSearch("");
-    setStatus("all");
   }
 
 
@@ -638,25 +551,7 @@ export default function CustomersPage() {
                 />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setShowFilters((value) => !value)}
-                  aria-expanded={showFilters}
-                  className={`inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl border px-2.5 text-[11px] font-semibold transition sm:h-11 sm:gap-1.5 sm:px-4 sm:text-sm ${showFilters
-                    ? "border-teal-200 bg-teal-50 text-teal-800"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
-                >
-                  <Filter size={15} />
-                  <span>Filters</span>
 
-                  <ChevronDown
-                    size={15}
-                    className={`transition ${showFilters ? "rotate-180" : ""
-                      }`}
-                  />
-
-                </button>
               </div>
 
               <div className="grid grid-cols-2 gap-2 sm:gap-3 md:flex md:shrink-0">
@@ -676,7 +571,7 @@ export default function CustomersPage() {
                   <span className="truncate">Add Customer</span>
                 </Link>
 
-                {(search || status !== "all") && (
+                {search && (
                   <button
                     type="button"
                     onClick={clearFilters}
@@ -689,33 +584,10 @@ export default function CustomersPage() {
               </div>
             </div>
 
-            {showFilters && (
-              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-4">
-                <label
-                  htmlFor="customer-status-filter"
-                  className="text-sm font-semibold text-slate-600"
-                >
-                  Customer status
-                </label>
-
-                <select
-                  id="customer-status-filter"
-                  value={status}
-                  onChange={(event) => setStatus(event.target.value)}
-                  className="min-w-44 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-teal-400 focus:ring-4 focus:ring-teal-50"
-                >
-                  <option value="all">All customers</option>
-                  <option value="active">Active only</option>
-                  <option value="archived">Archived only</option>
-                </select>
-              </div>
-            )}
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span>{customers.length} total records</span>
-                <span>{activeCount} active</span>
-                <span>{archivedCount} archived</span>
+                <span>{customers.length} customers</span>
               </div>
 
               <span>
@@ -744,8 +616,7 @@ export default function CustomersPage() {
             </div>
           ) : filteredCustomers.length === 0 ? (
             <EmptyState
-              archived={status === "archived"}
-              hasSearch={Boolean(search || status !== "all")}
+              hasSearch={Boolean(search)}
               onReset={clearFilters}
             />
           ) : (
@@ -799,11 +670,6 @@ export default function CustomersPage() {
                               <h3 className="truncate text-[13px] font-semibold leading-5 text-[#252A30]">
                                 {customer.name}
                               </h3>
-                              {customer.archived && (
-                                <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold text-slate-500">
-                                  Archived
-                                </span>
-                              )}
                             </div>
                             <p className="mt-0.5 truncate text-[11px] leading-4 text-[#92999F]">
                               {customer.phone || "Phone not added"}
@@ -999,40 +865,14 @@ export default function CustomersPage() {
                                 <Pencil size={16} />
                               </Link>
 
-                              {customer.archived ? (
-                                <>
-                                  <IconButton
-                                    title="Restore customer"
-                                    disabled={actionLoading === customer.id}
-                                    onClick={() =>
-                                      void handleRestore(customer)
-                                    }
-                                  >
-                                    <ArchiveRestore size={16} />
-                                  </IconButton>
-
-                                  <IconButton
-                                    title="Permanently delete customer"
-                                    danger
-                                    disabled={actionLoading === customer.id}
-                                    onClick={() =>
-                                      setConfirmDelete(customer)
-                                    }
-                                  >
-                                    <Trash2 size={16} />
-                                  </IconButton>
-                                </>
-                              ) : (
-                                <IconButton
-                                  title="Archive customer"
-                                  disabled={actionLoading === customer.id}
-                                  onClick={() =>
-                                    void handleArchive(customer)
-                                  }
-                                >
-                                  <Archive size={16} />
-                                </IconButton>
-                              )}
+                              <IconButton
+                                title="Permanently delete customer"
+                                danger
+                                disabled={actionLoading === customer.id}
+                                onClick={() => setConfirmDelete(customer)}
+                              >
+                                <Trash2 size={16} />
+                              </IconButton>
                             </div>
                           </td>
                         </tr>

@@ -33,11 +33,8 @@ function fromDatabase(row) {
     phone: row.phone || "",
     alternatePhone: row.alternate_phone || "",
     billingPhone: row.billing_phone || "",
-
     sameBillingPhone:
-      !row.billing_phone ||
-      row.billing_phone === row.phone,
-
+      !row.billing_phone || row.billing_phone === row.phone,
     email: row.email || "",
     address: row.address || "",
     area: row.area || "",
@@ -47,20 +44,15 @@ function fromDatabase(row) {
     postalCode: row.postal_code || "",
     landmark: row.landmark || "",
     customerGroupId: row.group_id || "",
-
     jarRate: Number(row.jar_rate ?? 0),
     openingBalance: Number(row.opening_balance ?? 0),
-
-    // Refundable security deposit
     securityDeposit: Number(row.security_deposit ?? 0),
-
     creditLimit: Number(row.credit_limit ?? 0),
     dueDays: Number(row.due_days ?? 0),
     shift: row.delivery_shift || "Morning",
     paymentReminder: row.payment_reminder || "Monthly",
     notes: row.notes || "",
     status: row.status || "active",
-    archived: Boolean(row.archived),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -82,8 +74,6 @@ function validateCustomer(
     throw new Error("Customer name is required.");
   }
 
-  // Primary mobile number.
-  // Bulk import may omit it; normal create/edit may not.
   const rawPhone = String(input?.phone ?? "").replace(/\D/g, "");
 
   if (!allowMissingPhone && !rawPhone) {
@@ -98,7 +88,6 @@ function validateCustomer(
 
   const phone = rawPhone || null;
 
-  // Check duplicates only when a phone number is present.
   if (phone) {
     const duplicatePhone = customers.some(
       (customer) =>
@@ -113,7 +102,6 @@ function validateCustomer(
     }
   }
 
-  // Billing mobile number
   const sameBillingPhone = input?.sameBillingPhone !== false;
 
   const rawBillingPhone = sameBillingPhone
@@ -130,7 +118,6 @@ function validateCustomer(
     );
   }
 
-  // Email validation
   const email = String(input?.email || "").trim();
 
   if (
@@ -140,7 +127,6 @@ function validateCustomer(
     throw new Error("Please enter a valid email address.");
   }
 
-  // Customer group
   const customerGroupId = String(
     input?.customerGroupId || ""
   ).trim();
@@ -149,7 +135,6 @@ function validateCustomer(
     throw new Error("Please select a customer group.");
   }
 
-  // Shift validation
   const allowedShifts = [
     "Morning",
     "Afternoon",
@@ -163,7 +148,6 @@ function validateCustomer(
     throw new Error("Please select a valid delivery shift.");
   }
 
-  // Payment reminder validation
   const allowedReminders = [
     "Daily",
     "Weekly",
@@ -180,7 +164,6 @@ function validateCustomer(
     );
   }
 
-  // Pricing and balance validation
   const jarRate = Number(input?.jarRate ?? 0);
   const openingBalance = Number(input?.openingBalance ?? 0);
   const securityDeposit = Number(input?.securityDeposit ?? 0);
@@ -197,7 +180,6 @@ function validateCustomer(
     );
   }
 
-  // Security deposit validation
   if (
     !Number.isFinite(securityDeposit) ||
     securityDeposit < 0
@@ -215,13 +197,9 @@ function validateCustomer(
     group_id: customerGroupId,
     address: String(input?.address || "").trim() || null,
     area: String(input?.area || "").trim() || null,
-
     jar_rate: jarRate,
     opening_balance: openingBalance,
-
-    // Separate from opening balance and customer dues
     security_deposit: securityDeposit,
-
     delivery_shift: shift,
     payment_reminder: paymentReminder,
     notes: String(input?.notes || "").trim() || null,
@@ -405,7 +383,6 @@ function isSubscriptionAccessValid(subscription) {
   return false;
 }
 
-
 // ==========================================
 // CUSTOMER GROUP VALIDATION
 // ==========================================
@@ -437,27 +414,21 @@ async function validateCustomerGroup(businessId, groupId) {
 // CUSTOMER DATA HELPERS
 // ==========================================
 
-async function getAllRows(includeArchived = false) {
+async function getAllRows() {
   const businessId = await getCurrentBusinessId();
 
-  let query = supabase
+  const { data, error } = await supabase
     .from("customers")
     .select("*")
-    .eq("business_id", businessId);
-
-  if (!includeArchived) {
-    query = query.eq("archived", false);
-  }
-
-  const { data, error } = await query.order("name", {
-    ascending: true,
-  });
+    .eq("business_id", businessId)
+    .order("name", {
+      ascending: true,
+    });
 
   if (error) throw error;
 
   const customerRows = data || [];
 
-  // Fetch actual customer group names
   const groupIds = [
     ...new Set(
       customerRows
@@ -508,6 +479,14 @@ function notifyProductAssignmentsUpdated() {
   if (typeof window !== "undefined") {
     window.dispatchEvent(
       new Event("amrit-jal-product-assignments-updated")
+    );
+  }
+}
+
+function notifyCustomerLeavesUpdated() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new Event("amrit-jal-customer-leaves-updated")
     );
   }
 }
@@ -578,8 +557,6 @@ export const customerService = {
       plan?.max_customers ??
       null;
 
-    // Override bypasses customer limit only.
-    // It does not bypass subscription validity.
     const unlimited = overrideActive && accessValid;
 
     const activeCount = Number(
@@ -608,8 +585,8 @@ export const customerService = {
   // GET ALL CUSTOMERS
   // ==========================================
 
-  async getAll({ includeArchived = false } = {}) {
-    return getAllRows(includeArchived);
+  async getAll() {
+    return getAllRows();
   },
 
   // ==========================================
@@ -636,7 +613,7 @@ export const customerService = {
   },
 
   // ==========================================
-  // BULK CUSTOMER IMPORT - SUBSCRIPTION AWARE
+  // BULK CUSTOMER IMPORT
   // ==========================================
 
   async importCustomers(rows) {
@@ -646,11 +623,8 @@ export const customerService = {
 
     const businessId = await getCurrentBusinessId();
 
-    // Fetch existing customers once.
-    // Archived customers are included for duplicate detection.
-    const existingCustomers = await getAllRows(true);
+    const existingCustomers = await getAllRows();
 
-    // Fetch this business's groups once.
     const { data: groups, error: groupError } = await supabase
       .from("customer_groups")
       .select("id, name")
@@ -665,7 +639,6 @@ export const customerService = {
       ])
     );
 
-    // Keep multiple IDs to detect ambiguous group names.
     const groupByName = new Map();
 
     for (const group of groups || []) {
@@ -680,7 +653,6 @@ export const customerService = {
       groupByName.set(key, matches);
     }
 
-    // Includes existing and successfully imported customers.
     const knownCustomers = [...existingCustomers];
 
     const summary = {
@@ -703,7 +675,6 @@ export const customerService = {
       const name = String(row.name || "").trim();
 
       try {
-        // Resolve group UUID or existing group name.
         const groupValue = String(
           row.customerGroupId ||
           row.customerGroup ||
@@ -735,7 +706,6 @@ export const customerService = {
           );
         }
 
-        // Normalize phone numbers.
         const rawPhone = String(row.phone ?? "")
           .replace(/\D/g, "");
 
@@ -761,7 +731,6 @@ export const customerService = {
           paymentReminder: row.paymentReminder || "Monthly",
         };
 
-        // Bulk import explicitly allows missing phone numbers.
         const customerData = validateCustomer(
           input,
           knownCustomers,
@@ -769,8 +738,6 @@ export const customerService = {
           true
         );
 
-        // Insert one customer at a time.
-        // Database trigger remains the final subscription authority.
         const { data: created, error } = await supabase
           .from("customers")
           .insert({
@@ -787,7 +754,6 @@ export const customerService = {
 
         if (error) throw error;
 
-        // Add successfully inserted customer to duplicate-check list.
         knownCustomers.push(fromDatabase(created));
 
         summary.inserted += 1;
@@ -801,8 +767,6 @@ export const customerService = {
           reason,
         };
 
-        // Subscription restriction:
-        // stop processing immediately.
         if (isSubscriptionBlockingError(error)) {
           summary.blocked = true;
           summary.blockReason =
@@ -817,7 +781,6 @@ export const customerService = {
           break;
         }
 
-        // Duplicate customer: skip and continue.
         const isDuplicate =
           reason.toLowerCase().includes("already registered") ||
           error?.code === "23505";
@@ -832,14 +795,12 @@ export const customerService = {
       }
     }
 
-    // Notify customer list once after all rows are processed.
     if (summary.inserted > 0) {
       notifyCustomersUpdated();
     }
 
     return summary;
   },
-
 
   // ==========================================
   // CREATE CUSTOMER
@@ -848,9 +809,8 @@ export const customerService = {
   async create(input) {
     const businessId = await getCurrentBusinessId();
 
-    const customers = await getAllRows(true);
+    const customers = await getAllRows();
 
-    // Normal create still requires a mobile number.
     const data = validateCustomer(input, customers);
 
     await validateCustomerGroup(
@@ -890,7 +850,7 @@ export const customerService = {
 
     const businessId = await getCurrentBusinessId();
 
-    const customers = await getAllRows(true);
+    const customers = await getAllRows();
 
     const existing = customers.find(
       (customer) => customer.id === id
@@ -900,7 +860,6 @@ export const customerService = {
       throw new Error("Customer not found.");
     }
 
-    // Normal update still requires a mobile number.
     const data = validateCustomer(
       input,
       customers,
@@ -931,65 +890,7 @@ export const customerService = {
   },
 
   // ==========================================
-  // ARCHIVE CUSTOMER
-  // ==========================================
-
-  async archive(id) {
-    const businessId = await getCurrentBusinessId();
-
-    const { data, error } = await supabase
-      .from("customers")
-      .update({
-        archived: true,
-        status: "inactive",
-        archived_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", id)
-      .eq("business_id", businessId)
-      .select("id")
-      .maybeSingle();
-
-    if (error) throw error;
-
-    if (!data) {
-      throw new Error("Customer not found.");
-    }
-
-    notifyCustomersUpdated();
-  },
-
-  // ==========================================
-  // RESTORE CUSTOMER
-  // ==========================================
-
-  async restore(id) {
-    const businessId = await getCurrentBusinessId();
-
-    const { data, error } = await supabase
-      .from("customers")
-      .update({
-        archived: false,
-        status: "active",
-        archived_at: null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", id)
-      .eq("business_id", businessId)
-      .select("id")
-      .maybeSingle();
-
-    if (error) throwCustomerServiceError(error);
-
-    if (!data) {
-      throw new Error("Customer not found.");
-    }
-
-    notifyCustomersUpdated();
-  },
-
-  // ==========================================
-  // PERMANENTLY DELETE ARCHIVED CUSTOMER
+  // PERMANENTLY DELETE CUSTOMER
   // ==========================================
 
   async delete(id) {
@@ -999,33 +900,24 @@ export const customerService = {
 
     const businessId = await getCurrentBusinessId();
 
-    // Verify customer belongs to current business
     const { data: customer, error: customerError } = await supabase
       .from("customers")
-      .select("id, archived")
+      .select("id")
       .eq("id", id)
       .eq("business_id", businessId)
       .maybeSingle();
 
-    if (customerError) throw customerError;
+    if (customerError) throwCustomerServiceError(customerError);
 
     if (!customer) {
       throw new Error("Customer not found in this business.");
     }
 
-    // Only archived customers can be permanently deleted
-    if (!customer.archived) {
-      throw new Error(
-        "Only archived customers can be permanently deleted. Archive the customer first."
-      );
-    }
-
-    // Delete customer and related records using Supabase RPC
     const { error: deleteError } = await supabase.rpc(
-      "permanently_delete_customer",
+      "delete_customer_permanently",
       {
-        p_customer_id: id,
         p_business_id: businessId,
+        p_customer_id: id,
       }
     );
 
@@ -1040,6 +932,7 @@ export const customerService = {
       customerId: id,
     };
   },
+
   // ==========================================
   // AVAILABLE PRODUCTS
   // ==========================================
@@ -1185,24 +1078,21 @@ export const customerService = {
       defaultQuantity
     );
 
-    // Verify customer
+    // Verify customer belongs to this business.
     const { data: customer, error: customerError } =
       await supabase
         .from("customers")
-        .select("id, archived")
+        .select("id")
         .eq("id", customerId)
         .eq("business_id", businessId)
         .maybeSingle();
 
     if (customerError) throw customerError;
 
-    if (!customer || customer.archived) {
-      throw new Error(
-        "Customer not found or is archived."
-      );
+    if (!customer) {
+      throw new Error("Customer not found.");
     }
 
-    // Verify product
     const { data: product, error: productError } =
       await supabase
         .from("products")
@@ -1219,7 +1109,6 @@ export const customerService = {
       );
     }
 
-    // Find existing active assignment
     const { data: existing, error: existingError } =
       await supabase
         .from("customer_rate_plans")
@@ -1354,6 +1243,234 @@ export const customerService = {
     }
 
     notifyProductAssignmentsUpdated();
+  },
+
+  // ==========================================
+  // CUSTOMER LEAVES
+  // ==========================================
+
+  async getCustomerLeaves(customerId) {
+    if (!customerId) {
+      throw new Error("Customer ID is required.");
+    }
+
+    const businessId = await getCurrentBusinessId();
+
+    const { data, error } = await supabase
+      .from("customer_leaves")
+      .select("*")
+      .eq("business_id", businessId)
+      .eq("customer_id", customerId)
+      .order("from_date", { ascending: false });
+
+    if (error) throw error;
+
+    return (data || []).map((leave) => ({
+      id: leave.id,
+      customerId: leave.customer_id,
+      fromDate: leave.from_date,
+      toDate: leave.to_date,
+      shift: leave.shift || "All",
+      reason: leave.reason || "",
+      status: leave.status || "approved",
+      createdAt: leave.created_at,
+    }));
+  },
+
+  // ==========================================
+  // CREATE CUSTOMER LEAVE
+  // ==========================================
+
+  async createCustomerLeave(leaveData) {
+    if (!leaveData || typeof leaveData !== "object") {
+      throw new Error("Leave details are required.");
+    }
+
+    const businessId = await getCurrentBusinessId();
+
+    const customerId = leaveData.customerId;
+    const fromDate = String(leaveData.fromDate || "");
+    const toDate = String(leaveData.toDate || "");
+    const shift = leaveData.shift || "All";
+    const reason = String(leaveData.reason || "").trim();
+
+    if (!customerId) {
+      throw new Error("Customer ID is required.");
+    }
+
+    const isValidDate = (value) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+      const date = new Date(`${value}T00:00:00.000Z`);
+
+      return (
+        Number.isFinite(date.getTime()) &&
+        date.toISOString().slice(0, 10) === value
+      );
+    };
+
+    if (!isValidDate(fromDate) || !isValidDate(toDate)) {
+      throw new Error("Please enter valid leave dates.");
+    }
+
+    if (toDate < fromDate) {
+      throw new Error("End date cannot be before start date.");
+    }
+
+    const allowedShifts = [
+      "All",
+      "Morning",
+      "Afternoon",
+      "Evening",
+      "Night",
+    ];
+
+    if (!allowedShifts.includes(shift)) {
+      throw new Error("Please select a valid leave shift.");
+    }
+
+    // Verify customer belongs to this business.
+    const { data: customer, error: customerError } =
+      await supabase
+        .from("customers")
+        .select("id")
+        .eq("id", customerId)
+        .eq("business_id", businessId)
+        .maybeSingle();
+
+    if (customerError) throw customerError;
+
+    if (!customer) {
+      throw new Error("Customer not found.");
+    }
+
+    // Check overlapping active leaves.
+    const { data: existingLeaves, error: existingError } =
+      await supabase
+        .from("customer_leaves")
+        .select("id, from_date, to_date, shift")
+        .eq("business_id", businessId)
+        .eq("customer_id", customerId)
+        .in("status", ["approved", "pending"])
+        .lte("from_date", toDate)
+        .gte("to_date", fromDate);
+
+    if (existingError) throw existingError;
+
+    const hasOverlap = (existingLeaves || []).some((leave) => {
+      return (
+        leave.shift === "All" ||
+        shift === "All" ||
+        leave.shift === shift
+      );
+    });
+
+    if (hasOverlap) {
+      throw new Error(
+        "An active leave already exists for this date and shift."
+      );
+    }
+
+    const { data, error } = await supabase
+      .from("customer_leaves")
+      .insert({
+        business_id: businessId,
+        customer_id: customerId,
+        from_date: fromDate,
+        to_date: toDate,
+        shift,
+        reason: reason || null,
+        status: "approved",
+      })
+      .select("*")
+      .single();
+
+    if (error) throw error;
+
+    notifyCustomerLeavesUpdated();
+
+    return {
+      id: data.id,
+      customerId: data.customer_id,
+      fromDate: data.from_date,
+      toDate: data.to_date,
+      shift: data.shift || "All",
+      reason: data.reason || "",
+      status: data.status,
+      createdAt: data.created_at,
+    };
+  },
+
+  // ==========================================
+  // CANCEL CUSTOMER LEAVE
+  // ==========================================
+
+  async cancelCustomerLeave(leaveId) {
+    if (!leaveId) {
+      throw new Error("Leave ID is required.");
+    }
+
+    const businessId = await getCurrentBusinessId();
+
+    const { data, error } = await supabase
+      .from("customer_leaves")
+      .update({
+        status: "cancelled",
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", leaveId)
+      .eq("business_id", businessId)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error("Customer leave not found.");
+    }
+
+    notifyCustomerLeavesUpdated();
+
+    return {
+      success: true,
+      leaveId: data.id,
+    };
+  },
+
+  // ==========================================
+  // CHECK CUSTOMER LEAVE BEFORE DELIVERY
+  // ==========================================
+
+  async isCustomerOnLeave(
+    customerId,
+    deliveryDate,
+    deliveryShift = "Morning"
+  ) {
+    if (!customerId || !deliveryDate) {
+      throw new Error(
+        "Customer ID and delivery date are required."
+      );
+    }
+
+    const businessId = await getCurrentBusinessId();
+
+    const { data, error } = await supabase
+      .from("customer_leaves")
+      .select("id, shift, from_date, to_date")
+      .eq("business_id", businessId)
+      .eq("customer_id", customerId)
+      .eq("status", "approved")
+      .lte("from_date", deliveryDate)
+      .gte("to_date", deliveryDate);
+
+    if (error) throw error;
+
+    return (data || []).some((leave) => {
+      return (
+        leave.shift === "All" ||
+        leave.shift === deliveryShift
+      );
+    });
   },
 };
 

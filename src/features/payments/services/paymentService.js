@@ -192,7 +192,6 @@ async function verifyCustomer(customerId, businessId) {
     .select("id")
     .eq("id", customerId)
     .eq("business_id", businessId)
-    .eq("archived", false)
     .maybeSingle();
 
   if (error) throw error;
@@ -237,11 +236,9 @@ export async function getCustomers() {
       name,
       phone,
       opening_balance,
-      archived,
       status
     `)
     .eq("business_id", businessId)
-    .eq("archived", false)
     .order("name", { ascending: true });
 
   if (error) throw error;
@@ -321,6 +318,22 @@ export async function getPayments({
   if (error) throw error;
 
   return (data || []).map(normalizePayment);
+}
+
+// ==========================================
+// GET CUSTOMER PAYMENT HISTORY
+// ==========================================
+
+/**
+ * Fetch payment history for one customer.
+ * getPayments already scopes every query to the current business.
+ */
+export async function getCustomerPayments(customerId) {
+  if (!customerId) {
+    throw new Error("Customer ID is required.");
+  }
+
+  return getPayments({ customerId });
 }
 
 // ==========================================
@@ -475,6 +488,7 @@ const paymentService = {
   getCustomers,
   getEmployees,
   getPayments,
+  getCustomerPayments,
   createPayment,
   updatePayment,
   deletePayment,

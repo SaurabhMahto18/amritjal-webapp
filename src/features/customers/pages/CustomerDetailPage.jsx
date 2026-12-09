@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -27,12 +28,14 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-
 import { supabase } from "../../../lib/supabase";
 import { getInvoices } from "../../invoices/services/invoiceService";
 
 import { customerService } from "../services/customerService";
 import deliveryService from "../../deliveries/services/deliveryService";
+
+// ADD: Payment service
+import paymentService from "../../payments/services/paymentService";
 
 import CustomerDetailLayout from "../components/customer-details/layout/CustomerDetailLayout";
 import CustomerDetailContent from "../components/customer-details/layout/CustomerDetailContent";
@@ -55,11 +58,6 @@ import CustomerMonthlyCardSection from "../components/customer-details/tabs/Cust
 import CustomerDeliverySection from "../components/customer-details/tabs/CustomerDeliverySection";
 import CustomerLedgerSection from "../components/customer-details/tabs/CustomerLedgerSection";
 import CustomerLeavesSection from "../components/customer-details/tabs/CustomerLeavesSection";
-
-
-
-
-
 
 /* ----------------------------------
    Helpers
@@ -147,9 +145,6 @@ async function fetchCustomerDeliveries(customerId) {
     })),
   }));
 }
-
-
-
 
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100";
@@ -249,7 +244,6 @@ function ProductField({ label, children }) {
 
 function CustomerProducts({
   customerId,
-  isArchived,
   customerServiceApi,
 }) {
   const [assignments, setAssignments] = useState([]);
@@ -440,9 +434,15 @@ function CustomerProducts({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-3 rounded-2xl bg-slate-50 p-8 text-sm text-slate-500">
-        <RefreshCw size={18} className="animate-spin" />
-        Loading assigned products...
+      <div className="space-y-3" aria-live="polite" aria-busy="true">
+        <div className="h-20 animate-pulse rounded-2xl border border-slate-200 bg-slate-100" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="h-36 animate-pulse rounded-2xl border border-slate-200 bg-slate-100" />
+          <div className="h-36 animate-pulse rounded-2xl border border-slate-200 bg-slate-100" />
+        </div>
+        <p className="text-center text-xs text-slate-500">
+          Loading assigned products…
+        </p>
       </div>
     );
   }
@@ -459,26 +459,32 @@ function CustomerProducts({
           </p>
         </div>
 
-        {!isArchived && (
-          <button
-            type="button"
-            onClick={() => {
-              setShowForm((value) => !value);
-              setError("");
-              setSuccess("");
-            }}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-800"
-          >
-            {showForm ? <X size={17} /> : <Plus size={17} />}
-            {showForm ? "Close" : "Assign Product"}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            setShowForm((value) => !value);
+            setError("");
+            setSuccess("");
+          }}
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+        >
+          {showForm ? <X size={17} /> : <Plus size={17} />}
+          {showForm ? "Close" : "Assign Product"}
+        </button>
       </div>
 
       {error && (
         <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
           <AlertCircle size={18} className="mt-0.5 shrink-0" />
-          {error}
+          <span className="min-w-0 flex-1">{error}</span>
+          <button
+            type="button"
+            onClick={loadProducts}
+            disabled={saving || loading}
+            className="shrink-0 font-semibold underline underline-offset-2 disabled:opacity-50"
+          >
+            Retry
+          </button>
         </div>
       )}
 
@@ -489,7 +495,7 @@ function CustomerProducts({
         </div>
       )}
 
-      {showForm && !isArchived && (
+      {showForm && (
         <form
           onSubmit={handleAssignProduct}
           className="rounded-2xl border border-teal-100 bg-teal-50/50 p-4 sm:p-6"
@@ -589,16 +595,14 @@ function CustomerProducts({
             Assign a product to this customer to manage delivery rates and
             default quantities.
           </p>
-          {!isArchived && (
-            <button
-              type="button"
-              onClick={() => setShowForm(true)}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
-            >
-              <Plus size={16} />
-              Assign First Product
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setShowForm(true)}
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
+          >
+            <Plus size={16} />
+            Assign First Product
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -712,29 +716,27 @@ function CustomerProducts({
                       From {formatDate(item.effectiveFrom)}
                     </p>
 
-                    {!isArchived && (
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => startEditing(item)}
-                          disabled={saving}
-                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                        >
-                          <Pencil size={13} />
-                          Edit
-                        </button>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => startEditing(item)}
+                        disabled={saving}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <Pencil size={13} />
+                        Edit
+                      </button>
 
-                        <button
-                          type="button"
-                          onClick={() => handleDeactivate(item)}
-                          disabled={saving}
-                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                        >
-                          <Trash2 size={13} />
-                          Deactivate
-                        </button>
-                      </div>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => handleDeactivate(item)}
+                        disabled={saving}
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                      >
+                        <Trash2 size={13} />
+                        Deactivate
+                      </button>
+                    </div>
                   </div>
                 </>
               )}
@@ -768,9 +770,11 @@ export default function CustomerDetailPage() {
   const [loadError, setLoadError] = useState("");
   const [activeSection, setActiveSection] = useState("Profile");
   const [activeTab, setActiveTab] = useState("overview");
+
   // Date requested from Monthly Card; consumed by CustomerDeliverySection.
   const [createDeliveryDate, setCreateDeliveryDate] = useState("");
   const [editDeliveryDate, setEditDeliveryDate] = useState("");
+
   const [retryKey, setRetryKey] = useState(0);
   const [assignedProducts, setAssignedProducts] = useState([]);
 
@@ -778,10 +782,14 @@ export default function CustomerDetailPage() {
   // Keep private customer records out of search engine indexes.
   useEffect(() => {
     const previousTitle = document.title;
+
     const descriptionMeta = document.querySelector(
       'meta[name="description"]'
     );
-    const robotsMeta = document.querySelector('meta[name="robots"]');
+
+    const robotsMeta = document.querySelector(
+      'meta[name="robots"]'
+    );
 
     const previousDescription = descriptionMeta?.content;
     const previousRobots = robotsMeta?.content;
@@ -842,13 +850,20 @@ export default function CustomerDetailPage() {
   const [deliveriesLoading, setDeliveriesLoading] = useState(false);
   const [deliveriesError, setDeliveriesError] = useState("");
 
+  // Customer invoice history
   const [customerInvoices, setCustomerInvoices] = useState([]);
   const [invoicesLoading, setInvoicesLoading] = useState(false);
   const [invoicesError, setInvoicesError] = useState("");
 
-  // Delivery requests are de-duplicated when both the section callback and
-  // the service update event fire for the same save operation.
+  // Customer payment history
+  const [customerPayments, setCustomerPayments] = useState([]);
+  const [paymentsLoading, setPaymentsLoading] = useState(false);
+  const [paymentsError, setPaymentsError] = useState("");
+
+  // Avoid duplicate requests when both a section callback and an update event
+  // trigger a refresh at nearly the same time.
   const deliveryRequestRef = useRef(null);
+  const paymentRequestRef = useRef(null);
 
   const loadCustomerDeliveries = useCallback(async () => {
     if (!customer?.id) {
@@ -861,8 +876,11 @@ export default function CustomerDetailPage() {
     }
 
     setDeliveriesError("");
+
     // Do not blank an already-visible delivery history during background refresh.
-    if (customerDeliveries.length === 0) setDeliveriesLoading(true);
+    if (customerDeliveries.length === 0) {
+      setDeliveriesLoading(true);
+    }
 
     const request = fetchCustomerDeliveries(customer.id);
     deliveryRequestRef.current = request;
@@ -873,6 +891,7 @@ export default function CustomerDetailPage() {
       setDeliveriesError("");
     } catch (error) {
       console.error("Unable to load customer deliveries:", error);
+
       setDeliveriesError(
         error?.message || "Unable to load delivery records."
       );
@@ -880,13 +899,95 @@ export default function CustomerDetailPage() {
       if (deliveryRequestRef.current === request) {
         deliveryRequestRef.current = null;
       }
+
       setDeliveriesLoading(false);
     }
   }, [customer?.id, customerDeliveries.length]);
 
+  // Load payment history for the currently selected customer.
+  const loadCustomerPayments = useCallback(async () => {
+    if (!customer?.id) {
+      setCustomerPayments([]);
+      return;
+    }
+
+    if (paymentRequestRef.current) {
+      return paymentRequestRef.current;
+    }
+
+    setPaymentsError("");
+
+    if (customerPayments.length === 0) {
+      setPaymentsLoading(true);
+    }
+
+    const request = paymentService.getCustomerPayments(customer.id);
+    paymentRequestRef.current = request;
+
+    try {
+      const records = await request;
+
+      setCustomerPayments(
+        Array.isArray(records) ? records : []
+      );
+
+      setPaymentsError("");
+    } catch (error) {
+      console.error("Unable to load customer payments:", error);
+
+      setPaymentsError(
+        error?.message || "Unable to load customer payments."
+      );
+    } finally {
+      if (paymentRequestRef.current === request) {
+        paymentRequestRef.current = null;
+      }
+
+      setPaymentsLoading(false);
+    }
+  }, [customer?.id, customerPayments.length]);
+
+  // Create a payment for this customer.
+  // The customer ID and purpose are controlled here rather than trusted
+  // from the form payload.
+  const handleAddCustomerPayment = useCallback(
+    async (paymentData) => {
+      if (!customer?.id) {
+        throw new Error("Customer details are not available.");
+      }
+
+      setPaymentsError("");
+
+      try {
+        const createdPayment = await paymentService.createPayment({
+          ...paymentData,
+          customerId: customer.id,
+          purpose: "customer_payment",
+        });
+
+        // Update the visible list immediately after successful creation.
+        setCustomerPayments((currentPayments) => [
+          createdPayment,
+          ...currentPayments,
+        ]);
+
+        return createdPayment;
+      } catch (error) {
+        console.error("Unable to create customer payment:", error);
+
+        setPaymentsError(
+          error?.message || "Unable to save customer payment."
+        );
+
+        throw error;
+      }
+    },
+    [customer?.id]
+  );
+
   // Start every customer-page data request together. The main profile can
-  // render as soon as it arrives; invoices and deliveries finish in parallel
-  // and update their own sections without blocking navigation.
+  // render as soon as it arrives; invoices, deliveries and payments finish
+  // in parallel and update their own sections without blocking navigation.
   useEffect(() => {
     let active = true;
 
@@ -897,15 +998,26 @@ export default function CustomerDetailPage() {
 
     if (!isValidUUID) {
       setCustomer(null);
+
       setLoadError(
         "Invalid customer ID. Please open a valid customer record."
       );
+
       setLoading(false);
       setAssignedProducts([]);
+
       setCustomerInvoices([]);
       setCustomerDeliveries([]);
+      setCustomerPayments([]);
+
       setInvoicesLoading(false);
       setDeliveriesLoading(false);
+      setPaymentsLoading(false);
+
+      setInvoicesError("");
+      setDeliveriesError("");
+      setPaymentsError("");
+
       return () => {
         active = false;
       };
@@ -915,17 +1027,26 @@ export default function CustomerDetailPage() {
     setLoadError("");
     setCustomer(null);
     setAssignedProducts([]);
+
     setCustomerInvoices([]);
     setCustomerDeliveries([]);
+    setCustomerPayments([]);
+
     setInvoicesLoading(true);
     setInvoicesError("");
+
     setDeliveriesLoading(true);
     setDeliveriesError("");
 
+    setPaymentsLoading(true);
+    setPaymentsError("");
+
     // Fire all requests immediately instead of waiting for the profile request.
-    void customerService.getById(customerId)
+    void customerService
+      .getById(customerId)
       .then((result) => {
         if (!active) return;
+
         if (result) {
           setCustomer(result);
           setLoadError("");
@@ -936,6 +1057,7 @@ export default function CustomerDetailPage() {
       })
       .catch((error) => {
         console.error("Failed to load customer:", error);
+
         if (active) {
           setCustomer(null);
           setLoadError(
@@ -950,28 +1072,39 @@ export default function CustomerDetailPage() {
     void customerService
       .getAssignedProducts(customerId)
       .then((result) => {
-        if (active) setAssignedProducts(result || []);
+        if (active) {
+          setAssignedProducts(result || []);
+        }
       })
       .catch((error) => {
         console.error("Unable to load assigned products:", error);
-        if (active) setAssignedProducts([]);
+
+        if (active) {
+          setAssignedProducts([]);
+        }
       });
 
     void fetchCustomerInvoices(customerId)
       .then((invoices) => {
-        if (active) setCustomerInvoices(invoices);
+        if (active) {
+          setCustomerInvoices(invoices);
+        }
       })
       .catch((error) => {
         console.error("Unable to load customer invoices:", error);
+
         if (active) {
           setInvoicesError(
             error?.message || "Unable to load customer invoices."
           );
+
           setCustomerInvoices([]);
         }
       })
       .finally(() => {
-        if (active) setInvoicesLoading(false);
+        if (active) {
+          setInvoicesLoading(false);
+        }
       });
 
     const initialDeliveryRequest = fetchCustomerDeliveries(customerId);
@@ -979,14 +1112,18 @@ export default function CustomerDetailPage() {
 
     void initialDeliveryRequest
       .then((records) => {
-        if (active) setCustomerDeliveries(records);
+        if (active) {
+          setCustomerDeliveries(records);
+        }
       })
       .catch((error) => {
         console.error("Unable to load customer deliveries:", error);
+
         if (active) {
           setDeliveriesError(
             error?.message || "Unable to load delivery records."
           );
+
           setCustomerDeliveries([]);
         }
       })
@@ -994,7 +1131,44 @@ export default function CustomerDetailPage() {
         if (deliveryRequestRef.current === initialDeliveryRequest) {
           deliveryRequestRef.current = null;
         }
-        if (active) setDeliveriesLoading(false);
+
+        if (active) {
+          setDeliveriesLoading(false);
+        }
+      });
+
+    const initialPaymentRequest =
+      paymentService.getCustomerPayments(customerId);
+
+    paymentRequestRef.current = initialPaymentRequest;
+
+    void initialPaymentRequest
+      .then((records) => {
+        if (active) {
+          setCustomerPayments(
+            Array.isArray(records) ? records : []
+          );
+        }
+      })
+      .catch((error) => {
+        console.error("Unable to load customer payments:", error);
+
+        if (active) {
+          setPaymentsError(
+            error?.message || "Unable to load customer payments."
+          );
+
+          setCustomerPayments([]);
+        }
+      })
+      .finally(() => {
+        if (paymentRequestRef.current === initialPaymentRequest) {
+          paymentRequestRef.current = null;
+        }
+
+        if (active) {
+          setPaymentsLoading(false);
+        }
       });
 
     return () => {
@@ -1002,8 +1176,7 @@ export default function CustomerDetailPage() {
     };
   }, [customerId, retryKey]);
 
-  // Refresh delivery history after a delivery mutation. Avoid refreshing simply
-  // because the browser window regains focus; that caused needless network work.
+  // Refresh delivery history after a delivery mutation.
   useEffect(() => {
     const handleDeliveryUpdate = () => {
       void loadCustomerDeliveries();
@@ -1022,6 +1195,60 @@ export default function CustomerDetailPage() {
     };
   }, [loadCustomerDeliveries]);
 
+  // Refresh payment history after a payment mutation from any page.
+  useEffect(() => {
+    const handlePaymentUpdate = () => {
+      void loadCustomerPayments();
+    };
+
+    window.addEventListener(
+      "amrit-jal-payments-updated",
+      handlePaymentUpdate
+    );
+
+    return () => {
+      window.removeEventListener(
+        "amrit-jal-payments-updated",
+        handlePaymentUpdate
+      );
+    };
+  }, [loadCustomerPayments]);
+
+  // Convert the existing normalized payment records into ledger entries.
+  // paymentService.normalizePayment() provides amount, date, method, notes,
+  // referenceNo and createdAt in camelCase.
+  const customerLedgerEntries = customerPayments.map((payment) => ({
+    ...payment,
+    date: payment.date || payment.createdAt,
+    type: "payment",
+    description:
+      payment.notes?.trim() ||
+      `Payment received (${payment.method || "Cash"})`,
+    debit: 0,
+    credit: Number(payment.amount) || 0,
+    referenceNumber: payment.referenceNo || "",
+    balance: null,
+  }));
+
+  const totalInvoice = customerInvoices.reduce(
+    (total, invoice) => total + Number(invoice.totalAmount ?? invoice.total_amount ?? 0),
+    0
+  );
+
+  const totalPaid = customerPayments.reduce(
+    (total, payment) => total + Number(payment.amount ?? 0),
+    0
+  );
+
+  const customerLedgerSummary = {
+    totalInvoice,
+    totalPaid,
+    totalDue: Math.max(0, totalInvoice - totalPaid),
+  };
+
+  const ledgerLoading = paymentsLoading || invoicesLoading;
+  const ledgerError = paymentsError || invoicesError;
+
   if (loading) return <LoadingState />;
 
   if (!customer || loadError) {
@@ -1033,12 +1260,11 @@ export default function CustomerDetailPage() {
     );
   }
 
+
   const customerName =
     typeof customer.name === "string" && customer.name.trim()
       ? customer.name.trim()
       : "Unnamed Customer";
-
-  const isArchived = Boolean(customer.archived);
 
   const menuItems = [
     {
@@ -1222,17 +1448,15 @@ export default function CustomerDetailPage() {
               />
             </div>
 
-            {!isArchived && (
-              <div className="flex justify-end">
-                <Link
-                  to={`/customers/${customer.id}/edit`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
-                >
-                  <Pencil size={16} />
-                  Edit Customer Profile
-                </Link>
-              </div>
-            )}
+            <div className="flex justify-end">
+              <Link
+                to={`/customers/${customer.id}/edit`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+              >
+                <Pencil size={16} />
+                Edit Customer Profile
+              </Link>
+            </div>
           </div>
         );
 
@@ -1240,7 +1464,6 @@ export default function CustomerDetailPage() {
         return (
           <CustomerProducts
             customerId={customer.id}
-            isArchived={isArchived}
             customerServiceApi={customerService}
           />
         );
@@ -1249,7 +1472,6 @@ export default function CustomerDetailPage() {
         return (
           <OpeningAmountSection
             customer={customer}
-            isArchived={isArchived}
           />
         );
 
@@ -1258,7 +1480,6 @@ export default function CustomerDetailPage() {
           <OpeningDeliverySection
             customer={customer}
             assignments={assignedProducts}
-            isArchived={isArchived}
           />
         );
 
@@ -1266,7 +1487,6 @@ export default function CustomerDetailPage() {
         return (
           <SecurityDepositSection
             customer={customer}
-            isArchived={isArchived}
           />
         );
 
@@ -1274,7 +1494,6 @@ export default function CustomerDetailPage() {
         return (
           <InvoicePreferenceSection
             customer={customer}
-            isArchived={isArchived}
           />
         );
 
@@ -1282,7 +1501,6 @@ export default function CustomerDetailPage() {
         return (
           <MessageSettingsSection
             customer={customer}
-            isArchived={isArchived}
           />
         );
 
@@ -1290,7 +1508,6 @@ export default function CustomerDetailPage() {
         return (
           <CustomerRestrictionsSection
             customer={customer}
-            isArchived={isArchived}
           />
         );
 
@@ -1305,11 +1522,16 @@ export default function CustomerDetailPage() {
           />
         );
 
+      // Customer payment history
       case "Payments":
         return (
           <CustomerPaymentsSection
             customer={customer}
-            payments={[]}
+            payments={customerPayments}
+            loading={paymentsLoading}
+            error={paymentsError}
+            onRetry={loadCustomerPayments}
+            onAddPayment={handleAddCustomerPayment}
           />
         );
 
@@ -1325,9 +1547,10 @@ export default function CustomerDetailPage() {
                 window.location.href = `/invoices/${invoice.id}`;
               }
             }}
-
           />
         );
+
+
 
       case "Monthly Card":
         return (
@@ -1336,25 +1559,30 @@ export default function CustomerDetailPage() {
             transactions={customerDeliveries}
             loading={deliveriesLoading}
             error={deliveriesError}
-            isArchived={isArchived}
             onAddDelivery={(date) => {
-              if (isArchived || !date) return;
+              if (!date) return;
+
               setCreateDeliveryDate(date);
-              // Delivery form is owned by CustomerDeliverySection, so switch
-              // to that tab before passing the selected date to it.
               setActiveSection("Deliveries");
               setActiveTab("deliveries");
             }}
             onEditDelivery={(date) => {
-              if (isArchived || !date) return;
+              if (!date) return;
+
               setEditDeliveryDate(date);
               setActiveSection("Deliveries");
               setActiveTab("deliveries");
             }}
+            onDeleteDelivery={async (deliveryId) => {
+              if (!deliveryId) {
+                throw new Error("Delivery ID not found.");
+              }
+
+              await deliveryService.delete(deliveryId);
+              await loadCustomerDeliveries();
+            }}
           />
         );
-
-      // UPDATED CUSTOMER DELIVERY HISTORY
 
       case "Deliveries":
         return (
@@ -1364,7 +1592,6 @@ export default function CustomerDetailPage() {
             loading={deliveriesLoading}
             error={deliveriesError}
             onRefresh={loadCustomerDeliveries}
-            isArchived={isArchived}
             createDeliveryDate={createDeliveryDate}
             onCreateDeliveryHandled={() => setCreateDeliveryDate("")}
             assignedProducts={assignedProducts}
@@ -1373,12 +1600,14 @@ export default function CustomerDetailPage() {
           />
         );
 
-
       case "Ledger":
         return (
           <CustomerLedgerSection
             customer={customer}
-            ledgerEntries={[]}
+            ledgerEntries={customerLedgerEntries}
+            summary={customerLedgerSummary}
+            loading={ledgerLoading}
+            error={ledgerError}
           />
         );
 
@@ -1389,8 +1618,6 @@ export default function CustomerDetailPage() {
             leaves={[]}
           />
         );
-
-      
 
       default:
         return (
@@ -1421,7 +1648,7 @@ export default function CustomerDetailPage() {
         <>
           <Link
             to="/customers"
-            className="hidden items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-teal-700 sm:inline-flex"
+            className="inline-flex min-h-9 items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-teal-700"
           >
             <ArrowLeft size={17} />
             Back to Customers
@@ -1464,18 +1691,16 @@ export default function CustomerDetailPage() {
                     onClick={() => handleSectionChange(item.section)}
                     aria-current={selected ? "page" : undefined}
                     title={item.name}
-                    className={`flex min-w-[76px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-center transition sm:min-w-[88px] sm:px-3 sm:py-2.5 lg:w-full lg:min-w-0 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-none lg:border-0 lg:px-4 lg:py-3.5 lg:text-left ${
-                      selected
-                        ? "border-teal-200 bg-teal-50 text-teal-900 lg:bg-teal-50"
-                        : "border-slate-100 bg-white text-slate-700 hover:bg-slate-50 lg:border-transparent"
-                    }`}
+                    className={`flex min-w-[76px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-center transition sm:min-w-[88px] sm:px-3 sm:py-2.5 lg:w-full lg:min-w-0 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-none lg:border-0 lg:px-4 lg:py-3.5 lg:text-left ${selected
+                      ? "border-teal-200 bg-teal-50 text-teal-900 lg:bg-teal-50"
+                      : "border-slate-100 bg-white text-slate-700 hover:bg-slate-50 lg:border-transparent"
+                      }`}
                   >
                     <span
-                      className={`flex size-7 shrink-0 items-center justify-center rounded-lg sm:size-8 lg:size-10 lg:rounded-xl ${
-                        selected
-                          ? "bg-teal-100 text-teal-800"
-                          : "bg-slate-50 text-slate-500"
-                      }`}
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-lg sm:size-8 lg:size-10 lg:rounded-xl ${selected
+                        ? "bg-teal-100 text-teal-800"
+                        : "bg-slate-50 text-slate-500"
+                        }`}
                     >
                       <Icon size={15} className="sm:hidden" />
                       <Icon size={17} className="hidden sm:block lg:hidden" />
@@ -1484,9 +1709,8 @@ export default function CustomerDetailPage() {
 
                     <span className="min-w-0 lg:flex-1">
                       <span
-                        className={`block max-w-[76px] truncate text-[10px] font-semibold leading-tight sm:max-w-[88px] sm:text-[11px] lg:max-w-none lg:text-sm ${
-                          selected ? "text-teal-900" : "text-slate-800"
-                        }`}
+                        className={`block max-w-[76px] truncate text-[10px] font-semibold leading-tight sm:max-w-[88px] sm:text-[11px] lg:max-w-none lg:text-sm ${selected ? "text-teal-900" : "text-slate-800"
+                          }`}
                       >
                         {item.name}
                       </span>

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { customerService } from "../services/customerService";
 
-export function useCustomers({ includeArchived = false } = {}) {
+export function useCustomers() {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -17,14 +17,14 @@ export function useCustomers({ includeArchived = false } = {}) {
     setError("");
 
     try {
-      const data = await customerService.getAll({ includeArchived });
+      const data = await customerService.getAll();
       setCustomers(data || []);
     } catch (err) {
       setError(err.message || "Customers load nahi ho paaye.");
     } finally {
       setLoading(false);
     }
-  }, [includeArchived]);
+  }, []);
 
   // Load subscription usage
   const refreshSubscription = useCallback(async () => {
@@ -76,29 +76,23 @@ export function useCustomers({ includeArchived = false } = {}) {
     return await customerService.update(id, input);
   }, []);
 
-  // Archive customer
-  const archiveCustomer = useCallback(async (id) => {
-    const result = await customerService.archive(id);
-    await refresh();
-    return result;
-  }, [refresh]);
-
-  // Restore archived customer
-  const restoreCustomer = useCallback(async (id) => {
-    const result = await customerService.restore(id);
-    await refresh();
-    return result;
-  }, [refresh]);
-
+  // Permanently delete customer
   const deleteCustomer = useCallback(async (id) => {
-    return await customerService.delete(id);
-  }, []);
+    const result = await customerService.delete(id);
+
+    await refresh();
+    await refreshSubscription();
+
+    return result;
+  }, [refresh, refreshSubscription]);
 
   // Import customers
   const importCustomers = useCallback(async (rows) => {
     const result = await customerService.importCustomers(rows);
+
     await refresh();
     await refreshSubscription();
+
     return result;
   }, [refresh, refreshSubscription]);
 
@@ -121,8 +115,6 @@ export function useCustomers({ includeArchived = false } = {}) {
 
     createCustomer,
     updateCustomer,
-    archiveCustomer,
-    restoreCustomer,
     deleteCustomer,
     importCustomers,
     getCustomerById,
