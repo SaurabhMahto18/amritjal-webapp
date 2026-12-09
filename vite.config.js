@@ -16,7 +16,7 @@ export default defineConfig({
         "apple-touch-icon.png",
         "favicon-32x32.png",
         "favicon.ico",
-        "favicon.svg"
+        "favicon.svg",
       ],
 
       manifest: {
@@ -40,27 +40,34 @@ export default defineConfig({
           {
             src: "/icon-192.png",
             sizes: "192x192",
-            type: "image/png"
+            type: "image/png",
           },
           {
             src: "/icon-512.png",
             sizes: "512x512",
-            type: "image/png"
-          }
-        ]
+            type: "image/png",
+          },
+        ],
       },
 
       workbox: {
         globPatterns: [
-          "**/*.{js,css,html,ico,png,svg,webp,woff2}"
+          "**/*.{js,css,html,ico,png,svg,webp,woff2}",
         ],
-        cleanupOutdatedCaches: true
-      }
-    })
+
+        cleanupOutdatedCaches: true,
+
+        // Allow larger JavaScript bundles in PWA precache.
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+      },
+    }),
   ],
 
-  // EXISTING BUILD OPTIMIZATION PRESERVED
+  // Existing build optimization preserved.
   build: {
+    // Optional: controls Vite's chunk-size warning threshold only.
+    chunkSizeWarningLimit: 1000,
+
     rolldownOptions: {
       output: {
         codeSplitting: {
@@ -71,42 +78,42 @@ export default defineConfig({
               name: "react-vendor",
               test:
                 /node_modules[\\/](react|react-dom|react-router|react-router-dom)[\\/]/,
-              priority: 30
+              priority: 30,
             },
             {
               name: "supabase-vendor",
               test: /node_modules[\\/]@supabase[\\/]/,
-              priority: 25
+              priority: 25,
             },
             {
               name: "pdf-vendor",
               test:
                 /node_modules[\\/](jspdf|jspdf-autotable|html2canvas)[\\/]/,
-              priority: 20
+              priority: 20,
             },
             {
               name: "spreadsheet-vendor",
               test: /node_modules[\\/](xlsx|papaparse)[\\/]/,
-              priority: 20
+              priority: 20,
             },
             {
               name: "qr-vendor",
               test: /node_modules[\\/]qrcode[\\/]/,
-              priority: 20
+              priority: 20,
             },
             {
               name: "icons-vendor",
               test: /node_modules[\\/]lucide-react[\\/]/,
-              priority: 15
+              priority: 15,
             },
             {
               name: "vendor",
               test: /node_modules[\\/]/,
-              priority: 1
-            }
-          ]
-        }
-      }
-    }
-  }
+              priority: 1,
+            },
+          ],
+        },
+      },
+    },
+  },
 });
