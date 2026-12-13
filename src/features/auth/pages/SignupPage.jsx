@@ -456,7 +456,7 @@ export default function SignupPage() {
   // ======================================
 
   const inputClass =
-    "w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-cyan-600 focus:ring-4 focus:ring-cyan-50";
+    "w-full min-h-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 outline-none transition duration-200 placeholder:text-slate-400 focus:border-cyan-600 focus:bg-white focus:ring-4 focus:ring-cyan-100/70";
 
   const isSubmitting = loading || googleLoading;
 
@@ -465,152 +465,32 @@ export default function SignupPage() {
   // ======================================
 
   return (
-    <main className="min-h-screen bg-[#F3FBFF] text-slate-800">
+    <main className="relative flex min-h-screen flex-col overflow-hidden bg-[radial-gradient(ellipse_at_top,_#E6FAFC_0%,_#F7FAFC_42%,_#F8FAFC_100%)] text-slate-800">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-28 top-[-130px] h-96 w-96 rounded-full bg-cyan-200/35 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-28 bottom-[-150px] h-[26rem] w-[26rem] rounded-full bg-blue-200/35 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-900/[0.035]" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[680px] w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-900/[0.025]" />
 
-      {/* HEADER */}
+      <div className="relative flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
+        <section className="mx-auto w-full max-w-[480px]">
+          
 
-      <header className="border-b border-slate-200/70 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-
-          <Link
-            to="/login"
-            aria-label="Amrit Jal home"
-            className="flex items-center gap-3"
-          >
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-700 text-white">
-              <Droplets size={25} />
-            </div>
-
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-                Amrit<span className="text-cyan-700"> Jal</span>
-              </h1>
-
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-                Water Business Management
-              </p>
-            </div>
-          </Link>
-
-          <div className="flex items-center gap-2 text-sm">
-            <span className="hidden text-slate-500 sm:inline">
-              Already have an account?
-            </span>
-
-            <Link
-              to="/login"
-              className="rounded-lg px-3 py-2 font-bold text-cyan-800 transition hover:bg-cyan-50"
-            >
-              Sign in
-            </Link>
-          </div>
-
-        </div>
-      </header>
-
-      {/* MAIN CONTENT */}
-
-      <div className="mx-auto grid min-h-[calc(100vh-77px)] max-w-7xl items-center gap-10 px-4 py-7 sm:px-6 sm:py-12 lg:grid-cols-[1fr_0.9fr] lg:gap-16 lg:px-8">
-
-        {/* BRAND SECTION */}
-
-        <section className="hidden lg:block">
-          <div className="max-w-xl">
-
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-100 bg-white px-4 py-2 text-sm font-semibold text-cyan-800 shadow-sm">
-              <Droplets size={17} />
-              Smarter water business management
-            </div>
-
-            <h2 className="mt-7 text-5xl font-extrabold leading-[1.15] tracking-tight text-slate-900 xl:text-6xl">
-              Manage your business.
-              <span className="mt-2 block text-cyan-700">
-                Make every drop count.
-              </span>
-            </h2>
-
-            <p className="mt-6 max-w-lg text-lg leading-8 text-slate-600">
-              Organize customers, jar inventory, daily deliveries
-              and payments with one simple business management
-              platform.
+          <div className="mb-6 text-center">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-cyan-700">
+              Start your journey
             </p>
-
-            <div className="mt-10 space-y-5">
-              {[
-                {
-                  icon: Building2,
-                  title: "Business management",
-                  description: "Keep your operations organized.",
-                },
-                {
-                  icon: Truck,
-                  title: "Delivery tracking",
-                  description: "Manage daily jar deliveries.",
-                },
-                {
-                  icon: ShieldCheck,
-                  title: "Secure account",
-                  description: "Verified email and protected access.",
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <div
-                    key={item.title}
-                    className="flex items-center gap-4"
-                  >
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-cyan-700 shadow-sm ring-1 ring-slate-100">
-                      <Icon size={22} />
-                    </div>
-
-                    <div>
-                      <h3 className="font-bold text-slate-800">
-                        {item.title}
-                      </h3>
-
-                      <p className="mt-1 text-sm text-slate-500">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-          </div>
-        </section>
-
-        {/* SIGNUP CARD */}
-
-        <section className="mx-auto w-full max-w-lg">
-
-          <div className="mb-6 lg:hidden">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-cyan-50 px-3 py-1.5 text-xs font-bold text-cyan-800">
-              <Droplets size={15} />
-              Water business management
-            </div>
-
-            <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
-              {emailSent || googleSignupComplete
-                ? "Account setup"
-                : "Grow your water business."}
-            </h2>
-
+            <h1 className="mt-2 text-[2rem] font-extrabold tracking-[-0.045em] text-slate-950 sm:text-[2.15rem]">
+              Create your account
+            </h1>
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              {emailSent
-                ? "One final step to activate your account."
-                : googleSignupComplete
-                  ? "Your registration is submitted for review."
-                  : "Everything your water business needs, in one place."}
+              Set up your water business in one simple place.
             </p>
           </div>
+          <div className="relative overflow-hidden rounded-[28px] border border-white/90 bg-white/90 shadow-[0_28px_80px_-38px_rgba(15,55,75,0.30)] ring-1 ring-slate-200/70 backdrop-blur-xl">
 
-          <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/5">
+            <div aria-hidden="true" className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
 
-            <div className="h-1.5 bg-cyan-700" />
-
-            <div className="p-5 sm:p-8">
+            <div className="p-5 sm:p-7">
 
               {/* ==================================
                   REGISTRATION FORM
@@ -619,7 +499,7 @@ export default function SignupPage() {
               {!emailSent && !googleSignupComplete && (
                 <>
                   <div className="mb-7">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-50 text-cyan-700">
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-[20px] bg-gradient-to-br from-cyan-600 to-blue-700 text-white shadow-lg shadow-cyan-700/20 ring-4 ring-cyan-50">
                       <Building2 size={24} />
                     </div>
 
@@ -677,7 +557,7 @@ export default function SignupPage() {
                     type="button"
                     onClick={handleGoogleSignup}
                     disabled={isSubmitting}
-                    className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-cyan-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex min-h-12 w-full items-center justify-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-cyan-100 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {googleLoading ? (
                       <LoaderCircle
@@ -880,7 +760,7 @@ export default function SignupPage() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-cyan-700 px-5 py-3.5 font-bold text-white transition hover:bg-cyan-800 focus:outline-none focus:ring-4 focus:ring-cyan-100 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="group flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-700 via-cyan-700 to-blue-700 px-5 py-3.5 font-extrabold text-white shadow-lg shadow-cyan-900/15 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-900/20 focus:outline-none focus:ring-4 focus:ring-cyan-200 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {loading ? (
                         <>
@@ -1064,7 +944,7 @@ export default function SignupPage() {
                     type="button"
                     onClick={handleResendEmail}
                     disabled={resending}
-                    className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                    className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-60"
                   >
                     {resending ? (
                       <LoaderCircle
