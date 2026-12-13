@@ -1002,6 +1002,17 @@ export default function SignupPage() {
             </div>
           </div>
 
+          {/* SIGN IN LINK */}
+          <p className="mt-6 text-center text-sm font-medium text-slate-500">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="font-extrabold text-cyan-700 transition hover:text-blue-700 hover:underline"
+            >
+              Sign in
+            </Link>
+          </p>
+
           {/* SECURITY FOOTER */}
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
