@@ -6,40 +6,17 @@ const TABS = [
   { key: "earning", label: "Earning" },
   { key: "expense", label: "Expense" },
   { key: "payment", label: "Payment" },
-  { key: "profit", label: "Profit" },
-  { key: "due", label: "Due" },
+  { key: "profit", label: "Surplus" },
+  { key: "due", label: "Due movement" },
 ];
 
+// Neutral shades keep the chart clear without introducing a colorful dashboard.
 const SERIES = {
-  earning: {
-    label: "Earning",
-    color: "#0D9488",
-  },
-  payment: {
-    label: "Payment",
-    color: "#2563EB",
-  },
-  expense: {
-    label: "Expense",
-    color: "#E87979",
-  },
-  profit: {
-    label: "Operating Surplus",
-    color: "#6F987B",
-  },
-  due: {
-    label: "Net Due Movement",
-    color: "#D6A63A",
-  },
-};
-
-const DESCRIPTION = {
-  overview: "Business financial overview",
-  earning: "Delivery earnings",
-  expense: "Recorded business expenses",
-  payment: "Customer payments received",
-  profit: "Operating surplus indicator",
-  due: "Period-wise due movement",
+  earning: { label: "Earning", color: "#334155" },
+  payment: { label: "Payment", color: "#64748B" },
+  expense: { label: "Expense", color: "#94A3B8" },
+  profit: { label: "Operating surplus", color: "#475569" },
+  due: { label: "Net due movement", color: "#A1A1AA" },
 };
 
 const currency = (value) =>
@@ -50,369 +27,386 @@ const currency = (value) =>
   }).format(Number(value) || 0);
 
 const compactCurrency = (value) => {
-  const num = Number(value) || 0;
-  const sign = num < 0 ? "-" : "";
-  const amount = Math.abs(num);
-
-  if (amount >= 10000000) {
-    return `${sign}₹${(amount / 10000000).toFixed(1)}Cr`;
-  }
-  if (amount >= 100000) {
-    return `${sign}₹${(amount / 100000).toFixed(1)}L`;
-  }
-  if (amount >= 1000) {
-    return `${sign}₹${(amount / 1000).toFixed(1)}K`;
-  }
-  return `${sign}₹${Math.round(amount)}`;
+  const amount = Number(value) || 0;
+  const sign = amount < 0 ? "-" : "";
+  const absolute = Math.abs(amount);
+  if (absolute >= 10000000) return `${sign}₹${(absolute / 10000000).toFixed(1)}Cr`;
+  if (absolute >= 100000) return `${sign}₹${(absolute / 100000).toFixed(1)}L`;
+  if (absolute >= 1000) return `${sign}₹${(absolute / 1000).toFixed(1)}K`;
+  return `${sign}₹${Math.round(absolute)}`;
 };
 
 const getMetricValue = (item, key) => {
-  const earning = Number(item.earning) || 0;
-  const payment = Number(item.payment) || 0;
-  const expense = Number(item.expense) || 0;
-
-  switch (key) {
-    case "earning":
-      return earning;
-    case "payment":
-      return payment;
-    case "expense":
-      return expense;
-    // Operational indicator, not accounting profit
-    case "profit":
-      return earning - expense;
-    // Period-wise movement, not cumulative customer outstanding
-    case "due":
-      return earning - payment;
-    default:
-      return 0;
-  }
+  const earning = Number(item?.earning) || 0;
+  const payment = Number(item?.payment) || 0;
+  const expense = Number(item?.expense) || 0;
+  if (key === "earning") return earning;
+  if (key === "payment") return payment;
+  if (key === "expense") return expense;
+  if (key === "profit") return earning - expense;
+  if (key === "due") return earning - payment;
+  return 0;
 };
 
-function getVisibleSeries(activeTab) {
-  if (activeTab === "overview") {
-    return ["earning", "payment", "expense"];
-  }
-  return [activeTab];
-}
+const getVisibleSeries = (tab) =>
+  tab === "overview" ? ["earning", "payment", "expense"] : [tab];
 
-function BarChart({
-  data,
-  activeTab,
-  selectedPeriod,
-  onSelectPeriod,
-}) {
-  const width = 900;
-  const height = 340;
-
-  const left = 72;
-  const right = 18;
-  const top = 22;
-  const bottom = 48;
-
-  const chartWidth = width - left - right;
-  const chartHeight = height - top - bottom;
-
-  const visibleSeries = getVisibleSeries(activeTab);
-
-  const allValues = data.flatMap((item) =>
-    visibleSeries.map((key) => getMetricValue(item, key))
-  );
-
-  const positiveMax = Math.max(
-    1,
-    ...allValues.filter((value) => value > 0)
-  );
-  const negativeMin = Math.min(
-    0,
-    ...allValues.filter((value) => value < 0)
-  );
-
-  const maxValue = positiveMax * 1.15;
-  const minValue = negativeMin * 1.15;
-  const range = maxValue - minValue || 1;
-  const zeroY = top + (maxValue / range) * chartHeight;
-
-  const groupWidth = chartWidth / Math.max(data.length, 1);
-  const groupPadding = Math.min(10, groupWidth * 0.14);
-  const barGap = visibleSeries.length > 1 ? 4 : 0;
-  const availableBarWidth = Math.max(8, groupWidth - groupPadding * 2);
-
-  const barWidth = Math.max(
-    5,
-    Math.min(
-      28,
-      (availableBarWidth - barGap * (visibleSeries.length - 1)) /
-        visibleSeries.length
-    )
-  );
-
-  const actualGroupWidth =
-    visibleSeries.length * barWidth +
-    (visibleSeries.length - 1) * barGap;
-
-  const gridValues = Array.from(
-    { length: 5 },
-    (_, index) => maxValue - (index / 4) * range
-  );
-
-  const getY = (value) =>
-    top + ((maxValue - value) / range) * chartHeight;
-
+function TrendChart({ data, activeTab, selectedPeriod, onSelectPeriod }) {
   if (!data.length) return null;
 
+  const series = getVisibleSeries(activeTab);
+  const width = Math.max(760, data.length * 76 + 100);
+  const height = 300;
+  const left = 78;
+  const right = 24;
+  const top = 18;
+  const bottom = 48;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const values = data.flatMap((item) =>
+    series.map((key) => getMetricValue(item, key))
+  );
+  const highest = Math.max(0, ...values);
+  const lowest = Math.min(0, ...values);
+  const max = highest === 0 ? 1 : highest * 1.18;
+  const min = lowest === 0 ? 0 : lowest * 1.18;
+  const range = max - min || 1;
+  const yFor = (value) => top + ((max - value) / range) * plotHeight;
+  const zeroY = yFor(0);
+  const groupWidth = plotWidth / data.length;
+  const gap = series.length > 1 ? 6 : 0;
+  const barWidth = Math.min(
+    27,
+    Math.max(7, (groupWidth * 0.68 - gap * (series.length - 1)) / series.length)
+  );
+  const groupBarsWidth = barWidth * series.length + gap * (series.length - 1);
+  const grid = Array.from({ length: 5 }, (_, index) => max - (range * index) / 4);
+
   return (
-    <div className="w-full overflow-x-auto pb-1">
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        role="img"
-        aria-label={`${activeTab} business trend bar chart`}
-        className="h-auto w-full min-w-[520px] select-none sm:min-w-0"
-      >
-        {/* Horizontal grid lines & Y-axis labels */}
-        {gridValues.map((value, index) => {
-          const y = getY(value);
-          return (
-            <g key={index}>
-              <line
-                x1={left}
-                y1={y}
-                x2={width - right}
-                y2={y}
-                stroke="#EEF2F6"
-                strokeWidth="1"
-              />
-              <text
-                x={left - 10}
-                y={y + 4}
-                textAnchor="end"
-                fontSize="12"
-                fontWeight="500"
-                fill="#64748B"
-              >
-                {compactCurrency(value)}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Zero baseline */}
-        <line
-          x1={left}
-          y1={zeroY}
-          x2={width - right}
-          y2={zeroY}
-          stroke="#CBD5E1"
-          strokeWidth="1.25"
-        />
-
-        {/* Bars & X-axis labels */}
-        {data.map((item, index) => {
-          const groupX = left + index * groupWidth;
-          const startX = groupX + (groupWidth - actualGroupWidth) / 2;
-          const isSelected = selectedPeriod === item.key;
-
-          return (
-            <g key={item.key}>
-              {isSelected && (
-                <rect
-                  x={groupX + 2}
-                  y={top}
-                  width={Math.max(0, groupWidth - 4)}
-                  height={chartHeight}
-                  rx="8"
-                  fill="#F8FAFC"
+    <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-x-auto px-2 pb-2 pt-1">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label={`${activeTab} business trend chart`}
+          className="block h-auto w-full min-w-[760px] select-none"
+        >
+          {grid.map((value, index) => {
+            const y = yFor(value);
+            return (
+              <g key={index}>
+                <line
+                  x1={left}
+                  y1={y}
+                  x2={width - right}
+                  y2={y}
+                  stroke="#E8ECF0"
+                  strokeDasharray="3 5"
                 />
-              )}
-
-              {visibleSeries.map((key, seriesIndex) => {
-                const value = getMetricValue(item, key);
-                const y = getY(value);
-                const barHeight = Math.max(0, Math.abs(zeroY - y));
-                const x = startX + seriesIndex * (barWidth + barGap);
-
-                return (
+                <text
+                  x={left - 12}
+                  y={y + 4}
+                  textAnchor="end"
+                  fill="#94A3B8"
+                  fontSize="11"
+                >
+                  {compactCurrency(value)}
+                </text>
+              </g>
+            );
+          })}
+          <line
+            x1={left}
+            y1={zeroY}
+            x2={width - right}
+            y2={zeroY}
+            stroke="#CBD5E1"
+            strokeWidth="1.2"
+          />
+          {data.map((item, index) => {
+            const x = left + index * groupWidth;
+            const start = x + (groupWidth - groupBarsWidth) / 2;
+            const selected = selectedPeriod === item.key;
+            return (
+              <g key={`${item.key}-${index}`}>
+                {selected && (
                   <rect
-                    key={key}
-                    x={x}
-                    y={Math.min(y, zeroY)}
-                    width={barWidth}
-                    height={barHeight}
-                    rx="4"
-                    fill={SERIES[key].color}
-                    opacity={selectedPeriod && !isSelected ? 0.35 : 0.92}
-                    className="transition-opacity duration-150"
-                  >
-                    <title>
-                      {`${item.label} · ${SERIES[key].label}: ${currency(value)}`}
-                    </title>
-                  </rect>
-                );
-              })}
+                    x={x + 3}
+                    y={top}
+                    width={Math.max(0, groupWidth - 6)}
+                    height={plotHeight + 10}
+                    rx="8"
+                    fill="#F1F5F9"
+                  />
+                )}
+                <rect
+                  x={x}
+                  y={top}
+                  width={groupWidth}
+                  height={height - top}
+                  fill="transparent"
+                  className="cursor-pointer"
+                  onClick={() => onSelectPeriod(selected ? null : item.key)}
+                />
+                {series.map((key, seriesIndex) => {
+                  const value = getMetricValue(item, key);
+                  const y = yFor(value);
+                  const barHeight = Math.max(2, Math.abs(zeroY - y));
+                  const barX = start + seriesIndex * (barWidth + gap);
+                  return (
+                    <rect
+                      key={key}
+                      x={barX}
+                      y={Math.min(y, zeroY)}
+                      width={barWidth}
+                      height={barHeight}
+                      rx="3"
+                      fill={SERIES[key].color}
+                      opacity={selected ? 1 : 0.88}
+                      pointerEvents="none"
+                    >
+                      <title>{`${item.label} · ${SERIES[key].label}: ${currency(value)}`}</title>
+                    </rect>
+                  );
+                })}
+                <text
+                  x={x + groupWidth / 2}
+                  y={height - 15}
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight={selected ? "700" : "500"}
+                  fill={selected ? "#334155" : "#94A3B8"}
+                  pointerEvents="none"
+                >
+                  {item.label}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
+}
 
-              {/* Interactive hit target */}
-              <rect
-                x={groupX}
-                y={top}
-                width={groupWidth}
-                height={height - top}
-                fill="transparent"
-                className="cursor-pointer"
-                onClick={() =>
-                  onSelectPeriod(isSelected ? null : item.key)
-                }
-              />
-
-              {/* X-axis label */}
-              <text
-                x={groupX + groupWidth / 2}
-                y={height - 14}
-                textAnchor="middle"
-                fontSize="12"
-                fontWeight={isSelected ? "700" : "500"}
-                fill={isSelected ? "#0F172A" : "#64748B"}
-              >
-                {item.label}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+function MetricSummary({ metricKey, value, period, isLast }) {
+  const metric = SERIES[metricKey];
+  return (
+    <div
+      className={`min-w-0 px-3 py-3 sm:px-5 sm:py-3.5 ${
+        !isLast ? "border-b border-slate-100 sm:border-b-0 sm:border-r" : ""
+      }`}
+    >
+      <p className="text-xs font-medium text-slate-500">{metric.label}</p>
+      <p className="mt-1 text-xl font-semibold tracking-tight text-slate-900 tabular-nums sm:text-2xl">
+        {currency(value)}
+      </p>
+      <p className="mt-0.5 text-[10px] text-slate-400">
+        {period === "monthly" ? "Visible months total" : "Visible years total"}
+      </p>
     </div>
   );
 }
 
 export default function BusinessTrendChart({ data }) {
-  const [activeTab, setActiveTab] = useState("payment");
+  const [activeTab, setActiveTab] = useState("overview");
   const [period, setPeriod] = useState("monthly");
   const [selectedPeriod, setSelectedPeriod] = useState(null);
 
   const chartData = useMemo(() => {
     const source = period === "monthly" ? data?.monthly : data?.yearly;
-    return Array.isArray(source) ? source : [];
+    return Array.isArray(source)
+      ? source.filter((item) => item && item.key != null)
+      : [];
   }, [data, period]);
 
   const selectedItem = chartData.find((item) => item.key === selectedPeriod);
   const activeSeries = getVisibleSeries(activeTab);
+  const totalFor = (key) =>
+    chartData.reduce((sum, item) => sum + getMetricValue(item, key), 0);
+  const activeLabel =
+    TABS.find((tab) => tab.key === activeTab)?.label || "Overview";
 
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-6">
-      {/* Header & Controls */}
-      <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
-        <div>
-          <h2 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
-            Business Trend
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="px-3 py-3 sm:px-4 sm:py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold tracking-tight text-slate-800">
+            Financial performance
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-            {DESCRIPTION[activeTab]}
-          </p>
         </div>
 
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-          {/* Metric tabs */}
-          <div
-            role="tablist"
-            aria-label="Financial metric"
-            className="flex overflow-x-auto rounded-xl bg-slate-100 p-1"
-          >
-            {TABS.map((tab) => {
-              const active = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setActiveTab(tab.key);
-                    setSelectedPeriod(null);
-                  }}
-                  className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${
-                    active
-                      ? "bg-white text-slate-950 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+        {/* One continuous horizontal control row on mobile and desktop */}
+        <div className="mt-3 -mx-3 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
+          <div className="flex w-max min-w-full items-center gap-3 whitespace-nowrap">
+            <div className="flex shrink-0 items-center gap-3 sm:gap-5">
+              {TABS.map((tab) => {
+                const active = activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setActiveTab(tab.key);
+                      setSelectedPeriod(null);
+                    }}
+                    className={`relative shrink-0 whitespace-nowrap pb-2 text-xs font-medium transition ${
+                      active
+                        ? "text-slate-900"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    {tab.label}
+                    {active && (
+                      <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-slate-800" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-          {/* Period toggle */}
-          <div
-            role="group"
-            aria-label="Chart time period"
-            className="inline-flex self-start rounded-xl bg-slate-100 p-1 sm:self-auto"
-          >
-            {["monthly", "yearly"].map((value) => {
-              const active = period === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setPeriod(value);
-                    setSelectedPeriod(null);
-                  }}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition sm:text-sm ${
-                    active
-                      ? "bg-white text-slate-950 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {value}
-                </button>
-              );
-            })}
+            <span className="h-5 w-px shrink-0 bg-slate-200" aria-hidden="true" />
+
+            <div className="inline-flex shrink-0 items-center rounded-md border border-slate-200 bg-slate-50 p-0.5">
+              {["monthly", "yearly"].map((value) => {
+                const active = period === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setPeriod(value);
+                      setSelectedPeriod(null);
+                    }}
+                    className={`rounded px-2.5 py-1.5 text-[11px] font-medium capitalize transition ${
+                      active
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    {value}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="mt-5 flex flex-wrap items-center gap-4 sm:gap-6">
-        {activeSeries.map((key) => (
-          <div
-            key={key}
-            className="flex items-center gap-2 text-xs font-medium text-slate-700 sm:text-sm"
-          >
-            <span
-              className="h-3 w-3 shrink-0 rounded-xs"
-              style={{ backgroundColor: SERIES[key].color }}
+      {/* Chart with a compact totals panel beside it */}
+      <div className="grid grid-cols-1 gap-3 border-t border-slate-200 p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_190px]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold text-slate-700">
+              {activeLabel} trend
+            </h3>
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {activeSeries.map((key) => (
+                <div key={key} className="flex items-center gap-1.5">
+                  <span
+                    className="h-2 w-2 rounded-sm"
+                    style={{ backgroundColor: SERIES[key].color }}
+                  />
+                  <span className="text-[10px] text-slate-500">
+                    {SERIES[key].label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {chartData.length > 0 ? (
+            <TrendChart
+              data={chartData}
+              activeTab={activeTab}
+              selectedPeriod={selectedPeriod}
+              onSelectPeriod={setSelectedPeriod}
             />
-            <span>{SERIES[key].label}</span>
+          ) : (
+            <div className="flex min-h-[190px] flex-col items-center justify-center px-5 py-8 text-center">
+              <ChartNoAxesCombined size={21} className="text-slate-400" />
+              <h3 className="mt-2 text-sm font-semibold text-slate-700">
+                Nothing to chart yet
+              </h3>
+              <p className="mt-1 max-w-sm text-xs text-slate-500">
+                Financial records for this {period} view will appear here.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <aside className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold text-slate-700">
+              Summary
+            </h3>
+            <span className="text-[10px] text-slate-400">
+              {chartData.length} {chartData.length === 1 ? "period" : "periods"}
+            </span>
           </div>
-        ))}
+
+          {chartData.length > 0 ? (
+            <div className="mt-2 grid grid-cols-3 sm:grid-cols-1 divide-y divide-slate-200">
+              {activeSeries.map((key) => (
+                <div key={key} className="py-2 first:pt-1 last:pb-0">
+                  <p className="text-[10px] text-slate-500">
+                    {SERIES[key].label}
+                  </p>
+                  <p className="mt-0.5 text-base font-semibold tracking-tight text-slate-900 tabular-nums">
+                    {currency(totalFor(key))}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-2 text-xs text-slate-400">
+              No summary available.
+            </p>
+          )}
+
+          <p className="mt-2 border-t border-slate-200 pt-2 text-[10px] leading-relaxed text-slate-400">
+            Visible {period} totals
+          </p>
+        </aside>
       </div>
 
-      {/* Selected period breakdown */}
       {selectedItem && (
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 sm:p-4">
-          <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {selectedItem.label} Breakdown
-            </span>
+        <div className="border-t border-slate-200 px-3 py-3 sm:px-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                Selected period
+              </p>
+              <h3 className="mt-0.5 text-sm font-semibold text-slate-800">
+                {selectedItem.label}
+              </h3>
+            </div>
             <button
               type="button"
               onClick={() => setSelectedPeriod(null)}
-              aria-label="Clear selection"
-              className="rounded-lg p-1 text-slate-400 hover:bg-slate-200/60 hover:text-slate-700"
+              aria-label="Clear selected period"
+              className="rounded-md border border-slate-200 p-1.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900"
             >
-              <X size={15} />
+              <X size={14} />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div
+            className={`mt-2 grid grid-cols-1 divide-y divide-slate-100 sm:divide-x sm:divide-y-0 ${
+              activeSeries.length === 1
+                ? "sm:grid-cols-1"
+                : activeSeries.length === 2
+                  ? "sm:grid-cols-2"
+                  : "sm:grid-cols-3"
+            }`}
+          >
             {activeSeries.map((key) => (
-              <div
-                key={key}
-                className="rounded-xl border border-slate-200/80 bg-white p-3"
-              >
-                <p className="text-xs font-medium text-slate-500">
-                  {SERIES[key].label}
-                </p>
-                <p className="mt-1 text-base font-bold text-slate-950 tabular-nums sm:text-lg">
+              <div key={key} className="px-3 py-2.5 sm:px-4">
+                <p className="text-xs text-slate-500">{SERIES[key].label}</p>
+                <p className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
                   {currency(getMetricValue(selectedItem, key))}
                 </p>
               </div>
@@ -421,40 +415,15 @@ export default function BusinessTrendChart({ data }) {
         </div>
       )}
 
-      {/* Chart or Empty State */}
-      {chartData.length > 0 ? (
-        <div className="mt-4">
-          <BarChart
-            data={chartData}
-            activeTab={activeTab}
-            selectedPeriod={selectedPeriod}
-            onSelectPeriod={setSelectedPeriod}
-          />
-        </div>
-      ) : (
-        <div className="mt-4 flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 px-4 py-8 text-center">
-          <div className="rounded-2xl bg-slate-100 p-3.5 text-slate-500">
-            <ChartNoAxesCombined size={26} />
-          </div>
-          <p className="mt-3 text-sm font-semibold text-slate-800 sm:text-base">
-            No trend data available
-          </p>
-          <p className="mt-1 max-w-sm text-xs text-slate-500 sm:text-sm">
-            Financial records will appear here once transactions are added.
+      {activeTab === "profit" || activeTab === "due" ? (
+        <div className="border-t border-slate-200 px-3 py-2.5 sm:px-4">
+          <p className="text-[10px] leading-relaxed text-slate-500">
+            {activeTab === "profit"
+              ? "Operating surplus = delivery earning − recorded expenses. This is an operational indicator, not final accounting profit."
+              : "Net due movement = delivery earning − customer payments for each period. It is not the cumulative customer outstanding balance."}
           </p>
         </div>
-      )}
-
-      {/* Footer note */}
-      <div className="mt-4 border-t border-slate-100 pt-3.5">
-        <p className="text-xs text-slate-500 sm:text-[13px]">
-          {activeTab === "profit"
-            ? "Operating Surplus = Delivery Earning − Recorded Expenses (operational indicator, not final accounting profit)."
-            : activeTab === "due"
-              ? "Net Due Movement = Delivery Earning − Customer Payments for the selected period (not cumulative due)."
-              : "Tap or click any period bar to inspect exact figures."}
-        </p>
-      </div>
+      ) : null}
     </section>
   );
 }
