@@ -1,5 +1,15 @@
 import { useMemo } from "react";
-import { Printer, FileText, UserRound, Wallet } from "lucide-react";
+import {
+  CalendarDays,
+  Download,
+  FileText,
+  MapPin,
+  Phone,
+  Printer,
+  UserRound,
+  Wallet,
+  X,
+} from "lucide-react";
 
 const currency = (value) =>
   `₹${Number(value || 0).toLocaleString("en-IN", {
@@ -9,10 +19,8 @@ const currency = (value) =>
 
 const formatDate = (value) => {
   if (!value) return "—";
-
   const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
-
-  if (Number.isNaN(date.getTime())) return value;
+  if (Number.isNaN(date.getTime())) return String(value);
 
   return date.toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -33,7 +41,6 @@ export default function CustomerLedgerStatement({
       const dateDifference = String(a.date || "").localeCompare(
         String(b.date || "")
       );
-
       if (dateDifference !== 0) return dateDifference;
 
       return String(a.createdAt || "").localeCompare(
@@ -41,20 +48,31 @@ export default function CustomerLedgerStatement({
       );
     });
 
-    const totalDebit = sorted.reduce(
-      (sum, item) => sum + Number(item.debit || 0),
-      0
-    );
-
-    const totalCredit = sorted.reduce(
-      (sum, item) => sum + Number(item.credit || 0),
-      0
-    );
-
     const openingBalance = Number(customer?.openingBalance || 0);
+    let runningBalance = openingBalance;
+    let totalDebit = 0;
+    let totalCredit = 0;
+
+    const enriched = sorted.map((item) => {
+      const debit = Number(item.debit || 0);
+      const credit = Number(item.credit || 0);
+      totalDebit += debit;
+      totalCredit += credit;
+      runningBalance += debit - credit;
+
+      return {
+        ...item,
+        debit,
+        credit,
+        computedBalance:
+          item.balance !== undefined && item.balance !== null
+            ? Number(item.balance)
+            : runningBalance,
+      };
+    });
 
     return {
-      transactions: sorted,
+      transactions: enriched,
       totalDebit,
       totalCredit,
       openingBalance,
@@ -62,22 +80,62 @@ export default function CustomerLedgerStatement({
     };
   }, [transactions, customer]);
 
+  function handleExportCsv() {
+    if (!customer) return;
+
+    const headers = [
+      "Date",
+      "Description",
+      "Reference",
+      "Debit (INR)",
+      "Credit (INR)",
+      "Balance (INR)",
+    ];
+
+    const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+    const rows = statement.transactions.map((tx) => [
+      formatDate(tx.date),
+      tx.description || tx.type || "",
+      tx.reference || "",
+      tx.debit || 0,
+      tx.credit || 0,
+      tx.computedBalance ?? 0,
+    ]);
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map(escapeCsv).join(","))
+      .join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${String(customer.name || "customer")
+      .toLowerCase()
+      .replace(/\s+/g, "-")}-statement.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   if (!customer) {
     return (
-      <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
-        <UserRound className="mx-auto mb-3 text-gray-400" size={32} />
-        <h2 className="font-semibold text-gray-900">
+      <div className="rounded-2xl border border-[#E6E3DC] bg-white p-8 text-center shadow-2xs">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5]">
+          <UserRound size={24} />
+        </div>
+        <h2 className="mt-3 text-sm font-extrabold text-[#20223A]">
           Select a customer
         </h2>
-        <p className="mt-1 text-sm text-gray-500">
-          A customer is required to generate a ledger statement.
+        <p className="mt-1 text-xs text-slate-500">
+          Choose a customer account to generate their ledger statement.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5 text-[#20223A]">
       <style>{`
         @media print {
           body * {
@@ -95,22 +153,34 @@ export default function CustomerLedgerStatement({
             width: 100% !important;
             padding: 0 !important;
             margin: 0 !important;
-            background: white !important;
+            border: none !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+            color: #000000 !important;
           }
 
           #customer-ledger-statement .no-print {
             display: none !important;
           }
 
+          #customer-ledger-statement .print-only-table {
+            display: block !important;
+          }
+
+          #customer-ledger-statement .mobile-statement-cards {
+            display: none !important;
+          }
+
           #customer-ledger-statement table {
             width: 100% !important;
-            font-size: 10px !important;
+            min-width: 0 !important;
+            font-size: 9.5px !important;
           }
 
           #customer-ledger-statement th,
           #customer-ledger-statement td {
-            padding: 6px !important;
-            border: 1px solid #ddd !important;
+            padding: 5px 6px !important;
+            border: 1px solid #cbd5e1 !important;
           }
 
           #customer-ledger-statement tr {
@@ -118,220 +188,267 @@ export default function CustomerLedgerStatement({
           }
 
           @page {
-            size: A4 landscape;
-            margin: 12mm;
+            size: A4 portrait;
+            margin: 10mm;
           }
         }
       `}</style>
 
-      <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-gray-900">
-            Customer Statement
-          </h2>
-          <p className="mt-1 text-sm text-gray-500">
-            Detailed account activity for the selected customer.
-          </p>
+      {/* ACTION BAR */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E6E3DC] bg-white px-3.5 py-2.5 shadow-2xs sm:px-4">
+        <div className="flex items-center gap-2.5">
+          <div className="flex size-8.5 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
+            <FileText size={16} />
+          </div>
+          <div>
+            <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">
+              Customer Statement
+            </h2>
+            <p className="hidden text-[11px] text-slate-400 sm:block">
+              Detailed account ledger & running balance
+            </p>
+          </div>
         </div>
 
-        <div className="flex gap-2">
-          {onClose && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-            >
-              Close
-            </button>
-          )}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={!statement.transactions.length}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs font-bold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-45"
+          >
+            <Download size={14} />
+            <span className="hidden sm:inline">CSV</span>
+          </button>
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-3.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#4338CA]"
           >
-            <Printer size={17} />
-            Print Statement
+            <Printer size={14} />
+            <span>Print</span>
           </button>
+
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close statement"
+              className="inline-flex size-9 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-slate-600 transition hover:bg-slate-100 hover:text-[#20223A]"
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
       </div>
 
+      {/* PRINTABLE & RESPONSIVE STATEMENT SHEET */}
       <div
         id="customer-ledger-statement"
-        className="space-y-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7"
+        className="space-y-4 rounded-2xl border border-[#E6E3DC] bg-white p-3.5 shadow-2xs sm:space-y-5 sm:p-6"
       >
-        <header className="flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-start sm:justify-between">
+        {/* EXECUTIVE HEADER */}
+        <header className="flex flex-col gap-3 rounded-2xl bg-[#20223A] p-4 text-white sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
-            <div className="flex items-center gap-2 text-teal-700">
-              <FileText size={23} />
-              <span className="text-sm font-semibold uppercase tracking-wider">
-                Amrit Jal
-              </span>
-            </div>
-
-            <h1 className="mt-3 text-2xl font-bold text-gray-900">
-              Ledger Statement
-            </h1>
-
-            <p className="mt-1 text-sm text-gray-500">
-              Account transaction summary
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-200">
+              AMRIT JAL · ACCOUNT STATEMENT
             </p>
+            <h1 className="mt-1 text-lg font-extrabold tracking-tight sm:text-2xl">
+              {customer.name}
+            </h1>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300">
+              {customer.code && <span>ID: {customer.code}</span>}
+              {customer.phone && (
+                <span className="inline-flex items-center gap-1">
+                  <Phone size={11} />
+                  {customer.phone}
+                </span>
+              )}
+              {customer.address && (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin size={11} />
+                  {customer.address}
+                </span>
+              )}
+            </div>
           </div>
 
-          <div className="sm:text-right">
-            <p className="text-xs font-medium uppercase tracking-wider text-gray-500">
-              Statement Period
+          <div className="border-t border-white/15 pt-2.5 text-left sm:border-0 sm:pt-0 sm:text-right">
+            <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-indigo-200">
+              <CalendarDays size={11} />
+              <span>Statement Period</span>
             </p>
-            <p className="mt-1 font-semibold text-gray-900">
+            <p className="mt-0.5 text-xs font-extrabold text-white sm:text-sm">
               {fromDate ? formatDate(fromDate) : "Beginning"} –{" "}
               {toDate ? formatDate(toDate) : "Present"}
             </p>
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-0.5 text-[10px] text-slate-400">
               Generated: {formatDate(new Date().toISOString())}
             </p>
           </div>
         </header>
 
-        <section className="rounded-xl border border-gray-200 p-4">
-          <div className="flex items-start gap-3">
-            <div className="rounded-xl bg-teal-50 p-3 text-teal-700">
-              <UserRound size={23} />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                Customer
-              </p>
-              <h2 className="mt-1 break-words text-lg font-bold text-gray-900">
-                {customer.name}
-              </h2>
-
-              {customer.phone && (
-                <p className="mt-1 text-sm text-gray-600">
-                  Phone: {customer.phone}
-                </p>
-              )}
-
-              {customer.address && (
-                <p className="mt-1 text-sm text-gray-600">
-                  Address: {customer.address}
-                </p>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Summary
+        {/* COMPACT 4-METRIC SUMMARY GRID */}
+        <section className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          <SummaryBox
             label="Opening Balance"
             value={currency(statement.openingBalance)}
           />
-          <Summary
+          <SummaryBox
             label="Total Debit"
             value={currency(statement.totalDebit)}
+            tone="amber"
           />
-          <Summary
+          <SummaryBox
             label="Total Credit"
             value={currency(statement.totalCredit)}
+            tone="emerald"
           />
-          <Summary
+          <SummaryBox
             label="Closing Balance"
             value={currency(statement.closingBalance)}
             highlighted
           />
         </section>
 
+        {/* TRANSACTION ACTIVITY */}
         <section>
-          <h3 className="mb-3 flex items-center gap-2 font-semibold text-gray-900">
-            <Wallet size={18} className="text-teal-700" />
-            Transaction Details
-          </h3>
+          <div className="mb-2.5 flex items-center justify-between">
+            <h3 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#20223A] sm:text-sm">
+              <Wallet size={16} className="text-[#4F46E5]" />
+              <span>Transaction Activity</span>
+            </h3>
+            <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-[#4F46E5]">
+              {statement.transactions.length} entries
+            </span>
+          </div>
 
-          <div className="overflow-x-auto rounded-xl border border-gray-200">
-            <table className="w-full min-w-[800px] text-sm">
-              <thead className="bg-gray-50 text-gray-600">
+          {/* MOBILE COMPACT CARDS */}
+          <div className="mobile-statement-cards space-y-2 md:hidden">
+            {statement.transactions.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[#E6E3DC] bg-[#FAF9F5] py-8 text-center text-xs text-slate-500">
+                No transactions available for this statement.
+              </div>
+            ) : (
+              statement.transactions.map((tx) => (
+                <article
+                  key={tx.id}
+                  className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/65 p-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-extrabold text-[#20223A]">
+                        {tx.description || tx.type || "Entry"}
+                      </p>
+                      <p className="mt-0.5 text-[10px] text-slate-500">
+                        {formatDate(tx.date)}
+                        {tx.reference ? ` · ${tx.reference}` : ""}
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      {tx.debit > 0 && (
+                        <p className="text-xs font-extrabold tabular-nums text-rose-600">
+                          +{currency(tx.debit)}
+                        </p>
+                      )}
+                      {tx.credit > 0 && (
+                        <p className="text-xs font-extrabold tabular-nums text-emerald-700">
+                          −{currency(tx.credit)}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-2 flex items-center justify-between border-t border-[#E6E3DC]/70 pt-1.5 text-[11px]">
+                    <span className="text-slate-500">Running Balance</span>
+                    <strong className="tabular-nums text-[#20223A]">
+                      {currency(tx.computedBalance)}
+                    </strong>
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
+
+          {/* DESKTOP & PRINT TABLE */}
+          <div className="print-only-table hidden overflow-x-auto rounded-2xl border border-[#E6E3DC] md:block">
+            <table className="w-full min-w-[760px] text-left text-xs sm:text-sm">
+              <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-3 py-3 text-left font-semibold">
-                    Date
-                  </th>
-                  <th className="px-3 py-3 text-left font-semibold">
-                    Description
-                  </th>
-                  <th className="px-3 py-3 text-left font-semibold">
-                    Reference
-                  </th>
-                  <th className="px-3 py-3 text-right font-semibold">
-                    Debit
-                  </th>
-                  <th className="px-3 py-3 text-right font-semibold">
-                    Credit
-                  </th>
-                  <th className="px-3 py-3 text-right font-semibold">
-                    Balance
-                  </th>
+                  <th className="px-3.5 py-3">Date</th>
+                  <th className="px-3.5 py-3">Description</th>
+                  <th className="px-3.5 py-3">Reference</th>
+                  <th className="px-3.5 py-3 text-right">Debit</th>
+                  <th className="px-3.5 py-3 text-right">Credit</th>
+                  <th className="px-3.5 py-3 text-right">Balance</th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[#E6E3DC]/70">
                 {statement.transactions.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-4 py-10 text-center text-gray-500"
+                      className="px-4 py-10 text-center text-slate-500"
                     >
                       No transactions available for this statement.
                     </td>
                   </tr>
                 ) : (
                   statement.transactions.map((transaction) => (
-                    <tr key={transaction.id}>
-                      <td className="whitespace-nowrap px-3 py-3 text-gray-600">
+                    <tr
+                      key={transaction.id}
+                      className="transition hover:bg-[#FAF9F5]/70"
+                    >
+                      <td className="whitespace-nowrap px-3.5 py-3 text-slate-500">
                         {formatDate(transaction.date)}
                       </td>
 
-                      <td className="px-3 py-3 text-gray-800">
+                      <td className="px-3.5 py-3 font-bold text-[#20223A]">
                         {transaction.description || transaction.type}
                       </td>
 
-                      <td className="break-all px-3 py-3 text-xs text-gray-500">
+                      <td className="break-all px-3.5 py-3 text-xs text-slate-400">
                         {transaction.reference || "—"}
                       </td>
 
-                      <td className="whitespace-nowrap px-3 py-3 text-right text-red-700">
-                        {transaction.debit
+                      <td className="whitespace-nowrap px-3.5 py-3 text-right font-semibold tabular-nums text-rose-600">
+                        {transaction.debit > 0
                           ? currency(transaction.debit)
                           : "—"}
                       </td>
 
-                      <td className="whitespace-nowrap px-3 py-3 text-right text-emerald-700">
-                        {transaction.credit
+                      <td className="whitespace-nowrap px-3.5 py-3 text-right font-semibold tabular-nums text-emerald-700">
+                        {transaction.credit > 0
                           ? currency(transaction.credit)
                           : "—"}
                       </td>
 
-                      <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-gray-900">
-                        {currency(transaction.balance)}
+                      <td className="whitespace-nowrap px-3.5 py-3 text-right font-extrabold tabular-nums text-[#20223A]">
+                        {currency(transaction.computedBalance)}
                       </td>
                     </tr>
                   ))
                 )}
               </tbody>
 
-              <tfoot className="border-t-2 border-gray-200 bg-gray-50">
-                <tr>
+              <tfoot className="border-t-2 border-[#E6E3DC] bg-[#FAF9F5]">
+                <tr className="font-extrabold">
                   <td
                     colSpan={3}
-                    className="px-3 py-3 text-right font-bold text-gray-900"
+                    className="px-3.5 py-3 text-right text-[#20223A]"
                   >
                     Total
                   </td>
-                  <td className="whitespace-nowrap px-3 py-3 text-right font-bold text-red-700">
+                  <td className="whitespace-nowrap px-3.5 py-3 text-right tabular-nums text-rose-600">
                     {currency(statement.totalDebit)}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-3 text-right font-bold text-emerald-700">
+                  <td className="whitespace-nowrap px-3.5 py-3 text-right tabular-nums text-emerald-700">
                     {currency(statement.totalCredit)}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-3 text-right font-bold text-gray-900">
+                  <td className="whitespace-nowrap px-3.5 py-3 text-right tabular-nums text-[#20223A]">
                     {currency(statement.closingBalance)}
                   </td>
                 </tr>
@@ -340,28 +457,40 @@ export default function CustomerLedgerStatement({
           </div>
         </section>
 
-        <footer className="border-t border-gray-200 pt-4 text-center text-xs text-gray-500">
-          This statement reflects the transactions supplied to the ledger.
-          Please contact Amrit Jal if any entry requires clarification.
+        <footer className="border-t border-[#E6E3DC] pt-3 text-center text-[11px] text-slate-400">
+          This statement reflects the recorded account transactions. Contact
+          Amrit Jal if any entry requires clarification.
         </footer>
       </div>
     </div>
   );
 }
 
-function Summary({ label, value, highlighted = false }) {
+function SummaryBox({ label, value, tone = "default", highlighted = false }) {
+  const valueColors = {
+    default: "text-[#20223A]",
+    amber: "text-rose-600",
+    emerald: "text-emerald-700",
+  };
+
   return (
     <div
-      className={`rounded-xl border p-4 ${
+      className={`rounded-xl border p-3 sm:p-3.5 ${
         highlighted
-          ? "border-teal-200 bg-teal-50"
-          : "border-gray-200 bg-white"
+          ? "border-[#20223A] bg-[#20223A] text-white"
+          : "border-[#E6E3DC] bg-[#FAF9F5]/70"
       }`}
     >
-      <p className="text-sm text-gray-500">{label}</p>
       <p
-        className={`mt-2 break-words text-lg font-bold ${
-          highlighted ? "text-teal-800" : "text-gray-900"
+        className={`text-[10px] font-bold uppercase tracking-wider ${
+          highlighted ? "text-indigo-200" : "text-slate-500"
+        }`}
+      >
+        {label}
+      </p>
+      <p
+        className={`mt-1 break-words text-sm font-extrabold tabular-nums sm:text-base ${
+          highlighted ? "text-amber-400" : valueColors[tone]
         }`}
       >
         {value}

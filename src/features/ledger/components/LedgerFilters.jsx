@@ -1,10 +1,10 @@
-
 import { useEffect, useState } from "react";
 import {
-  Search,
   CalendarDays,
-  SlidersHorizontal,
+  ChevronDown,
   RotateCcw,
+  Search,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 
@@ -16,13 +16,39 @@ const DEFAULT_FILTERS = {
 };
 
 const TRANSACTION_TYPES = [
-  { value: "all", label: "All Transactions" },
+  { value: "all", label: "All" },
   { value: "debit", label: "Debit" },
   { value: "credit", label: "Credit" },
   { value: "delivery", label: "Delivery" },
   { value: "payment", label: "Payment" },
   { value: "adjustment", label: "Adjustment" },
 ];
+
+const formatISO = (date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
+function getQuickDateRanges() {
+  const now = new Date();
+  const today = formatISO(now);
+
+  const sevenAgo = new Date(now);
+  sevenAgo.setDate(now.getDate() - 6);
+
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+  return [
+    { label: "Today", from: today, to: today },
+    { label: "7 Days", from: formatISO(sevenAgo), to: today },
+    { label: "This Month", from: formatISO(monthStart), to: today },
+    { label: "Last Month", from: formatISO(prevStart), to: formatISO(prevEnd) },
+  ];
+}
 
 export default function LedgerFilters({
   filters = DEFAULT_FILTERS,
@@ -36,23 +62,22 @@ export default function LedgerFilters({
     ...filters,
   });
 
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
   useEffect(() => {
     setLocalFilters({
       ...DEFAULT_FILTERS,
       ...filters,
     });
-  }, [
-    filters.search,
-    filters.type,
-    filters.fromDate,
-    filters.toDate,
-  ]);
+  }, [filters.search, filters.type, filters.fromDate, filters.toDate]);
+
+  const activeAdvancedCount =
+    (localFilters.type !== "all" ? 1 : 0) +
+    (localFilters.fromDate ? 1 : 0) +
+    (localFilters.toDate ? 1 : 0);
 
   const hasActiveFilters =
-    Boolean(localFilters.search.trim()) ||
-    localFilters.type !== "all" ||
-    Boolean(localFilters.fromDate) ||
-    Boolean(localFilters.toDate);
+    Boolean(localFilters.search.trim()) || activeAdvancedCount > 0;
 
   const invalidDateRange =
     localFilters.fromDate &&
@@ -64,16 +89,23 @@ export default function LedgerFilters({
       ...localFilters,
       [name]: value,
     };
+    setLocalFilters(nextFilters);
+    onChange?.(nextFilters);
+  }
 
+  function applyQuickRange(from, to) {
+    const nextFilters = {
+      ...localFilters,
+      fromDate: from,
+      toDate: to,
+    };
     setLocalFilters(nextFilters);
     onChange?.(nextFilters);
   }
 
   function resetFilters() {
     const reset = { ...DEFAULT_FILTERS };
-
     setLocalFilters(reset);
-
     if (onReset) {
       onReset();
     } else {
@@ -81,167 +113,212 @@ export default function LedgerFilters({
     }
   }
 
-  return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-            <SlidersHorizontal size={19} />
-          </div>
+  const quickRanges = getQuickDateRanges();
 
-          <div>
-            <h2 className="font-bold text-slate-900">
-              Filter Transactions
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Search by keyword, transaction type or date.
-            </p>
-          </div>
+  return (
+    <section className="rounded-2xl border border-[#E6E3DC] bg-white p-2.5 shadow-2xs sm:p-3.5">
+      {/* TOP COMPACT ROW: SEARCH + FILTER DROPDOWN BUTTON */}
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+
+          <input
+            id="ledger-search"
+            type="search"
+            value={localFilters.search}
+            onChange={(event) => updateFilter("search", event.target.value)}
+            placeholder="Search customer, description, ref..."
+            aria-label="Search ledger transactions"
+            disabled={loading}
+            className="h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/70 pl-9 pr-8 text-xs font-medium text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-50 disabled:bg-slate-50 sm:h-10 sm:text-sm"
+          />
+
+          {localFilters.search && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => updateFilter("search", "")}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-[#20223A]"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
+
+        {/* COLLAPSIBLE FILTER DROPDOWN TRIGGER */}
+        <button
+          type="button"
+          onClick={() => setDropdownOpen((prev) => !prev)}
+          aria-expanded={dropdownOpen}
+          className={`inline-flex h-9.5 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition touch-manipulation sm:h-10 sm:px-3.5 ${
+            dropdownOpen || activeAdvancedCount > 0
+              ? "border-indigo-200 bg-indigo-50 text-[#4F46E5]"
+              : "border-[#E6E3DC] bg-white text-[#20223A] hover:bg-[#FAF9F5]"
+          }`}
+        >
+          <SlidersHorizontal size={14} />
+          <span>Filters</span>
+          {activeAdvancedCount > 0 && (
+            <span className="flex size-4 items-center justify-center rounded-full bg-[#4F46E5] text-[10px] font-extrabold text-white">
+              {activeAdvancedCount}
+            </span>
+          )}
+          <ChevronDown
+            size={14}
+            className={`transition-transform ${
+              dropdownOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
 
         {hasActiveFilters && (
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-teal-50 hover:text-teal-800 sm:self-auto"
+            title="Reset all filters"
+            aria-label="Reset all filters"
+            className="flex size-9.5 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 sm:size-10"
           >
-            <RotateCcw size={15} />
-            Reset Filters
+            <RotateCcw size={14} />
           </button>
         )}
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <div>
-          <label
-            htmlFor="ledger-search"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Search
-          </label>
-
-          <div className="relative">
-            <Search
-              size={17}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-
-            <input
-              id="ledger-search"
-              type="search"
-              value={localFilters.search}
-              onChange={(event) =>
-                updateFilter("search", event.target.value)
-              }
-              placeholder="Description or reference..."
-              disabled={loading}
-              className="min-h-11 w-full rounded-xl border border-slate-200 py-2 pl-10 pr-9 text-sm outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 disabled:bg-slate-50"
-            />
-
-            {localFilters.search && (
+      {/* QUICK TYPE PILLS STRIP */}
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {TRANSACTION_TYPES.map((option) => {
+            const active = localFilters.type === option.value;
+            return (
               <button
+                key={option.value}
                 type="button"
-                aria-label="Clear search"
-                onClick={() => updateFilter("search", "")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                disabled={loading}
+                onClick={() => updateFilter("type", option.value)}
+                className={`min-h-7 shrink-0 rounded-full border px-2.5 text-[11px] font-bold transition touch-manipulation sm:min-h-7.5 sm:px-3 ${
+                  active
+                    ? "border-[#4F46E5] bg-[#4F46E5] text-white shadow-2xs"
+                    : "border-[#E6E3DC] bg-[#FAF9F5]/60 text-slate-600 hover:border-indigo-200 hover:bg-white hover:text-[#20223A]"
+                }`}
               >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div>
-          <label
-            htmlFor="ledger-type"
-            className="mb-2 block text-sm font-medium text-slate-700"
-          >
-            Transaction Type
-          </label>
-
-          <select
-            id="ledger-type"
-            value={localFilters.type}
-            onChange={(event) =>
-              updateFilter("type", event.target.value)
-            }
-            disabled={loading}
-            className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 disabled:bg-slate-50"
-          >
-            {TRANSACTION_TYPES.map((option) => (
-              <option key={option.value} value={option.value}>
                 {option.label}
-              </option>
-            ))}
-          </select>
+              </button>
+            );
+          })}
         </div>
 
-        <div>
-          <label
-            htmlFor="ledger-from-date"
-            className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700"
-          >
-            <CalendarDays size={15} className="text-slate-400" />
-            From Date
-          </label>
-
-          <input
-            id="ledger-from-date"
-            type="date"
-            value={localFilters.fromDate}
-            max={localFilters.toDate || undefined}
-            onChange={(event) =>
-              updateFilter("fromDate", event.target.value)
-            }
-            disabled={loading}
-            className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 disabled:bg-slate-50"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="ledger-to-date"
-            className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700"
-          >
-            <CalendarDays size={15} className="text-slate-400" />
-            To Date
-          </label>
-
-          <input
-            id="ledger-to-date"
-            type="date"
-            value={localFilters.toDate}
-            min={localFilters.fromDate || undefined}
-            onChange={(event) =>
-              updateFilter("toDate", event.target.value)
-            }
-            disabled={loading}
-            className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 disabled:bg-slate-50"
-          />
-        </div>
-      </div>
-
-      {invalidDateRange && (
-        <p role="alert" className="mt-3 text-sm font-medium text-rose-600">
-          The end date must be on or after the start date.
-        </p>
-      )}
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4">
-        <p className="text-xs text-slate-500">
-          {loading
-            ? "Updating transactions..."
-            : typeof resultCount === "number"
-              ? `${resultCount} transaction${resultCount === 1 ? "" : "s"} found`
-              : "Filters are ready"}
-        </p>
-
-        {hasActiveFilters && (
-          <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
-            Filters applied
+        {typeof resultCount === "number" && (
+          <span className="hidden shrink-0 text-[11px] font-bold text-slate-400 sm:inline">
+            {loading ? "Updating..." : `${resultCount} entries`}
           </span>
         )}
       </div>
+
+      {/* EXPANDABLE FILTER DROPDOWN PANEL */}
+      {dropdownOpen && (
+        <div className="mt-2.5 space-y-3 border-t border-[#E6E3DC] pt-3">
+          {/* Quick Date Presets */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Quick dates:
+            </span>
+            {quickRanges.map((range) => {
+              const isSelected =
+                localFilters.fromDate === range.from &&
+                localFilters.toDate === range.to;
+              return (
+                <button
+                  key={range.label}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => applyQuickRange(range.from, range.to)}
+                  className={`rounded-full border px-2.5 py-1 text-[10px] font-bold transition ${
+                    isSelected
+                      ? "border-[#4F46E5] bg-[#4F46E5] text-white"
+                      : "border-[#E6E3DC] bg-[#FAF9F5] text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
+                  }`}
+                >
+                  {range.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 3-Column Compact Controls: Type Select + From Date + To Date */}
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            <div className="col-span-2 sm:col-span-1">
+              <label
+                htmlFor="ledger-type"
+                className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#20223A]"
+              >
+                Entry Type
+              </label>
+              <select
+                id="ledger-type"
+                value={localFilters.type}
+                onChange={(event) => updateFilter("type", event.target.value)}
+                disabled={loading}
+                className="h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-semibold text-[#20223A] outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50"
+              >
+                {TRANSACTION_TYPES.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="ledger-from-date"
+                className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#20223A]"
+              >
+                <CalendarDays size={11} className="text-[#4F46E5]" />
+                <span>From Date</span>
+              </label>
+              <input
+                id="ledger-from-date"
+                type="date"
+                value={localFilters.fromDate}
+                max={localFilters.toDate || undefined}
+                onChange={(event) =>
+                  updateFilter("fromDate", event.target.value)
+                }
+                disabled={loading}
+                className="h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-semibold text-[#20223A] outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="ledger-to-date"
+                className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#20223A]"
+              >
+                <CalendarDays size={11} className="text-[#4F46E5]" />
+                <span>To Date</span>
+              </label>
+              <input
+                id="ledger-to-date"
+                type="date"
+                value={localFilters.toDate}
+                min={localFilters.fromDate || undefined}
+                onChange={(event) => updateFilter("toDate", event.target.value)}
+                disabled={loading}
+                className="h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-semibold text-[#20223A] outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50"
+              />
+            </div>
+          </div>
+
+          {invalidDateRange && (
+            <p role="alert" className="text-xs font-semibold text-rose-600">
+              End date must be on or after the start date.
+            </p>
+          )}
+        </div>
+      )}
     </section>
   );
 }

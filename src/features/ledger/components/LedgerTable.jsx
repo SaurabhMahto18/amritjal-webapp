@@ -1,18 +1,18 @@
-
 import { useMemo, useState } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
   BookOpen,
-  Download,
-  Eye,
-  Search,
   ChevronLeft,
   ChevronRight,
-  FileSpreadsheet,
+  Download,
+  Eye,
+  RefreshCw,
+  Search,
+  X,
 } from "lucide-react";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 15;
 
 function formatMoney(value) {
   return new Intl.NumberFormat("en-IN", {
@@ -24,10 +24,8 @@ function formatMoney(value) {
 
 function formatDate(value) {
   if (!value) return "—";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "—";
+  const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return String(value);
 
   return date.toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -67,18 +65,14 @@ function getBalance(transaction) {
 
 function escapeCsv(value) {
   const text = String(value ?? "");
-
-  // Reduce the risk of spreadsheet formula injection.
-  const safeText = /^[\s]*[=+\-@]/.test(text)
-    ? `'${text}`
-    : text;
-
+  const safeText = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
   return `"${safeText.replace(/"/g, '""')}"`;
 }
 
 function exportTransactions(transactions) {
   const headers = [
     "Date",
+    "Customer",
     "Description",
     "Type",
     "Debit (INR)",
@@ -89,6 +83,7 @@ function exportTransactions(transactions) {
 
   const rows = transactions.map((transaction) => [
     transaction.date || transaction.transaction_date || "",
+    transaction.customerName || transaction.customer_name || "",
     getDescription(transaction),
     getTransactionType(transaction),
     getDebit(transaction),
@@ -107,13 +102,13 @@ function exportTransactions(transactions) {
 
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
-
   anchor.href = url;
-  anchor.download = "amrit-jal-ledger.csv";
+  anchor.download = `amrit-jal-ledger-${new Date()
+    .toISOString()
+    .slice(0, 10)}.csv`;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-
   URL.revokeObjectURL(url);
 }
 
@@ -125,38 +120,56 @@ function TypeBadge({ type }) {
     normalizedType === "payment" ||
     normalizedType === "received";
 
+  const isDebit =
+    normalizedType === "debit" || normalizedType === "delivery";
+
   const styles = isCredit
-    ? "bg-emerald-50 text-emerald-700"
-    : normalizedType === "debit" ||
-        normalizedType === "delivery"
-      ? "bg-rose-50 text-rose-700"
-      : "bg-slate-100 text-slate-700";
+    ? "bg-emerald-50 text-emerald-700 ring-emerald-200/80"
+    : isDebit
+    ? "bg-rose-50 text-rose-700 ring-rose-200/80"
+    : "bg-slate-100 text-slate-600 ring-slate-200";
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${styles}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-0.5 text-[10px] font-bold capitalize ring-1 ring-inset ${styles}`}
     >
-      {normalizedType.replaceAll("_", " ")}
+      {isCredit ? (
+        <ArrowDownLeft size={10} />
+      ) : isDebit ? (
+        <ArrowUpRight size={10} />
+      ) : null}
+      <span>{normalizedType.replaceAll("_", " ")}</span>
     </span>
   );
 }
 
-function EmptyState({ search }) {
+function EmptyState({ search, onClear }) {
   return (
     <div className="flex flex-col items-center px-5 py-12 text-center">
-      <div className="flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
-        <BookOpen size={25} />
+      <div className="flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5]">
+        <BookOpen size={22} />
       </div>
 
-      <h3 className="mt-4 font-semibold text-slate-900">
+      <h3 className="mt-3 text-sm font-extrabold text-[#20223A]">
         {search ? "No matching transactions" : "No transactions available"}
       </h3>
 
-      <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+      <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">
         {search
           ? "Try another search term or clear your search."
-          : "Ledger transactions will appear here when transaction data is connected."}
+          : "Ledger transactions will appear here when records are available."}
       </p>
+
+      {search && onClear && (
+        <button
+          type="button"
+          onClick={onClear}
+          className="mt-3.5 inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3.5 text-xs font-bold text-[#20223A] hover:bg-[#FAF9F5]"
+        >
+          <X size={13} />
+          <span>Clear Search</span>
+        </button>
+      )}
     </div>
   );
 }
@@ -172,13 +185,10 @@ export default function LedgerTable({
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
-  const safeTransactions = Array.isArray(transactions)
-    ? transactions
-    : [];
+  const safeTransactions = Array.isArray(transactions) ? transactions : [];
 
   const filteredTransactions = useMemo(() => {
     const query = search.trim().toLowerCase();
-
     if (!query) return safeTransactions;
 
     return safeTransactions.filter((transaction) => {
@@ -188,6 +198,7 @@ export default function LedgerTable({
         transaction.reference,
         transaction.reference_number,
         transaction.customer_name,
+        transaction.customerName,
       ];
 
       return searchableValues.some((value) =>
@@ -230,185 +241,183 @@ export default function LedgerTable({
     setPage(1);
   }
 
-  function downloadCsv() {
-    exportTransactions(filteredTransactions);
-  }
-
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-200 p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              Ledger Transactions
+    <section className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white text-[#20223A] shadow-2xs">
+      {/* COMPACT TOOLBAR + TOTALS STRIP */}
+      <div className="border-b border-[#E6E3DC] bg-[#FAF9F5]/75 p-3 sm:px-5 sm:py-3.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">
+              Ledger Entries
             </h2>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Review transaction entries and their recorded balances.
-            </p>
+            <span className="rounded-lg bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-[#4F46E5] ring-1 ring-indigo-200/70">
+              {filteredTransactions.length}
+            </span>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <div className="relative min-w-0 sm:w-72">
+          <div className="flex items-center gap-2">
+            <div className="relative min-w-0 flex-1 sm:w-64">
               <Search
-                size={17}
+                size={14}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
               />
-
               <input
                 type="search"
                 value={search}
                 onChange={(event) => updateSearch(event.target.value)}
-                placeholder="Search transactions..."
+                placeholder="Quick filter list..."
                 aria-label="Search ledger transactions"
-                className="min-h-11 w-full rounded-xl border border-slate-200 py-2 pl-10 pr-3 text-sm outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10"
+                className="h-9 w-full rounded-xl border border-[#E6E3DC] bg-white pl-8.5 pr-7 text-xs font-medium text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => updateSearch("")}
+                  aria-label="Clear quick filter"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#20223A]"
+                >
+                  <X size={13} />
+                </button>
+              )}
             </div>
 
             <button
               type="button"
-              onClick={downloadCsv}
+              onClick={() => exportTransactions(filteredTransactions)}
               disabled={filteredTransactions.length === 0}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <Download size={16} />
-              Export CSV
+              <Download size={14} />
+              <span>CSV</span>
             </button>
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-rose-100 bg-rose-50/60 p-4">
-            <div className="flex items-center gap-2 text-sm font-medium text-rose-700">
-              <ArrowUpRight size={17} />
-              Total Debit
-            </div>
-
-            <p className="mt-2 break-words text-xl font-bold text-rose-800">
+        {/* Compact 2-Column Debit/Credit Totals Bar */}
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-200/70 bg-rose-50/60 px-3 py-2">
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-rose-700">
+              <ArrowUpRight size={13} />
+              <span>Debit</span>
+            </span>
+            <strong className="truncate text-xs font-extrabold tabular-nums text-rose-700 sm:text-sm">
               {formatMoney(totals.debit)}
-            </p>
+            </strong>
           </div>
 
-          <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
-            <div className="flex items-center gap-2 text-sm font-medium text-emerald-700">
-              <ArrowDownLeft size={17} />
-              Total Credit
-            </div>
-
-            <p className="mt-2 break-words text-xl font-bold text-emerald-800">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/60 px-3 py-2">
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+              <ArrowDownLeft size={13} />
+              <span>Credit</span>
+            </span>
+            <strong className="truncate text-xs font-extrabold tabular-nums text-emerald-700 sm:text-sm">
               {formatMoney(totals.credit)}
-            </p>
+            </strong>
           </div>
         </div>
       </div>
 
       {error ? (
-        <div className="p-6">
+        <div className="p-4 sm:p-5">
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 p-4"
+            className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700 sm:text-sm"
           >
-            <p className="text-sm font-semibold text-rose-800">
-              Unable to load ledger transactions
-            </p>
-
-            <p className="mt-1 text-sm leading-6 text-rose-700">
-              {error}
-            </p>
-
+            <p className="font-bold">Unable to load ledger transactions</p>
+            <p className="mt-1">{error}</p>
             {onRetry && (
               <button
                 type="button"
                 onClick={onRetry}
-                className="mt-3 rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-800"
               >
-                Try Again
+                <RefreshCw size={13} />
+                <span>Try Again</span>
               </button>
             )}
           </div>
         </div>
       ) : loading ? (
-        <div className="space-y-3 p-5">
+        <div className="space-y-2.5 p-4">
           {Array.from({ length: 5 }).map((_, index) => (
             <div
               key={index}
-              className="h-12 animate-pulse rounded-xl bg-slate-100"
+              className="h-11 animate-pulse rounded-xl bg-[#FAF9F5]"
             />
           ))}
         </div>
       ) : filteredTransactions.length === 0 ? (
-        <EmptyState search={search} />
+        <EmptyState search={search} onClear={() => updateSearch("")} />
       ) : (
         <>
-          {/* Mobile transaction cards */}
-          <div className="divide-y divide-slate-100 md:hidden">
+          {/* MOBILE TRANSACTION CARDS */}
+          <div className="divide-y divide-[#E6E3DC]/70 md:hidden">
             {visibleTransactions.map((transaction, index) => {
               const transactionId =
                 transaction.id ?? `${currentPage}-${index}`;
-
               const date =
                 transaction.date || transaction.transaction_date;
-
               const balance = getBalance(transaction);
+              const debit = getDebit(transaction);
+              const credit = getCredit(transaction);
+              const customerName =
+                transaction.customerName || transaction.customer_name;
 
               return (
-                <article key={transactionId} className="p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="break-words text-sm font-semibold text-slate-900">
+                <article key={transactionId} className="px-3.5 py-3">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0 flex-1">
+                      {customerName && (
+                        <p className="truncate text-[13px] font-extrabold leading-tight text-[#20223A]">
+                          {customerName}
+                        </p>
+                      )}
+
+                      <p
+                        className={`truncate ${
+                          customerName
+                            ? "mt-0.5 text-xs font-medium text-slate-600"
+                            : "text-[13px] font-extrabold text-[#20223A]"
+                        }`}
+                      >
                         {getDescription(transaction)}
                       </p>
 
-                      <p className="mt-1 text-xs text-slate-500">
-                        {formatDate(date)}
-                      </p>
-
-                      <div className="mt-2">
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
+                        <span>{formatDate(date)}</span>
                         <TypeBadge type={getTransactionType(transaction)} />
                       </div>
                     </div>
 
-                    {onViewTransaction && (
-                      <button
-                        type="button"
-                        onClick={() => onViewTransaction(transaction)}
-                        aria-label="View transaction"
-                        className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
-                      >
-                        <Eye size={16} />
-                      </button>
-                    )}
-                  </div>
+                    <div className="flex shrink-0 items-start gap-2">
+                      <div className="text-right">
+                        {debit > 0 ? (
+                          <p className="text-xs font-extrabold tabular-nums text-rose-600">
+                            +{formatMoney(debit)}
+                          </p>
+                        ) : credit > 0 ? (
+                          <p className="text-xs font-extrabold tabular-nums text-emerald-700">
+                            −{formatMoney(credit)}
+                          </p>
+                        ) : (
+                          <p className="text-xs font-bold text-slate-400">—</p>
+                        )}
 
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div>
-                      <p className="text-xs text-slate-500">Debit</p>
-                      <p className="mt-1 text-sm font-semibold text-rose-700">
-                        {getDebit(transaction) > 0
-                          ? formatMoney(getDebit(transaction))
-                          : "—"}
-                      </p>
-                    </div>
+                        <p className="mt-0.5 text-[10px] font-bold tabular-nums text-[#20223A]">
+                          {balance === null ? "—" : `Bal: ${formatMoney(balance)}`}
+                        </p>
+                      </div>
 
-                    <div>
-                      <p className="text-xs text-slate-500">Credit</p>
-                      <p className="mt-1 text-sm font-semibold text-emerald-700">
-                        {getCredit(transaction) > 0
-                          ? formatMoney(getCredit(transaction))
-                          : "—"}
-                      </p>
-                    </div>
-
-                    <div className="col-span-2 border-t border-slate-100 pt-3">
-                      <p className="text-xs text-slate-500">
-                        Recorded Balance
-                      </p>
-
-                      <p className="mt-1 text-sm font-bold text-slate-900">
-                        {balance === null
-                          ? "Not recorded"
-                          : formatMoney(balance)}
-                      </p>
+                      {onViewTransaction && (
+                        <button
+                          type="button"
+                          onClick={() => onViewTransaction(transaction)}
+                          aria-label="View transaction"
+                          className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-slate-600"
+                        >
+                          <Eye size={14} />
+                        </button>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -416,56 +425,55 @@ export default function LedgerTable({
             })}
           </div>
 
-          {/* Desktop transaction table */}
+          {/* DESKTOP TRANSACTION TABLE */}
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[850px] text-left">
-              <thead className="bg-slate-50">
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <tr>
-                  {[
-                    "Date",
-                    "Description",
-                    "Type",
-                    "Debit",
-                    "Credit",
-                    "Balance",
-                    "",
-                  ].map((heading, index) => (
-                    <th
-                      key={`${heading}-${index}`}
-                      className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500"
-                    >
-                      {heading}
-                    </th>
-                  ))}
+                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">Description</th>
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3 text-right">Debit</th>
+                  <th className="px-4 py-3 text-right">Credit</th>
+                  <th className="px-4 py-3 text-right">Balance</th>
+                  <th className="px-4 py-3 text-right" />
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#E6E3DC]/70">
                 {visibleTransactions.map((transaction, index) => {
                   const transactionId =
                     transaction.id ?? `${currentPage}-${index}`;
-
                   const balance = getBalance(transaction);
+                  const debit = getDebit(transaction);
+                  const credit = getCredit(transaction);
+                  const customerName =
+                    transaction.customerName || transaction.customer_name;
 
                   return (
                     <tr
                       key={transactionId}
-                      className="transition hover:bg-slate-50/70"
+                      className="transition hover:bg-[#FAF9F5]/80"
                     >
-                      <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
+                      <td className="whitespace-nowrap px-4 py-3 text-slate-500">
                         {formatDate(
                           transaction.date || transaction.transaction_date
                         )}
                       </td>
 
-                      <td className="max-w-xs px-5 py-4">
-                        <p className="break-words text-sm font-semibold text-slate-800">
+                      <td className="max-w-xs px-4 py-3">
+                        {customerName && (
+                          <p className="text-xs font-extrabold text-[#4F46E5]">
+                            {customerName}
+                          </p>
+                        )}
+                        <p className="break-words font-bold text-[#20223A]">
                           {getDescription(transaction)}
                         </p>
 
                         {(transaction.reference ||
                           transaction.reference_number) && (
-                          <p className="mt-1 text-xs text-slate-400">
+                          <p className="mt-0.5 text-[11px] text-slate-400">
                             Ref:{" "}
                             {transaction.reference ||
                               transaction.reference_number}
@@ -473,37 +481,31 @@ export default function LedgerTable({
                         )}
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td className="px-4 py-3">
                         <TypeBadge type={getTransactionType(transaction)} />
                       </td>
 
-                      <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-rose-700">
-                        {getDebit(transaction) > 0
-                          ? formatMoney(getDebit(transaction))
-                          : "—"}
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums text-rose-600">
+                        {debit > 0 ? formatMoney(debit) : "—"}
                       </td>
 
-                      <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-emerald-700">
-                        {getCredit(transaction) > 0
-                          ? formatMoney(getCredit(transaction))
-                          : "—"}
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums text-emerald-700">
+                        {credit > 0 ? formatMoney(credit) : "—"}
                       </td>
 
-                      <td className="whitespace-nowrap px-5 py-4 text-sm font-semibold text-slate-800">
-                        {balance === null
-                          ? "—"
-                          : formatMoney(balance)}
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-extrabold tabular-nums text-[#20223A]">
+                        {balance === null ? "—" : formatMoney(balance)}
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td className="px-4 py-3 text-right">
                         {onViewTransaction && (
                           <button
                             type="button"
                             onClick={() => onViewTransaction(transaction)}
                             aria-label="View transaction details"
-                            className="flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"
+                            className="inline-flex size-8 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
                           >
-                            <Eye size={16} />
+                            <Eye size={14} />
                           </button>
                         )}
                       </td>
@@ -514,65 +516,49 @@ export default function LedgerTable({
             </table>
           </div>
 
-          {/* Pagination */}
-          <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <p className="text-xs text-slate-500 sm:text-sm">
-              Showing{" "}
-              {(currentPage - 1) * safePageSize + 1}–{" "}
-              {Math.min(
-                currentPage * safePageSize,
-                filteredTransactions.length
-              )}{" "}
-              of {filteredTransactions.length} transactions
+          {/* COMPACT PAGINATION FOOTER */}
+          <div className="flex items-center justify-between gap-2 border-t border-[#E6E3DC] bg-[#FAF9F5] px-3.5 py-2.5 text-xs text-slate-500 sm:px-5">
+            <p className="font-medium">
+              <strong className="text-[#20223A]">
+                {(currentPage - 1) * safePageSize + 1}–
+                {Math.min(
+                  currentPage * safePageSize,
+                  filteredTransactions.length
+                )}
+              </strong>{" "}
+              of {filteredTransactions.length}
             </p>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() =>
-                  setPage((current) => Math.max(1, current - 1))
-                }
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
                 disabled={currentPage === 1}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-bold text-[#20223A] hover:bg-indigo-50 hover:text-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ChevronLeft size={16} />
-                Previous
+                <ChevronLeft size={14} />
+                <span className="hidden sm:inline">Prev</span>
               </button>
 
-              <span className="px-2 text-sm font-semibold text-slate-700">
+              <span className="px-2 text-xs font-extrabold tabular-nums text-[#20223A]">
                 {currentPage} / {totalPages}
               </span>
 
               <button
                 type="button"
                 onClick={() =>
-                  setPage((current) =>
-                    Math.min(totalPages, current + 1)
-                  )
+                  setPage((current) => Math.min(totalPages, current + 1))
                 }
                 disabled={currentPage === totalPages}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-bold text-[#20223A] hover:bg-indigo-50 hover:text-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Next
-                <ChevronRight size={16} />
+                <span className="hidden sm:inline">Next</span>
+                <ChevronRight size={14} />
               </button>
             </div>
           </div>
         </>
       )}
-
-      <div className="flex items-start gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
-        <FileSpreadsheet
-          size={15}
-          className="mt-0.5 shrink-0 text-slate-400"
-        />
-
-        <p className="text-xs leading-5 text-slate-500">
-          Export includes the currently filtered transactions. Balances are
-          displayed as supplied by the ledger service; this table does not
-          calculate accounting balances.
-        </p>
-      </div>
     </section>
   );
 }
