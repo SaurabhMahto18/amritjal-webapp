@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   Users,
@@ -15,6 +15,11 @@ import {
   UsersRound,
   UserRound,
   HandCoins,
+  Search,
+  ArrowDownToLine,
+  CheckCircle2,
+  ShieldAlert,
+  ChevronRight,
 } from "lucide-react";
 
 import groupService from "../services/groupService";
@@ -36,7 +41,7 @@ const compactCurrency = (value) =>
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
 
-function CustomerMobileCard({ customer, saving, onRemove }) {
+function CustomerMobileCard({ customer, saving, onRequestRemove }) {
   const [deleteRevealed, setDeleteRevealed] = useState(false);
   const pointerStart = useRef(null);
   const swipedRef = useRef(false);
@@ -54,7 +59,6 @@ function CustomerMobileCard({ customer, saving, onRemove }) {
     const deltaY = event.clientY - pointerStart.current.y;
     pointerStart.current = null;
 
-    // Horizontal swipe only; native vertical page scrolling remains available.
     if (Math.abs(deltaX) > 36 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
       setDeleteRevealed(deltaX < 0);
       swipedRef.current = true;
@@ -66,8 +70,6 @@ function CustomerMobileCard({ customer, saving, onRemove }) {
     ? `tel:${phoneNumber.replace(/[^\d+]/g, "")}`
     : undefined;
 
-  // Prefer the customer's net due; when there is no due, show advance as a
-  // positive amount even if the source stores it as a negative balance.
   const rawDue = Number(
     customer.due ?? customer.totalDue ?? customer.total_due ?? 0
   );
@@ -75,9 +77,10 @@ function CustomerMobileCard({ customer, saving, onRemove }) {
     customer.advance ?? customer.advanceAmount ?? customer.advance_amount ?? 0
   );
   const totalDue = Math.max(0, rawDue);
-  const advanceAmount = totalDue > 0
-    ? 0
-    : Math.max(Math.abs(rawAdvance), Math.max(0, -rawDue));
+  const advanceAmount =
+    totalDue > 0
+      ? 0
+      : Math.max(Math.abs(rawAdvance), Math.max(0, -rawDue));
   const hasDue = totalDue > 0;
   const accountAmount = hasDue ? totalDue : advanceAmount;
   const pastDue = Number(customer.pastDue ?? customer.past_due ?? 0);
@@ -98,23 +101,23 @@ function CustomerMobileCard({ customer, saving, onRemove }) {
           event.preventDefault();
           event.stopPropagation();
         } else if (deleteRevealed) {
-          // First tap on an opened swipe card closes the action instead of navigating.
           setDeleteRevealed(false);
           event.preventDefault();
           event.stopPropagation();
         }
       }}
-      className="relative overflow-hidden rounded-xl border border-[#E3EBED] bg-rose-500 shadow-sm touch-pan-y"
+      className="relative overflow-hidden rounded-2xl border border-[#E6E4DD] bg-rose-600 shadow-2xs touch-pan-y"
     >
       <div className="absolute inset-y-0 right-0 flex w-[82px] items-center justify-center bg-rose-600">
         <button
           type="button"
           onClick={(event) => {
             event.stopPropagation();
-            if (!saving) onRemove();
+            setDeleteRevealed(false);
+            if (!saving) onRequestRemove(customer);
           }}
           disabled={saving}
-          aria-label={`Delete ${customer.name} from group`}
+          aria-label={`Remove ${customer.name} from group`}
           data-swipe-delete
           title="Remove customer from group"
           className="flex h-full w-full flex-col items-center justify-center gap-1 text-white transition hover:bg-rose-700 disabled:opacity-60"
@@ -124,92 +127,94 @@ function CustomerMobileCard({ customer, saving, onRemove }) {
           ) : (
             <Trash2 size={18} />
           )}
-          <span className="text-[10px] font-semibold">Delete</span>
+          <span className="text-[10px] font-bold">Remove</span>
         </button>
       </div>
 
       <div
-        className={`relative z-10 bg-white px-2.5 py-2.5 transition-transform duration-200 ease-out ${
+        className={`relative z-10 bg-white px-3 py-3 transition-transform duration-200 ease-out ${
           deleteRevealed ? "-translate-x-[82px]" : "translate-x-0"
         }`}
       >
         <Link
           to={`/customers/${customer.id}`}
           aria-label={`Open ${customer.name || "customer"} profile`}
-          className="absolute inset-0 z-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500"
+          className="absolute inset-0 z-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
         />
 
         <div className="pointer-events-none relative z-10 flex items-center gap-2.5">
-          <div className="flex size-[48px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#00A6C8] text-white">
-            <UserRound size={31} strokeWidth={1.7} />
+          <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-indigo-100 bg-indigo-50 text-indigo-700">
+            <UserRound size={24} strokeWidth={1.9} />
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[13px] font-semibold leading-5 text-[#252A30]">
+            <h3 className="truncate text-[13px] font-extrabold leading-5 text-[#20223A]">
               {customer.name}
             </h3>
-            <p className="mt-0.5 truncate text-[11px] leading-4 text-[#92999F]">
+            <p className="mt-0.5 truncate text-[11px] font-medium leading-4 text-slate-500">
               {customer.phone || "Phone not added"}
             </p>
-            <p className="truncate text-[11px] leading-4 text-[#A2A7AC]">
+            <p className="truncate text-[10px] leading-4 text-slate-400">
               {customer.area || customer.address || "Customer"}
             </p>
           </div>
 
-          <div className="pointer-events-auto relative z-20 flex shrink-0 items-center gap-2.5 pr-0.5">
-            {phoneHref ? (
+          <div className="pointer-events-auto relative z-20 flex shrink-0 items-center gap-1.5 pr-0.5">
+            {phoneHref && (
               <a
                 href={phoneHref}
                 aria-label={`Call ${customer.name}`}
                 onClick={(event) => event.stopPropagation()}
-                className="flex size-7 items-center justify-center text-[#159FD1]"
+                className="flex size-8 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-indigo-700 transition hover:bg-indigo-50"
               >
-                <Phone size={17} fill="currentColor" strokeWidth={1.8} />
+                <Phone size={15} strokeWidth={2.1} />
               </a>
-            ) : null}
+            )}
             <Link
               to={`/customers/${customer.id}`}
               aria-label={`Open account for ${customer.name}`}
               onClick={(event) => event.stopPropagation()}
-              className="flex size-7 items-center justify-center text-[#159FD1]"
+              className="flex size-8 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-indigo-700 transition hover:bg-indigo-50"
             >
-              <HandCoins size={20} strokeWidth={1.8} />
+              <HandCoins size={16} strokeWidth={2} />
             </Link>
           </div>
         </div>
 
-        <div className="pointer-events-none relative z-10 my-2 border-t border-[#C9CDD0]" />
-
-        <div className="pointer-events-none relative z-10 grid grid-cols-4 divide-x divide-[#D9DDE0] text-center">
-          <div className="min-w-0 px-0.5">
-            <p className="truncate text-[12px] font-bold leading-4 text-[#168CCB]">
+        <div className="pointer-events-none relative z-10 mt-2.5 grid grid-cols-4 divide-x divide-[#ECEAE2] rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] py-2 text-center">
+          <div className="min-w-0 px-1">
+            <p className="truncate text-xs font-extrabold text-indigo-700 tabular-nums">
               {jarBalance}
             </p>
-            <p className="mt-0.5 truncate text-[9px] leading-3.5 text-[#9A9FA4]">
+            <p className="mt-0.5 truncate text-[9px] font-semibold text-slate-500">
               Balance Jar
             </p>
           </div>
-          <div className="min-w-0 px-0.5">
-            <p className="truncate text-[12px] font-bold leading-4 text-[#252A30]">
+          <div className="min-w-0 px-1">
+            <p className="truncate text-xs font-extrabold text-[#20223A] tabular-nums">
               {compactCurrency(pastDue)}
             </p>
-            <p className="mt-0.5 truncate text-[9px] leading-3.5 text-[#9A9FA4]">
+            <p className="mt-0.5 truncate text-[9px] font-semibold text-slate-500">
               Past Due
             </p>
           </div>
-          <div className="min-w-0 px-0.5">
-            <p className="truncate text-[12px] font-bold leading-4 text-[#252A30]">
+          <div className="min-w-0 px-1">
+            <p className="truncate text-xs font-extrabold text-[#20223A] tabular-nums">
               {compactCurrency(currentDue)}
             </p>
-            <p className="mt-0.5 truncate text-[9px] leading-3.5 text-[#9A9FA4]">
+            <p className="mt-0.5 truncate text-[9px] font-semibold text-slate-500">
               Current Due
             </p>
           </div>
-          <div className="min-w-0 px-0.5">
-            <p className={`truncate text-[12px] font-bold leading-4 ${hasDue ? "text-[#D65E6B]" : "text-[#38B68A]"}`}>
+          <div className="min-w-0 px-1">
+            <p
+              className={`truncate text-xs font-extrabold tabular-nums ${
+                hasDue ? "text-rose-600" : "text-emerald-700"
+              }`}
+            >
               {compactCurrency(accountAmount)}
             </p>
-            <p className="mt-0.5 truncate text-[9px] leading-3.5 text-[#9A9FA4]">
+            <p className="mt-0.5 truncate text-[9px] font-semibold text-slate-500">
               {hasDue ? "Total Due" : "Adv Amt"}
             </p>
           </div>
@@ -227,11 +232,14 @@ export default function GroupDetailPage() {
   const loadedGroupIdRef = useRef(null);
   const [availableCustomers, setAvailableCustomers] = useState([]);
   const [selectedCustomer, setSelectedCustomer] = useState("");
+  const [memberSearch, setMemberSearch] = useState("");
+  const [memberFilter, setMemberFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editSaving, setEditSaving] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
   const [showAddCustomerModal, setShowAddCustomerModal] = useState(false);
+  const [removeTarget, setRemoveTarget] = useState(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -309,6 +317,43 @@ export default function GroupDetailPage() {
     };
   }, [group]);
 
+  const groupCustomers = useMemo(
+    () => (Array.isArray(group?.customers) ? group.customers : []),
+    [group?.customers]
+  );
+
+  const filteredCustomers = useMemo(() => {
+    const q = memberSearch.trim().toLowerCase();
+
+    return groupCustomers.filter((customer) => {
+      const due = Number(
+        customer.due ?? customer.totalDue ?? customer.total_due ?? 0
+      );
+      const advance = Number(
+        customer.advance ??
+          customer.advanceAmount ??
+          customer.advance_amount ??
+          0
+      );
+
+      const matchesSearch =
+        !q ||
+        String(customer.name || "").toLowerCase().includes(q) ||
+        String(customer.phone || "").toLowerCase().includes(q) ||
+        String(customer.area || customer.address || "")
+          .toLowerCase()
+          .includes(q);
+
+      const matchesFilter =
+        memberFilter === "all" ||
+        (memberFilter === "due" && due > 0) ||
+        (memberFilter === "advance" && (advance > 0 || due < 0)) ||
+        (memberFilter === "clear" && due === 0 && advance === 0);
+
+      return matchesSearch && matchesFilter;
+    });
+  }, [groupCustomers, memberSearch, memberFilter]);
+
   // ADD CUSTOMER TO GROUP
   async function handleAddCustomer(event) {
     event.preventDefault();
@@ -336,17 +381,17 @@ export default function GroupDetailPage() {
   }
 
   // REMOVE CUSTOMER FROM GROUP
-  async function handleRemoveCustomer(customer) {
-    const confirmed = window.confirm(`Remove ${customer.name} from ${group.name}?`);
-    if (!confirmed) return;
+  async function confirmRemoveCustomer() {
+    if (!removeTarget?.id || saving) return;
 
     setSaving(true);
     setError("");
     setSuccess("");
 
     try {
-      await groupService.removeCustomer(id, customer.id);
-      setSuccess("Customer removed from group.");
+      await groupService.removeCustomer(id, removeTarget.id);
+      setSuccess(`${removeTarget.name} removed from group.`);
+      setRemoveTarget(null);
       await loadGroup();
     } catch (err) {
       setError(err?.message || "Unable to remove customer.");
@@ -355,7 +400,7 @@ export default function GroupDetailPage() {
     }
   }
 
-  // EDIT GROUP — compact icon button beside the group title
+  // EDIT GROUP
   async function handleUpdateGroup(values) {
     setEditSaving(true);
     setError("");
@@ -368,7 +413,9 @@ export default function GroupDetailPage() {
         await loadGroup();
         setSuccess("Group details updated successfully.");
       } else {
-        setError("Unable to update group. Please check the details and try again.");
+        setError(
+          "Unable to update group. Please check the details and try again."
+        );
       }
       return result;
     } catch (err) {
@@ -379,28 +426,74 @@ export default function GroupDetailPage() {
     }
   }
 
+  // EXPORT CSV
+  function exportCsv() {
+    if (!filteredCustomers.length) return;
+
+    const headers = [
+      "Customer Name",
+      "Phone",
+      "Area",
+      "Balance Jar",
+      "Due",
+      "Advance",
+    ];
+    const rows = filteredCustomers.map((c) => [
+      c.name || "",
+      c.phone || "",
+      c.area || c.address || "",
+      Number(c.jarBalance ?? c.jar_balance ?? 0),
+      Number(c.due ?? c.totalDue ?? c.total_due ?? 0),
+      Number(c.advance ?? c.advanceAmount ?? c.advance_amount ?? 0),
+    ]);
+
+    const escapeCsv = (val) => {
+      let text = String(val ?? "");
+      if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map(escapeCsv).join(","))
+      .join("\r\n");
+
+    const blob = new Blob(["\uFEFF", csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${(group?.name || "group").toLowerCase().replace(/\s+/g, "-")}-customers.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
   if (loading) {
     return (
-      <div className="flex min-h-64 items-center justify-center gap-3 bg-[#F3F7F8] px-4 text-sm text-[#8299A5]">
-        <LoaderCircle className="animate-spin text-[#087F8C]" size={20} />
-        Loading group details...
+      <div className="flex min-h-64 items-center justify-center gap-3 bg-[#FAF9F5] px-4 font-sans text-sm font-bold text-[#20223A]">
+        <LoaderCircle className="animate-spin text-indigo-600" size={20} />
+        <span>Loading group details...</span>
       </div>
     );
   }
 
   if (!group) {
     return (
-      <main className="min-h-screen bg-[#F3F7F8] p-3 sm:p-6">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-red-200 bg-white p-4 shadow-sm sm:p-6">
-          <div className="flex items-center gap-2 text-sm font-semibold text-red-700">
+      <main className="min-h-screen bg-[#FAF9F5] p-3 font-sans sm:p-6">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-rose-200 bg-white p-4 shadow-sm sm:p-6">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-rose-700">
             <AlertCircle size={18} />
-            Group not available
+            <span>Group not available</span>
           </div>
-          <p className="mt-2 text-sm text-red-700">{error || "Group not found."}</p>
+          <p className="mt-2 text-sm text-rose-700">
+            {error || "Group not found."}
+          </p>
           <button
             type="button"
             onClick={() => void loadGroup()}
-            className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-[#087F8C] px-3 text-xs font-semibold text-white"
+            className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white"
           >
             <RefreshCw size={14} /> Try again
           </button>
@@ -409,77 +502,97 @@ export default function GroupDetailPage() {
     );
   }
 
-  const groupCustomers = Array.isArray(group.customers) ? group.customers : [];
   const summaryItems = [
     {
       title: "Customers",
       value: group.customerCount ?? groupCustomers.length,
       icon: Users,
-      tone: "text-[#087F8C] bg-[#DDF4F1]",
+      tone: "text-indigo-700 bg-indigo-50 ring-indigo-100",
     },
     {
       title: "Balance Jar",
       value: group.balanceJar ?? 0,
       icon: Package,
-      tone: "text-[#347DBE] bg-[#E8F2FC]",
+      tone: "text-sky-700 bg-sky-50 ring-sky-100",
     },
     {
       title: "Total Due",
       value: currency(group.totalDue),
       icon: Wallet,
-      tone: "text-[#C65D70] bg-[#FCECEF]",
+      tone: "text-rose-700 bg-rose-50 ring-rose-100",
     },
   ];
 
   return (
-    <main className="min-h-screen bg-[#F3F7F8] px-3 pb-24 pt-2.5 text-[#102D3A] sm:px-5 sm:pb-24 sm:pt-4 lg:px-7">
-      <div className="mx-auto w-full max-w-[1300px] space-y-2.5 sm:space-y-3.5">
-        {/* MERGED GROUP HEADER + SUMMARY */}
-        <section className="rounded-xl border border-[#DCE8EA] bg-white px-3 py-2.5 shadow-sm sm:px-4 sm:py-3">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
-            <div className="flex min-w-0 items-center gap-2.5 sm:flex-1">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#DDF4F1] text-[#087F8C] sm:size-9">
-                <UsersRound size={18} />
+    <main className="min-h-screen bg-[#FAF9F5] px-3 pb-24 pt-3 font-sans text-[#20223A] sm:px-5 sm:pb-12 sm:pt-4 lg:px-7">
+      <div className="mx-auto w-full max-w-[1300px] space-y-3.5 sm:space-y-4">
+        {/* MERGED EXECUTIVE GROUP STRIP + SUMMARY */}
+        <section className="rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white px-3.5 py-3 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:px-5 sm:py-4">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+            <div className="flex min-w-0 items-center gap-3 lg:flex-1">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-indigo-700 sm:size-11">
+                <UsersRound size={20} />
               </div>
+
               <div className="min-w-0 flex-1">
-                <h1 className="truncate text-[14px] font-bold leading-5 text-[#102D3A] sm:text-base">
+                <h1 className="truncate text-base font-extrabold leading-5 text-[#20223A] sm:text-lg">
                   {group.name}
                 </h1>
-                <p className="mt-0.5 text-[10px] leading-3.5 text-[#8299A5] sm:text-[11px]">
-                  {groupCustomers.length} assigned {groupCustomers.length === 1 ? "customer" : "customers"}
+                <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
+                  {groupCustomers.length} assigned{" "}
+                  {groupCustomers.length === 1 ? "customer" : "customers"}
+                  {group.area ? ` · ${group.area}` : ""}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setError("");
-                  setSuccess("");
-                  setShowEditForm(true);
-                }}
-                aria-label="Edit group"
-                title="Edit group"
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#DCE8EA] text-[#087F8C] transition hover:bg-[#EAF7F5] active:scale-95 sm:size-9"
-              >
-                <Pencil size={15} />
-              </button>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError("");
+                    setSuccess("");
+                    setShowEditForm(true);
+                  }}
+                  aria-label="Edit group"
+                  title="Edit group"
+                  className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95"
+                >
+                  <Pencil size={15} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError("");
+                    setSuccess("");
+                    setShowAddCustomerModal(true);
+                  }}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-xs font-bold text-white shadow-2xs transition hover:bg-indigo-700 active:scale-95 sm:px-3.5"
+                >
+                  <Plus size={15} />
+                  <span>Add Member</span>
+                </button>
+              </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5 border-t border-[#EDF1F2] pt-2.5 sm:w-[min(62%,570px)] sm:shrink-0 sm:gap-2.5 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+            <div className="grid grid-cols-3 gap-2 border-t border-[#F1EFEA] pt-3 lg:w-[min(56%,560px)] lg:shrink-0 lg:gap-2.5 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
               {summaryItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={item.title}
-                    className="flex min-w-0 items-center gap-1.5 rounded-lg bg-slate-50/80 px-2 py-1.5 sm:gap-2 sm:px-2.5 sm:py-2"
+                    className="flex min-w-0 items-center gap-2 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-2"
                   >
-                    <div className={`flex size-6 shrink-0 items-center justify-center rounded-md sm:size-7 ${item.tone}`}>
-                      <Icon size={13} />
+                    <div
+                      className={`flex size-7 shrink-0 items-center justify-center rounded-lg ring-1 ${item.tone}`}
+                    >
+                      <Icon size={14} />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-[9px] leading-3 text-[#8299A5] sm:text-[10px]">
+                      <p className="truncate text-[9px] font-bold uppercase tracking-wider text-slate-500 sm:text-[10px]">
                         {item.title}
                       </p>
-                      <p className="mt-0.5 truncate text-[11px] font-bold leading-4 text-[#102D3A] sm:text-[13px]">
+                      <p className="mt-0.5 truncate text-xs font-extrabold text-[#20223A] tabular-nums sm:text-sm">
                         {item.value}
                       </p>
                     </div>
@@ -492,95 +605,281 @@ export default function GroupDetailPage() {
 
         {/* ALERTS */}
         {error && (
-          <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700 sm:p-4 sm:text-sm">
-            <AlertCircle size={16} className="mt-0.5 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-        {success && (
-          <div role="status" className="rounded-xl border border-green-200 bg-green-50 px-3 py-2.5 text-xs text-green-700 sm:p-4 sm:text-sm">
-            {success}
-          </div>
-        )}
-
-        {/* GROUP CUSTOMERS */}
-        <section className="overflow-hidden rounded-2xl border border-[#DCE8EA] bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#DCE8EA] px-3.5 py-3 sm:px-5 sm:py-4">
-            <div>
-              <h2 className="text-sm font-bold text-[#102D3A] sm:text-base">Group Customers</h2>
-              <p className="mt-0.5 text-[10px] text-[#8299A5] sm:text-xs">
-                {groupCustomers.length} assigned {groupCustomers.length === 1 ? "customer" : "customers"}
-              </p>
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-xs sm:text-sm font-medium text-rose-900"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle size={16} className="shrink-0 text-rose-600" />
+              <span>{error}</span>
             </div>
             <button
               type="button"
-              onClick={() => void loadGroup()}
-              disabled={loading}
-              aria-label="Refresh group"
-              title="Refresh"
-              className="flex size-8 items-center justify-center rounded-lg border border-[#DCE8EA] text-[#607987] hover:bg-slate-50 disabled:opacity-50 sm:size-9"
+              onClick={() => setError("")}
+              aria-label="Dismiss error"
             >
-              <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
+              <X size={15} />
             </button>
+          </div>
+        )}
+
+        {success && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 py-3 text-xs sm:text-sm font-bold text-emerald-900"
+          >
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
+              <span>{success}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSuccess("")}
+              aria-label="Dismiss message"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        )}
+
+        {/* GROUP CUSTOMERS DIRECTORY */}
+        <section className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]">
+          {/* Toolbar Header */}
+          <div className="flex flex-col gap-3 border-b border-[#F1EFEA] px-3.5 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">
+                  Group Customers
+                </h2>
+                <p className="mt-0.5 text-[11px] text-slate-500">
+                  Showing {filteredCustomers.length} of {groupCustomers.length}{" "}
+                  members
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 lg:hidden">
+                {filteredCustomers.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={exportCsv}
+                    aria-label="Export CSV"
+                    className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+                  >
+                    <ArrowDownToLine size={15} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void loadGroup()}
+                  disabled={loading}
+                  aria-label="Refresh group"
+                  className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                >
+                  <RefreshCw
+                    size={15}
+                    className={loading ? "animate-spin" : ""}
+                  />
+                </button>
+              </div>
+            </div>
+
+            {/* Filter Pills + Search + Actions */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label="Filter group members"
+                className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {[
+                  { key: "all", label: "All" },
+                  { key: "due", label: "With Due" },
+                  { key: "advance", label: "Advance" },
+                  { key: "clear", label: "Clear" },
+                ].map((tab) => {
+                  const active = memberFilter === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setMemberFilter(tab.key)}
+                      className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
+                        active
+                          ? "bg-[#20223A] text-white shadow-2xs"
+                          : "text-slate-600 hover:text-[#20223A]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="relative min-w-0 flex-1 sm:w-52">
+                <Search
+                  size={14}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  type="search"
+                  value={memberSearch}
+                  onChange={(event) => setMemberSearch(event.target.value)}
+                  placeholder="Search member..."
+                  aria-label="Search group members"
+                  className="h-9 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-8 pr-7 text-xs text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+                />
+                {memberSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setMemberSearch("")}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:text-[#20223A]"
+                  >
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
+
+              <div className="hidden items-center gap-1.5 lg:flex">
+                {filteredCustomers.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={exportCsv}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+                  >
+                    <ArrowDownToLine size={14} />
+                    <span>Export CSV</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => void loadGroup()}
+                  disabled={loading}
+                  aria-label="Refresh group"
+                  title="Refresh"
+                  className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                >
+                  <RefreshCw
+                    size={15}
+                    className={loading ? "animate-spin" : ""}
+                  />
+                </button>
+              </div>
+            </div>
           </div>
 
           {groupCustomers.length === 0 ? (
-            <div className="px-4 py-10 text-center sm:py-14">
-              <span className="mx-auto flex size-11 items-center justify-center rounded-xl bg-[#DDF4F1] text-[#087F8C]">
-                <Users size={22} />
+            <div className="px-4 py-12 text-center sm:py-16">
+              <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
+                <Users size={24} />
               </span>
-              <p className="mt-3 text-sm font-semibold text-[#102D3A]">No customers assigned</p>
-              <p className="mt-1 text-xs text-[#8299A5]">Select a customer above to add them to this group.</p>
+              <p className="mt-3 text-sm font-extrabold text-[#20223A]">
+                No customers assigned
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Click Add Member above to assign customers to this group.
+              </p>
+            </div>
+          ) : filteredCustomers.length === 0 ? (
+            <div className="px-4 py-12 text-center">
+              <p className="text-sm font-extrabold text-[#20223A]">
+                No matching members found
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setMemberSearch("");
+                  setMemberFilter("all");
+                }}
+                className="mt-2.5 text-xs font-bold text-indigo-600 underline"
+              >
+                Reset member filters
+              </button>
             </div>
           ) : (
             <>
-              {/* Mobile customer cards — Call visible; swipe left to reveal Delete */}
-              <div className="space-y-2.5 bg-[#F5F8F9] p-2.5 sm:hidden">
-                {groupCustomers.map((customer) => (
+              {/* Mobile customer cards — swipe left to reveal Remove */}
+              <div className="space-y-2.5 bg-[#FAF9F5] p-2.5 sm:hidden">
+                {filteredCustomers.map((customer) => (
                   <CustomerMobileCard
                     key={customer.id}
                     customer={customer}
                     saving={saving}
-                    onRemove={() => void handleRemoveCustomer(customer)}
+                    onRequestRemove={(target) => setRemoveTarget(target)}
                   />
                 ))}
               </div>
 
               {/* Desktop table */}
               <div className="hidden overflow-x-auto sm:block">
-                <table className="w-full min-w-[750px] text-left text-sm">
-                  <thead className="bg-[#EDF2F6] text-[#607987]">
-                    <tr>
-                      <th className="px-5 py-4 font-semibold">Customer</th>
-                      <th className="px-4 py-4 font-semibold">Phone</th>
-                      <th className="px-4 py-4 text-right font-semibold">Balance Jar</th>
-                      <th className="px-4 py-4 text-right font-semibold">Due</th>
-                      <th className="px-4 py-4 text-right font-semibold">Advance</th>
-                      <th className="px-5 py-4 text-right font-semibold">Action</th>
+                <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th className="px-5 py-3.5">Customer</th>
+                      <th className="px-4 py-3.5">Phone</th>
+                      <th className="px-4 py-3.5 text-right">Balance Jar</th>
+                      <th className="px-4 py-3.5 text-right">Due</th>
+                      <th className="px-4 py-3.5 text-right">Advance</th>
+                      <th className="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#DCE8EA]">
-                    {groupCustomers.map((customer) => (
-                      <tr key={customer.id} className="transition hover:bg-[#F8FAFB]">
-                        <td className="px-5 py-4">
-                          <p className="font-semibold text-[#102D3A]">{customer.name}</p>
-                          <p className="mt-1 text-xs text-[#8299A5]">{customer.area || "Area not specified"}</p>
-                        </td>
-                        <td className="px-4 py-4 text-[#607987]">{customer.phone || "—"}</td>
-                        <td className="px-4 py-4 text-right font-semibold">{customer.jarBalance ?? 0}</td>
-                        <td className="px-4 py-4 text-right text-red-600">{currency(customer.due)}</td>
-                        <td className="px-4 py-4 text-right text-[#087F8C]">{currency(customer.advance)}</td>
-                        <td className="px-5 py-4 text-right">
-                          <button
-                            type="button"
-                            onClick={() => void handleRemoveCustomer(customer)}
-                            disabled={saving}
-                            title="Remove customer from group"
-                            aria-label={`Remove ${customer.name} from group`}
-                            className="rounded-lg p-2 text-[#8299A5] transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                  <tbody className="divide-y divide-[#F1EFEA]">
+                    {filteredCustomers.map((customer) => (
+                      <tr
+                        key={customer.id}
+                        className="group transition-colors hover:bg-[#FAF9F5]"
+                      >
+                        <td className="px-5 py-3.5">
+                          <Link
+                            to={`/customers/${customer.id}`}
+                            className="flex items-center gap-3"
                           >
-                            <Trash2 size={17} />
-                          </button>
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-700 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
+                              <UserRound size={17} />
+                            </span>
+                            <div>
+                              <p className="text-[13px] font-extrabold text-[#20223A] group-hover:text-indigo-700">
+                                {customer.name}
+                              </p>
+                              <p className="mt-0.5 text-[11px] text-slate-400">
+                                {customer.area || "Area not specified"}
+                              </p>
+                            </div>
+                          </Link>
+                        </td>
+                        <td className="px-4 py-3.5 text-xs font-medium text-slate-600">
+                          {customer.phone || "—"}
+                        </td>
+                        <td className="px-4 py-3.5 text-right text-xs font-extrabold text-indigo-700 tabular-nums">
+                          {customer.jarBalance ?? 0}
+                        </td>
+                        <td className="px-4 py-3.5 text-right text-xs font-extrabold text-rose-600 tabular-nums">
+                          {currency(customer.due)}
+                        </td>
+                        <td className="px-4 py-3.5 text-right text-xs font-extrabold text-emerald-700 tabular-nums">
+                          {currency(customer.advance)}
+                        </td>
+                        <td className="px-5 py-3.5 text-right">
+                          <div className="inline-flex items-center gap-1">
+                            <Link
+                              to={`/customers/${customer.id}`}
+                              title="Open customer profile"
+                              className="rounded-xl p-2 text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-700"
+                            >
+                              <ChevronRight size={16} />
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => setRemoveTarget(customer)}
+                              disabled={saving}
+                              title="Remove customer from group"
+                              aria-label={`Remove ${customer.name} from group`}
+                              className="rounded-xl p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -592,36 +891,86 @@ export default function GroupDetailPage() {
         </section>
       </div>
 
-      {/* FLOATING ADD CUSTOMER ACTION */}
-      <button
-        type="button"
-        onClick={() => {
-          setError("");
-          setSuccess("");
-          setShowAddCustomerModal(true);
-        }}
-        className="fixed bottom-5 right-4 z-40 inline-flex h-11 items-center gap-2 rounded-full bg-[#087F8C] px-4 text-xs font-semibold text-white shadow-lg shadow-[#087F8C]/25 transition hover:bg-[#066B76] active:scale-95 sm:bottom-7 sm:right-7 sm:h-12 sm:px-5 sm:text-sm"
-      >
-        <Plus size={17} />
-        Add Customer
-      </button>
+      {/* REMOVE CUSTOMER CONFIRMATION MODAL */}
+      {removeTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#20223A]/60 p-4 backdrop-blur-xs"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !saving) {
+              setRemoveTarget(null);
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-md overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-2xl"
+          >
+            <div className="flex items-start gap-3 border-b border-[#F1EFEA] bg-[#FAF9F5] p-4 sm:p-5">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
+                <ShieldAlert size={20} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base font-extrabold text-[#20223A]">
+                  Remove {removeTarget.name}?
+                </h3>
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  This customer will be unassigned from{" "}
+                  <strong className="text-[#20223A]">{group.name}</strong>.
+                  Their deliveries, invoices, and payment history remain intact.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-2.5 bg-white p-4">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => setRemoveTarget(null)}
+                className="h-10 flex-1 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-xs sm:text-sm font-bold text-[#20223A] hover:bg-slate-100 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={confirmRemoveCustomer}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-rose-700 disabled:opacity-60"
+              >
+                {saving ? (
+                  <LoaderCircle size={15} className="animate-spin" />
+                ) : (
+                  <Trash2 size={15} />
+                )}
+                <span>{saving ? "Removing..." : "Remove"}</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {/* ADD CUSTOMER MODAL */}
       {showAddCustomerModal && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/45 p-0 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#20223A]/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !saving) {
               setShowAddCustomerModal(false);
             }
           }}
         >
-          <section className="w-full max-w-lg overflow-hidden rounded-t-2xl border border-[#DCE8EA] bg-white shadow-2xl sm:rounded-2xl">
-            <div className="flex items-center justify-between border-b border-[#E8EFF0] px-4 py-3.5 sm:px-5">
+          <section
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-lg overflow-hidden rounded-t-[24px] border border-[#E6E4DD] bg-white shadow-2xl sm:rounded-[24px]"
+          >
+            <div className="flex items-center justify-between bg-gradient-to-r from-[#20223A] via-[#282B4A] to-[#1A1C30] px-4 py-3.5 text-white sm:px-5">
               <div>
-                <h2 className="text-sm font-bold text-[#102D3A] sm:text-base">Add Customer</h2>
-                <p className="mt-0.5 text-[10px] text-[#8299A5] sm:text-xs">
-                  Only unassigned customers are listed here.
+                <h2 className="text-sm font-extrabold text-white sm:text-base">
+                  Add Customer to Group
+                </h2>
+                <p className="mt-0.5 text-[11px] text-slate-300">
+                  Only unassigned customers are listed below.
                 </p>
               </div>
               <button
@@ -629,29 +978,32 @@ export default function GroupDetailPage() {
                 onClick={() => setShowAddCustomerModal(false)}
                 disabled={saving}
                 aria-label="Close add customer popup"
-                className="flex size-8 items-center justify-center rounded-lg border border-[#DCE8EA] text-[#607987] transition hover:bg-slate-50 disabled:opacity-50"
+                className="flex size-8 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-slate-200 transition hover:bg-white/20 disabled:opacity-50"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <form onSubmit={handleAddCustomer} className="space-y-3 p-4 sm:p-5">
+            <form onSubmit={handleAddCustomer} className="space-y-3.5 p-4 sm:p-5">
               <select
                 value={selectedCustomer}
                 onChange={(event) => setSelectedCustomer(event.target.value)}
                 disabled={saving}
-                className="h-11 w-full rounded-xl border border-[#DCE8EA] bg-white px-3 text-sm outline-none transition focus:border-[#087F8C] focus:ring-2 focus:ring-[#087F8C]/10 disabled:bg-slate-50"
+                className="h-11 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs sm:text-sm font-bold text-[#20223A] outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 disabled:opacity-60"
               >
-                <option value="">Select customer</option>
+                <option value="">Select customer...</option>
                 {availableCustomers.map((customer) => (
                   <option key={customer.id} value={customer.id}>
-                    {customer.name}{customer.area ? ` — ${customer.area}` : ""}
+                    {customer.name}
+                    {customer.area ? ` — ${customer.area}` : ""}
                   </option>
                 ))}
               </select>
 
               {availableCustomers.length === 0 && (
-                <p className="text-[11px] text-[#8299A5]">No unassigned customers available.</p>
+                <p className="text-xs text-slate-500">
+                  No unassigned customers available.
+                </p>
               )}
 
               <div className="flex justify-end gap-2 pt-1">
@@ -659,17 +1011,21 @@ export default function GroupDetailPage() {
                   type="button"
                   onClick={() => setShowAddCustomerModal(false)}
                   disabled={saving}
-                  className="inline-flex h-10 items-center justify-center rounded-lg border border-[#DCE8EA] px-4 text-xs font-semibold text-[#607987] transition hover:bg-slate-50 disabled:opacity-50"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-4 text-xs font-bold text-[#20223A] transition hover:bg-slate-100 disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving || !selectedCustomer}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#087F8C] px-4 text-xs font-semibold text-white transition hover:bg-[#066B76] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {saving ? <LoaderCircle size={15} className="animate-spin" /> : <Plus size={15} />}
-                  Add Customer
+                  {saving ? (
+                    <LoaderCircle size={15} className="animate-spin" />
+                  ) : (
+                    <Plus size={15} />
+                  )}
+                  <span>Add Customer</span>
                 </button>
               </div>
             </form>
@@ -677,31 +1033,40 @@ export default function GroupDetailPage() {
         </div>
       )}
 
-      {/* EDIT GROUP MODAL — compact pencil trigger keeps header uncluttered */}
+      {/* EDIT GROUP MODAL */}
       {showEditForm && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/40 p-3 sm:items-center sm:p-6"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#20223A]/60 p-3 backdrop-blur-xs sm:items-center sm:p-6"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget && !editSaving) setShowEditForm(false);
+            if (event.target === event.currentTarget && !editSaving)
+              setShowEditForm(false);
           }}
         >
-          <section className="my-3 w-full max-w-xl overflow-hidden rounded-2xl border border-[#DCE8EA] bg-white shadow-2xl sm:my-6">
-            <div className="flex items-center justify-between border-b border-[#E8EFF0] px-4 py-3 sm:px-5">
+          <section
+            role="dialog"
+            aria-modal="true"
+            className="my-3 w-full max-w-xl overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-2xl sm:my-6"
+          >
+            <div className="flex items-center justify-between bg-gradient-to-r from-[#20223A] via-[#282B4A] to-[#1A1C30] px-4 py-3.5 text-white sm:px-5">
               <div>
-                <h2 className="text-sm font-bold text-[#102D3A] sm:text-base">Edit Group</h2>
-                <p className="mt-0.5 text-[10px] text-[#8299A5] sm:text-xs">Update group information</p>
+                <h2 className="text-sm font-extrabold text-white sm:text-base">
+                  Edit Group
+                </h2>
+                <p className="mt-0.5 text-[11px] text-slate-300">
+                  Update group name or area details
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowEditForm(false)}
                 disabled={editSaving}
                 aria-label="Close edit form"
-                className="flex size-8 items-center justify-center rounded-lg border border-[#DCE8EA] text-[#607987] hover:bg-slate-50 disabled:opacity-50"
+                className="flex size-8 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-slate-200 hover:bg-white/20 disabled:opacity-50"
               >
                 <X size={16} />
               </button>
             </div>
-            <div className="p-3.5 sm:p-5">
+            <div className="p-4 sm:p-5">
               <GroupForm
                 initialData={group}
                 onSubmit={handleUpdateGroup}

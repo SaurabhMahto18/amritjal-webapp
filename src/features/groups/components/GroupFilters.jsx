@@ -1,105 +1,160 @@
-
 import { Filter, Search, X, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
+const BALANCE_FILTERS = [
+  { value: "all", label: "All Groups", fullLabel: "All Groups" },
+  { value: "due", label: "With Due", fullLabel: "Groups with Outstanding Due" },
+  { value: "advance", label: "Advance", fullLabel: "Groups with Advance" },
+  { value: "no-due", label: "No Due", fullLabel: "No Outstanding Due" },
+  { value: "empty", label: "Empty", fullLabel: "Groups without Customers" },
+];
+
 export default function GroupFilters({
-  search,
+  search = "",
   setSearch,
-  filter,
+  filter = "all",
   setFilter,
-  showFilters,
+  showFilters = false,
   setShowFilters,
   onClear,
+  onCreateGroup,
 }) {
   const navigate = useNavigate();
 
-  const active =
-    filter !== "all" || search.trim() !== "";
+  const active = filter !== "all" || search.trim() !== "";
+
+  const handleCreate = () => {
+    if (typeof onCreateGroup === "function") {
+      onCreateGroup();
+    } else {
+      navigate("/groups/new");
+    }
+  };
 
   return (
-    <section className="rounded-2xl border border-[#DCE8EA] bg-white p-4 shadow-sm sm:p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-
+    <section className="rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_28px_rgba(32,34,58,0.04)] font-sans text-[#20223A] sm:p-4">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
         {/* SEARCH */}
         <div className="relative min-w-0 flex-1">
           <Search
-            size={19}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8299A5]"
+            size={16}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
           />
 
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search group..."
+            placeholder="Search group name..."
             aria-label="Search customer groups"
-            className="w-full rounded-xl border border-[#DCE8EA] bg-white py-3 pl-11 pr-4 text-sm outline-none placeholder:text-[#8299A5] focus:border-[#087F8C] focus:ring-4 focus:ring-[#087F8C]/10"
+            className="h-11 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-10 pr-9 text-xs sm:text-sm font-medium text-[#20223A] outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
           />
+
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-200/70 hover:text-[#20223A]"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
 
-        {/* FILTER BUTTON */}
-        <button
-          type="button"
-          onClick={() =>
-            setShowFilters((previous) => !previous)
-          }
-          aria-expanded={showFilters}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition ${
-            showFilters || active
-              ? "border-[#087F8C] bg-[#DDF4F1] text-[#087F8C]"
-              : "border-[#DCE8EA] bg-white text-[#102D3A] hover:bg-[#F3F7F8]"
-          }`}
-        >
-          <Filter size={17} />
-          Filters
-        </button>
-
-        {/* CREATE GROUP */}
-        <button
-          type="button"
-          onClick={() => navigate("/groups/new")}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#087F8C] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#066B76] focus:outline-none focus:ring-4 focus:ring-[#087F8C]/15"
-        >
-          <Plus size={18} />
-          Create Group
-        </button>
-
-        {/* CLEAR FILTERS */}
-        {active && (
+        {/* ACTION CONTROLS */}
+        <div className="flex items-center gap-2">
+          {/* FILTER DRAWER TOGGLE */}
           <button
             type="button"
-            onClick={onClear}
-            className="inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-[#087F8C] transition hover:bg-[#DDF4F1]"
+            onClick={() => setShowFilters((previous) => !previous)}
+            aria-expanded={showFilters}
+            className={`inline-flex h-11 flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl border px-4 text-xs sm:text-sm font-bold transition ${
+              showFilters || active
+                ? "border-indigo-200 bg-indigo-50 text-indigo-800"
+                : "border-[#E6E4DD] bg-[#FAF9F5] text-[#20223A] hover:bg-white"
+            }`}
           >
-            <X size={16} />
-            Clear
+            <Filter size={15} aria-hidden="true" />
+            <span>Filters</span>
+            {active && (
+              <span className="size-1.5 rounded-full bg-indigo-600" />
+            )}
           </button>
-        )}
+
+          {/* CREATE GROUP */}
+          <button
+            type="button"
+            onClick={handleCreate}
+            className="inline-flex h-11 flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20"
+          >
+            <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
+            <span>Create Group</span>
+          </button>
+
+          {/* CLEAR FILTERS */}
+          {active && (
+            <button
+              type="button"
+              onClick={onClear}
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-1 rounded-xl px-3 text-xs sm:text-sm font-bold text-slate-500 transition hover:bg-slate-100 hover:text-[#20223A]"
+            >
+              <X size={15} aria-hidden="true" />
+              <span className="hidden sm:inline">Clear</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* FILTER OPTIONS */}
+      {/* QUICK PILL TABS + COLLAPSIBLE BALANCE SELECT */}
       {showFilters && (
-        <div className="mt-4 border-t border-[#DCE8EA] pt-4">
-          <label
-            htmlFor="group-balance-filter"
-            className="mb-2 block text-xs font-semibold text-[#8299A5]"
-          >
-            Group Balance
-          </label>
+        <div className="mt-3.5 space-y-3 border-t border-[#F1EFEA] pt-3.5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <label
+              htmlFor="group-balance-filter"
+              className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500"
+            >
+              Group Balance Status
+            </label>
+
+            <div
+              role="group"
+              aria-label="Quick balance filter"
+              className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {BALANCE_FILTERS.map((item) => {
+                const selected = filter === item.value;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setFilter(item.value)}
+                    className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
+                      selected
+                        ? "bg-[#20223A] text-white shadow-2xs"
+                        : "text-slate-600 hover:text-[#20223A]"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <select
             id="group-balance-filter"
             value={filter}
-            onChange={(event) =>
-              setFilter(event.target.value)
-            }
-            className="w-full rounded-xl border border-[#DCE8EA] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#087F8C] focus:ring-4 focus:ring-[#087F8C]/10 sm:max-w-xs"
+            onChange={(event) => setFilter(event.target.value)}
+            className="h-10 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 text-xs sm:text-sm font-bold text-[#20223A] outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 sm:max-w-xs"
           >
-            <option value="all">All Groups</option>
-            <option value="due">Groups with Outstanding Due</option>
-            <option value="advance">Groups with Advance</option>
-            <option value="no-due">No Outstanding Due</option>
-            <option value="empty">Groups without Customers</option>
+            {BALANCE_FILTERS.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.fullLabel}
+              </option>
+            ))}
           </select>
         </div>
       )}
