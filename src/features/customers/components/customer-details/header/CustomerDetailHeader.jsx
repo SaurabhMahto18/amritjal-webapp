@@ -32,47 +32,54 @@ const currencyFormatter = new Intl.NumberFormat("en-IN", {
 const formatCurrency = (value) =>
   currencyFormatter.format(Number(value) || 0);
 
-function Metric({ label, value, icon: Icon, tone = "slate" }) {
+function Metric({ label, value, icon: Icon, tone = "indigo" }) {
   const tones = {
-    blue: {
-      icon: "bg-blue-100 text-blue-700",
-      value: "text-blue-800",
-      card: "border-blue-100 bg-blue-50/60",
+    indigo: {
+      icon: "bg-indigo-100/80 text-indigo-700 ring-indigo-200/60",
+      value: "text-indigo-950",
+      card: "border-indigo-200/70 bg-gradient-to-br from-[#EEF0FF]/75 to-white",
     },
-    red: {
-      icon: "bg-rose-100 text-rose-700",
+    rose: {
+      icon: "bg-rose-100/80 text-rose-700 ring-rose-200/60",
       value: "text-rose-700",
-      card: "border-rose-100 bg-rose-50/60",
+      card: "border-rose-200/70 bg-gradient-to-br from-rose-50/75 to-white",
     },
     amber: {
-      icon: "bg-amber-100 text-amber-700",
-      value: "text-amber-800",
-      card: "border-amber-100 bg-amber-50/60",
+      icon: "bg-amber-100/80 text-amber-800 ring-amber-200/60",
+      value: "text-amber-900",
+      card: "border-amber-200/70 bg-gradient-to-br from-amber-50/75 to-white",
     },
-    teal: {
-      icon: "bg-teal-100 text-teal-700",
-      value: "text-teal-800",
-      card: "border-teal-100 bg-teal-50/60",
-    },
-    slate: {
-      icon: "bg-slate-200 text-slate-600",
-      value: "text-slate-800",
-      card: "border-slate-100 bg-slate-50",
+    emerald: {
+      icon: "bg-emerald-100/80 text-emerald-700 ring-emerald-200/60",
+      value: "text-emerald-900",
+      card: "border-emerald-200/70 bg-gradient-to-br from-emerald-50/75 to-white",
     },
   };
-  const palette = tones[tone] || tones.slate;
+
+  const palette = tones[tone] || tones.indigo;
 
   return (
-    <div className={`min-w-0 rounded-md border p-1.5 sm:rounded-xl sm:p-3 ${palette.card}`}>
-      <div className="flex min-w-0 items-center justify-between gap-0.5">
-        <span className="min-w-0 truncate text-[8px] font-semibold leading-3 text-slate-500 sm:text-xs">
+    <div
+      className={`min-w-0 rounded-xl border p-2 transition-all duration-200 sm:rounded-2xl sm:p-3 ${palette.card}`}
+    >
+      <div className="flex min-w-0 items-center justify-between gap-1">
+        <span className="min-w-0 truncate text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
           {label}
         </span>
-        <span className={`flex size-4 shrink-0 items-center justify-center rounded sm:size-7 sm:rounded-lg ${palette.icon}`}>
-          <Icon size={9} strokeWidth={2} className="sm:size-[14px]" />
+        <span
+          className={`flex size-5 sm:size-7 shrink-0 items-center justify-center rounded-lg ring-1 ${palette.icon}`}
+        >
+          <Icon
+            size={11}
+            strokeWidth={2.1}
+            aria-hidden="true"
+            className="sm:size-[14px]"
+          />
         </span>
       </div>
-      <p className={`mt-1 truncate text-[12px] font-bold leading-tight tabular-nums sm:mt-1.5 sm:text-xl ${palette.value}`}>
+      <p
+        className={`mt-1.5 truncate text-[12px] sm:text-lg lg:text-xl font-extrabold leading-tight tabular-nums ${palette.value}`}
+      >
         {value}
       </p>
     </div>
@@ -93,24 +100,30 @@ export default function CustomerDetailHeader({
   const editPath = `/customers/${customer.id}/edit`;
 
   return (
-    <div className="w-full min-w-0 space-y-2.5 sm:space-y-4">
-      {/* Account summary belongs to the Details tab only. */}
+    <div className="w-full min-w-0 space-y-2.5 sm:space-y-4 font-sans text-[#20223A]">
+      {/* Account summary belongs to the Details tab only */}
       {activeTab === "overview" && (
         <section
           aria-label="Customer account summary"
-          className="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm sm:rounded-2xl sm:p-4"
+          className="w-full min-w-0 rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-5"
         >
-          <div className="mb-2 flex items-center justify-between gap-2.5 sm:mb-3 sm:gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 sm:size-9 sm:rounded-xl">
-                <Wallet size={15} className="sm:size-[17px]" />
+          <div className="mb-2.5 flex items-center justify-between gap-2.5 sm:mb-3.5 sm:gap-3">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <span className="flex size-8 sm:size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
+                <Wallet
+                  size={16}
+                  aria-hidden="true"
+                  className="sm:size-[18px]"
+                />
               </span>
               <div className="min-w-0">
-                <h2 className="text-[13px] font-bold leading-4 text-slate-900 sm:text-base sm:leading-normal">
+                <h2 className="text-[13px] sm:text-base font-extrabold tracking-tight text-[#20223A]">
                   Account Summary
                 </h2>
-                <p className="mt-0.5 truncate text-[10px] leading-3 text-slate-500 sm:text-xs sm:leading-normal">
-                  {customer.name ? `Financial overview · ${customer.name}` : "Customer financial overview"}
+                <p className="mt-0.5 truncate text-[10px] sm:text-xs text-slate-500">
+                  {customer.name
+                    ? `Financial overview · ${customer.name}`
+                    : "Customer financial overview"}
                 </p>
               </div>
             </div>
@@ -119,24 +132,28 @@ export default function CustomerDetailHeader({
               to={editPath}
               title="Edit customer"
               aria-label="Edit customer"
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-200 sm:size-9 sm:rounded-xl"
+              className="inline-flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 transition-all duration-200 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
             >
-              <Pencil size={14} className="sm:size-4" />
+              <Pencil
+                size={14}
+                aria-hidden="true"
+                className="sm:size-[15px]"
+              />
             </Link>
           </div>
 
-          <div className="grid grid-cols-4 gap-1 sm:gap-2.5">
+          <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
             <Metric
               label="Balance Jar"
               value={Number(balanceJars) || 0}
               icon={Droplets}
-              tone="blue"
+              tone="indigo"
             />
             <Metric
               label="Due Amount"
               value={formatCurrency(dueAmount)}
               icon={Wallet}
-              tone="red"
+              tone="rose"
             />
             <Metric
               label="Past Due"
@@ -148,18 +165,18 @@ export default function CustomerDetailHeader({
               label="Current Due"
               value={formatCurrency(currentDue)}
               icon={CalendarDays}
-              tone="teal"
+              tone="emerald"
             />
           </div>
         </section>
       )}
 
-      {/* Mobile: fixed icon-only primary navigation. Desktop: inline icon + label tabs. */}
+      {/* Mobile: fixed icon-only primary navigation. Tablet/Desktop: inline icon + label tabs */}
       <nav
         aria-label="Customer sections"
-        className="fixed inset-x-0 bottom-0 z-[100] w-full border-t border-slate-200 bg-white/95 px-1.5 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_rgba(15,23,42,0.12)] backdrop-blur-md sm:static sm:rounded-xl sm:border sm:p-1.5 sm:shadow-sm sm:backdrop-blur-none"
+        className="fixed inset-x-0 bottom-0 z-[100] w-full border-t border-[#E6E4DD] bg-white/95 px-1.5 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_rgba(32,34,58,0.1)] backdrop-blur-md sm:static sm:overflow-x-auto sm:rounded-2xl sm:border sm:border-[#E6E4DD] sm:bg-white sm:p-1.5 sm:shadow-[0_6px_22px_rgba(32,34,58,0.04)] sm:backdrop-blur-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="grid grid-cols-7 items-center gap-0.5 sm:flex sm:min-w-max sm:gap-1">
+        <div className="grid grid-cols-7 items-center gap-1 sm:flex sm:w-full sm:min-w-max sm:gap-1 sm:rounded-xl sm:bg-[#FAF9F5] sm:p-1">
           {TABS.map(({ id, label, icon: Icon }) => {
             const selected = activeTab === id;
 
@@ -171,14 +188,23 @@ export default function CustomerDetailHeader({
                 aria-label={label}
                 aria-current={selected ? "page" : undefined}
                 title={label}
-                className={`flex min-h-11 min-w-0 flex-col items-center justify-center rounded-xl px-0.5 py-1.5 transition-colors sm:min-h-11 sm:min-w-0 sm:flex-row sm:gap-2 sm:px-4 sm:py-2 ${
+                className={`group flex min-h-11 min-w-0 flex-col items-center justify-center rounded-xl px-1 py-1.5 transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:min-h-10 sm:shrink-0 sm:flex-row sm:gap-2 sm:px-3.5 sm:py-2 ${
                   selected
-                    ? "bg-slate-950 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                    ? "bg-[#20223A] text-white shadow-xs"
+                    : "text-slate-600 hover:bg-white/90 hover:text-[#20223A]"
                 }`}
               >
-                <Icon size={20} strokeWidth={1.9} className="shrink-0 sm:size-[17px]" />
-                <span className="hidden max-w-none truncate text-sm font-semibold sm:inline">
+                <Icon
+                  size={19}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className={`shrink-0 transition-colors sm:size-[16px] ${
+                    selected
+                      ? "text-indigo-300"
+                      : "text-slate-500 group-hover:text-indigo-600"
+                  }`}
+                />
+                <span className="hidden truncate text-xs lg:text-[13px] font-bold sm:inline">
                   {label}
                 </span>
               </button>

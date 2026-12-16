@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -17,11 +16,11 @@ import {
   X,
   ShieldCheck,
   RefreshCw,
-  IndianRupee,
   UserRound,
   Phone,
   MapPin,
   FileCheck2,
+  Sparkles,
 } from "lucide-react";
 import { useCustomers } from "../hooks/useCustomers";
 
@@ -52,11 +51,7 @@ const HEADER_ALIASES = {
   address: ["address", "full address", "customer address"],
   area: ["area", "locality", "zone"],
   shift: ["shift", "delivery shift", "delivery_shift"],
-  paymentReminder: [
-    "payment reminder",
-    "payment_reminder",
-    "reminder",
-  ],
+  paymentReminder: ["payment reminder", "payment_reminder", "reminder"],
   jarRate: ["jar rate", "jar_rate", "rate", "price", "unit price"],
   openingBalance: [
     "opening balance",
@@ -96,9 +91,7 @@ function mapRow(source, rowNumber) {
   for (const [field, aliases] of Object.entries(HEADER_ALIASES)) {
     const alias = aliases
       .map(normalizeHeader)
-      .find((key) =>
-        Object.prototype.hasOwnProperty.call(normalized, key)
-      );
+      .find((key) => Object.prototype.hasOwnProperty.call(normalized, key));
 
     if (alias) {
       result[field] = normalized[alias];
@@ -173,9 +166,7 @@ function parseCSV(text) {
   const nameAliases = HEADER_ALIASES.name.map(normalizeHeader);
 
   if (!headers.some((header) => nameAliases.includes(header))) {
-    throw new Error(
-      "CSV must include a Name or Customer Name column."
-    );
+    throw new Error("CSV must include a Name or Customer Name column.");
   }
 
   const duplicateHeaders = headers.filter(
@@ -226,9 +217,7 @@ function parseJSON(text) {
 
   return list.map((row, index) => {
     if (!row || typeof row !== "object" || Array.isArray(row)) {
-      throw new Error(
-        `JSON customer at row ${index + 1} must be an object.`
-      );
+      throw new Error(`JSON customer at row ${index + 1} must be an object.`);
     }
 
     return mapRow(row, index + 1);
@@ -270,9 +259,7 @@ function downloadTemplate() {
 
   const csv = [headers, sample]
     .map((row) =>
-      row
-        .map((value) => `"${String(value).replace(/"/g, '""')}"`)
-        .join(",")
+      row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")
     )
     .join("\r\n");
 
@@ -285,7 +272,9 @@ function downloadTemplate() {
 
   anchor.href = url;
   anchor.download = "amrit-jal-customer-import-template.csv";
+  document.body.appendChild(anchor);
   anchor.click();
+  anchor.remove();
 
   URL.revokeObjectURL(url);
 }
@@ -305,26 +294,22 @@ function formatMoney(value) {
 
 function StepIndicator({ number, title, active, completed }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
+    <div className="flex min-w-0 items-center gap-2">
       <div
-        className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+        className={`flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-full text-[11px] sm:text-xs font-extrabold transition-all ${
           completed
-            ? "bg-teal-700 text-white"
+            ? "bg-emerald-500 text-white shadow-xs"
             : active
-              ? "bg-white text-teal-800 ring-2 ring-teal-200"
-              : "bg-white/15 text-white/70"
+              ? "bg-indigo-500 text-white ring-2 ring-indigo-300/60"
+              : "bg-white/10 text-slate-300"
         }`}
       >
-        {completed ? (
-          <CheckCircle2 size={17} />
-        ) : (
-          number
-        )}
+        {completed ? <CheckCircle2 size={15} aria-hidden="true" /> : number}
       </div>
 
       <span
-        className={`truncate text-xs font-semibold sm:text-sm ${
-          active || completed ? "text-white" : "text-white/60"
+        className={`truncate text-[11px] sm:text-xs font-bold ${
+          active || completed ? "text-white" : "text-slate-400"
         }`}
       >
         {title}
@@ -335,74 +320,71 @@ function StepIndicator({ number, title, active, completed }) {
 
 function CustomerPreviewCard({ row }) {
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-2.5">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-            <UserRound size={19} />
+    <article className="rounded-2xl border border-[#E6E4DD] bg-white p-3.5 shadow-2xs">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-700">
+            <UserRound size={18} aria-hidden="true" />
           </div>
 
           <div className="min-w-0">
-            <h3 className="break-words text-sm font-bold text-slate-900">
+            <h3 className="truncate text-[13px] font-extrabold text-[#20223A]">
               {row.name || "Unnamed customer"}
             </h3>
-
-            <p className="mt-1 text-[11px] text-slate-400">
-              File row #{row._rowNumber}
+            <p className="mt-0.5 text-[10px] font-semibold text-slate-400 tabular-nums">
+              Row #{row._rowNumber}
             </p>
           </div>
         </div>
 
-        <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">
+        <span className="shrink-0 rounded-md border border-[#ECEAE2] bg-[#FAF9F5] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-500">
           Preview
         </span>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="min-w-0 rounded-lg bg-slate-50 p-2.5">
-          <div className="flex items-center gap-1.5 text-[10px] font-medium text-slate-400">
-            <Phone size={12} />
-            Mobile
+        <div className="min-w-0 rounded-xl border border-[#F1EFEA] bg-[#FAF9F5] p-2.5">
+          <div className="flex items-center gap-1 text-[10px] font-semibold text-slate-400">
+            <Phone size={11} aria-hidden="true" />
+            <span>Mobile</span>
           </div>
-          <p className="mt-1 break-all text-xs font-semibold text-slate-700">
+          <p className="mt-0.5 truncate text-xs font-bold text-[#20223A] tabular-nums">
             {row.phone || "—"}
           </p>
         </div>
 
-        <div className="min-w-0 rounded-lg bg-slate-50 p-2.5">
-          <div className="flex items-center gap-1.5 text-[10px] font-medium text-slate-400">
-            <MapPin size={12} />
-            Area
+        <div className="min-w-0 rounded-xl border border-[#F1EFEA] bg-[#FAF9F5] p-2.5">
+          <div className="flex items-center gap-1 text-[10px] font-semibold text-slate-400">
+            <MapPin size={11} aria-hidden="true" />
+            <span>Area</span>
           </div>
-          <p className="mt-1 break-words text-xs font-semibold text-slate-700">
+          <p className="mt-0.5 truncate text-xs font-bold text-[#20223A]">
             {row.area || "—"}
           </p>
         </div>
 
-        <div className="rounded-lg bg-slate-50 p-2.5">
-          <p className="text-[10px] font-medium text-slate-400">
-            Jar Rate
-          </p>
-          <p className="mt-1 text-xs font-bold text-slate-800">
+        <div className="rounded-xl border border-[#F1EFEA] bg-[#FAF9F5] p-2.5">
+          <p className="text-[10px] font-semibold text-slate-400">Jar Rate</p>
+          <p className="mt-0.5 text-xs font-extrabold text-[#20223A] tabular-nums">
             {formatMoney(row.jarRate)}
           </p>
         </div>
 
-        <div className="rounded-lg bg-slate-50 p-2.5">
-          <p className="text-[10px] font-medium text-slate-400">
+        <div className="rounded-xl border border-[#F1EFEA] bg-[#FAF9F5] p-2.5">
+          <p className="text-[10px] font-semibold text-slate-400">
             Opening Balance
           </p>
-          <p className="mt-1 text-xs font-bold text-slate-800">
+          <p className="mt-0.5 text-xs font-extrabold text-[#20223A] tabular-nums">
             {formatMoney(row.openingBalance)}
           </p>
         </div>
       </div>
 
-      <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
-        <span className="text-[11px] text-slate-500">
+      <div className="mt-2.5 flex items-center justify-between border-t border-[#F1EFEA] pt-2">
+        <span className="text-[11px] font-medium text-slate-500">
           Security Deposit
         </span>
-        <span className="text-xs font-bold text-slate-700">
+        <span className="text-xs font-extrabold text-indigo-800 tabular-nums">
           {formatMoney(row.securityDeposit)}
         </span>
       </div>
@@ -422,6 +404,7 @@ export default function BulkCustomerImportPage() {
   const [rows, setRows] = useState([]);
   const [parseError, setParseError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [result, setResult] = useState(null);
   const [refreshWarning, setRefreshWarning] = useState("");
 
@@ -434,18 +417,14 @@ export default function BulkCustomerImportPage() {
 
     const previousDescription =
       document.head.querySelector(descriptionSelector);
-
-    const previousRobots =
-      document.head.querySelector(robotsSelector);
+    const previousRobots = document.head.querySelector(robotsSelector);
 
     const oldDescription = previousDescription?.getAttribute("content");
     const oldRobots = previousRobots?.getAttribute("content");
 
     const description =
       previousDescription || document.createElement("meta");
-
-    const robots =
-      previousRobots || document.createElement("meta");
+    const robots = previousRobots || document.createElement("meta");
 
     document.title = "Bulk Customer Import | Amrit Jal";
 
@@ -456,13 +435,8 @@ export default function BulkCustomerImportPage() {
     robots.name = "robots";
     robots.content = "noindex, nofollow";
 
-    if (!previousDescription) {
-      document.head.appendChild(description);
-    }
-
-    if (!previousRobots) {
-      document.head.appendChild(robots);
-    }
+    if (!previousDescription) document.head.appendChild(description);
+    if (!previousRobots) document.head.appendChild(robots);
 
     return () => {
       document.title = previousTitle;
@@ -489,10 +463,7 @@ export default function BulkCustomerImportPage() {
     };
   }, []);
 
-  const previewRows = useMemo(
-    () => rows.slice(0, 8),
-    [rows]
-  );
+  const previewRows = useMemo(() => rows.slice(0, 8), [rows]);
 
   async function handleFile(file) {
     if (!file) return;
@@ -521,9 +492,7 @@ export default function BulkCustomerImportPage() {
       const content = await file.text();
 
       const parsedRows =
-        extension === "csv"
-          ? parseCSV(content)
-          : parseJSON(content);
+        extension === "csv" ? parseCSV(content) : parseJSON(content);
 
       if (!parsedRows.length) {
         throw new Error("No customer records found.");
@@ -590,13 +559,13 @@ export default function BulkCustomerImportPage() {
 
   function handleFileDrop(event) {
     event.preventDefault();
+    setIsDragging(false);
 
     if (busy) return;
 
     const file = event.dataTransfer?.files?.[0];
-
     if (file) {
-      handleFile(file);
+      void handleFile(file);
     }
   }
 
@@ -604,72 +573,74 @@ export default function BulkCustomerImportPage() {
 
   return (
     <main
-      className={`min-h-full bg-[#F5F8F8] px-3 py-4 text-slate-800 sm:px-5 sm:py-6 lg:px-8 ${
+      className={`min-h-screen bg-[#FAF9F5] px-2.5 py-3 font-sans text-[#20223A] antialiased sm:px-5 sm:py-5 lg:px-8 ${
         hasPreview ? "pb-28 sm:pb-8" : "pb-6"
       }`}
     >
-      <div className="mx-auto max-w-6xl space-y-4 sm:space-y-6">
-
+      <div className="mx-auto max-w-5xl space-y-3 sm:space-y-5">
         {/* TOP NAVIGATION */}
-        <div className="flex items-center justify-between gap-3">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center justify-between gap-3"
+        >
           <Link
             to="/customers"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-xs font-semibold text-slate-500 transition hover:bg-white hover:text-teal-700 sm:text-sm"
+            className="group inline-flex items-center gap-2 rounded-xl border border-[#E6E4DD] bg-white px-3 py-1.5 text-xs sm:text-sm font-bold text-[#20223A] shadow-2xs transition hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-indigo-700 active:scale-95"
           >
-            <ArrowLeft size={17} />
+            <ArrowLeft
+              size={15}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:-translate-x-0.5"
+            />
             <span>Back to Customers</span>
           </Link>
 
-          <span className="hidden items-center gap-1.5 rounded-full border border-teal-100 bg-white px-3 py-1.5 text-[11px] font-semibold text-teal-700 sm:inline-flex">
-            <ShieldCheck size={14} />
+          <span className="hidden items-center gap-1.5 rounded-full border border-[#E6E4DD] bg-white px-3 py-1 text-[11px] font-semibold text-slate-500 sm:inline-flex">
+            <ShieldCheck
+              size={14}
+              className="text-indigo-600"
+              aria-hidden="true"
+            />
             Customer Management
           </span>
-        </div>
+        </nav>
 
-        {/* HERO / PAGE HEADER */}
-        <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0D514B] via-teal-800 to-[#087F73] p-4 text-white shadow-lg shadow-teal-950/10 sm:p-6 lg:p-8">
-          <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full border border-white/10" />
-          <div className="pointer-events-none absolute -right-6 -top-9 size-44 rounded-full border border-white/10" />
+        {/* EXECUTIVE HERO HEADER */}
+        <header className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#2E3154] bg-gradient-to-br from-[#20223A] via-[#282B4A] to-[#1A1C30] p-4 text-white shadow-[0_12px_32px_rgba(32,34,58,0.12)] sm:p-6 lg:p-7">
+          <div className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-indigo-500/20 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-16 left-1/3 size-44 rounded-full bg-violet-500/10 blur-2xl" />
 
           <div className="relative">
             <div className="flex items-start gap-3 sm:gap-4">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 sm:size-14">
-                <Users size={23} className="sm:hidden" />
-                <Users size={27} className="hidden sm:block" />
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-indigo-200 shadow-inner sm:size-12">
+                <Users size={22} aria-hidden="true" />
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-teal-100 sm:text-xs">
-                  Customer Operations
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/25 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 ring-1 ring-indigo-400/30">
+                    <Sparkles size={10} aria-hidden="true" />
+                    Customer Operations
+                  </span>
 
-                <h1 className="mt-1.5 text-xl font-bold tracking-tight sm:mt-2 sm:text-3xl">
+                  <span className="rounded-md bg-white/10 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-slate-200">
+                    CSV & JSON · Max 10 MB
+                  </span>
+                </div>
+
+                <h1 className="mt-1.5 text-lg font-extrabold tracking-tight text-white sm:text-2xl lg:text-3xl">
                   Bulk Customer Import
                 </h1>
 
-                <p className="mt-2 max-w-2xl text-xs leading-5 text-teal-50/90 sm:text-sm sm:leading-6">
-                  Add multiple customers together using a CSV or JSON file.
-                  Review the records before importing them into Amrit Jal.
+                <p className="mt-1 max-w-2xl text-[11px] leading-4 text-slate-300 sm:text-xs sm:leading-5">
+                  Upload a CSV or JSON file, preview mapped customer records,
+                  and import new accounts safely without overwriting existing ones.
                 </p>
-
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-white sm:text-xs">
-                    CSV Supported
-                  </span>
-
-                  <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-white sm:text-xs">
-                    JSON Supported
-                  </span>
-
-                  <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-semibold text-white sm:text-xs">
-                    Maximum 10 MB
-                  </span>
-                </div>
               </div>
             </div>
 
-            {/* STEP INDICATOR */}
-            <div className="mt-5 grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-black/10 p-3 sm:mt-7 sm:p-4">
+            {/* 3-STEP PROGRESS BAR */}
+            <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-black/20 p-2.5 sm:mt-5 sm:p-3.5">
               <StepIndicator
                 number="1"
                 title="Select File"
@@ -695,77 +666,78 @@ export default function BulkCustomerImportPage() {
         </header>
 
         {/* STEP 1: FILE UPLOAD */}
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-start gap-3 border-b border-slate-100 px-4 py-4 sm:px-6 sm:py-5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-              <FileSpreadsheet size={19} />
+        <section
+          aria-label="Prepare and upload customer file"
+          className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
+        >
+          <div className="flex items-start gap-3 border-b border-[#F1EFEA] px-4 py-3.5 sm:px-6 sm:py-4">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
+              <FileSpreadsheet size={18} aria-hidden="true" />
             </div>
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-[#20223A]">
                   01. Prepare your file
                 </h2>
-                <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700">
+                <span className="rounded-full border border-indigo-200/70 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-800">
                   Required
                 </span>
               </div>
 
-              <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
-                Use the template or select an existing CSV/JSON file.
-                Customer name is required.
+              <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">
+                Download our sample CSV template or upload an existing CSV/JSON file.
               </p>
             </div>
           </div>
 
-          <div className="space-y-4 p-3.5 sm:p-6">
-
-            {/* FORMAT OPTIONS */}
+          <div className="space-y-3.5 p-3.5 sm:space-y-4 sm:p-6">
+            {/* FORMAT BADGES */}
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-              <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 sm:p-4">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-sm">
-                  <FileSpreadsheet size={19} />
+              <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/70 to-white p-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100/80 text-emerald-800">
+                  <FileSpreadsheet size={18} aria-hidden="true" />
                 </div>
 
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-800 sm:text-sm">
+                  <p className="text-xs sm:text-sm font-extrabold text-[#20223A]">
                     CSV File
                   </p>
-                  <p className="mt-0.5 text-[10px] leading-4 text-slate-500 sm:text-xs">
-                    Spreadsheet format
+                  <p className="text-[10px] sm:text-xs text-slate-500">
+                    Excel / Sheets export
                   </p>
                 </div>
               </div>
 
-              <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-amber-100 bg-amber-50/60 p-3 sm:p-4">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-amber-700 shadow-sm">
-                  <FileJson size={19} />
+              <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50/70 to-white p-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-100/80 text-amber-800">
+                  <FileJson size={18} aria-hidden="true" />
                 </div>
 
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-800 sm:text-sm">
+                  <p className="text-xs sm:text-sm font-extrabold text-[#20223A]">
                     JSON File
                   </p>
-                  <p className="mt-0.5 text-[10px] leading-4 text-slate-500 sm:text-xs">
-                    Structured data
+                  <p className="text-[10px] sm:text-xs text-slate-500">
+                    Structured array
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* TEMPLATE DOWNLOAD */}
-            <div className="flex flex-col gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+            {/* TEMPLATE DOWNLOAD BANNER */}
+            <div className="flex flex-col gap-3 rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
               <div className="flex min-w-0 items-start gap-2.5">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm">
-                  <Download size={18} />
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[#E6E4DD] bg-white text-indigo-700 shadow-2xs">
+                  <Download size={17} aria-hidden="true" />
                 </div>
 
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-800 sm:text-sm">
-                    Don't have a template?
+                  <p className="text-xs sm:text-sm font-bold text-[#20223A]">
+                    Need a ready-to-fill format?
                   </p>
-                  <p className="mt-1 text-[11px] leading-4 text-slate-500 sm:text-xs">
-                    Download the sample CSV with supported column headings.
+                  <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
+                    Download the sample CSV with all supported column headings.
                   </p>
                 </div>
               </div>
@@ -774,14 +746,14 @@ export default function BulkCustomerImportPage() {
                 type="button"
                 onClick={downloadTemplate}
                 disabled={busy}
-                className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-teal-200 bg-white px-4 py-2.5 text-xs font-bold text-teal-800 transition hover:bg-teal-50 disabled:opacity-50 sm:w-auto sm:text-sm"
+                className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 text-xs sm:text-sm font-bold text-indigo-800 shadow-2xs transition hover:bg-indigo-600 hover:text-white active:scale-95 disabled:opacity-50 sm:w-auto"
               >
-                <Download size={15} />
-                Download Template
+                <Download size={15} aria-hidden="true" />
+                <span>Download Template</span>
               </button>
             </div>
 
-            {/* FILE PICKER */}
+            {/* HIDDEN FILE INPUT */}
             <input
               ref={fileRef}
               type="file"
@@ -789,63 +761,68 @@ export default function BulkCustomerImportPage() {
               className="hidden"
               onChange={async (event) => {
                 const file = event.currentTarget.files?.[0];
-
                 if (file) {
                   await handleFile(file);
                 }
-
-                // Allows selecting the same file again.
                 event.currentTarget.value = "";
               }}
             />
 
+            {/* DRAG & DROP UPLOAD ZONE */}
             <div
-              onDragOver={(event) => event.preventDefault()}
+              onDragOver={(event) => {
+                event.preventDefault();
+                if (!busy) setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
               onDrop={handleFileDrop}
-              className="rounded-2xl border-2 border-dashed border-teal-200 bg-[#F4FBF9] px-4 py-7 text-center transition hover:border-teal-400 hover:bg-teal-50/60 sm:px-8 sm:py-10"
+              className={`rounded-2xl border-2 border-dashed px-4 py-7 text-center transition-all duration-200 sm:px-8 sm:py-9 ${
+                isDragging
+                  ? "border-indigo-500 bg-indigo-50/80 scale-[0.995]"
+                  : "border-indigo-200/80 bg-[#FAF9F5]/80 hover:border-indigo-400 hover:bg-[#EEF0FF]/40"
+              }`}
             >
-              <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-white text-teal-700 shadow-sm sm:size-16">
-                <Upload size={27} />
+              <div className="mx-auto flex size-13 items-center justify-center rounded-2xl border border-indigo-100 bg-white text-indigo-700 shadow-xs sm:size-15">
+                <Upload size={25} aria-hidden="true" />
               </div>
 
-              <h3 className="mt-4 text-sm font-bold text-slate-900 sm:text-base">
-                Choose your customer file
+              <h3 className="mt-3.5 text-sm sm:text-base font-extrabold text-[#20223A]">
+                {isDragging ? "Drop file here" : "Choose your customer file"}
               </h3>
 
-              <p className="mx-auto mt-1.5 max-w-xs text-[11px] leading-5 text-slate-500 sm:text-sm">
-                Select a CSV or JSON file from your device.
-                You can also drop a file here on desktop.
+              <p className="mx-auto mt-1 max-w-sm text-[11px] leading-5 text-slate-500 sm:text-xs">
+                Select a CSV or JSON file from your device, or drag and drop it here.
               </p>
 
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={busy}
-                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-800 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                className="mt-4 inline-flex h-10 sm:h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
-                <Upload size={17} />
-                Select File
+                <Upload size={16} aria-hidden="true" />
+                <span>Select File</span>
               </button>
 
-              <p className="mt-3 text-[10px] font-medium text-slate-400">
-                CSV or JSON · Maximum file size 10 MB
+              <p className="mt-2.5 text-[10px] font-semibold text-slate-400">
+                Supported: .CSV, .JSON · Max 10 MB
               </p>
             </div>
 
-            {/* SELECTED FILE */}
+            {/* SELECTED FILE CHIP */}
             {fileName && (
-              <div className="flex min-w-0 items-center gap-3 rounded-xl border border-teal-100 bg-teal-50/60 p-3.5">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-teal-700 shadow-sm">
-                  <FileCheck2 size={20} />
+              <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-indigo-200/80 bg-[#EEF0FF]/60 p-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-700 shadow-2xs ring-1 ring-indigo-100">
+                  <FileCheck2 size={19} aria-hidden="true" />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-bold text-slate-800 sm:text-sm">
+                  <p className="truncate text-xs sm:text-sm font-bold text-[#20223A]">
                     {fileName}
                   </p>
-                  <p className="mt-1 text-[10px] text-teal-700">
+                  <p className="mt-0.5 text-[11px] font-semibold text-indigo-700">
                     {rows.length > 0
-                      ? `${rows.length} customer records detected`
+                      ? `${rows.length} customer records parsed`
                       : "File selected"}
                   </p>
                 </div>
@@ -855,9 +832,9 @@ export default function BulkCustomerImportPage() {
                   onClick={clearFile}
                   disabled={busy}
                   aria-label="Remove selected file"
-                  className="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white hover:text-rose-600 disabled:opacity-50"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-transparent text-slate-400 transition hover:border-rose-200 hover:bg-white hover:text-rose-600 disabled:opacity-50"
                 >
-                  <X size={18} />
+                  <X size={17} aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -866,14 +843,15 @@ export default function BulkCustomerImportPage() {
             {parseError && (
               <div
                 role="alert"
-                aria-live="polite"
-                className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs leading-5 text-rose-700 sm:text-sm"
+                aria-live="assertive"
+                className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/90 p-3.5 text-xs sm:text-sm font-medium text-rose-900"
               >
                 <AlertCircle
                   size={18}
-                  className="mt-0.5 shrink-0"
+                  className="mt-0.5 shrink-0 text-rose-600"
+                  aria-hidden="true"
                 />
-                <p className="min-w-0">{parseError}</p>
+                <p className="min-w-0 leading-5">{parseError}</p>
               </div>
             )}
           </div>
@@ -881,83 +859,81 @@ export default function BulkCustomerImportPage() {
 
         {/* STEP 2: PREVIEW */}
         {hasPreview && (
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 p-4 sm:p-6">
+          <section
+            aria-label="Review parsed customer records"
+            className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
+          >
+            <div className="border-b border-[#F1EFEA] p-4 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                    <FileText size={19} />
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
+                    <FileText size={18} aria-hidden="true" />
                   </div>
 
                   <div className="min-w-0">
-                    <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                    <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-[#20223A]">
                       02. Review customer data
                     </h2>
-
-                    <p className="mt-1 text-xs leading-5 text-slate-500">
-                      Check the records before importing them.
+                    <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">
+                      Verify mapped fields before importing into your directory.
                     </p>
                   </div>
                 </div>
 
-                <span className="shrink-0 rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-bold text-teal-800 sm:text-xs">
+                <span className="shrink-0 rounded-full border border-indigo-200/70 bg-indigo-50 px-2.5 py-1 text-[10px] sm:text-xs font-extrabold text-indigo-800 tabular-nums">
                   {rows.length} Records
                 </span>
               </div>
 
               {/* PREVIEW SUMMARY */}
-              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <p className="text-[10px] font-medium text-slate-400">
-                    Total detected
+              <div className="mt-3.5 grid grid-cols-3 gap-2 sm:gap-3">
+                <div className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-2.5 sm:p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Detected
                   </p>
-                  <p className="mt-1 text-xl font-bold text-slate-900 tabular-nums">
+                  <p className="mt-1 text-lg sm:text-xl font-extrabold text-[#20223A] tabular-nums">
                     {rows.length}
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <p className="text-[10px] font-medium text-slate-400">
-                    Showing preview
+                <div className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-2.5 sm:p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Previewing
                   </p>
-                  <p className="mt-1 text-xl font-bold text-slate-900 tabular-nums">
+                  <p className="mt-1 text-lg sm:text-xl font-extrabold text-[#20223A] tabular-nums">
                     {previewRows.length}
                   </p>
                 </div>
 
-                <div className="col-span-2 rounded-xl bg-amber-50 p-3 sm:col-span-1">
-                  <p className="text-[10px] font-medium text-amber-700">
-                    Duplicate policy
+                <div className="rounded-xl border border-amber-200/70 bg-amber-50/70 p-2.5 sm:p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                    Duplicates
                   </p>
-                  <p className="mt-1 text-sm font-bold text-amber-800">
-                    Skip existing
+                  <p className="mt-1 text-xs sm:text-sm font-extrabold text-amber-950">
+                    Auto-skip
                   </p>
                 </div>
               </div>
             </div>
 
             {/* MOBILE CARD PREVIEW */}
-            <div className="space-y-2.5 p-3.5 sm:hidden">
+            <div className="space-y-2.5 bg-[#FAF9F5] p-3 sm:hidden">
               {previewRows.map((row) => (
-                <CustomerPreviewCard
-                  key={row._rowNumber}
-                  row={row}
-                />
+                <CustomerPreviewCard key={row._rowNumber} row={row} />
               ))}
 
               {rows.length > previewRows.length && (
-                <p className="rounded-xl bg-slate-50 px-3 py-3 text-center text-xs font-medium text-slate-500">
-                  + {rows.length - previewRows.length} more records
-                  will be processed during import.
+                <p className="rounded-xl border border-[#ECEAE2] bg-white px-3 py-2.5 text-center text-xs font-semibold text-slate-500">
+                  + {rows.length - previewRows.length} more records will be processed during import.
                 </p>
               )}
             </div>
 
             {/* DESKTOP TABLE */}
             <div className="hidden overflow-x-auto sm:block">
-              <table className="w-full min-w-[850px] text-left text-sm">
-                <thead className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
-                  <tr>
+              <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     {[
                       "Row",
                       "Customer Name",
@@ -967,49 +943,46 @@ export default function BulkCustomerImportPage() {
                       "Opening Balance",
                       "Security Deposit",
                     ].map((heading) => (
-                      <th
-                        key={heading}
-                        className="whitespace-nowrap px-4 py-3.5 font-bold"
-                      >
+                      <th key={heading} className="whitespace-nowrap px-4 py-3.5">
                         {heading}
                       </th>
                     ))}
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#F1EFEA]">
                   {previewRows.map((row) => (
                     <tr
                       key={row._rowNumber}
-                      className="transition hover:bg-slate-50/70"
+                      className="transition-colors hover:bg-[#FAF9F5]"
                     >
-                      <td className="px-4 py-3 text-xs text-slate-400">
+                      <td className="px-4 py-3 text-xs font-semibold text-slate-400 tabular-nums">
                         {row._rowNumber}
                       </td>
 
-                      <td className="max-w-52 px-4 py-3 font-semibold text-slate-800">
+                      <td className="max-w-52 px-4 py-3 font-bold text-[#20223A]">
                         <span className="block truncate">
                           {row.name || "—"}
                         </span>
                       </td>
 
-                      <td className="px-4 py-3 text-slate-600">
+                      <td className="px-4 py-3 text-xs font-medium text-slate-600 tabular-nums">
                         {row.phone || "—"}
                       </td>
 
-                      <td className="px-4 py-3 text-slate-600">
+                      <td className="px-4 py-3 text-xs text-slate-600">
                         {row.area || "—"}
                       </td>
 
-                      <td className="px-4 py-3 text-slate-700">
+                      <td className="px-4 py-3 text-xs font-bold text-[#20223A] tabular-nums">
                         {formatAmount(row.jarRate)}
                       </td>
 
-                      <td className="px-4 py-3 text-slate-700">
+                      <td className="px-4 py-3 text-xs font-bold text-[#20223A] tabular-nums">
                         {formatAmount(row.openingBalance)}
                       </td>
 
-                      <td className="px-4 py-3 text-slate-700">
+                      <td className="px-4 py-3 text-xs font-bold text-indigo-800 tabular-nums">
                         {formatAmount(row.securityDeposit)}
                       </td>
                     </tr>
@@ -1018,25 +991,23 @@ export default function BulkCustomerImportPage() {
               </table>
 
               {rows.length > previewRows.length && (
-                <p className="border-t border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-500">
-                  Showing {previewRows.length} of {rows.length} records.
-                  All records will be processed during import.
+                <p className="border-t border-[#F1EFEA] bg-[#FAF9F5] px-4 py-3 text-xs font-medium text-slate-500">
+                  Showing {previewRows.length} of {rows.length} records. All records will be processed during import.
                 </p>
               )}
             </div>
 
-            {/* IMPORT INFORMATION + DESKTOP ACTION */}
-            <div className="border-t border-slate-100 p-3.5 sm:p-5">
-              <div className="flex items-start gap-2.5 rounded-xl border border-amber-100 bg-amber-50/70 p-3">
+            {/* IMPORT INFO + DESKTOP CTA */}
+            <div className="border-t border-[#F1EFEA] p-3.5 sm:p-5">
+              <div className="flex items-start gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 p-3">
                 <Info
                   size={17}
                   className="mt-0.5 shrink-0 text-amber-700"
+                  aria-hidden="true"
                 />
 
-                <p className="text-[11px] leading-5 text-amber-900 sm:text-xs">
-                  Existing mobile numbers are skipped. Existing customer
-                  records are never overwritten. Security deposit is stored
-                  separately from opening balance.
+                <p className="text-[11px] leading-5 text-amber-950/90 sm:text-xs">
+                  Existing mobile numbers are skipped automatically—existing customer records are never overwritten. Security deposits are recorded separately from opening balances.
                 </p>
               </div>
 
@@ -1045,18 +1016,22 @@ export default function BulkCustomerImportPage() {
                   type="button"
                   onClick={handleImport}
                   disabled={busy || !rows.length}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-teal-800 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {busy ? (
                     <>
-                      <LoaderCircle size={17} className="animate-spin" />
-                      Importing...
+                      <LoaderCircle
+                        size={17}
+                        className="animate-spin"
+                        aria-hidden="true"
+                      />
+                      <span>Importing...</span>
                     </>
                   ) : (
                     <>
-                      <Upload size={17} />
-                      Import {rows.length} Customers
-                      <ArrowRight size={16} />
+                      <Upload size={17} aria-hidden="true" />
+                      <span>Import {rows.length} Customers</span>
+                      <ArrowRight size={16} aria-hidden="true" />
                     </>
                   )}
                 </button>
@@ -1065,15 +1040,15 @@ export default function BulkCustomerImportPage() {
           </section>
         )}
 
-        {/* MOBILE STICKY IMPORT ACTION */}
+        {/* MOBILE STICKY IMPORT BAR */}
         {hasPreview && (
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 shadow-[0_-8px_25px_rgba(15,23,42,0.08)] backdrop-blur sm:hidden">
-            <div className="mx-auto flex max-w-6xl items-center gap-3">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E6E4DD] bg-white/95 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 shadow-[0_-8px_25px_rgba(32,34,58,0.08)] backdrop-blur-xs sm:hidden">
+            <div className="mx-auto flex max-w-5xl items-center gap-3">
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-medium text-slate-400">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Ready to import
                 </p>
-                <p className="mt-0.5 text-sm font-bold text-slate-900">
+                <p className="mt-0.5 text-sm font-extrabold text-[#20223A] tabular-nums">
                   {rows.length} Customers
                 </p>
               </div>
@@ -1082,17 +1057,21 @@ export default function BulkCustomerImportPage() {
                 type="button"
                 onClick={handleImport}
                 disabled={busy || !rows.length}
-                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-800 px-5 py-3 text-xs font-bold text-white shadow-sm transition active:scale-[0.98] disabled:opacity-50"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-xs font-bold text-white shadow-sm transition active:scale-95 disabled:opacity-50"
               >
                 {busy ? (
                   <>
-                    <LoaderCircle size={17} className="animate-spin" />
-                    Importing
+                    <LoaderCircle
+                      size={16}
+                      className="animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span>Importing</span>
                   </>
                 ) : (
                   <>
-                    <Upload size={16} />
-                    Import Customers
+                    <Upload size={15} aria-hidden="true" />
+                    <span>Import Now</span>
                   </>
                 )}
               </button>
@@ -1102,148 +1081,142 @@ export default function BulkCustomerImportPage() {
 
         {/* STEP 3: IMPORT RESULT */}
         {result && (
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-
-            {/* Result header */}
+          <section
+            aria-label="Customer import summary"
+            className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
+          >
+            {/* Result Banner */}
             <div
-              className={`p-4 sm:p-6 ${
+              className={`border-b p-4 sm:p-6 ${
                 result.blocked
-                  ? "bg-rose-50"
-                  : "bg-emerald-50"
+                  ? "border-rose-200/70 bg-gradient-to-r from-rose-50 to-white"
+                  : "border-emerald-200/70 bg-gradient-to-r from-emerald-50 to-white"
               }`}
             >
               <div className="flex items-start gap-3">
                 <div
-                  className={`flex size-11 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ${
+                  className={`flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-2xs ring-1 ${
                     result.blocked
-                      ? "text-rose-600"
-                      : "text-emerald-600"
+                      ? "text-rose-600 ring-rose-100"
+                      : "text-emerald-600 ring-emerald-100"
                   }`}
                 >
                   {result.blocked ? (
-                    <AlertCircle size={23} />
+                    <AlertCircle size={22} aria-hidden="true" />
                   ) : (
-                    <CheckCircle2 size={23} />
+                    <CheckCircle2 size={22} aria-hidden="true" />
                   )}
                 </div>
 
                 <div className="min-w-0">
-                  <p
-                    className={`text-[10px] font-bold uppercase tracking-wider ${
+                  <span
+                    className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
                       result.blocked
-                        ? "text-rose-600"
-                        : "text-emerald-700"
+                        ? "bg-rose-100 text-rose-800"
+                        : "bg-emerald-100 text-emerald-800"
                     }`}
                   >
                     Import Summary
-                  </p>
+                  </span>
 
-                  <h2 className="mt-1 text-lg font-bold text-slate-900 sm:text-xl">
-                    {result.blocked
-                      ? "Import stopped"
-                      : "Import completed"}
+                  <h2 className="mt-1 text-base sm:text-xl font-extrabold tracking-tight text-[#20223A]">
+                    {result.blocked ? "Import stopped" : "Import completed"}
                   </h2>
 
-                  <p className="mt-1 text-xs leading-5 text-slate-600 sm:text-sm">
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
                     {result.blocked
-                      ? "The import stopped because of a subscription restriction."
+                      ? "Import paused due to your active subscription limit."
                       : "Your customer import operation has finished."}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Subscription restriction */}
+            {/* Subscription Restriction Notice */}
             {result.blocked && (
               <div
                 role="alert"
-                className="mx-3 mt-3 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 sm:mx-5"
+                className="mx-3 mt-3 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/90 p-3.5 sm:mx-5"
               >
                 <AlertCircle
                   size={18}
                   className="mt-0.5 shrink-0 text-rose-600"
+                  aria-hidden="true"
                 />
 
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-rose-800">
-                    Subscription restriction
+                  <h3 className="text-xs sm:text-sm font-extrabold text-rose-900">
+                    Subscription limit reached
                   </h3>
 
-                  <p className="mt-1 text-xs leading-5 text-rose-700">
+                  <p className="mt-0.5 text-xs leading-5 text-rose-800">
                     {result.blockReason ||
                       "Your subscription does not allow adding more active customers."}
                   </p>
 
-                  <p className="mt-2 text-[11px] leading-5 text-rose-600">
+                  <p className="mt-1.5 text-[11px] font-medium text-rose-700">
                     {result.inserted} customer
-                    {result.inserted === 1 ? "" : "s"} imported before
-                    the restriction. Remaining rows were not processed.
+                    {result.inserted === 1 ? "" : "s"} imported before the limit. Remaining rows were skipped.
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Refresh warning */}
+            {/* Refresh Warning */}
             {refreshWarning && (
-              <div className="mx-3 mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800 sm:mx-5">
+              <div className="mx-3 mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900 sm:mx-5">
                 {refreshWarning}
               </div>
             )}
 
-            {/* Result stats */}
-            <div className="grid grid-cols-1 gap-2.5 p-3.5 sm:grid-cols-3 sm:gap-3 sm:p-5">
-              <div className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50/70 p-4 sm:block">
-                <div>
-                  <p className="text-xs font-semibold text-emerald-700">
-                    Added
-                  </p>
-                  <p className="mt-1 text-[11px] text-emerald-600">
-                    Successfully imported
-                  </p>
-                </div>
-                <p className="text-2xl font-bold text-emerald-800 tabular-nums sm:mt-3">
+            {/* Result Stats */}
+            <div className="grid grid-cols-3 gap-2 p-3.5 sm:gap-3 sm:p-5">
+              <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/60 p-3 sm:p-4">
+                <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-800">
+                  Added
+                </p>
+                <p className="mt-1.5 text-xl sm:text-2xl font-extrabold text-emerald-950 tabular-nums">
                   {result.inserted}
                 </p>
-              </div>
-
-              <div className="flex items-center justify-between rounded-xl border border-amber-100 bg-amber-50/70 p-4 sm:block">
-                <div>
-                  <p className="text-xs font-semibold text-amber-700">
-                    Skipped
-                  </p>
-                  <p className="mt-1 text-[11px] text-amber-600">
-                    Duplicate records
-                  </p>
-                </div>
-                <p className="text-2xl font-bold text-amber-800 tabular-nums sm:mt-3">
-                  {result.skipped}
+                <p className="mt-0.5 hidden text-[11px] text-emerald-700 sm:block">
+                  Successfully imported
                 </p>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-rose-100 bg-rose-50/70 p-4 sm:block">
-                <div>
-                  <p className="text-xs font-semibold text-rose-700">
-                    Invalid
-                  </p>
-                  <p className="mt-1 text-[11px] text-rose-600">
-                    Rows not imported
-                  </p>
-                </div>
-                <p className="text-2xl font-bold text-rose-800 tabular-nums sm:mt-3">
+              <div className="rounded-2xl border border-amber-200/70 bg-amber-50/60 p-3 sm:p-4">
+                <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-800">
+                  Skipped
+                </p>
+                <p className="mt-1.5 text-xl sm:text-2xl font-extrabold text-amber-950 tabular-nums">
+                  {result.skipped}
+                </p>
+                <p className="mt-0.5 hidden text-[11px] text-amber-700 sm:block">
+                  Duplicate records
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-rose-200/70 bg-rose-50/60 p-3 sm:p-4">
+                <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-rose-800">
+                  Invalid
+                </p>
+                <p className="mt-1.5 text-xl sm:text-2xl font-extrabold text-rose-950 tabular-nums">
                   {result.invalid}
+                </p>
+                <p className="mt-0.5 hidden text-[11px] text-rose-700 sm:block">
+                  Rows not imported
                 </p>
               </div>
             </div>
 
-            {/* Rows not imported */}
+            {/* Rows Not Imported */}
             {(result.skippedRows?.length > 0 ||
               result.invalidRows?.length > 0) && (
-              <div className="border-t border-slate-100 p-3.5 sm:p-5">
-                <h3 className="text-sm font-bold text-slate-800">
+              <div className="border-t border-[#F1EFEA] p-3.5 sm:p-5">
+                <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
                   Rows not imported
                 </h3>
 
-                <div className="mt-3 space-y-2">
+                <div className="mt-2.5 space-y-2">
                   {[
                     ...(result.skippedRows || []).map((row) => ({
                       ...row,
@@ -1256,24 +1229,23 @@ export default function BulkCustomerImportPage() {
                   ].map((row, index) => (
                     <div
                       key={`${row.type}-${row.rowNumber}-${index}`}
-                      className="flex flex-col gap-1.5 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-1.5 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-800">
-                          Row {row.rowNumber}:{" "}
-                          {row.name || "Unnamed customer"}
+                        <p className="text-xs font-bold text-[#20223A]">
+                          Row {row.rowNumber}: {row.name || "Unnamed customer"}
                         </p>
 
-                        <p className="mt-1 break-words text-[11px] leading-5 text-slate-500">
+                        <p className="mt-0.5 break-words text-[11px] leading-5 text-slate-500">
                           {row.reason}
                         </p>
                       </div>
 
                       <span
-                        className={`self-start rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                        className={`self-start rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
                           row.type === "Skipped"
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-rose-100 text-rose-800"
+                            ? "border border-amber-200 bg-amber-50 text-amber-800"
+                            : "border border-rose-200 bg-rose-50 text-rose-800"
                         }`}
                       >
                         {row.type}
@@ -1284,34 +1256,38 @@ export default function BulkCustomerImportPage() {
               </div>
             )}
 
-            {/* Result actions */}
-            <div className="flex flex-col gap-2 border-t border-slate-100 p-3.5 sm:flex-row sm:justify-between sm:p-5">
+            {/* Result Actions */}
+            <div className="flex flex-col gap-2 border-t border-[#F1EFEA] bg-[#FAF9F5]/60 p-3.5 sm:flex-row sm:justify-between sm:p-5">
               <button
                 type="button"
                 onClick={() => navigate("/customers")}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-800 px-5 py-3 text-sm font-bold text-white transition hover:bg-teal-900 sm:w-auto"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95 sm:w-auto"
               >
-                <Users size={17} />
-                Back to Customers
-                <ArrowRight size={16} />
+                <Users size={16} aria-hidden="true" />
+                <span>Back to Customers</span>
+                <ArrowRight size={15} aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={clearFile}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#E6E4DD] bg-white px-5 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-50 active:scale-95 sm:w-auto"
               >
-                <RefreshCw size={16} />
-                Import Another File
+                <RefreshCw size={15} aria-hidden="true" />
+                <span>Import Another File</span>
               </button>
             </div>
           </section>
         )}
 
-        {/* FOOTER */}
-        <footer className="flex flex-wrap items-center justify-center gap-2 pb-3 pt-1 text-center text-[10px] font-medium text-slate-400 sm:text-xs">
-          <ShieldCheck size={14} className="text-teal-600" />
-          <span>Amrit Jal</span>
+        {/* COMPACT FOOTER */}
+        <footer className="flex flex-wrap items-center justify-center gap-1.5 pb-3 pt-1 text-center text-[11px] font-semibold text-slate-400">
+          <ShieldCheck
+            size={14}
+            className="text-indigo-600"
+            aria-hidden="true"
+          />
+          <span className="text-slate-600">Amrit Jal</span>
           <span>·</span>
           <span>Customer Records Management</span>
         </footer>

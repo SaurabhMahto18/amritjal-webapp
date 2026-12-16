@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Filter,
@@ -10,6 +9,7 @@ import {
   CalendarDays,
   Wallet,
   ArrowDownLeft,
+  ArrowDownToLine,
   X,
   LoaderCircle,
   CheckCircle2,
@@ -20,6 +20,7 @@ import {
   Trash2,
   Printer,
   Eye,
+  Sparkles,
 } from "lucide-react";
 
 import paymentService from "../../../../payments/services/paymentService";
@@ -118,33 +119,43 @@ const modeLabel = (mode) => {
 const modeStyle = (mode) => {
   const value = String(mode).toLowerCase();
 
-  if (value.includes("cash")) return "bg-emerald-50 text-emerald-700";
-  if (value.includes("upi")) return "bg-violet-50 text-violet-700";
-  if (value.includes("bank")) return "bg-blue-50 text-blue-700";
-  if (value.includes("card")) return "bg-indigo-50 text-indigo-700";
+  if (value.includes("cash")) {
+    return "border-emerald-200/80 bg-emerald-50 text-emerald-700";
+  }
+  if (value.includes("upi")) {
+    return "border-violet-200/80 bg-violet-50 text-violet-700";
+  }
+  if (value.includes("bank")) {
+    return "border-indigo-200/80 bg-indigo-50 text-indigo-700";
+  }
+  if (value.includes("card")) {
+    return "border-blue-200/80 bg-blue-50 text-blue-700";
+  }
 
-  return "bg-slate-100 text-slate-600";
+  return "border-[#ECEAE2] bg-[#FAF9F5] text-slate-600";
 };
 
 function SummaryCard({ label, value, icon: Icon, tone }) {
   const tones = {
-    teal: "bg-teal-50 text-teal-700",
-    blue: "bg-blue-50 text-blue-700",
-    violet: "bg-violet-50 text-violet-700",
+    indigo: "bg-indigo-50 text-indigo-700 ring-indigo-100",
+    emerald: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+    amber: "bg-amber-50 text-amber-800 ring-amber-100",
   };
 
   return (
-    <article className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:rounded-2xl sm:p-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-[10px] font-medium text-slate-500 sm:text-xs">
+    <article className="min-w-0 rounded-2xl border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_20px_rgba(32,34,58,0.035)] sm:p-4">
+      <div className="flex items-center justify-between gap-1.5">
+        <p className="truncate text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
           {label}
         </p>
-        <span className={`shrink-0 rounded-lg p-1.5 ${tones[tone]}`}>
+        <span
+          className={`flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-xl ring-1 ${tones[tone]}`}
+        >
           <Icon size={15} />
         </span>
       </div>
 
-      <p className="mt-2 break-words text-sm font-bold text-slate-900 tabular-nums sm:text-xl">
+      <p className="mt-1.5 truncate text-xs sm:text-xl font-extrabold text-[#20223A] tabular-nums">
         {value}
       </p>
     </article>
@@ -153,15 +164,15 @@ function SummaryCard({ label, value, icon: Icon, tone }) {
 
 function PaymentSkeleton() {
   return (
-    <div className="space-y-2 p-3">
+    <div className="space-y-2.5 p-3.5 sm:p-4">
       {[0, 1, 2].map((item) => (
         <div
           key={item}
-          className="animate-pulse rounded-xl border border-slate-100 p-3"
+          className="animate-pulse rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-3.5"
         >
-          <div className="h-3 w-24 rounded bg-slate-100" />
-          <div className="mt-3 h-4 w-1/2 rounded bg-slate-100" />
-          <div className="mt-3 h-8 rounded-lg bg-slate-50" />
+          <div className="h-3 w-24 rounded bg-slate-200/70" />
+          <div className="mt-2.5 h-4 w-1/2 rounded bg-slate-200/70" />
+          <div className="mt-3 h-8 rounded-xl bg-white" />
         </div>
       ))}
     </div>
@@ -172,13 +183,7 @@ function PaymentSkeleton() {
    Add / Edit Payment Modal
 ---------------------------------- */
 
-function PaymentFormModal({
-  customer,
-  payment,
-  saving,
-  onClose,
-  onSave,
-}) {
+function PaymentFormModal({ customer, payment, saving, onClose, onSave }) {
   const isEditing = Boolean(payment?.id);
 
   const [form, setForm] = useState({
@@ -249,11 +254,11 @@ function PaymentFormModal({
   }
 
   const inputClass =
-    "min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100";
+    "h-11 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs sm:text-sm font-bold text-[#20223A] outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10";
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#20223A]/60 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) onClose();
       }}
@@ -261,14 +266,14 @@ function PaymentFormModal({
       <section
         role="dialog"
         aria-modal="true"
-        className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[24px] border border-[#E6E4DD] bg-white shadow-2xl sm:rounded-[24px]"
       >
-        <header className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5">
+        <header className="flex items-center justify-between bg-gradient-to-r from-[#20223A] via-[#282B4A] to-[#1A1C30] px-4 py-3.5 text-white sm:px-5">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
-              {isEditing ? "Edit Customer Payment" : "Add Customer Payment"}
+            <h2 className="text-base font-extrabold text-white">
+              {isEditing ? "Edit Customer Payment" : "Record Customer Payment"}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-300">
               {customer?.name || "Customer"}
             </p>
           </div>
@@ -278,7 +283,7 @@ function PaymentFormModal({
             onClick={onClose}
             disabled={saving}
             aria-label="Close payment form"
-            className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+            className="rounded-xl p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
           >
             <X size={19} />
           </button>
@@ -289,24 +294,22 @@ function PaymentFormModal({
           onSubmit={handleSubmit}
           className="space-y-4 overflow-y-auto p-4 sm:p-5"
         >
-          <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-3">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-teal-700">
-              Customer
+          <div className="rounded-2xl border border-indigo-100 bg-gradient-to-r from-[#EEF0FF]/80 to-white p-3">
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">
+              Customer Account
             </p>
-            <p className="mt-1 text-sm font-semibold text-slate-900">
+            <p className="mt-1 text-sm font-extrabold text-[#20223A]">
               {customer?.name || "Unknown customer"}
             </p>
             {customer?.phone && (
-              <p className="mt-0.5 text-xs text-slate-500">
-                {customer.phone}
-              </p>
+              <p className="mt-0.5 text-xs text-slate-500">{customer.phone}</p>
             )}
           </div>
 
           <div>
             <label
               htmlFor="customer-payment-amount"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
+              className="mb-1.5 block text-xs font-bold text-[#20223A]"
             >
               Payment Amount (₹)
             </label>
@@ -314,7 +317,7 @@ function PaymentFormModal({
             <div className="relative">
               <IndianRupee
                 size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
               />
               <input
                 id="customer-payment-amount"
@@ -324,12 +327,23 @@ function PaymentFormModal({
                 required
                 autoFocus
                 value={form.amount}
-                onChange={(event) =>
-                  updateField("amount", event.target.value)
-                }
-                placeholder="Enter amount"
-                className={`${inputClass} pl-9 text-base font-semibold`}
+                onChange={(event) => updateField("amount", event.target.value)}
+                placeholder="0.00"
+                className={`${inputClass} pl-9 text-base font-extrabold tabular-nums`}
               />
+            </div>
+
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[500, 1000, 2000, 5000].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => updateField("amount", String(preset))}
+                  className="rounded-lg border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-1 text-[10px] font-bold text-slate-600 tabular-nums transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+                >
+                  ₹{preset.toLocaleString("en-IN")}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -337,7 +351,7 @@ function PaymentFormModal({
             <div>
               <label
                 htmlFor="customer-payment-date"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-bold text-[#20223A]"
               >
                 Payment Date
               </label>
@@ -346,9 +360,7 @@ function PaymentFormModal({
                 type="date"
                 required
                 value={form.date}
-                onChange={(event) =>
-                  updateField("date", event.target.value)
-                }
+                onChange={(event) => updateField("date", event.target.value)}
                 className={inputClass}
               />
             </div>
@@ -356,16 +368,14 @@ function PaymentFormModal({
             <div>
               <label
                 htmlFor="customer-payment-method"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
+                className="mb-1.5 block text-xs font-bold text-[#20223A]"
               >
                 Payment Mode
               </label>
               <select
                 id="customer-payment-method"
                 value={form.method}
-                onChange={(event) =>
-                  updateField("method", event.target.value)
-                }
+                onChange={(event) => updateField("method", event.target.value)}
                 className={inputClass}
               >
                 {PAYMENT_METHODS.map((method) => (
@@ -380,7 +390,7 @@ function PaymentFormModal({
           <div>
             <label
               htmlFor="customer-payment-reference"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
+              className="mb-1.5 block text-xs font-bold text-[#20223A]"
             >
               Reference Number
               <span className="ml-1 font-normal text-slate-400">
@@ -395,7 +405,7 @@ function PaymentFormModal({
               onChange={(event) =>
                 updateField("referenceNo", event.target.value)
               }
-              placeholder="UPI / transaction / cheque reference"
+              placeholder="UPI / UTR / cheque reference"
               className={inputClass}
             />
           </div>
@@ -403,7 +413,7 @@ function PaymentFormModal({
           <div>
             <label
               htmlFor="customer-payment-notes"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
+              className="mb-1.5 block text-xs font-bold text-[#20223A]"
             >
               Notes
               <span className="ml-1 font-normal text-slate-400">
@@ -412,37 +422,32 @@ function PaymentFormModal({
             </label>
             <textarea
               id="customer-payment-notes"
-              rows={3}
+              rows={2}
               maxLength={500}
               value={form.notes}
-              onChange={(event) =>
-                updateField("notes", event.target.value)
-              }
-              placeholder="Add payment notes..."
-              className="w-full resize-y rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+              onChange={(event) => updateField("notes", event.target.value)}
+              placeholder="Add payment remarks..."
+              className="w-full resize-y rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 py-2 text-xs sm:text-sm text-[#20223A] outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
             />
-            <p className="mt-1 text-right text-[10px] text-slate-400">
-              {form.notes.length}/500
-            </p>
           </div>
 
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
+              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-800"
             >
-              <AlertCircle size={15} className="mt-0.5 shrink-0" />
+              <AlertCircle size={15} className="mt-0.5 shrink-0 text-rose-600" />
               <span>{error}</span>
             </div>
           )}
         </form>
 
-        <footer className="flex gap-2 border-t border-slate-100 bg-slate-50/70 p-3 sm:px-5">
+        <footer className="flex gap-2.5 border-t border-[#F1EFEA] bg-[#FAF9F5] p-3.5 sm:px-5">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="min-h-10 flex-1 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+            className="h-10 flex-1 rounded-xl border border-[#E6E4DD] bg-white px-4 text-xs sm:text-sm font-bold text-[#20223A] hover:bg-slate-50 disabled:opacity-50"
           >
             Cancel
           </button>
@@ -451,20 +456,22 @@ function PaymentFormModal({
             type="submit"
             form="customer-payment-form"
             disabled={saving}
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-60"
           >
             {saving ? (
-              <LoaderCircle size={16} className="animate-spin" />
+              <LoaderCircle size={15} className="animate-spin" />
             ) : isEditing ? (
-              <Pencil size={15} />
+              <Pencil size={14} />
             ) : (
-              <Plus size={16} />
+              <Plus size={15} />
             )}
-            {saving
-              ? "Saving..."
-              : isEditing
-                ? "Update Payment"
-                : "Save Payment"}
+            <span>
+              {saving
+                ? "Saving..."
+                : isEditing
+                  ? "Update Payment"
+                  : "Save Payment"}
+            </span>
           </button>
         </footer>
       </section>
@@ -480,34 +487,34 @@ function DeletePaymentModal({ payment, deleting, onClose, onConfirm }) {
   if (!payment) return null;
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#20223A]/60 p-4 backdrop-blur-xs">
       <section
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl"
+        className="w-full max-w-sm rounded-[24px] border border-[#E6E4DD] bg-white p-5 shadow-2xl"
       >
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
-          <Trash2 size={22} />
+        <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
+          <Trash2 size={21} />
         </div>
 
-        <h3 className="mt-4 text-center text-base font-bold text-slate-900">
+        <h3 className="mt-4 text-center text-base font-extrabold text-[#20223A]">
           Delete Payment?
         </h3>
 
-        <p className="mt-2 text-center text-sm leading-6 text-slate-500">
+        <p className="mt-2 text-center text-xs sm:text-sm leading-6 text-slate-500">
           Are you sure you want to delete this payment of{" "}
-          <strong className="text-slate-800">
+          <strong className="font-extrabold text-[#20223A]">
             {currency(getAmount(payment))}
           </strong>
           ? This action cannot be undone.
         </p>
 
-        <div className="mt-5 flex gap-2">
+        <div className="mt-5 flex gap-2.5">
           <button
             type="button"
             onClick={onClose}
             disabled={deleting}
-            className="min-h-10 flex-1 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+            className="h-10 flex-1 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-4 text-xs sm:text-sm font-bold text-[#20223A] hover:bg-slate-100"
           >
             Cancel
           </button>
@@ -516,10 +523,10 @@ function DeletePaymentModal({ payment, deleting, onClose, onConfirm }) {
             type="button"
             onClick={onConfirm}
             disabled={deleting}
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-rose-700 disabled:opacity-60"
           >
             {deleting && <LoaderCircle size={15} className="animate-spin" />}
-            {deleting ? "Deleting..." : "Delete"}
+            <span>{deleting ? "Deleting..." : "Delete"}</span>
           </button>
         </div>
       </section>
@@ -533,9 +540,9 @@ function DeletePaymentModal({ payment, deleting, onClose, onConfirm }) {
 
 function DetailRow({ label, value }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-slate-100 py-2 last:border-0">
-      <dt className="shrink-0 text-xs text-slate-500">{label}</dt>
-      <dd className="break-all text-right text-xs font-semibold text-slate-800">
+    <div className="flex items-start justify-between gap-4 border-b border-[#F1EFEA] py-2.5 last:border-0">
+      <dt className="shrink-0 text-xs font-medium text-slate-500">{label}</dt>
+      <dd className="break-all text-right text-xs font-bold text-[#20223A]">
         {value || "—"}
       </dd>
     </div>
@@ -546,69 +553,77 @@ function PaymentDetailsModal({ payment, onClose, onEdit, onDelete, onPrint }) {
   if (!payment) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-[#20223A]/60 p-0 backdrop-blur-xs sm:items-center sm:p-4">
       <section
         role="dialog"
         aria-modal="true"
-        className="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[24px] border border-[#E6E4DD] bg-white shadow-2xl sm:rounded-[24px]"
       >
-        <header className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+        <header className="flex items-center justify-between bg-gradient-to-r from-[#20223A] via-[#282B4A] to-[#1A1C30] px-4 py-3.5 text-white">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              Payment Details
+            <h3 className="text-sm font-extrabold text-white">
+              Payment Receipt Details
             </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-300">
               {formatDate(getPaymentDate(payment))}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+            className="rounded-xl p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
           >
             <X size={18} />
           </button>
         </header>
 
-        <div className="overflow-y-auto p-4">
-          <div className="mb-4 rounded-xl bg-emerald-50 p-3">
-            <p className="text-xs text-emerald-700">Amount received</p>
-            <p className="mt-1 text-2xl font-bold text-emerald-700">
+        <div className="overflow-y-auto p-4 sm:p-5">
+          <div className="mb-4 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50 to-white p-3.5">
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
+              Amount Received
+            </p>
+            <p className="mt-1 text-2xl font-extrabold text-emerald-700 tabular-nums">
               {currency(getAmount(payment))}
             </p>
           </div>
 
           <dl>
             <DetailRow label="Customer" value={payment.customerName || "—"} />
-            <DetailRow label="Payment Date" value={formatDate(getPaymentDate(payment))} />
-            <DetailRow label="Payment Mode" value={modeLabel(getMode(payment))} />
+            <DetailRow
+              label="Payment Date"
+              value={formatDate(getPaymentDate(payment))}
+            />
+            <DetailRow
+              label="Payment Mode"
+              value={modeLabel(getMode(payment))}
+            />
             <DetailRow label="Reference No." value={getReference(payment)} />
             <DetailRow label="Payment ID" value={payment.id} />
             <DetailRow label="Notes" value={getNotes(payment)} />
           </dl>
         </div>
 
-        <footer className="grid grid-cols-3 gap-2 border-t border-slate-100 bg-slate-50 p-3">
+        <footer className="grid grid-cols-3 gap-2 border-t border-[#F1EFEA] bg-[#FAF9F5] p-3">
           <button
             type="button"
             onClick={onEdit}
-            className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2 text-xs font-semibold text-teal-700"
+            className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-[#E6E4DD] bg-white px-2 text-xs font-bold text-[#20223A] hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
           >
-            <Pencil size={14} /> Edit
+            <Pencil size={13} /> <span>Edit</span>
           </button>
           <button
             type="button"
             onClick={onDelete}
-            className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 text-xs font-semibold text-rose-700"
+            className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2 text-xs font-bold text-rose-700 hover:bg-rose-600 hover:text-white"
           >
-            <Trash2 size={14} /> Delete
+            <Trash2 size={13} /> <span>Delete</span>
           </button>
           <button
             type="button"
             onClick={onPrint}
-            className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg bg-teal-700 px-2 text-xs font-semibold text-white"
+            className="inline-flex h-10 items-center justify-center gap-1 rounded-xl bg-indigo-600 px-2 text-xs font-bold text-white hover:bg-indigo-700"
           >
-            <Printer size={14} /> Print
+            <Printer size={13} /> <span>Print</span>
           </button>
         </footer>
       </section>
@@ -651,7 +666,6 @@ export default function CustomerPaymentsSection({
 
   const safePayments = Array.isArray(records) ? records : [];
 
-  /* Load payments for this customer */
   const loadPayments = useCallback(async () => {
     if (!customer?.id) {
       setRecords([]);
@@ -676,14 +690,10 @@ export default function CustomerPaymentsSection({
     loadPayments();
   }, [loadPayments]);
 
-  /* Refresh when payment service dispatches update event */
   useEffect(() => {
     const handlePaymentUpdate = () => loadPayments();
 
-    window.addEventListener(
-      "amrit-jal-payments-updated",
-      handlePaymentUpdate
-    );
+    window.addEventListener("amrit-jal-payments-updated", handlePaymentUpdate);
 
     return () => {
       window.removeEventListener(
@@ -706,8 +716,7 @@ export default function CustomerPaymentsSection({
         modeLabel(mode).toLowerCase().includes(query);
 
       const matchesMode =
-        paymentMode === "all" ||
-        String(mode).toLowerCase() === paymentMode;
+        paymentMode === "all" || String(mode).toLowerCase() === paymentMode;
 
       const matchesFrom = !fromDate || (date && date >= fromDate);
       const matchesTo = !toDate || (date && date <= toDate);
@@ -735,6 +744,41 @@ export default function CustomerPaymentsSection({
     setPaymentMode("all");
     setFromDate("");
     setToDate("");
+  };
+
+  const exportCsv = () => {
+    if (!filteredPayments.length) return;
+
+    const headers = ["Date", "Amount", "Mode", "Reference", "Notes"];
+    const rows = filteredPayments.map((payment) => [
+      getDateKey(getPaymentDate(payment)),
+      getAmount(payment),
+      modeLabel(getMode(payment)),
+      getReference(payment),
+      getNotes(payment),
+    ]);
+
+    const escapeCsv = (val) => {
+      let text = String(val ?? "");
+      if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map(escapeCsv).join(","))
+      .join("\r\n");
+
+    const blob = new Blob(["\uFEFF", csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "customer-payments.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
   };
 
   async function handleSavePayment(payload) {
@@ -804,7 +848,10 @@ export default function CustomerPaymentsSection({
   }, [printPayment]);
 
   return (
-    <div className="min-w-0 space-y-3 pb-20 sm:space-y-4 sm:pb-6">
+    <section
+      aria-labelledby="customer-payments-heading"
+      className="min-w-0 space-y-3.5 sm:space-y-5 font-sans text-[#20223A]"
+    >
       <style>
         {`
           @media print {
@@ -827,40 +874,103 @@ export default function CustomerPaymentsSection({
         `}
       </style>
 
-      {/* Summary */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+      {/* EXECUTIVE DARK HERO HEADER */}
+      <header className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#2E3154] bg-gradient-to-br from-[#20223A] via-[#282B4A] to-[#1A1C30] p-4 text-white shadow-[0_12px_32px_rgba(32,34,58,0.12)] sm:p-6">
+        <div className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-indigo-500/20 blur-2xl" />
+
+        <div className="relative flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/25 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 ring-1 ring-indigo-400/30">
+                <Sparkles size={10} aria-hidden="true" />
+                Collections & Receipts
+              </span>
+
+              <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200 tabular-nums">
+                {safePayments.length} Receipts
+              </span>
+            </div>
+
+            <h2
+              id="customer-payments-heading"
+              className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
+            >
+              Customer Payments
+            </h2>
+
+            <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
+              {customer?.name || "Customer"} · Payment history, receipts & settlement log
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {filteredPayments.length > 0 && (
+              <button
+                type="button"
+                onClick={exportCsv}
+                className="inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-bold text-white transition hover:bg-white/20 active:scale-95"
+              >
+                <ArrowDownToLine size={14} aria-hidden="true" />
+                <span className="hidden sm:inline">Export CSV</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setSuccess("");
+                setEditingPayment(null);
+                setShowAddPayment(true);
+              }}
+              className="inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-bold text-[#20223A] shadow-2xs transition hover:bg-indigo-50 active:scale-95"
+            >
+              <Plus size={15} strokeWidth={2.5} />
+              <span>Record Payment</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* SUMMARY CARDS */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3.5">
         <SummaryCard
-          label="Total received"
+          label="Total Received"
           value={currency(totalReceived)}
           icon={Wallet}
-          tone="teal"
+          tone="emerald"
         />
         <SummaryCard
-          label="Total payments"
+          label="Total Receipts"
           value={safePayments.length}
           icon={CreditCard}
-          tone="blue"
+          tone="indigo"
         />
         <div className="col-span-2 sm:col-span-1">
           <SummaryCard
-            label="Filtered amount"
+            label="Filtered Sum"
             value={currency(filteredTotal)}
             icon={ReceiptText}
-            tone="violet"
+            tone="amber"
           />
         </div>
       </div>
 
-      {/* Status messages */}
+      {/* STATUS MESSAGES */}
       {success && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2.5 text-xs font-medium text-emerald-700">
-          <CheckCircle2 size={15} />
-          {success}
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2.5 text-xs font-bold text-emerald-900"
+        >
+          <CheckCircle2 size={15} className="text-emerald-600" />
+          <span>{success}</span>
         </div>
       )}
 
       {error && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-100 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50/90 px-3.5 py-2.5 text-xs font-medium text-rose-900"
+        >
           <span>{error}</span>
           <button
             type="button"
@@ -872,50 +982,95 @@ export default function CustomerPaymentsSection({
         </div>
       )}
 
-      {/* Search and filters */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white sm:rounded-2xl">
-        <div className="flex items-center gap-2 p-3 sm:p-4">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search reference, notes or mode..."
-              aria-label="Search payments"
-              className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:bg-white focus:ring-2 focus:ring-teal-50 sm:text-sm"
-            />
+      {/* SEARCH & MODE FILTER BAR */}
+      <section className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Payment Mode Pills */}
+          <div
+            role="group"
+            aria-label="Filter payments by mode"
+            className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {[
+              { value: "all", label: "All Modes" },
+              ...PAYMENT_METHODS.slice(0, 5),
+            ].map((mode) => {
+              const active = paymentMode === mode.value;
+              return (
+                <button
+                  key={mode.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setPaymentMode(mode.value)}
+                  className={`shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-bold transition-all ${
+                    active
+                      ? "bg-[#20223A] text-white shadow-2xs"
+                      : "text-slate-600 hover:text-[#20223A]"
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              );
+            })}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowFilters((value) => !value)}
-            aria-expanded={showFilters}
-            className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition ${
-              showFilters || hasActiveFilters
-                ? "border-teal-200 bg-teal-50 text-teal-700"
-                : "border-slate-200 text-slate-600 hover:bg-slate-50"
-            }`}
-          >
-            <Filter size={14} />
-            Filters
-            <ChevronDown
-              size={14}
-              className={`transition-transform ${showFilters ? "rotate-180" : ""}`}
-            />
-          </button>
+          {/* Search & Date Toggle */}
+          <div className="flex items-center gap-2">
+            <div className="relative min-w-0 flex-1 sm:w-56">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search reference or notes..."
+                aria-label="Search payments"
+                className="h-10 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-9 pr-3 text-xs sm:text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowFilters((value) => !value)}
+              aria-expanded={showFilters}
+              className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
+                showFilters || fromDate || toDate
+                  ? "border-indigo-200 bg-indigo-50 text-indigo-800"
+                  : "border-[#E6E4DD] bg-[#FAF9F5] text-[#20223A] hover:bg-white"
+              }`}
+            >
+              <Filter size={14} />
+              <span>Dates</span>
+              <ChevronDown
+                size={14}
+                className={`transition-transform ${
+                  showFilters ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl px-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-[#20223A]"
+              >
+                <RotateCcw size={13} />
+                <span className="hidden sm:inline">Reset</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {showFilters && (
-          <div className="grid grid-cols-2 gap-2.5 border-t border-slate-100 bg-slate-50/70 p-3 sm:grid-cols-4 sm:gap-3">
-            <label className="text-[10px] font-medium text-slate-500">
-              Payment mode
+          <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#F1EFEA] pt-3 sm:grid-cols-3">
+            <label className="text-[11px] font-bold text-slate-600">
+              Payment Mode
               <select
                 value={paymentMode}
                 onChange={(event) => setPaymentMode(event.target.value)}
-                className="mt-1 block min-h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none focus:border-teal-400"
+                className="mt-1.5 block h-10 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs sm:text-sm font-bold text-[#20223A] outline-none focus:border-indigo-500 focus:bg-white"
               >
                 <option value="all">All modes</option>
                 {PAYMENT_METHODS.map((method) => (
@@ -926,72 +1081,60 @@ export default function CustomerPaymentsSection({
               </select>
             </label>
 
-            <label className="text-[10px] font-medium text-slate-500">
-              From date
+            <label className="text-[11px] font-bold text-slate-600">
+              From Date
               <input
                 type="date"
                 value={fromDate}
                 max={toDate || undefined}
                 onChange={(event) => setFromDate(event.target.value)}
-                className="mt-1 block min-h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none focus:border-teal-400"
+                className="mt-1.5 block h-10 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs sm:text-sm font-bold text-[#20223A] outline-none focus:border-indigo-500 focus:bg-white"
               />
             </label>
 
-            <label className="text-[10px] font-medium text-slate-500">
-              To date
+            <label className="text-[11px] font-bold text-slate-600">
+              To Date
               <input
                 type="date"
                 value={toDate}
                 min={fromDate || undefined}
                 onChange={(event) => setToDate(event.target.value)}
-                className="mt-1 block min-h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none focus:border-teal-400"
+                className="mt-1.5 block h-10 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs sm:text-sm font-bold text-[#20223A] outline-none focus:border-indigo-500 focus:bg-white"
               />
             </label>
-
-            <div className="flex items-end">
-              <button
-                type="button"
-                onClick={resetFilters}
-                disabled={!hasActiveFilters}
-                className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-40"
-              >
-                <RotateCcw size={13} />
-                Reset filters
-              </button>
-            </div>
           </div>
         )}
       </section>
 
-      {/* Payment history */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white sm:rounded-2xl">
-        <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-3 sm:px-4">
+      {/* PAYMENT HISTORY REGISTER */}
+      <section className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]">
+        <div className="flex items-center justify-between gap-2 border-b border-[#F1EFEA] px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
-            <h3 className="text-xs font-semibold text-slate-800 sm:text-sm">
-              Payment history
+            <h3 className="text-sm sm:text-base font-extrabold text-[#20223A]">
+              Payment History
             </h3>
-            <p className="mt-0.5 text-[10px] text-slate-400 sm:text-xs">
-              {filteredPayments.length} of {safePayments.length} records
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Showing {filteredPayments.length} of {safePayments.length} records
             </p>
           </div>
 
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Received
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700">
+            <span className="size-1.5 rounded-full bg-emerald-500" />
+            <span>Received</span>
           </span>
         </div>
 
         {loading ? (
           <PaymentSkeleton />
         ) : filteredPayments.length === 0 ? (
-          <div className="px-4 py-10 text-center">
-            <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
-              <CreditCard size={19} />
+          <div className="px-4 py-12 text-center">
+            <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
+              <CreditCard size={22} />
             </span>
-            <p className="mt-2 text-sm font-semibold text-slate-700">
+            <p className="mt-3 text-sm font-extrabold text-[#20223A]">
               No payments found
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               {hasActiveFilters
                 ? "Try changing your search or filters."
                 : "Payments received from this customer will appear here."}
@@ -1000,7 +1143,7 @@ export default function CustomerPaymentsSection({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-3 text-xs font-semibold text-teal-700"
+                className="mt-3 text-xs font-bold text-indigo-700 underline"
               >
                 Clear filters
               </button>
@@ -1009,7 +1152,7 @@ export default function CustomerPaymentsSection({
         ) : (
           <>
             {/* Mobile payment cards */}
-            <div className="divide-y divide-slate-100 md:hidden">
+            <div className="space-y-2.5 bg-[#FAF9F5] p-2.5 sm:p-4 md:hidden">
               {filteredPayments.map((payment, index) => {
                 const mode = getMode(payment);
                 const date = getPaymentDate(payment);
@@ -1017,23 +1160,23 @@ export default function CustomerPaymentsSection({
                 return (
                   <article
                     key={payment.id || `${date}-${index}`}
-                    className="flex min-w-0 items-center justify-between gap-2 px-3 py-3"
+                    className="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-[#E6E4DD] bg-white p-3.5 shadow-2xs"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                        <ArrowDownLeft size={17} />
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-700">
+                        <ArrowDownLeft size={18} />
                       </span>
 
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900 tabular-nums">
+                        <p className="text-sm font-extrabold text-[#20223A] tabular-nums">
                           {currency(getAmount(payment))}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-slate-400">
+                        <p className="mt-0.5 text-[10px] font-semibold text-slate-500">
                           <CalendarDays size={10} className="mr-1 inline" />
                           {formatDate(date)}
                         </p>
                         {getReference(payment) && (
-                          <p className="mt-0.5 truncate text-[10px] text-slate-400">
+                          <p className="mt-0.5 truncate text-[10px] text-slate-500">
                             Ref: {getReference(payment)}
                           </p>
                         )}
@@ -1043,7 +1186,9 @@ export default function CustomerPaymentsSection({
                           </p>
                         )}
                         <span
-                          className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[9px] font-semibold ${modeStyle(mode)}`}
+                          className={`mt-1.5 inline-flex rounded-full border px-2 py-0.5 text-[9px] font-extrabold ${modeStyle(
+                            mode
+                          )}`}
                         >
                           {modeLabel(mode)}
                         </span>
@@ -1056,7 +1201,7 @@ export default function CustomerPaymentsSection({
                         title="View details"
                         aria-label="View payment details"
                         onClick={() => setSelectedPayment(payment)}
-                        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                        className="rounded-xl p-2 text-slate-500 hover:bg-slate-100"
                       >
                         <Eye size={15} />
                       </button>
@@ -1065,7 +1210,7 @@ export default function CustomerPaymentsSection({
                         title="Edit payment"
                         aria-label="Edit payment"
                         onClick={() => openEdit(payment)}
-                        className="rounded-lg p-2 text-teal-700 hover:bg-teal-50"
+                        className="rounded-xl p-2 text-indigo-700 hover:bg-indigo-50"
                       >
                         <Pencil size={15} />
                       </button>
@@ -1074,7 +1219,7 @@ export default function CustomerPaymentsSection({
                         title="Delete payment"
                         aria-label="Delete payment"
                         onClick={() => setDeletingPayment(payment)}
-                        className="rounded-lg p-2 text-rose-600 hover:bg-rose-50"
+                        className="rounded-xl p-2 text-rose-600 hover:bg-rose-50"
                       >
                         <Trash2 size={15} />
                       </button>
@@ -1083,7 +1228,7 @@ export default function CustomerPaymentsSection({
                         title="Print receipt"
                         aria-label="Print receipt"
                         onClick={() => openPrint(payment)}
-                        className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+                        className="rounded-xl p-2 text-slate-600 hover:bg-slate-100"
                       >
                         <Printer size={15} />
                       </button>
@@ -1095,18 +1240,18 @@ export default function CustomerPaymentsSection({
 
             {/* Desktop table */}
             <div className="hidden overflow-x-auto md:block">
-              <table className="w-full min-w-[850px] text-left text-sm">
-                <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Date</th>
-                    <th className="px-4 py-3 font-semibold">Reference / Notes</th>
-                    <th className="px-4 py-3 text-right font-semibold">Amount</th>
-                    <th className="px-4 py-3 font-semibold">Payment Mode</th>
-                    <th className="px-4 py-3 text-right font-semibold">Actions</th>
+              <table className="w-full min-w-[850px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="px-4 py-3.5">Date</th>
+                    <th className="px-4 py-3.5">Reference / Notes</th>
+                    <th className="px-4 py-3.5 text-right">Amount</th>
+                    <th className="px-4 py-3.5">Payment Mode</th>
+                    <th className="px-4 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#F1EFEA]">
                   {filteredPayments.map((payment, index) => {
                     const mode = getMode(payment);
                     const date = getPaymentDate(payment);
@@ -1114,42 +1259,44 @@ export default function CustomerPaymentsSection({
                     return (
                       <tr
                         key={payment.id || `${date}-${index}`}
-                        className="transition-colors hover:bg-slate-50/80"
+                        className="transition-colors hover:bg-[#FAF9F5]"
                       >
-                        <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">
+                        <td className="whitespace-nowrap px-4 py-3.5 text-xs font-bold text-[#20223A]">
                           {formatDate(date)}
                         </td>
 
-                        <td className="max-w-sm px-4 py-3">
-                          <p className="truncate text-xs font-medium text-slate-800">
-                            {getReference(payment) || "—"}
+                        <td className="max-w-sm px-4 py-3.5">
+                          <p className="truncate text-xs font-bold text-[#20223A]">
+                            {getReference(payment) || "Direct Receipt"}
                           </p>
                           {getNotes(payment) && (
-                            <p className="mt-0.5 truncate text-[10px] text-slate-400">
+                            <p className="mt-0.5 truncate text-[11px] text-slate-400">
                               {getNotes(payment)}
                             </p>
                           )}
                         </td>
 
-                        <td className="whitespace-nowrap px-4 py-3 text-right text-xs font-semibold text-emerald-700 tabular-nums">
+                        <td className="whitespace-nowrap px-4 py-3.5 text-right text-xs font-extrabold text-emerald-700 tabular-nums">
                           {currency(getAmount(payment))}
                         </td>
 
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3.5">
                           <span
-                            className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${modeStyle(mode)}`}
+                            className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${modeStyle(
+                              mode
+                            )}`}
                           >
                             {modeLabel(mode)}
                           </span>
                         </td>
 
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3.5 text-right">
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
                               title="View details"
                               onClick={() => setSelectedPayment(payment)}
-                              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                              className="rounded-xl p-2 text-slate-500 hover:bg-slate-100"
                             >
                               <Eye size={15} />
                             </button>
@@ -1157,7 +1304,7 @@ export default function CustomerPaymentsSection({
                               type="button"
                               title="Edit payment"
                               onClick={() => openEdit(payment)}
-                              className="rounded-lg p-2 text-teal-700 hover:bg-teal-50"
+                              className="rounded-xl p-2 text-indigo-700 hover:bg-indigo-50"
                             >
                               <Pencil size={15} />
                             </button>
@@ -1165,7 +1312,7 @@ export default function CustomerPaymentsSection({
                               type="button"
                               title="Delete payment"
                               onClick={() => setDeletingPayment(payment)}
-                              className="rounded-lg p-2 text-rose-600 hover:bg-rose-50"
+                              className="rounded-xl p-2 text-rose-600 hover:bg-rose-50"
                             >
                               <Trash2 size={15} />
                             </button>
@@ -1173,7 +1320,7 @@ export default function CustomerPaymentsSection({
                               type="button"
                               title="Print receipt"
                               onClick={() => openPrint(payment)}
-                              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+                              className="rounded-xl p-2 text-slate-600 hover:bg-slate-100"
                             >
                               <Printer size={15} />
                             </button>
@@ -1188,7 +1335,7 @@ export default function CustomerPaymentsSection({
           </>
         )}
 
-        <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/50 px-3 py-2.5 text-[10px] text-slate-400 sm:px-4">
+        <div className="flex items-center justify-between gap-2 border-t border-[#F1EFEA] bg-[#FAF9F5] px-4 py-2.5 text-[11px] font-medium text-slate-500">
           <span>
             Showing {loading ? "—" : filteredPayments.length} of{" "}
             {safePayments.length} payments
@@ -1198,27 +1345,13 @@ export default function CustomerPaymentsSection({
             <button
               type="button"
               onClick={resetFilters}
-              className="font-semibold text-teal-700"
+              className="font-bold text-indigo-700 hover:underline"
             >
               Clear filters
             </button>
           )}
         </div>
       </section>
-
-      {/* Add Payment Button */}
-      <button
-        type="button"
-        onClick={() => {
-          setSuccess("");
-          setEditingPayment(null);
-          setShowAddPayment(true);
-        }}
-        className="fixed bottom-5 right-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-900/25 transition hover:-translate-y-0.5 hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-200 sm:bottom-7 sm:right-7"
-      >
-        <Plus size={18} strokeWidth={2.5} />
-        Add Payment
-      </button>
 
       {/* Add / Edit Modal */}
       {showAddPayment && (
@@ -1271,9 +1404,7 @@ export default function CustomerPaymentsSection({
               <p className="mt-1 text-sm text-slate-500">
                 R.O. Mineral Water Supplier
               </p>
-              <p className="mt-5 text-sm font-semibold">
-                PAYMENT RECEIPT
-              </p>
+              <p className="mt-5 text-sm font-semibold">PAYMENT RECEIPT</p>
               <p className="mt-2 text-3xl font-bold">
                 {currency(getAmount(printPayment))}
               </p>
@@ -1287,10 +1418,7 @@ export default function CustomerPaymentsSection({
                 label="Customer"
                 value={customer?.name || "Unknown Customer"}
               />
-              <DetailRow
-                label="Mobile"
-                value={customer?.phone || "—"}
-              />
+              <DetailRow label="Mobile" value={customer?.phone || "—"} />
               <DetailRow
                 label="Payment Mode"
                 value={modeLabel(getMode(printPayment))}
@@ -1299,14 +1427,8 @@ export default function CustomerPaymentsSection({
                 label="Reference No."
                 value={getReference(printPayment)}
               />
-              <DetailRow
-                label="Payment ID"
-                value={printPayment.id}
-              />
-              <DetailRow
-                label="Notes"
-                value={getNotes(printPayment)}
-              />
+              <DetailRow label="Payment ID" value={printPayment.id} />
+              <DetailRow label="Notes" value={getNotes(printPayment)} />
             </div>
 
             <div className="border-t-2 border-dashed border-slate-300 pt-5 text-center">
@@ -1318,6 +1440,6 @@ export default function CustomerPaymentsSection({
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

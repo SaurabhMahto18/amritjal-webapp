@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import CustomerDeliverySection from "./CustomerDeliverySection";
 import {
@@ -17,6 +16,8 @@ import {
   ShieldAlert,
   X,
   LoaderCircle,
+  ArrowDownToLine,
+  Sparkles,
 } from "lucide-react";
 
 const getCurrentMonth = () => {
@@ -134,6 +135,7 @@ export default function CustomerMonthlyCardSection({
   onRefresh,
 }) {
   const [month, setMonth] = useState(getCurrentMonth);
+  const [dayFilter, setDayFilter] = useState("all");
   const [expandedDates, setExpandedDates] = useState(() => new Set());
   const [createDeliveryDate, setCreateDeliveryDate] = useState("");
   const [editDeliveryDate, setEditDeliveryDate] = useState("");
@@ -157,24 +159,16 @@ export default function CustomerMonthlyCardSection({
 
           rows.push({
             ...item,
-
             id:
               item.id ||
               `${record.id || recordDate}-${item.productId || index}`,
-
             deliveryId: record.id,
-
             date: recordDate,
-
             shift: record.shift || item.shift || "Regular",
-
             time: record.time || item.time || "",
-
             delivered,
             received,
-
             balance: item.balance ?? delivered - received,
-
             productName: getProductName(item),
           });
         });
@@ -218,6 +212,21 @@ export default function CustomerMonthlyCardSection({
       return { date, entries };
     });
   }, [month, monthlyTransactions]);
+
+  const activeDaysCount = useMemo(
+    () => days.filter((d) => d.entries.length > 0).length,
+    [days]
+  );
+
+  const visibleDays = useMemo(() => {
+    if (dayFilter === "delivered") {
+      return days.filter((d) => d.entries.length > 0);
+    }
+    if (dayFilter === "empty") {
+      return days.filter((d) => d.entries.length === 0);
+    }
+    return days;
+  }, [days, dayFilter]);
 
   // Monthly totals.
   const totals = useMemo(
@@ -321,6 +330,55 @@ export default function CustomerMonthlyCardSection({
     setDeleteError("");
   };
 
+  const exportCsv = () => {
+    if (!days.length) return;
+
+    const headers = [
+      "Date",
+      "Shifts",
+      "Delivered",
+      "Received",
+      "Balance",
+      "Status",
+    ];
+    const rows = days.map(({ date, entries }) => {
+      const dlvd = entries.reduce((sum, item) => sum + getDelivered(item), 0);
+      const rcvd = entries.reduce((sum, item) => sum + getReceived(item), 0);
+      const bal = entries.reduce((sum, item) => sum + getBalance(item), 0);
+      const shifts = [...new Set(entries.map(getShift))].join(" / ");
+      return [
+        date,
+        shifts || "—",
+        dlvd,
+        rcvd,
+        bal,
+        entries.length > 0 ? "Delivered" : "No Delivery",
+      ];
+    });
+
+    const escapeCsv = (val) => {
+      let text = String(val ?? "");
+      if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map(escapeCsv).join(","))
+      .join("\r\n");
+
+    const blob = new Blob(["\uFEFF", csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `monthly-card-${month}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const monthStart = new Date(`${month}-01T00:00:00`);
 
   const monthEnd = new Date(
@@ -332,36 +390,76 @@ export default function CustomerMonthlyCardSection({
   const monthRange = `${monthStart.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
-  })} - ${monthEnd.toLocaleDateString("en-IN", {
+  })} – ${monthEnd.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   })}`;
 
   return (
-    <div className="space-y-3">
+    <section
+      aria-labelledby="monthly-card-heading"
+      className="min-w-0 space-y-3.5 sm:space-y-5 font-sans text-[#20223A]"
+    >
+      {/* EXECUTIVE DARK HERO HEADER & MONTH NAVIGATOR */}
+      <header className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#2E3154] bg-gradient-to-br from-[#20223A] via-[#282B4A] to-[#1A1C30] p-4 text-white shadow-[0_12px_32px_rgba(32,34,58,0.12)] sm:p-6">
+        <div className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-indigo-500/20 blur-2xl" />
 
-      {/* Month selector */}
-      <section className="rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
-        <div className="flex items-center gap-2">
+        <div className="relative flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/25 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 ring-1 ring-indigo-400/30">
+                <Sparkles size={10} aria-hidden="true" />
+                Monthly Delivery Card
+              </span>
+
+              <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200 tabular-nums">
+                {activeDaysCount} / {days.length} Active Days
+              </span>
+            </div>
+
+            <h2
+              id="monthly-card-heading"
+              className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
+            >
+              {formatMonth(month)}
+            </h2>
+
+            <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
+              {monthRange} · {monthlyTransactions.length} recorded entries
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={exportCsv}
+            className="inline-flex h-9 sm:h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-bold text-[#20223A] shadow-2xs transition hover:bg-indigo-50 active:scale-95"
+          >
+            <ArrowDownToLine size={14} aria-hidden="true" />
+            <span>Export CSV</span>
+          </button>
+        </div>
+
+        {/* Month Stepper Strip */}
+        <div className="relative mt-4 flex items-center gap-2 rounded-2xl border border-white/10 bg-black/20 p-2">
           <button
             type="button"
             onClick={() => changeMonth(shiftMonth(month, -1))}
             aria-label="Previous month"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={17} />
           </button>
 
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg bg-slate-50 px-3">
-            <CalendarDays size={16} className="shrink-0 text-teal-700" />
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-white/10 px-3">
+            <CalendarDays size={15} className="shrink-0 text-indigo-200" />
 
             <input
               type="month"
               value={month}
               onChange={(event) => changeMonth(event.target.value)}
               aria-label="Select month"
-              className="h-9 min-w-0 w-full bg-transparent text-sm font-semibold text-slate-800 outline-none"
+              className="h-9 min-w-0 w-full bg-transparent text-xs sm:text-sm font-bold text-white outline-none [color-scheme:dark]"
             />
           </div>
 
@@ -369,107 +467,145 @@ export default function CustomerMonthlyCardSection({
             type="button"
             onClick={() => changeMonth(shiftMonth(month, 1))}
             aria-label="Next month"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
           >
-            <ChevronRight size={18} />
+            <ChevronRight size={17} />
           </button>
 
           <button
             type="button"
             onClick={() => changeMonth(getCurrentMonth())}
             aria-label="Current month"
-            title="Current month"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50"
+            title="Jump to current month"
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-indigo-200 transition hover:bg-white/20 active:scale-95"
           >
-            <RotateCcw size={15} />
+            <RotateCcw size={14} />
           </button>
         </div>
+      </header>
 
-        <div className="mt-2 flex items-center justify-between px-1">
-          <p className="text-xs font-semibold text-slate-700">
-            {formatMonth(month)}
-          </p>
-
-          <p className="text-[11px] text-slate-400">
-            {monthlyTransactions.length} transactions
-          </p>
-        </div>
-      </section>
-
-      {/* Daily delivery report */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-
-        <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-3 sm:px-4">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              Daily delivery report
-            </h3>
-
-            <p className="mt-0.5 text-[11px] text-slate-400">
-              {monthRange}
-            </p>
-          </div>
-
-          <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-semibold text-teal-700">
-            {monthlyTransactions.length} Entries
-          </span>
-        </div>
-
-        {/* Monthly totals */}
-        <div className="grid grid-cols-3 gap-2 border-b border-slate-100 bg-slate-50/70 p-2.5">
-
-          <div className="rounded-lg bg-white px-2.5 py-2">
-            <p className="flex items-center gap-1 text-[10px] text-slate-500">
-              <Truck size={12} className="text-cyan-600" />
+      {/* MONTHLY SUMMARY STRIP */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
+        <div className="rounded-2xl border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_20px_rgba(32,34,58,0.035)] sm:p-4">
+          <div className="flex items-center justify-between gap-1.5">
+            <p className="truncate text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Delivered
             </p>
-
-            <p className="mt-1 text-base font-bold text-slate-900 tabular-nums">
-              {totals.delivered}
-            </p>
+            <span className="flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
+              <Truck size={15} />
+            </span>
           </div>
 
-          <div className="rounded-lg bg-white px-2.5 py-2">
-            <p className="flex items-center gap-1 text-[10px] text-slate-500">
-              <Package size={12} className="text-emerald-600" />
+          <p className="mt-1.5 text-base sm:text-2xl font-extrabold text-[#20223A] tabular-nums">
+            {totals.delivered}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_20px_rgba(32,34,58,0.035)] sm:p-4">
+          <div className="flex items-center justify-between gap-1.5">
+            <p className="truncate text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Received
             </p>
+            <span className="flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
+              <Package size={15} />
+            </span>
+          </div>
 
-            <p className="mt-1 text-base font-bold text-slate-900 tabular-nums">
-              {totals.received}
+          <p className="mt-1.5 text-base sm:text-2xl font-extrabold text-emerald-700 tabular-nums">
+            {totals.received}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_20px_rgba(32,34,58,0.035)] sm:p-4">
+          <div className="flex items-center justify-between gap-1.5">
+            <p className="truncate text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Net Balance
+            </p>
+            <span className="flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-800 ring-1 ring-amber-100">
+              <Inbox size={15} />
+            </span>
+          </div>
+
+          <p className="mt-1.5 text-base sm:text-2xl font-extrabold text-[#20223A] tabular-nums">
+            {totals.balance}
+          </p>
+        </div>
+      </div>
+
+      {/* DAILY DELIVERY REGISTER CARD */}
+      <section className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#F1EFEA] px-3.5 py-3 sm:px-5">
+          <div>
+            <h3 className="text-sm sm:text-base font-extrabold text-[#20223A]">
+              Daily Delivery Report
+            </h3>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Tap any date row to view items, add delivery, or edit entries
             </p>
           </div>
 
-          <div className="rounded-lg bg-white px-2.5 py-2">
-            <p className="flex items-center gap-1 text-[10px] text-slate-500">
-              <Inbox size={12} className="text-amber-600" />
-              Balance
-            </p>
-
-            <p className="mt-1 text-base font-bold text-slate-900 tabular-nums">
-              {totals.balance}
-            </p>
+          {/* Day Filter Pills */}
+          <div
+            role="group"
+            aria-label="Filter calendar days"
+            className="flex items-center gap-1 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1"
+          >
+            {[
+              { key: "all", label: "All", count: days.length },
+              { key: "delivered", label: "Delivered", count: activeDaysCount },
+              {
+                key: "empty",
+                label: "Empty",
+                count: Math.max(0, days.length - activeDaysCount),
+              },
+            ].map((tab) => {
+              const active = dayFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setDayFilter(tab.key)}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition-all ${
+                    active
+                      ? "bg-[#20223A] text-white shadow-2xs"
+                      : "text-slate-600 hover:text-[#20223A]"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 text-[9px] tabular-nums ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-white text-slate-500 border border-[#ECEAE2]"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {loading ? (
-          <div className="space-y-2 p-3">
+          <div className="space-y-2 p-3.5 sm:p-4">
             {[1, 2, 3, 4].map((item) => (
               <div
                 key={item}
-                className="h-11 animate-pulse rounded-lg bg-slate-100"
+                className="h-11 animate-pulse rounded-xl bg-[#FAF9F5]"
               />
             ))}
           </div>
         ) : error ? (
-          <div className="flex items-start gap-2.5 p-5">
+          <div role="alert" className="flex items-start gap-2.5 p-5">
             <AlertCircle
-              size={17}
-              className="mt-0.5 shrink-0 text-rose-500"
+              size={18}
+              className="mt-0.5 shrink-0 text-rose-600"
             />
 
             <div>
-              <p className="text-xs font-semibold text-slate-800">
+              <p className="text-xs sm:text-sm font-extrabold text-[#20223A]">
                 Unable to load deliveries
               </p>
 
@@ -479,7 +615,7 @@ export default function CustomerMonthlyCardSection({
         ) : (
           <>
             {/* Table heading */}
-            <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)_repeat(3,minmax(0,0.48fr))_auto] items-center gap-1 bg-slate-50 px-2.5 py-2.5 text-[9px] font-semibold uppercase tracking-wide text-slate-500 sm:px-4 sm:text-[10px]">
+            <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)_repeat(3,minmax(0,0.48fr))_auto] items-center gap-1 border-b border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-2.5 text-[9px] font-bold uppercase tracking-wider text-slate-500 sm:px-4 sm:text-[10px]">
               <span>Date</span>
               <span className="text-center">Shift</span>
               <span className="text-center">DLVD</span>
@@ -488,8 +624,8 @@ export default function CustomerMonthlyCardSection({
               <span className="text-center">Action</span>
             </div>
 
-            <div className="divide-y divide-slate-100">
-              {days.map(({ date, entries }) => {
+            <div className="divide-y divide-[#F1EFEA]">
+              {visibleDays.map(({ date, entries }) => {
                 const expanded = expandedDates.has(date);
                 const hasEntries = entries.length > 0;
 
@@ -509,11 +645,12 @@ export default function CustomerMonthlyCardSection({
                 );
 
                 return (
-                  <div key={date}>
-
+                  <div
+                    key={date}
+                    className={expanded ? "bg-[#EEF0FF]/25" : undefined}
+                  >
                     {/* Date row */}
-                    <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)_repeat(3,minmax(0,0.48fr))_auto] items-center gap-1 px-2.5 py-2 sm:px-4">
-
+                    <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)_repeat(3,minmax(0,0.48fr))_auto] items-center gap-1 px-2.5 py-2.5 transition-colors hover:bg-[#FAF9F5] sm:px-4">
                       <button
                         type="button"
                         onClick={() => toggleDate(date)}
@@ -521,35 +658,42 @@ export default function CustomerMonthlyCardSection({
                         className="flex min-w-0 items-center gap-2 text-left"
                       >
                         <span
-                          className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                            hasEntries ? "bg-emerald-600" : "bg-red-600"
+                          className={`size-2.5 shrink-0 rounded-full ${
+                            hasEntries
+                              ? "bg-emerald-500 ring-2 ring-emerald-500/20"
+                              : "bg-rose-400/70"
                           }`}
                         />
 
-                        <span className="truncate text-[10px] font-medium text-slate-800 sm:text-xs">
+                        <span className="truncate text-[10px] font-bold text-[#20223A] sm:text-xs">
                           {formatDate(date)}
                         </span>
                       </button>
 
                       <span className="flex flex-wrap items-center justify-center gap-0.5 text-center">
-                        {hasEntries
-                          ? [...new Set(entries.map(getShift))].map((value) => (
-                              <span key={value} className="rounded-full bg-amber-50 px-1 py-0.5 text-[8px] font-semibold capitalize text-amber-700 sm:px-1.5 sm:text-[9px]">
-                                {value}
-                              </span>
-                            ))
-                          : <span className="text-[10px] text-slate-300">—</span>}
+                        {hasEntries ? (
+                          [...new Set(entries.map(getShift))].map((value) => (
+                            <span
+                              key={value}
+                              className="rounded-full border border-indigo-200/70 bg-indigo-50 px-1.5 py-0.5 text-[8px] font-bold capitalize text-indigo-800 sm:text-[9px]"
+                            >
+                              {value}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-[10px] text-slate-300">—</span>
+                        )}
                       </span>
 
-                      <span className="text-center text-[10px] font-medium text-slate-700 tabular-nums sm:text-xs">
+                      <span className="text-center text-[10px] font-extrabold text-[#20223A] tabular-nums sm:text-xs">
                         {hasEntries ? delivered : "—"}
                       </span>
 
-                      <span className="text-center text-[10px] font-medium text-emerald-700 tabular-nums sm:text-xs">
+                      <span className="text-center text-[10px] font-extrabold text-emerald-700 tabular-nums sm:text-xs">
                         {hasEntries ? received : "—"}
                       </span>
 
-                      <span className="text-center text-[10px] font-medium text-slate-700 tabular-nums sm:text-xs">
+                      <span className="text-center text-[10px] font-extrabold text-[#20223A] tabular-nums sm:text-xs">
                         {hasEntries ? balance : "—"}
                       </span>
 
@@ -559,17 +703,19 @@ export default function CustomerMonthlyCardSection({
                           onClick={() => handleAdd(date)}
                           title="Add delivery"
                           aria-label={`Add delivery ${formatDate(date)}`}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg text-teal-700 transition hover:bg-teal-50"
+                          className="flex size-7 items-center justify-center rounded-lg text-indigo-700 transition hover:bg-indigo-50 active:scale-90"
                         >
-                          <Plus size={16} />
+                          <Plus size={15} />
                         </button>
                         {hasEntries && (
                           <button
                             type="button"
-                            onClick={() => handleEdit(date, entries[0]?.deliveryId)}
+                            onClick={() =>
+                              handleEdit(date, entries[0]?.deliveryId)
+                            }
                             title="Edit delivery"
                             aria-label={`Edit delivery ${formatDate(date)}`}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100"
+                            className="flex size-7 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 active:scale-90"
                           >
                             <Pencil size={13} />
                           </button>
@@ -580,12 +726,12 @@ export default function CustomerMonthlyCardSection({
                           onClick={() => toggleDate(date)}
                           aria-label={expanded ? "Collapse day" : "Expand day"}
                           aria-expanded={expanded}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100"
+                          className="flex size-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100"
                         >
                           <ChevronDown
                             size={15}
                             className={`transition-transform duration-200 ${
-                              expanded ? "rotate-180" : ""
+                              expanded ? "rotate-180 text-indigo-600" : ""
                             }`}
                           />
                         </button>
@@ -594,22 +740,21 @@ export default function CustomerMonthlyCardSection({
 
                     {/* Expanded delivery rows */}
                     {expanded && (
-                      <div className="border-t border-slate-100 bg-slate-50/70 px-3 py-2.5 sm:px-5">
-
+                      <div className="border-t border-[#F1EFEA] bg-[#FAF9F5] px-3 py-2.5 sm:px-5">
                         {!hasEntries ? (
                           <div className="flex items-center justify-between gap-2 py-1">
-                            <p className="text-[11px] text-slate-500">
-                              No delivery recorded.
+                            <p className="text-[11px] font-medium text-slate-500">
+                              No delivery recorded on this date.
                             </p>
 
                             <button
                               type="button"
                               onClick={() => handleAdd(date)}
                               disabled={!onAddDelivery}
-                              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-semibold text-teal-700 shadow-sm ring-1 ring-slate-200 hover:bg-teal-50 disabled:opacity-40"
+                              className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-2xs hover:bg-indigo-700 disabled:opacity-40"
                             >
                               <Plus size={12} />
-                              Add delivery
+                              <span>Add delivery</span>
                             </button>
                           </div>
                         ) : (
@@ -622,37 +767,36 @@ export default function CustomerMonthlyCardSection({
                               return (
                                 <div
                                   key={item.id || `${date}-${index}`}
-                                  className="grid grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,0.5fr))_auto] items-center gap-1 rounded-lg border border-slate-100 bg-white px-2.5 py-2"
+                                  className="grid grid-cols-[minmax(0,1.35fr)_repeat(3,minmax(0,0.5fr))_auto] items-center gap-1 rounded-xl border border-[#E6E4DD] bg-white px-2.5 py-2 shadow-2xs"
                                 >
                                   {/* Product and shift */}
                                   <div className="flex min-w-0 items-center gap-2">
-                                    <Package
-                                      size={14}
-                                      className="shrink-0 text-teal-600"
-                                    />
+                                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                                      <Package size={13} />
+                                    </span>
 
                                     <div className="min-w-0">
-                                      <p className="truncate text-[10px] font-semibold text-slate-800 sm:text-xs">
+                                      <p className="truncate text-[10px] font-extrabold text-[#20223A] sm:text-xs">
                                         {getProductName(item)}
                                       </p>
 
                                       <div className="mt-0.5">
-                                        <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[9px] font-medium text-amber-700">
+                                        <span className="rounded-full bg-[#FAF9F5] border border-[#ECEAE2] px-1.5 py-0.2 text-[9px] font-bold text-slate-600">
                                           {getShift(item)}
                                         </span>
                                       </div>
                                     </div>
                                   </div>
 
-                                  <span className="text-center text-[10px] text-slate-700 tabular-nums sm:text-xs">
+                                  <span className="text-center text-[10px] font-bold text-[#20223A] tabular-nums sm:text-xs">
                                     {itemDelivered}
                                   </span>
 
-                                  <span className="text-center text-[10px] text-emerald-700 tabular-nums sm:text-xs">
+                                  <span className="text-center text-[10px] font-bold text-emerald-700 tabular-nums sm:text-xs">
                                     {itemReceived}
                                   </span>
 
-                                  <span className="text-center text-[10px] text-slate-700 tabular-nums sm:text-xs">
+                                  <span className="text-center text-[10px] font-bold text-[#20223A] tabular-nums sm:text-xs">
                                     {itemBalance}
                                   </span>
 
@@ -660,11 +804,13 @@ export default function CustomerMonthlyCardSection({
                                   <div className="flex items-center justify-end gap-0.5">
                                     <button
                                       type="button"
-                                      onClick={() => handleEdit(date, item.deliveryId)}
+                                      onClick={() =>
+                                        handleEdit(date, item.deliveryId)
+                                      }
                                       disabled={!onEditDelivery}
                                       title="Edit delivery"
                                       aria-label="Edit delivery"
-                                      className="flex h-7 w-7 items-center justify-center rounded-lg text-teal-700 transition hover:bg-teal-50 disabled:opacity-40"
+                                      className="flex size-7 items-center justify-center rounded-lg text-indigo-700 transition hover:bg-indigo-50 disabled:opacity-40"
                                     >
                                       <Pencil size={13} />
                                     </button>
@@ -679,7 +825,7 @@ export default function CustomerMonthlyCardSection({
                                       }
                                       title="Delete delivery"
                                       aria-label="Delete delivery"
-                                      className="flex h-7 w-7 items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50 disabled:opacity-40"
+                                      className="flex size-7 items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50 disabled:opacity-40"
                                     >
                                       <Trash2 size={14} />
                                     </button>
@@ -697,28 +843,26 @@ export default function CustomerMonthlyCardSection({
             </div>
 
             {monthlyTransactions.length === 0 && (
-              <div className="px-4 py-7 text-center">
+              <div className="px-4 py-8 text-center">
                 <CalendarDays
-                  size={22}
-                  className="mx-auto text-slate-300"
+                  size={24}
+                  className="mx-auto text-indigo-300"
                 />
 
-                <p className="mt-2 text-xs font-semibold text-slate-600">
+                <p className="mt-2 text-xs font-extrabold text-[#20223A]">
                   No deliveries found
                 </p>
 
-                <p className="mt-1 text-[11px] text-slate-400">
-                  No records available for {formatMonth(month)}.
+                <p className="mt-1 text-[11px] text-slate-500">
+                  No delivery records available for {formatMonth(month)}.
                 </p>
               </div>
             )}
 
-            <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-3 py-2.5">
-              <span className="text-[10px] text-slate-400">
-                {monthRange}
-              </span>
+            <div className="flex items-center justify-between border-t border-[#F1EFEA] bg-[#FAF9F5] px-4 py-2.5 text-[11px] font-medium text-slate-500">
+              <span>{monthRange}</span>
 
-              <span className="text-[10px] font-medium text-slate-500">
+              <span className="font-bold text-[#20223A]">
                 {monthlyTransactions.length} transactions
               </span>
             </div>
@@ -745,7 +889,7 @@ export default function CustomerMonthlyCardSection({
       {/* Delete confirmation modal */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#20223A]/60 p-4 backdrop-blur-xs"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               closeDeleteConfirmation();
@@ -756,24 +900,24 @@ export default function CustomerMonthlyCardSection({
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-delivery-title"
-            className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            className="w-full max-w-md overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-2xl"
           >
             {/* Modal header */}
-            <div className="flex items-start gap-3 border-b border-slate-100 p-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
-                <ShieldAlert size={21} />
+            <div className="flex items-start gap-3 border-b border-[#F1EFEA] bg-[#FAF9F5] p-4 sm:p-5">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
+                <ShieldAlert size={20} />
               </div>
 
               <div className="min-w-0 flex-1">
                 <h3
                   id="delete-delivery-title"
-                  className="text-base font-bold text-slate-900"
+                  className="text-base font-extrabold text-[#20223A]"
                 >
-                  Delete delivery?
+                  Delete Delivery Record?
                 </h3>
 
-                <p className="mt-1 text-xs leading-5 text-slate-500">
-                  Are you sure you want to delete this delivery record?
+                <p className="mt-0.5 text-xs leading-5 text-slate-500">
+                  Are you sure you want to delete this delivery entry?
                 </p>
               </div>
 
@@ -782,55 +926,55 @@ export default function CustomerMonthlyCardSection({
                 onClick={closeDeleteConfirmation}
                 disabled={deleting}
                 aria-label="Close dialog"
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 disabled:opacity-40"
+                className="rounded-xl p-1.5 text-slate-400 transition hover:bg-white hover:text-[#20223A] disabled:opacity-40"
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* Delivery information */}
-            <div className="space-y-3 p-4">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div className="space-y-3 p-4 sm:p-5">
+              <div className="rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-3.5">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Delivery date
                     </p>
 
-                    <p className="mt-1 text-sm font-semibold text-slate-800">
+                    <p className="mt-1 text-xs sm:text-sm font-extrabold text-[#20223A]">
                       {formatFullDate(deleteTarget.date)}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Shift
                     </p>
 
-                    <p className="mt-1 text-sm font-semibold text-slate-800">
+                    <p className="mt-1 text-xs sm:text-sm font-extrabold text-[#20223A]">
                       {deleteTarget.shift}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-3 border-t border-slate-200 pt-3">
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                <div className="mt-3 border-t border-[#ECEAE2] pt-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     Product
                   </p>
 
-                  <p className="mt-1 text-sm font-semibold text-slate-800">
+                  <p className="mt-1 text-xs sm:text-sm font-extrabold text-[#20223A]">
                     {deleteTarget.productName}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2 rounded-xl border border-rose-100 bg-rose-50 p-3">
+              <div className="flex items-start gap-2 rounded-xl border border-rose-200/80 bg-rose-50/80 p-3">
                 <AlertCircle
                   size={16}
                   className="mt-0.5 shrink-0 text-rose-600"
                 />
 
-                <p className="text-xs leading-5 text-rose-700">
+                <p className="text-xs leading-5 text-rose-800">
                   This action cannot be undone. The delivery record will be
                   permanently deleted.
                 </p>
@@ -847,12 +991,12 @@ export default function CustomerMonthlyCardSection({
             </div>
 
             {/* Modal footer */}
-            <div className="flex gap-2 border-t border-slate-100 bg-slate-50/70 p-4">
+            <div className="flex gap-2.5 border-t border-[#F1EFEA] bg-[#FAF9F5] p-4">
               <button
                 type="button"
                 onClick={closeDeleteConfirmation}
                 disabled={deleting}
-                className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+                className="flex-1 rounded-xl border border-[#E6E4DD] bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-50 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -861,17 +1005,17 @@ export default function CustomerMonthlyCardSection({
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {deleting ? (
                   <>
-                    <LoaderCircle size={16} className="animate-spin" />
-                    Deleting...
+                    <LoaderCircle size={15} className="animate-spin" />
+                    <span>Deleting...</span>
                   </>
                 ) : (
                   <>
                     <Trash2 size={15} />
-                    Delete Delivery
+                    <span>Delete Delivery</span>
                   </>
                 )}
               </button>
@@ -879,6 +1023,6 @@ export default function CustomerMonthlyCardSection({
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

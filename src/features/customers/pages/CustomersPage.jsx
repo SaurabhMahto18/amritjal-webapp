@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -16,9 +15,12 @@ import {
   HandCoins,
   UserRound,
   Upload,
+  Sparkles,
+  ArrowUpRight,
+  CheckSquare,
+  Square,
 } from "lucide-react";
 
-import CustomerSubscriptionUsage from "../components/CustomerSubscriptionUsage";
 import { useCustomers } from "../hooks/useCustomers";
 import { supabase } from "../../../lib/supabase/client";
 
@@ -33,8 +35,8 @@ const compactCurrency = (value) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
   }).format(Number(value) || 0);
 
 function IconButton({
@@ -51,10 +53,11 @@ function IconButton({
       aria-label={title}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex size-9 items-center justify-center rounded-xl border transition disabled:cursor-not-allowed disabled:opacity-40 ${danger
-        ? "border-rose-100 text-rose-600 hover:border-rose-200 hover:bg-rose-50"
-        : "border-slate-200 text-slate-600 hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"
-        }`}
+      className={`inline-flex size-9 items-center justify-center rounded-xl border transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
+        danger
+          ? "border-rose-200/80 bg-rose-50/40 text-rose-600 hover:border-rose-300 hover:bg-rose-600 hover:text-white"
+          : "border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+      }`}
     >
       {children}
     </button>
@@ -63,38 +66,36 @@ function IconButton({
 
 function EmptyState({ hasSearch, onReset }) {
   return (
-    <div className="flex flex-col items-center px-5 py-16 text-center">
-      <div className="flex size-16 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-        <Users size={29} />
+    <div className="flex flex-col items-center px-5 py-14 text-center">
+      <div className="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
+        <Users size={26} aria-hidden="true" />
       </div>
 
-      <h3 className="mt-5 text-lg font-bold text-slate-900">
+      <h2 className="mt-4 text-base sm:text-lg font-extrabold tracking-tight text-[#20223A]">
         {hasSearch ? "No matching customers" : "No customers yet"}
-      </h3>
+      </h2>
 
-      <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+      <p className="mt-1.5 max-w-sm text-xs sm:text-sm leading-6 text-slate-500">
         {hasSearch
           ? "Try a different name, mobile number, area, or customer code."
           : "Add your first customer to start managing deliveries and account records."}
       </p>
 
-      {hasSearch && (
+      {hasSearch ? (
         <button
           type="button"
           onClick={onReset}
-          className="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-4 py-2 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-100 active:scale-95"
         >
-          <RotateCcw size={15} />
+          <RotateCcw size={14} aria-hidden="true" />
           Clear filters
         </button>
-      )}
-
-      {!hasSearch && (
+      ) : (
         <Link
           to="/customers/new"
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
+          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-95"
         >
-          <UserRoundPlus size={17} />
+          <UserRoundPlus size={16} aria-hidden="true" />
           Add Customer
         </Link>
       )}
@@ -104,7 +105,10 @@ function EmptyState({ hasSearch, onReset }) {
 
 function CustomerAvatar({ name }) {
   return (
-    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-sm font-bold text-teal-800">
+    <div
+      aria-hidden="true"
+      className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200/70 bg-gradient-to-br from-[#EEF0FF] to-white text-sm font-extrabold text-indigo-800 shadow-2xs"
+    >
       {String(name || "C").trim().charAt(0).toUpperCase()}
     </div>
   );
@@ -113,7 +117,7 @@ function CustomerAvatar({ name }) {
 function SwipeToDelete({ children, onDelete, disabled = false }) {
   const startX = useRef(0);
   const [offset, setOffset] = useState(0);
-  const revealWidth = 92;
+  const revealWidth = 88;
 
   function handleTouchStart(event) {
     startX.current = event.touches[0]?.clientX || 0;
@@ -128,7 +132,7 @@ function SwipeToDelete({ children, onDelete, disabled = false }) {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="relative overflow-hidden rounded-2xl border border-[#E6E4DD] bg-white shadow-2xs">
       <button
         type="button"
         disabled={disabled}
@@ -136,11 +140,11 @@ function SwipeToDelete({ children, onDelete, disabled = false }) {
           setOffset(0);
           onDelete();
         }}
-        className="absolute inset-y-0 right-0 flex w-[92px] flex-col items-center justify-center gap-2 bg-rose-600 text-white transition hover:bg-rose-700 disabled:opacity-60"
+        className="absolute inset-y-0 right-0 flex w-[88px] flex-col items-center justify-center gap-1.5 bg-rose-600 text-white transition hover:bg-rose-700 disabled:opacity-60"
         aria-label="Delete customer"
       >
-        <Trash2 size={21} />
-        <span className="text-xs font-semibold">Delete</span>
+        <Trash2 size={19} aria-hidden="true" />
+        <span className="text-[11px] font-bold">Delete</span>
       </button>
 
       <div
@@ -162,13 +166,113 @@ function SwipeToDelete({ children, onDelete, disabled = false }) {
   );
 }
 
+function CompactSubscriptionPill({
+  usage,
+  loading,
+  error,
+  onRetry,
+  fallbackCount = 0,
+}) {
+  const planName =
+    usage?.planName || usage?.plan_name || usage?.plan?.name || "Active Plan";
+  const used = Number(
+    usage?.used ?? usage?.currentCount ?? usage?.customerCount ?? fallbackCount
+  );
+  const limit =
+    usage?.limit ?? usage?.maxCustomers ?? usage?.customerLimit ?? null;
+  const isUnlimited =
+    Boolean(usage?.unlimited || usage?.isUnlimited) ||
+    limit == null ||
+    Number(limit) <= 0;
+  const percent = isUnlimited
+    ? 0
+    : Math.min(100, Math.max(0, Math.round((used / Number(limit)) * 100)));
+
+  return (
+    <aside
+      aria-label="Subscription usage summary"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#2E3154] bg-gradient-to-r from-[#20223A] via-[#272A48] to-[#1D1F35] px-3 py-2 text-white shadow-xs sm:px-4"
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-indigo-200 ring-1 ring-indigo-400/30">
+          <Sparkles size={10} className="text-indigo-300" aria-hidden="true" />
+          Subscription
+        </span>
+        <span className="truncate text-[11px] sm:text-xs font-bold text-white">
+          {loading ? "Checking plan..." : planName}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2.5">
+        {error ? (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-1 rounded-lg bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-200 hover:bg-rose-500/30"
+          >
+            <RotateCcw size={10} aria-hidden="true" />
+            Retry
+          </button>
+        ) : (
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-300 tabular-nums">
+              {loading ? (
+                "…"
+              ) : isUnlimited ? (
+                <>
+                  <strong className="font-extrabold text-white">{used}</strong>{" "}
+                  customers · Unlimited
+                </>
+              ) : (
+                <>
+                  <strong className="font-extrabold text-white">{used}</strong>
+                  <span className="text-slate-400"> / {limit}</span>
+                </>
+              )}
+            </span>
+
+            {!loading && !isUnlimited && (
+              <div
+                role="progressbar"
+                aria-valuenow={percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Customer plan limit usage"
+                className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-white/15 sm:block"
+              >
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    percent >= 90
+                      ? "bg-rose-400"
+                      : percent >= 75
+                        ? "bg-amber-400"
+                        : "bg-emerald-400"
+                  }`}
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        <Link
+          to="/subscription"
+          className="inline-flex items-center gap-0.5 rounded-lg bg-white/10 px-2 py-1 text-[10px] font-bold text-indigo-200 transition hover:bg-indigo-500 hover:text-white active:scale-95"
+        >
+          <span>Plan</span>
+          <ArrowUpRight size={11} aria-hidden="true" />
+        </Link>
+      </div>
+    </aside>
+  );
+}
+
 export default function CustomersPage() {
   const {
     customers = [],
     loading,
     error,
     deleteCustomer,
-
     subscriptionUsage,
     subscriptionLoading,
     subscriptionError,
@@ -179,17 +283,31 @@ export default function CustomersPage() {
   const [actionError, setActionError] = useState("");
   const [actionSuccess, setActionSuccess] = useState("");
   const [actionLoading, setActionLoading] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+
+  // Supports single delete ({ mode: "single", customer }) or bulk delete ({ mode: "bulk", ids })
+  const [deleteDialog, setDeleteDialog] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+
   const [customerFinance, setCustomerFinance] = useState({});
   const [customerJarBalances, setCustomerJarBalances] = useState({});
   const [financeLoading, setFinanceLoading] = useState(true);
 
+  // Update document title for SEO & browser tab clarity
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = `Customers (${customers.length}) · Business Directory`;
+    return () => {
+      document.title = prevTitle;
+    };
+  }, [customers.length]);
+
   const loadCustomerFinance = useCallback(async () => {
+    let isMounted = true;
     const customerIds = customers
       .map((customer) => customer?.id)
       .filter(Boolean);
 
-    // Do not issue broad finance queries while the customer list is empty.
     if (customerIds.length === 0) {
       setCustomerFinance({});
       setCustomerJarBalances({});
@@ -208,41 +326,35 @@ export default function CustomersPage() {
       if (authError) throw authError;
       if (!user) throw new Error("Please sign in to continue.");
 
-      const { data: business, error: businessError } =
-        await supabase
-          .from("businesses")
-          .select("id")
-          .eq("owner_id", user.id)
-          .single();
+      const { data: business, error: businessError } = await supabase
+        .from("businesses")
+        .select("id")
+        .eq("owner_id", user.id)
+        .single();
 
       if (businessError) throw businessError;
 
-      // Fetch only rows belonging to customers on this screen.
-      // Independent account datasets are fetched concurrently for a faster refresh.
-      const [
-        deliveriesResult,
-        paymentsResult,
-        jarTransactionsResult,
-      ] = await Promise.all([
-        supabase
-          .from("deliveries")
-          .select("customer_id, amount")
-          .eq("business_id", business.id)
-          .in("customer_id", customerIds),
+      const [deliveriesResult, paymentsResult, jarTransactionsResult] =
+        await Promise.all([
+          supabase
+            .from("deliveries")
+            .select("customer_id, amount")
+            .eq("business_id", business.id)
+            .in("customer_id", customerIds),
 
-        supabase
-          .from("payments")
-          .select("customer_id, amount")
-          .eq("business_id", business.id)
-          .in("customer_id", customerIds),
+          supabase
+            .from("payments")
+            .select("customer_id, amount")
+            .eq("business_id", business.id)
+            .in("customer_id", customerIds),
 
-        supabase
-          .from("jar_transactions")
-          .select("customer_id, movement_type, quantity")
-          .eq("business_id", business.id)
-          .in("customer_id", customerIds)
-          .in("movement_type", ["delivered", "returned"]),
-      ]);
+          supabase
+            .from("jar_transactions")
+            .select("customer_id, movement_type, quantity")
+            .eq("business_id", business.id)
+            .in("customer_id", customerIds)
+            .in("movement_type", ["delivered", "returned"]),
+        ]);
 
       const failed = [
         deliveriesResult,
@@ -251,245 +363,232 @@ export default function CustomersPage() {
       ].find((result) => result.error);
 
       if (failed) throw failed.error;
+      if (!isMounted) return;
 
       const finance = {};
-
       for (const customer of customers) {
-        finance[customer.id] = {
-          delivered: 0,
-          paid: 0,
-        };
+        finance[customer.id] = { delivered: 0, paid: 0 };
       }
 
       for (const row of deliveriesResult.data || []) {
         if (!finance[row.customer_id]) {
-          finance[row.customer_id] = {
-            delivered: 0,
-            paid: 0,
-          };
+          finance[row.customer_id] = { delivered: 0, paid: 0 };
         }
-
-        finance[row.customer_id].delivered += Number(
-          row.amount || 0
-        );
+        finance[row.customer_id].delivered += Number(row.amount || 0);
       }
 
       for (const row of paymentsResult.data || []) {
         if (!finance[row.customer_id]) {
-          finance[row.customer_id] = {
-            delivered: 0,
-            paid: 0,
-          };
+          finance[row.customer_id] = { delivered: 0, paid: 0 };
         }
+        finance[row.customer_id].paid += Number(row.amount || 0);
+      }
 
-        finance[row.customer_id].paid += Number(
-          row.amount || 0
-        );
+      const jars = {};
+      for (const row of jarTransactionsResult.data || []) {
+        const qty = Number(row.quantity || 0);
+        if (!jars[row.customer_id]) jars[row.customer_id] = 0;
+        if (row.movement_type === "delivered") jars[row.customer_id] += qty;
+        else if (row.movement_type === "returned") jars[row.customer_id] -= qty;
       }
 
       setCustomerFinance(finance);
-
-      // Customer jar balance = delivered jars - returned jars.
-      // Stock-in transactions are intentionally excluded.
-      const jarBalances = {};
-
-      for (const customer of customers) {
-        jarBalances[customer.id] = 0;
-      }
-
-      for (const row of jarTransactionsResult.data || []) {
-        if (!row.customer_id) continue;
-
-        if (jarBalances[row.customer_id] === undefined) {
-          jarBalances[row.customer_id] = 0;
-        }
-
-        const quantity = Number(row.quantity || 0);
-
-        if (row.movement_type === "delivered") {
-          jarBalances[row.customer_id] += quantity;
-        } else if (row.movement_type === "returned") {
-          jarBalances[row.customer_id] -= quantity;
-        }
-      }
-
-      setCustomerJarBalances(jarBalances);
-      setActionError("");
+      setCustomerJarBalances(jars);
     } catch (err) {
-      setActionError(
-        err?.message || "Unable to load customer account totals."
-      );
+      if (isMounted) {
+        console.error("Failed to load customer finance:", err);
+      }
     } finally {
-      setFinanceLoading(false);
+      if (isMounted) {
+        setFinanceLoading(false);
+      }
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, [customers]);
 
   useEffect(() => {
     void loadCustomerFinance();
   }, [loadCustomerFinance]);
 
+  // Keep selectedIds synced with existing customers
   useEffect(() => {
-    const handleJarUpdate = () => {
-      void loadCustomerFinance();
-    };
-
-    window.addEventListener(
-      "amrit-jal-jars-updated",
-      handleJarUpdate
-    );
-
-    return () => {
-      window.removeEventListener(
-        "amrit-jal-jars-updated",
-        handleJarUpdate
-      );
-    };
-  }, [loadCustomerFinance]);
+    const validIds = new Set(customers.map((c) => c.id));
+    setSelectedIds((prev) => {
+      const next = new Set([...prev].filter((id) => validIds.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [customers]);
 
   const filteredCustomers = useMemo(() => {
     const query = search.trim().toLowerCase();
-
-    return customers
-      .filter((customer) => {
-        const matchesSearch = [
-          customer.name,
-          customer.phone,
-          customer.code,
-          customer.area,
-          customer.address,
-        ].some((value) =>
-          String(value || "").toLowerCase().includes(query)
-        );
-
-        return matchesSearch;
-      })
-      .sort((a, b) =>
-        String(a.name || "").localeCompare(String(b.name || ""))
-      );
+    if (!query) return customers;
+    return customers.filter((customer) =>
+      [
+        customer.name,
+        customer.phone,
+        customer.area,
+        customer.code,
+        customer.groupName,
+      ]
+        .filter(Boolean)
+        .some((field) => String(field).toLowerCase().includes(query))
+    );
   }, [customers, search]);
 
-  async function runAction(customer, action, successMessage) {
-    if (typeof action !== "function") {
-      setActionError(
-        "This action is not available. Please check the customer hook."
+  // Pre-compute balances once per data update for fast rendering
+  const customerMetricsMap = useMemo(() => {
+    const map = {};
+    for (const customer of customers) {
+      const finance = customerFinance[customer.id] || {};
+      const netBalance =
+        Number(customer.openingBalance || 0) +
+        Number(finance.delivered || 0) -
+        Number(finance.paid || 0);
+      const totalDue = Math.max(0, netBalance);
+      const advanceAmount = Math.max(0, -netBalance);
+      const jarBalance = Math.max(
+        0,
+        Number(customerJarBalances[customer.id] || 0)
       );
+      const pastDue = Number(customer.pastDue ?? customer.past_due ?? 0);
+      const currentDue = Number(
+        customer.currentDue ?? customer.current_due ?? 0
+      );
+
+      map[customer.id] = {
+        totalDue,
+        advanceAmount,
+        jarBalance,
+        pastDue,
+        currentDue,
+        hasDue: totalDue > 0,
+        accountAmount: totalDue > 0 ? totalDue : advanceAmount,
+      };
+    }
+    return map;
+  }, [customers, customerFinance, customerJarBalances]);
+
+  const allFilteredSelected =
+    filteredCustomers.length > 0 &&
+    filteredCustomers.every((c) => selectedIds.has(c.id));
+
+  const toggleSelectOne = useCallback((id) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const toggleSelectAllFiltered = useCallback(() => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allFilteredSelected) {
+        for (const c of filteredCustomers) next.delete(c.id);
+      } else {
+        for (const c of filteredCustomers) next.add(c.id);
+      }
+      return next;
+    });
+  }, [allFilteredSelected, filteredCustomers]);
+
+  const clearSelection = useCallback(() => setSelectedIds(new Set()), []);
+  const clearFilters = useCallback(() => setSearch(""), []);
+
+  async function executeDelete() {
+    if (!deleteDialog) return;
+    setActionError("");
+    setActionSuccess("");
+
+    if (deleteDialog.mode === "single" && deleteDialog.customer) {
+      const target = deleteDialog.customer;
+      setActionLoading(target.id);
+      try {
+        await deleteCustomer(target.id);
+        setSelectedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(target.id);
+          return next;
+        });
+        setActionSuccess(`${target.name || "Customer"} has been deleted.`);
+        setDeleteDialog(null);
+        if (refreshSubscription) void refreshSubscription();
+      } catch (err) {
+        setActionError(err?.message || "Failed to delete customer.");
+      } finally {
+        setActionLoading("");
+      }
       return;
     }
 
-    setActionError("");
-    setActionSuccess("");
-    setActionLoading(customer.id);
+    if (deleteDialog.mode === "bulk" && deleteDialog.ids?.length) {
+      const idsToDelete = deleteDialog.ids;
+      setBulkDeleting(true);
+      try {
+        const results = await Promise.allSettled(
+          idsToDelete.map((id) => deleteCustomer(id))
+        );
+        const failedCount = results.filter(
+          (r) => r.status === "rejected"
+        ).length;
+        const successCount = idsToDelete.length - failedCount;
 
-    try {
-      await action(customer.id);
-      await loadCustomerFinance();
+        if (successCount > 0) {
+          setActionSuccess(
+            `${successCount} customer${successCount === 1 ? "" : "s"} deleted successfully.`
+          );
+        }
+        if (failedCount > 0) {
+          setActionError(
+            `${failedCount} customer${failedCount === 1 ? "" : "s"} could not be deleted.`
+          );
+        }
 
-      setActionSuccess(successMessage);
-    } catch (err) {
-      setActionError(
-        err?.message || "The action could not be completed."
-      );
-    } finally {
-      setActionLoading("");
-    }
-  }
-
-  async function handleDelete() {
-    if (!confirmDelete) return;
-
-    const customer = confirmDelete;
-    setConfirmDelete(null);
-
-    await runAction(
-      customer,
-      deleteCustomer,
-      `${customer.name} has been permanently deleted.`
-    );
-  }
-
-  function clearFilters() {
-    setSearch("");
-  }
-
-
-  // SEO metadata
-  useEffect(() => {
-    const previousTitle = document.title;
-
-    const descriptionSelector = 'meta[name="description"]';
-    const robotsSelector = 'meta[name="robots"]';
-
-    const previousDescription =
-      document.querySelector(descriptionSelector);
-
-    const previousRobots =
-      document.querySelector(robotsSelector);
-
-    const oldDescription = previousDescription?.content;
-    const oldRobots = previousRobots?.content;
-
-    const description =
-      previousDescription || document.createElement("meta");
-
-    const robots =
-      previousRobots || document.createElement("meta");
-
-    document.title = "Customer Management | Amrit Jal";
-
-    description.name = "description";
-    description.content =
-      "Manage customer profiles, phone numbers, delivery records, jar balances, outstanding dues, advance payments and customer groups in Amrit Jal.";
-
-    robots.name = "robots";
-    robots.content = "noindex, nofollow";
-
-    if (!previousDescription) {
-      document.head.appendChild(description);
-    }
-
-    if (!previousRobots) {
-      document.head.appendChild(robots);
-    }
-
-    return () => {
-      document.title = previousTitle;
-
-      if (previousDescription) {
-        previousDescription.content = oldDescription || "";
-      } else {
-        description.remove();
+        clearSelection();
+        setDeleteDialog(null);
+        if (refreshSubscription) void refreshSubscription();
+      } catch (err) {
+        setActionError(err?.message || "Bulk delete failed.");
+      } finally {
+        setBulkDeleting(false);
       }
+    }
+  }
 
-      if (previousRobots) {
-        previousRobots.content = oldRobots || "";
-      } else {
-        robots.remove();
-      }
-    };
-  }, []);
+  const isDialogBusy =
+    deleteDialog?.mode === "bulk"
+      ? bulkDeleting
+      : Boolean(deleteDialog?.customer && actionLoading === deleteDialog.customer.id);
 
   return (
-    <main className="min-h-full w-full bg-slate-50 text-slate-800">
-      <div className="mx-auto w-full max-w-[1600px] space-y-3 px-2.5 py-3 sm:space-y-5 sm:px-5 sm:py-4 lg:px-7">
+    <main className="min-h-full w-full bg-[#FAF9F5] font-sans text-[#20223A] antialiased">
+      <div className="mx-auto w-full max-w-[1600px] space-y-2.5 px-2.5 py-2.5 sm:space-y-4 sm:px-5 sm:py-4 lg:px-7">
+       
 
-
-        {/* FEEDBACK */}
-
+        {/* FEEDBACK BANNERS */}
         {actionSuccess && (
           <div
             role="status"
-            className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
+            aria-live="polite"
+            className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-3 text-xs sm:text-sm font-medium text-emerald-900 shadow-2xs"
           >
-            <CheckCircle2 size={19} className="mt-0.5 shrink-0" />
-
+            <CheckCircle2
+              size={18}
+              className="mt-0.5 shrink-0 text-emerald-600"
+              aria-hidden="true"
+            />
             <p className="flex-1">{actionSuccess}</p>
-
             <button
               type="button"
               onClick={() => setActionSuccess("")}
               aria-label="Dismiss success message"
+              className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-100"
             >
-              <X size={17} />
+              <X size={16} />
             </button>
           </div>
         )}
@@ -497,77 +596,125 @@ export default function CustomersPage() {
         {(actionError || error) && (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+            aria-live="assertive"
+            className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 p-3 text-xs sm:text-sm font-medium text-rose-900 shadow-2xs"
           >
-            <AlertCircle size={19} className="mt-0.5 shrink-0" />
-
-            <p className="flex-1">
-              {actionError || error}
-            </p>
-
+            <AlertCircle
+              size={18}
+              className="mt-0.5 shrink-0 text-rose-600"
+              aria-hidden="true"
+            />
+            <p className="flex-1">{actionError || error}</p>
             <button
               type="button"
               onClick={() => setActionError("")}
               aria-label="Dismiss error message"
+              className="rounded-lg p-1 text-rose-700 hover:bg-rose-100"
             >
-              <X size={17} />
+              <X size={16} />
             </button>
           </div>
         )}
 
-        {/* SUBSCRIPTION USAGE */}
+        {/* COMPACT DARK SUBSCRIPTION PILL STRIP */}
+        <CompactSubscriptionPill
+          usage={subscriptionUsage}
+          loading={subscriptionLoading}
+          error={subscriptionError}
+          onRetry={refreshSubscription}
+          fallbackCount={customers.length}
+        />
 
-        <div className="-mt-1 min-w-0">
-          <CustomerSubscriptionUsage
-            usage={subscriptionUsage}
-            loading={subscriptionLoading}
-            error={subscriptionError}
-            onRetry={refreshSubscription}
-          />
-        </div>
+        {/* STICKY BULK SELECTION ACTION BAR */}
+        {selectedIds.size > 0 && (
+          <div
+            role="region"
+            aria-label="Bulk customer actions"
+            className="sticky top-2 z-30 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur-xs sm:px-4"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex size-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-extrabold text-white tabular-nums">
+                {selectedIds.size}
+              </span>
+              <span className="text-xs sm:text-sm font-bold text-[#20223A]">
+                {selectedIds.size} customer{selectedIds.size === 1 ? "" : "s"} selected
+              </span>
+            </div>
 
-        {/* CUSTOMER LIST */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={clearSelection}
+                className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100 active:scale-95"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                disabled={bulkDeleting}
+                onClick={() =>
+                  setDeleteDialog({
+                    mode: "bulk",
+                    ids: Array.from(selectedIds),
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700 active:scale-95 disabled:opacity-50"
+              >
+                <Trash2 size={14} aria-hidden="true" />
+                <span>Delete Selected</span>
+              </button>
+            </div>
+          </div>
+        )}
 
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:rounded-2xl">
-
+        {/* CUSTOMER DIRECTORY CARD */}
+        <section
+          aria-label="Customer list"
+          className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
+        >
           {/* TOOLBAR */}
-
-          <div className="border-b border-slate-100 p-3 sm:p-5">
+          <div className="border-b border-[#F1EFEA] p-3 sm:p-5">
             <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
-              <div className="flex min-w-0 items-center gap-2 md:flex-1">
-                <div className="relative min-w-0 flex-1">
+              {/* Search Box */}
+              <div className="relative min-w-0 flex-1">
                 <Search
-                  size={18}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 sm:left-4"
+                  size={17}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                 />
-
                 <input
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search by name, mobile, area or customer ID..."
                   aria-label="Search customers"
-                  className="h-10 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-2 text-xs outline-none transition placeholder:text-slate-400 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-50 sm:h-11 sm:pl-11 sm:pr-4 sm:text-sm"
+                  className="h-10 sm:h-11 w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] py-2 pl-10 pr-3 text-xs sm:text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-50"
                 />
-                </div>
-
-
               </div>
 
-              <div className="grid grid-cols-2 gap-2 sm:gap-3 md:flex md:shrink-0">
+              {/* Action Buttons */}
+              <div className="grid grid-cols-2 gap-2 sm:gap-2.5 md:flex md:shrink-0">
                 <Link
                   to="/customers/import"
-                  className="inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border border-teal-200 bg-white px-2 text-[11px] font-semibold text-teal-800 shadow-sm transition hover:bg-teal-50 sm:h-11 sm:gap-2 sm:px-4 sm:text-sm md:min-w-[150px]"
+                  className="inline-flex h-10 sm:h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-[11px] sm:text-sm font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-indigo-800 active:scale-95 md:min-w-[144px]"
                 >
-                  <Upload size={15} className="shrink-0 sm:size-[17px]" />
-                  <span className="truncate">Import Customers</span>
+                  <Upload
+                    size={15}
+                    className="shrink-0 text-indigo-600"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">Import CSV</span>
                 </Link>
 
                 <Link
                   to="/customers/new"
-                  className="inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl bg-teal-700 px-2 text-[11px] font-semibold text-white shadow-sm transition hover:bg-teal-800 sm:h-11 sm:gap-2 sm:px-4 sm:text-sm md:min-w-[150px]"
+                  className="inline-flex h-10 sm:h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-[11px] sm:text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95 md:min-w-[144px]"
                 >
-                  <UserRoundPlus size={15} className="shrink-0 sm:size-[17px]" />
+                  <UserRoundPlus
+                    size={15}
+                    className="shrink-0"
+                    aria-hidden="true"
+                  />
                   <span className="truncate">Add Customer</span>
                 </Link>
 
@@ -575,165 +722,214 @@ export default function CustomersPage() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="inline-flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                    className="col-span-2 inline-flex h-9 sm:h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-[#20223A] md:col-span-1"
                   >
-                    <RotateCcw size={15} />
+                    <RotateCcw size={14} aria-hidden="true" />
                     Reset
                   </button>
                 )}
               </div>
             </div>
 
+            {/* Meta Count + Select All Bar */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <div className="flex items-center gap-3">
+                {filteredCustomers.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={toggleSelectAllFiltered}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-1 text-[11px] font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50/60 active:scale-95"
+                  >
+                    {allFilteredSelected ? (
+                      <CheckSquare
+                        size={14}
+                        className="text-indigo-600"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Square
+                        size={14}
+                        className="text-slate-400"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>
+                      {allFilteredSelected ? "Deselect all" : "Select all"}
+                    </span>
+                  </button>
+                )}
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span>{customers.length} customers</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="inline-block size-1.5 rounded-full bg-indigo-500" />
+                  Total:{" "}
+                  <strong className="font-bold text-[#20223A]">
+                    {customers.length}
+                  </strong>
+                </span>
               </div>
 
-              <span>
-                {filteredCustomers.length} result
-                {filteredCustomers.length === 1 ? "" : "s"} shown
+              <span className="rounded-full border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                {filteredCustomers.length} shown
               </span>
             </div>
           </div>
 
           {/* LOADING / EMPTY / DATA */}
-
           {loading ? (
             <div className="flex flex-col items-center justify-center px-5 py-16 text-center">
               <LoaderCircle
-                size={30}
-                className="animate-spin text-teal-700"
+                size={28}
+                className="animate-spin text-indigo-600"
+                aria-hidden="true"
               />
-
-              <p className="mt-4 text-sm font-semibold text-slate-700">
+              <p className="mt-3.5 text-sm font-bold text-[#20223A]">
                 Loading customers...
               </p>
-
               <p className="mt-1 text-xs text-slate-400">
-                Please wait while records are fetched.
+                Fetching customer profiles and balances.
               </p>
             </div>
           ) : filteredCustomers.length === 0 ? (
-            <EmptyState
-              hasSearch={Boolean(search)}
-              onReset={clearFilters}
-            />
+            <EmptyState hasSearch={Boolean(search)} onReset={clearFilters} />
           ) : (
             <>
-              {/* MOBILE LAYOUT — compact reference-style customer cards */}
-              <div className="space-y-2 bg-[#F1F3F4] p-2.5 md:hidden">
+              {/* =====================================
+                  MOBILE LAYOUT (< 768px) — COMPACT CARDS + MULTI-SELECT
+              ===================================== */}
+              <div className="space-y-2.5 bg-[#FAF9F5] p-2.5 md:hidden">
                 {filteredCustomers.map((customer) => {
-                  const finance = customerFinance[customer.id] || {};
-                  const netBalance =
-                    Number(customer.openingBalance || 0) +
-                    Number(finance.delivered || 0) -
-                    Number(finance.paid || 0);
-                  const totalDue = Math.max(0, netBalance);
-                  const advanceAmount = Math.max(0, -netBalance);
-                  const jarBalance = Math.max(
-                    0,
-                    Number(customerJarBalances[customer.id] || 0)
-                  );
-                  // These are shown when the customer payload provides billing-period values.
-                  // The current list query does not calculate a past/current split itself.
-                  const pastDue = Number(
-                    customer.pastDue ?? customer.past_due ?? 0
-                  );
-                  const currentDue = Number(
-                    customer.currentDue ?? customer.current_due ?? 0
-                  );
-                  const hasDue = totalDue > 0;
-                  const accountAmount = hasDue ? totalDue : advanceAmount;
+                  const metrics = customerMetricsMap[customer.id] || {};
+                  const isSelected = selectedIds.has(customer.id);
 
                   return (
                     <SwipeToDelete
                       key={customer.id}
-                      disabled={actionLoading === customer.id}
-                      onDelete={() => setConfirmDelete(customer)}
+                      disabled={actionLoading === customer.id || bulkDeleting}
+                      onDelete={() =>
+                        setDeleteDialog({ mode: "single", customer })
+                      }
                     >
-                      <article className="relative bg-white px-2.5 py-2.5">
-                        {/* Full-card navigation; phone and account actions sit above it. */}
+                      <article
+                        className={`relative p-3 transition-colors ${
+                          isSelected ? "bg-indigo-50/40" : "bg-white"
+                        }`}
+                      >
                         <Link
                           to={`/customers/${customer.id}`}
                           aria-label={`Open ${customer.name || "customer"} profile`}
-                          className="absolute inset-0 z-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500"
+                          className="absolute inset-0 z-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
                         />
 
-                        <div className="pointer-events-none relative z-10 flex items-center gap-2.5">
-                          <div className="pointer-events-none flex size-[48px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#00A6C8] text-white">
-                            <UserRound size={31} strokeWidth={1.7} />
+                        <div className="pointer-events-none relative z-10 flex items-center gap-2">
+                          {/* Multi-select Checkbox */}
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              toggleSelectOne(customer.id);
+                            }}
+                            aria-label={`Select ${customer.name}`}
+                            aria-pressed={isSelected}
+                            className="pointer-events-auto relative z-20 flex size-7 shrink-0 items-center justify-center rounded-lg text-slate-500 transition active:scale-90"
+                          >
+                            {isSelected ? (
+                              <CheckSquare
+                                size={18}
+                                className="text-indigo-600"
+                              />
+                            ) : (
+                              <Square size={18} className="text-slate-300" />
+                            )}
+                          </button>
+
+                          <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-[#EEF0FF] to-indigo-100/60 text-indigo-700 shadow-2xs">
+                            <UserRound size={20} strokeWidth={1.9} />
                           </div>
 
-                          <div className="pointer-events-none min-w-0 flex-1">
-                            <div className="flex min-w-0 items-center gap-1.5">
-                              <h3 className="truncate text-[13px] font-semibold leading-5 text-[#252A30]">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <h3 className="truncate text-[13px] font-bold leading-5 text-[#20223A]">
                                 {customer.name}
                               </h3>
+                              {customer.code && (
+                                <span className="shrink-0 rounded border border-[#ECEAE2] bg-[#FAF9F5] px-1.5 py-0.5 text-[9px] font-bold text-slate-500">
+                                  #{customer.code}
+                                </span>
+                              )}
                             </div>
-                            <p className="mt-0.5 truncate text-[11px] leading-4 text-[#92999F]">
-                              {customer.phone || "Phone not added"}
-                            </p>
-                            <p className="truncate text-[11px] leading-4 text-[#A2A7AC]">
-                              {customer.groupName || customer.area || "Customer"}
+                            <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500">
+                              {customer.phone || "No phone"} ·{" "}
+                              <span className="text-slate-400">
+                                {customer.groupName || customer.area || "General"}
+                              </span>
                             </p>
                           </div>
 
-                          <div className="pointer-events-auto relative z-20 flex shrink-0 items-center gap-2.5 pr-0.5">
+                          <div className="pointer-events-auto relative z-20 flex shrink-0 items-center gap-1.5">
                             {customer.phone ? (
                               <a
                                 href={`tel:${customer.phone}`}
                                 aria-label={`Call ${customer.name}`}
                                 onClick={(event) => event.stopPropagation()}
-                                className="flex size-7 items-center justify-center text-[#159FD1]"
+                                className="flex size-8 items-center justify-center rounded-xl border border-emerald-200/70 bg-emerald-50 text-emerald-700 transition active:scale-90"
                               >
-                                <Phone size={17} fill="currentColor" strokeWidth={1.8} />
+                                <Phone size={14} strokeWidth={2.2} />
                               </a>
                             ) : null}
                             <Link
                               to={`/customers/${customer.id}`}
                               aria-label={`Open account for ${customer.name}`}
                               onClick={(event) => event.stopPropagation()}
-                              className="flex size-7 items-center justify-center text-[#159FD1]"
+                              className="flex size-8 items-center justify-center rounded-xl border border-indigo-200/70 bg-indigo-50 text-indigo-700 transition active:scale-90"
                             >
-                              <HandCoins size={20} strokeWidth={1.8} />
+                              <HandCoins size={15} strokeWidth={2} />
                             </Link>
                           </div>
                         </div>
 
-                        <div className="relative z-10 my-2 border-t border-[#C9CDD0]" />
-
-                        <div className="pointer-events-none relative z-10 grid grid-cols-4 divide-x divide-[#D9DDE0] text-center">
-                          <div className="min-w-0 px-0.5">
-                            <p className="truncate text-[12px] font-bold leading-4 text-[#168CCB]">
-                              {financeLoading ? "…" : jarBalance}
+                        <div className="pointer-events-none relative z-10 mt-2.5 grid grid-cols-4 divide-x divide-[#ECEAE2] rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] py-2 text-center">
+                          <div className="min-w-0 px-1">
+                            <p className="truncate text-[12px] font-extrabold text-indigo-700 tabular-nums">
+                              {financeLoading ? "…" : metrics.jarBalance}
                             </p>
-                            <p className="mt-0.5 truncate text-[9px] leading-3.5 text-[#9A9FA4]">
+                            <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
                               Balance Jar
                             </p>
                           </div>
-                          <div className="min-w-0 px-0.5">
-                            <p className="truncate text-[12px] font-bold leading-4 text-[#252A30]">
-                              {financeLoading ? "…" : compactCurrency(pastDue)}
+                          <div className="min-w-0 px-1">
+                            <p className="truncate text-[12px] font-extrabold text-[#20223A] tabular-nums">
+                              {financeLoading
+                                ? "…"
+                                : compactCurrency(metrics.pastDue)}
                             </p>
-                            <p className="mt-0.5 truncate text-[9px] leading-3.5 text-[#9A9FA4]">
+                            <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
                               Past Due
                             </p>
                           </div>
-                          <div className="min-w-0 px-0.5">
-                            <p className="truncate text-[12px] font-bold leading-4 text-[#252A30]">
-                              {financeLoading ? "…" : compactCurrency(currentDue)}
+                          <div className="min-w-0 px-1">
+                            <p className="truncate text-[12px] font-extrabold text-[#20223A] tabular-nums">
+                              {financeLoading
+                                ? "…"
+                                : compactCurrency(metrics.currentDue)}
                             </p>
-                            <p className="mt-0.5 truncate text-[9px] leading-3.5 text-[#9A9FA4]">
+                            <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
                               Current Due
                             </p>
                           </div>
-                          <div className="min-w-0 px-0.5">
-                            <p className={`truncate text-[12px] font-bold leading-4 ${hasDue ? "text-[#D65E6B]" : "text-[#38B68A]"}`}>
-                              {financeLoading ? "…" : compactCurrency(accountAmount)}
+                          <div className="min-w-0 px-1">
+                            <p
+                              className={`truncate text-[12px] font-extrabold tabular-nums ${
+                                metrics.hasDue
+                                  ? "text-rose-600"
+                                  : "text-emerald-700"
+                              }`}
+                            >
+                              {financeLoading
+                                ? "…"
+                                : compactCurrency(metrics.accountAmount)}
                             </p>
-                            <p className="mt-0.5 truncate text-[9px] leading-3.5 text-[#9A9FA4]">
-                              {hasDue ? "Total Due" : "Adv Amt"}
+                            <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
+                              {metrics.hasDue ? "Total Due" : "Adv Amt"}
                             </p>
                           </div>
                         </div>
@@ -743,135 +939,156 @@ export default function CustomersPage() {
                 })}
               </div>
 
-              {/* DESKTOP TABLE */}
-
+              {/* =====================================
+                  TABLET & DESKTOP TABLE (>= 768px)
+              ===================================== */}
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[1050px] border-collapse text-left">
+                <table className="w-full min-w-[940px] border-collapse text-left">
                   <thead>
-                    <tr className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                      <th className="px-5 py-4 font-semibold">
-                        Customer
+                    <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th className="w-12 py-3.5 pl-5 pr-2">
+                        <button
+                          type="button"
+                          onClick={toggleSelectAllFiltered}
+                          aria-label={
+                            allFilteredSelected
+                              ? "Deselect all visible customers"
+                              : "Select all visible customers"
+                          }
+                          className="flex size-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-700"
+                        >
+                          {allFilteredSelected ? (
+                            <CheckSquare
+                              size={17}
+                              className="text-indigo-600"
+                            />
+                          ) : (
+                            <Square size={17} />
+                          )}
+                        </button>
                       </th>
-
-                      <th className="px-5 py-4 font-semibold">
-                        Shift
-                      </th>
-
-                      <th className="px-5 py-4 font-semibold">
-                        Due Amount
-                      </th>
-
-                      <th className="px-5 py-4 font-semibold">
-                        Balance Jar
-                      </th>
-
-                      <th className="px-5 py-4 font-semibold">
-                        Group
-                      </th>
-
-                      <th className="px-5 py-4 text-right font-semibold">
-                        Actions
-                      </th>
+                      <th className="px-4 py-3.5">Customer</th>
+                      <th className="px-4 py-3.5">Shift</th>
+                      <th className="px-4 py-3.5">Due Amount</th>
+                      <th className="px-4 py-3.5">Balance Jar</th>
+                      <th className="px-4 py-3.5">Group</th>
+                      <th className="py-3.5 pl-4 pr-5 text-right">Actions</th>
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#F1EFEA]">
                     {filteredCustomers.map((customer) => {
-                      const finance = customerFinance[customer.id] || {};
-
-                      const due = Math.max(
-                        0,
-                        Number(customer.openingBalance || 0) +
-                          Number(finance.delivered || 0) -
-                          Number(finance.paid || 0)
-                      );
-
-                      const jarBalance = Math.max(
-                        0,
-                        Number(customerJarBalances[customer.id] || 0)
-                      );
+                      const metrics = customerMetricsMap[customer.id] || {};
+                      const isSelected = selectedIds.has(customer.id);
 
                       return (
                         <tr
                           key={customer.id}
-                          className="transition hover:bg-teal-50/30"
+                          className={`group transition-colors duration-150 ${
+                            isSelected
+                              ? "bg-indigo-50/50"
+                              : "hover:bg-[#FAF9F5]"
+                          }`}
                         >
-                          <td className="px-5 py-4">
+                          <td className="py-3.5 pl-5 pr-2">
+                            <button
+                              type="button"
+                              onClick={() => toggleSelectOne(customer.id)}
+                              aria-label={`Select ${customer.name}`}
+                              aria-pressed={isSelected}
+                              className="flex size-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-700"
+                            >
+                              {isSelected ? (
+                                <CheckSquare
+                                  size={17}
+                                  className="text-indigo-600"
+                                />
+                              ) : (
+                                <Square size={17} />
+                              )}
+                            </button>
+                          </td>
+
+                          <td className="px-4 py-3.5">
                             <Link
                               to={`/customers/${customer.id}`}
                               className="flex items-center gap-3"
                             >
                               <CustomerAvatar name={customer.name} />
-
                               <div className="min-w-0">
-                                <p className="font-semibold text-slate-900">
+                                <p className="text-[13px] font-bold text-[#20223A] transition-colors group-hover:text-indigo-700">
                                   {customer.name}
                                 </p>
-
-                                <p className="mt-1 text-xs text-slate-400">
+                                <p className="mt-0.5 text-[11px] text-slate-500">
                                   {customer.code
                                     ? `ID: ${customer.code}`
                                     : "Customer"}
+                                  {customer.phone ? ` · ${customer.phone}` : ""}
                                 </p>
                               </div>
                             </Link>
                           </td>
 
-                          <td className="px-5 py-4 text-sm text-slate-600">
+                          <td className="px-4 py-3.5 text-xs font-medium text-slate-600">
                             {customer.shift || customer.shifts || "—"}
                           </td>
 
-                          <td className="px-5 py-4">
+                          <td className="px-4 py-3.5">
                             <span
-                              className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ${financeLoading
-                                ? "bg-slate-100 text-slate-500"
-                                : due > 0
-                                  ? "bg-rose-50 text-rose-600"
-                                  : "bg-emerald-50 text-emerald-700"
-                                }`}
+                              className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+                                financeLoading
+                                  ? "bg-slate-100 text-slate-500"
+                                  : metrics.totalDue > 0
+                                    ? "border border-rose-200/70 bg-rose-50 text-rose-700"
+                                    : "border border-emerald-200/70 bg-emerald-50 text-emerald-700"
+                              }`}
                             >
                               {financeLoading
                                 ? "Loading..."
-                                : currency(due)}
+                                : currency(metrics.totalDue)}
                             </span>
                           </td>
 
-                          <td className="px-5 py-4">
+                          <td className="px-4 py-3.5">
                             <span
-                              className={`inline-flex min-w-10 justify-center rounded-full px-3 py-1.5 text-xs font-semibold ${jarBalance > 0
-                                ? "bg-amber-50 text-amber-700"
-                                : "bg-slate-100 text-slate-600"
-                                }`}
+                              className={`inline-flex min-w-10 justify-center rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+                                metrics.jarBalance > 0
+                                  ? "border border-amber-200/70 bg-amber-50 text-amber-800"
+                                  : "border border-[#ECEAE2] bg-[#FAF9F5] text-slate-600"
+                              }`}
                             >
-                              {financeLoading ? "..." : jarBalance}
+                              {financeLoading ? "..." : metrics.jarBalance}
                             </span>
                           </td>
 
-                          <td className="px-5 py-4 text-sm font-medium text-slate-700">
-                            {customer.groupName || "General"}
+                          <td className="px-4 py-3.5">
+                            <span className="inline-flex rounded-lg border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-1 text-xs font-semibold text-slate-700">
+                              {customer.groupName || "General"}
+                            </span>
                           </td>
 
-
-
-                          <td className="px-5 py-4">
+                          <td className="py-3.5 pl-4 pr-5">
                             <div className="flex items-center justify-end gap-1.5">
-
                               <Link
                                 to={`/customers/${customer.id}/edit`}
                                 title="Edit customer"
                                 aria-label="Edit customer"
-                                className="flex size-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+                                className="inline-flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 transition-all duration-200 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95"
                               >
-                                <Pencil size={16} />
+                                <Pencil size={15} />
                               </Link>
 
                               <IconButton
                                 title="Permanently delete customer"
                                 danger
-                                disabled={actionLoading === customer.id}
-                                onClick={() => setConfirmDelete(customer)}
+                                disabled={
+                                  actionLoading === customer.id || bulkDeleting
+                                }
+                                onClick={() =>
+                                  setDeleteDialog({ mode: "single", customer })
+                                }
                               >
-                                <Trash2 size={16} />
+                                <Trash2 size={15} />
                               </IconButton>
                             </div>
                           </td>
@@ -883,38 +1100,35 @@ export default function CustomersPage() {
               </div>
 
               {/* TABLE FOOTER */}
-
-              <div className="flex flex-col gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              <footer className="flex flex-col gap-1.5 border-t border-[#F1EFEA] bg-[#FAF9F5]/80 px-4 py-3 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <p>
                   Showing{" "}
-                  <span className="font-semibold text-slate-700">
+                  <strong className="font-bold text-[#20223A]">
                     {filteredCustomers.length}
-                  </span>{" "}
+                  </strong>{" "}
                   of{" "}
-                  <span className="font-semibold text-slate-700">
+                  <strong className="font-bold text-[#20223A]">
                     {customers.length}
-                  </span>{" "}
+                  </strong>{" "}
                   customers
                 </p>
-
-                <p>
-                  Select a customer to view their full profile.
+                <p className="text-slate-400">
+                  Select checkboxes for bulk delete, or click any customer to view profile.
                 </p>
-              </div>
+              </footer>
             </>
           )}
         </section>
       </div>
 
-      {/* PERMANENT DELETE CONFIRMATION */}
-
-      {confirmDelete && (
+      {/* SINGLE & BULK DELETE CONFIRMATION MODAL */}
+      {deleteDialog && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#20223A]/50 p-4 backdrop-blur-xs"
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setConfirmDelete(null);
+            if (event.target === event.currentTarget && !isDialogBusy) {
+              setDeleteDialog(null);
             }
           }}
         >
@@ -922,51 +1136,70 @@ export default function CustomersPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-customer-title"
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6"
+            className="w-full max-w-md rounded-3xl border border-[#E6E4DD] bg-white p-5 shadow-2xl sm:p-6"
           >
-            <div className="flex size-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
-              <Trash2 size={23} />
+            <div className="flex size-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
+              <Trash2 size={22} aria-hidden="true" />
             </div>
 
             <h2
               id="delete-customer-title"
-              className="mt-4 text-lg font-bold text-slate-900"
+              className="mt-4 text-lg font-extrabold tracking-tight text-[#20223A]"
             >
-              Permanently delete customer?
+              {deleteDialog.mode === "bulk"
+                ? `Delete ${deleteDialog.ids.length} selected customer${
+                    deleteDialog.ids.length === 1 ? "" : "s"
+                  }?`
+                : "Permanently delete customer?"}
             </h2>
 
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              You are about to delete{" "}
-              <span className="font-semibold text-slate-900">
-                {confirmDelete.name}
-              </span>
-              . This action may be irreversible and could affect linked
-              records.
+            <p className="mt-2 text-xs sm:text-sm leading-6 text-slate-600">
+              {deleteDialog.mode === "bulk" ? (
+                <>
+                  You are about to permanently delete{" "}
+                  <strong className="font-bold text-[#20223A]">
+                    {deleteDialog.ids.length} customer
+                    {deleteDialog.ids.length === 1 ? "" : "s"}
+                  </strong>
+                  . This action cannot be undone and may remove linked records.
+                </>
+              ) : (
+                <>
+                  You are about to delete{" "}
+                  <strong className="font-bold text-[#20223A]">
+                    {deleteDialog.customer?.name}
+                  </strong>
+                  . This action is irreversible and may affect linked records.
+                </>
+              )}
             </p>
 
-            <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <div className="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
               <button
                 type="button"
-                onClick={() => setConfirmDelete(null)}
-                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                disabled={isDialogBusy}
+                onClick={() => setDeleteDialog(null)}
+                className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-100 active:scale-95 disabled:opacity-50"
               >
                 Cancel
               </button>
 
               <button
                 type="button"
-                onClick={() => void handleDelete()}
-                disabled={actionLoading === confirmDelete.id}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                onClick={() => void executeDelete()}
+                disabled={isDialogBusy}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-rose-700 active:scale-95 disabled:opacity-50"
               >
-                {actionLoading === confirmDelete.id && (
+                {isDialogBusy && (
                   <LoaderCircle
-                    size={16}
+                    size={15}
                     className="animate-spin"
+                    aria-hidden="true"
                   />
                 )}
-
-                Delete Customer
+                {deleteDialog.mode === "bulk"
+                  ? `Delete ${deleteDialog.ids.length} Customers`
+                  : "Delete Customer"}
               </button>
             </div>
           </section>

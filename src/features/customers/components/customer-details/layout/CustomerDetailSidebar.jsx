@@ -1,4 +1,4 @@
-
+import { useEffect, useRef } from "react";
 import {
   UserRound,
   Package,
@@ -86,24 +86,48 @@ const MENU_ITEMS = [
 export default function CustomerDetailSidebar({
   activeSection = "Profile",
   onChange,
+  items = MENU_ITEMS,
 }) {
+  const navRef = useRef(null);
+
+  // Smoothly scroll the active item into view on mobile/tablet horizontal strip
+  useEffect(() => {
+    const container = navRef.current;
+    if (!container) return;
+
+    const activeEl = container.querySelector('[aria-current="page"]');
+    if (activeEl && typeof activeEl.scrollIntoView === "function") {
+      activeEl.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+    }
+  }, [activeSection]);
+
   return (
-    <aside className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-100 px-5 py-4">
-        <h2 className="font-bold text-[#102C46]">
+    <aside
+      aria-label="Customer settings navigation"
+      className="w-full min-w-0 overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)] font-sans text-[#20223A]"
+    >
+      <div className="border-b border-[#F1EFEA] bg-[#FAF9F5]/70 px-3.5 py-2.5 sm:px-5 sm:py-3.5">
+        <h2 className="text-xs sm:text-sm font-extrabold tracking-tight text-[#20223A]">
           Customer Settings
         </h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Manage customer account
+        <p className="mt-0.5 hidden text-[11px] text-slate-500 lg:block">
+          Manage profile, pricing & preferences
         </p>
       </div>
 
+      {/* Mobile/Tablet: compact horizontal pill strip. Desktop (lg+): vertical animated list */}
       <nav
+        ref={navRef}
         aria-label="Customer settings"
-        className="divide-y divide-slate-100"
+        className="flex gap-1.5 overflow-x-auto overscroll-x-contain p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:p-3 lg:flex-col lg:gap-0 lg:overflow-visible lg:p-0 lg:divide-y lg:divide-[#F1EFEA]"
+        style={{ WebkitOverflowScrolling: "touch" }}
       >
-        {MENU_ITEMS.map((item) => {
-          const Icon = item.icon;
+        {items.map((item) => {
+          const Icon = item.icon || UserRound;
           const selected = activeSection === item.id;
 
           return (
@@ -112,41 +136,62 @@ export default function CustomerDetailSidebar({
               type="button"
               onClick={() => onChange?.(item.id)}
               aria-current={selected ? "page" : undefined}
-              className={`flex w-full items-center gap-3 px-4 py-4 text-left transition ${
+              title={item.label}
+              className={`group relative flex min-w-[80px] shrink-0 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-center transition-all duration-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:min-w-[94px] sm:px-3 sm:py-2.5 lg:w-full lg:min-w-0 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-none lg:border-0 lg:px-4 lg:py-3 lg:text-left lg:active:scale-100 ${
                 selected
-                  ? "bg-teal-50"
-                  : "bg-white hover:bg-slate-50"
+                  ? "border-[#20223A] bg-[#20223A] text-white shadow-xs lg:border-transparent lg:bg-indigo-50/75 lg:text-[#20223A] lg:shadow-none"
+                  : "border-[#ECEAE2] bg-[#FAF9F5] text-slate-700 hover:bg-white lg:border-transparent lg:bg-white lg:hover:bg-[#FAF9F5]"
               }`}
             >
+              {/* Active left accent bar on desktop */}
               <span
-                className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
+                aria-hidden="true"
+                className={`hidden lg:block absolute inset-y-2 left-0 w-1 rounded-r-full bg-indigo-600 transition-all duration-200 ${
                   selected
-                    ? "bg-teal-100 text-teal-800"
-                    : "bg-slate-50 text-slate-500"
+                    ? "opacity-100 scale-y-100"
+                    : "opacity-0 scale-y-50"
+                }`}
+              />
+
+              <span
+                className={`flex size-7 shrink-0 items-center justify-center rounded-lg transition-all duration-200 sm:size-8 lg:size-9 lg:rounded-xl ${
+                  selected
+                    ? "bg-white/15 text-indigo-200 scale-105 lg:bg-indigo-600 lg:text-white lg:shadow-xs"
+                    : "bg-white text-slate-500 ring-1 ring-[#ECEAE2] group-hover:scale-105 group-hover:text-indigo-600 lg:bg-[#FAF9F5]"
                 }`}
               >
-                <Icon size={19} />
+                <Icon
+                  size={15}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="sm:size-4 lg:size-[17px]"
+                />
               </span>
 
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 lg:flex-1">
                 <span
-                  className={`block text-sm font-semibold ${
+                  className={`block max-w-[78px] truncate text-[10px] font-bold leading-tight transition-colors sm:max-w-[92px] sm:text-[11px] lg:max-w-none lg:text-[13px] ${
                     selected
-                      ? "text-teal-900"
-                      : "text-slate-800"
+                      ? "text-white lg:text-indigo-950"
+                      : "text-[#20223A]"
                   }`}
                 >
                   {item.label}
                 </span>
 
-                <span className="mt-1 block text-xs leading-5 text-slate-500">
+                <span className="mt-0.5 hidden text-[11px] leading-4 text-slate-500 lg:block">
                   {item.description}
                 </span>
               </span>
 
               <ChevronRight
-                size={17}
-                className="shrink-0 text-slate-400"
+                size={15}
+                aria-hidden="true"
+                className={`hidden shrink-0 transition-all duration-200 lg:block ${
+                  selected
+                    ? "translate-x-0.5 text-indigo-600"
+                    : "text-slate-300 group-hover:translate-x-0.5 group-hover:text-slate-500"
+                }`}
               />
             </button>
           );

@@ -1,4 +1,3 @@
-
 import { memo, useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -12,8 +11,9 @@ import {
   Package,
   Plus,
   Minus,
-  Clock3,
   ShieldCheck,
+  Sparkles,
+  RotateCcw,
 } from "lucide-react";
 
 function getToday() {
@@ -27,14 +27,17 @@ function getToday() {
 
 const SHIFTS = ["Morning", "Afternoon", "Evening"];
 
-const inputClass =
-  "h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 disabled:cursor-not-allowed disabled:bg-slate-50";
+const money = (value) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  }).format(Number(value) || 0);
 
-function QuantityControl({
-  value,
-  onChange,
-  disabled = false,
-}) {
+const inputClass =
+  "h-11 w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 text-xs sm:text-sm font-bold text-[#20223A] outline-none transition-all duration-200 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-60";
+
+function QuantityControl({ value, onChange, disabled = false }) {
   const quantity = Number(value) || 0;
 
   function decrease() {
@@ -46,15 +49,15 @@ function QuantityControl({
   }
 
   return (
-    <div className="flex h-11 w-full max-w-36 items-center overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="flex h-10 w-full max-w-[136px] items-center overflow-hidden rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] shadow-2xs">
       <button
         type="button"
         disabled={disabled || quantity <= 0}
         onClick={decrease}
-        className="flex h-full w-10 shrink-0 items-center justify-center bg-slate-50 text-slate-600 transition hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-full w-9 shrink-0 items-center justify-center text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700 active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
         aria-label="Decrease delivered quantity"
       >
-        <Minus size={15} aria-hidden="true" />
+        <Minus size={14} strokeWidth={2.3} aria-hidden="true" />
       </button>
 
       <input
@@ -65,7 +68,7 @@ function QuantityControl({
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        className="h-full min-w-0 flex-1 border-x border-slate-200 text-center text-sm font-semibold text-slate-800 outline-none disabled:bg-slate-50"
+        className="h-full min-w-0 flex-1 border-x border-[#E6E4DD] bg-white text-center text-xs sm:text-sm font-extrabold text-[#20223A] tabular-nums outline-none disabled:bg-slate-50"
         aria-label="Delivered quantity"
       />
 
@@ -73,57 +76,91 @@ function QuantityControl({
         type="button"
         disabled={disabled}
         onClick={increase}
-        className="flex h-full w-10 shrink-0 items-center justify-center bg-slate-50 text-slate-600 transition hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-full w-9 shrink-0 items-center justify-center text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700 active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
         aria-label="Increase delivered quantity"
       >
-        <Plus size={15} aria-hidden="true" />
+        <Plus size={14} strokeWidth={2.3} aria-hidden="true" />
       </button>
     </div>
   );
 }
 
-function ProductCard({
-  item,
-  quantity,
-  onQuantityChange,
-  disabled,
-}) {
+function ProductCard({ item, quantity, onQuantityChange, disabled }) {
   const price = Number(item.unitPrice || 0);
-  const selectedQuantity = Number(quantity) || 0;
+  const selectedQuantity = Math.max(0, Number(quantity) || 0);
+  const isSelected = selectedQuantity > 0;
+  const lineTotal = price * selectedQuantity;
 
   return (
-    <article className="min-w-0 rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-teal-200 sm:p-4">
+    <article
+      className={`min-w-0 rounded-2xl border p-3.5 transition-all duration-200 sm:p-4 ${
+        isSelected
+          ? "border-indigo-300 bg-gradient-to-br from-[#EEF0FF]/70 via-white to-white shadow-xs"
+          : "border-[#E6E4DD] bg-white hover:border-indigo-200/70"
+      }`}
+    >
       <div className="flex min-w-0 items-start gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-          <Package size={19} aria-hidden="true" />
+        <div
+          className={`flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+            isSelected
+              ? "bg-indigo-600 text-white shadow-2xs"
+              : "border border-[#ECEAE2] bg-[#FAF9F5] text-indigo-700"
+          }`}
+        >
+          <Package size={18} aria-hidden="true" />
         </div>
 
         <div className="min-w-0 flex-1">
-          <h4 className="break-words text-sm font-bold text-slate-800">
+          <h4 className="break-words text-xs sm:text-sm font-extrabold text-[#20223A]">
             {item.productName || "Unnamed Product"}
           </h4>
 
-          <p className="mt-1 text-xs text-slate-500">
-            Price per unit: ₹{price.toFixed(2)}
+          <p className="mt-0.5 text-[11px] font-medium text-slate-500 tabular-nums">
+            Rate: <strong className="font-bold text-[#20223A]">{money(price)}</strong> / unit
           </p>
         </div>
 
-        {selectedQuantity > 0 && (
-          <span className="shrink-0 rounded-full bg-teal-50 px-2 py-1 text-[10px] font-bold text-teal-700">
-            Added
+        {isSelected ? (
+          <span className="shrink-0 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-800 tabular-nums">
+            {money(lineTotal)}
+          </span>
+        ) : (
+          <span className="shrink-0 rounded-full border border-[#ECEAE2] bg-[#FAF9F5] px-2 py-0.5 text-[10px] font-semibold text-slate-400">
+            0 units
           </span>
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#F1EFEA] pt-3">
         <div>
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-[11px] font-bold text-[#20223A]">
             Delivered Quantity
           </p>
-
-          <p className="mt-1 text-xs text-slate-400">
-            Enter units delivered
-          </p>
+          {!disabled && (
+            <div className="mt-1.5 flex items-center gap-1">
+              {[1, 5, 10].map((inc) => (
+                <button
+                  key={inc}
+                  type="button"
+                  onClick={() =>
+                    onQuantityChange(String(selectedQuantity + inc))
+                  }
+                  className="rounded-md border border-[#ECEAE2] bg-[#FAF9F5] px-1.5 py-0.5 text-[10px] font-bold text-slate-600 tabular-nums transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95"
+                >
+                  +{inc}
+                </button>
+              ))}
+              {isSelected && (
+                <button
+                  type="button"
+                  onClick={() => onQuantityChange("0")}
+                  className="rounded-md px-1.5 py-0.5 text-[10px] font-bold text-rose-600 hover:bg-rose-50"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <QuantityControl
@@ -159,28 +196,30 @@ function OpeningDeliverySection({
   }, [customer?.id]);
 
   const activeAssignments = useMemo(
-    () =>
-      assignments.filter((item) => item.isActive !== false),
+    () => assignments.filter((item) => item.isActive !== false),
     [assignments]
   );
 
-  const totalQuantity = useMemo(
-    () =>
-      activeAssignments.reduce(
-        (total, item) =>
-          total + (Number(quantities[item.productId]) || 0),
-        0
-      ),
-    [activeAssignments, quantities]
-  );
+  const { totalQuantity, selectedProductsCount, estimatedValue } = useMemo(() => {
+    let qty = 0;
+    let count = 0;
+    let value = 0;
 
-  const selectedProductsCount = useMemo(
-    () =>
-      activeAssignments.filter(
-        (item) => Number(quantities[item.productId] || 0) > 0
-      ).length,
-    [activeAssignments, quantities]
-  );
+    for (const item of activeAssignments) {
+      const q = Math.max(0, Number(quantities[item.productId]) || 0);
+      if (q > 0) {
+        qty += q;
+        count += 1;
+        value += q * Number(item.unitPrice || 0);
+      }
+    }
+
+    return {
+      totalQuantity: qty,
+      selectedProductsCount: count,
+      estimatedValue: value,
+    };
+  }, [activeAssignments, quantities]);
 
   function updateQuantity(productId, value) {
     setQuantities((previous) => ({
@@ -200,6 +239,12 @@ function OpeningDeliverySection({
 
   function handleShiftChange(value) {
     setShift(value);
+    setError("");
+    setSuccess("");
+  }
+
+  function resetAllQuantities() {
+    setQuantities({});
     setError("");
     setSuccess("");
   }
@@ -275,59 +320,105 @@ function OpeningDeliverySection({
       setSuccess("Opening delivery saved successfully.");
       setQuantities({});
     } catch (err) {
-      setError(
-        err?.message || "Unable to save opening delivery."
-      );
+      setError(err?.message || "Unable to save opening delivery.");
     }
   }
 
   return (
-    <section className="w-full min-w-0 space-y-4 sm:space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-            <Truck size={22} aria-hidden="true" />
-          </div>
+    <section
+      aria-labelledby="opening-delivery-title"
+      className="w-full min-w-0 space-y-3.5 sm:space-y-5 font-sans text-[#20223A]"
+    >
+      {/* EXECUTIVE DARK HERO HEADER */}
+      <header className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#2E3154] bg-gradient-to-br from-[#20223A] via-[#282B4A] to-[#1A1C30] p-4 text-white shadow-[0_12px_32px_rgba(32,34,58,0.12)] sm:p-6">
+        <div className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-indigo-500/20 blur-2xl" />
 
+        <div className="relative flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/25 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 ring-1 ring-indigo-400/30">
+                <Sparkles size={10} aria-hidden="true" />
+                Container Carry-Forward
+              </span>
+
+              {isArchived && (
+                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">
+                  Archived
+                </span>
+              )}
+            </div>
+
+            <h2
+              id="opening-delivery-title"
+              className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
+            >
               Opening Delivery
             </h2>
-
-            <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
-              Record previous customer deliveries.
+            <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
+              Record previously delivered jars or products to track empty returns.
             </p>
+          </div>
+
+          <div className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-indigo-200">
+            <Truck size={20} aria-hidden="true" />
           </div>
         </div>
 
-        {isArchived && (
-          <span className="shrink-0 rounded-full bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-700">
-            Archived
-          </span>
-        )}
-      </div>
+        {/* Live Summary Strip */}
+        {activeAssignments.length > 0 && (
+          <div className="relative mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-black/20 p-2.5 sm:p-3">
+            <div className="min-w-0 px-1">
+              <p className="truncate text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Products
+              </p>
+              <p className="mt-0.5 text-sm sm:text-lg font-extrabold text-white tabular-nums">
+                {selectedProductsCount}{" "}
+                <span className="text-[11px] font-medium text-slate-400">
+                  / {activeAssignments.length}
+                </span>
+              </p>
+            </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
-        {/* Date and Shift */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="mb-4 flex items-center gap-2">
+            <div className="min-w-0 border-x border-white/10 px-2">
+              <p className="truncate text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Total Units
+              </p>
+              <p className="mt-0.5 text-sm sm:text-lg font-extrabold text-indigo-200 tabular-nums">
+                {totalQuantity}
+              </p>
+            </div>
+
+            <div className="min-w-0 px-1">
+              <p className="truncate text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Est. Value
+              </p>
+              <p className="mt-0.5 truncate text-sm sm:text-lg font-extrabold text-emerald-300 tabular-nums">
+                {money(estimatedValue)}
+              </p>
+            </div>
+          </div>
+        )}
+      </header>
+
+      <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-5">
+        {/* STEP 1: DELIVERY SCHEDULE */}
+        <section className="rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-5">
+          <div className="mb-3.5 flex items-center gap-2 border-b border-[#F1EFEA] pb-2.5">
             <CalendarDays
-              size={18}
-              className="text-teal-700"
+              size={17}
+              className="text-indigo-600"
               aria-hidden="true"
             />
-
-            <h3 className="text-sm font-bold text-slate-800">
-              Delivery Schedule
+            <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
+              01. Delivery Date & Shift
             </h3>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* Date */}
             <label className="block min-w-0">
-              <span className="mb-2 block text-sm font-semibold text-slate-700">
-                Select Date
+              <span className="mb-1.5 block text-[11px] sm:text-xs font-bold text-[#20223A]">
+                Select Date <span className="text-rose-500">*</span>
               </span>
 
               <input
@@ -340,19 +431,15 @@ function OpeningDeliverySection({
                 required
               />
 
-              <p className="mt-1.5 text-xs text-slate-500">
-                Future dates are not allowed.
+              <p className="mt-1 text-[11px] text-slate-500">
+                Only past or current dates are allowed.
               </p>
             </label>
 
             {/* Shift */}
-            <fieldset
-              disabled={isArchived || saving}
-              className="min-w-0"
-            >
-              <legend className="mb-2 block text-sm font-semibold text-slate-700">
-                Select Shift
-                <span className="ml-1 text-rose-500">*</span>
+            <fieldset disabled={isArchived || saving} className="min-w-0">
+              <legend className="mb-1.5 block text-[11px] sm:text-xs font-bold text-[#20223A]">
+                Select Shift <span className="text-rose-500">*</span>
               </legend>
 
               <div className="grid grid-cols-3 gap-2">
@@ -365,10 +452,10 @@ function OpeningDeliverySection({
                       type="button"
                       aria-pressed={selected}
                       onClick={() => handleShiftChange(item)}
-                      className={`flex min-h-11 items-center justify-center rounded-xl border px-2 py-2 text-xs font-semibold transition active:scale-[0.98] sm:text-sm ${
+                      className={`flex h-11 items-center justify-center rounded-xl border px-2 text-xs sm:text-sm font-bold transition-all duration-200 active:scale-95 ${
                         selected
-                          ? "border-teal-700 bg-teal-700 text-white"
-                          : "border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:bg-teal-50"
+                          ? "border-indigo-600 bg-indigo-600 text-white shadow-xs"
+                          : "border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 hover:border-indigo-200 hover:bg-white hover:text-[#20223A]"
                       } disabled:cursor-not-allowed disabled:opacity-50`}
                     >
                       {item}
@@ -380,68 +467,53 @@ function OpeningDeliverySection({
           </div>
         </section>
 
-        {/* Product Summary */}
-        {activeAssignments.length > 0 && (
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4">
-              <p className="text-xs text-slate-500">
-                Assigned Products
-              </p>
-
-              <p className="mt-1 text-xl font-bold text-slate-900 tabular-nums">
-                {activeAssignments.length}
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-teal-100 bg-teal-50/60 p-3.5 sm:p-4">
-              <p className="text-xs text-teal-700">
-                Total Quantity
-              </p>
-
-              <p className="mt-1 text-xl font-bold text-teal-800 tabular-nums">
-                {totalQuantity}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Assigned Products */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        {/* STEP 2: ASSIGNED PRODUCTS */}
+        <section className="rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-5">
+          <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] pb-2.5">
             <div className="flex items-center gap-2">
               <Package
-                size={18}
-                className="text-teal-700"
+                size={17}
+                className="text-indigo-600"
                 aria-hidden="true"
               />
-
-              <h3 className="text-sm font-bold text-slate-800">
-                Assigned Products
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
+                02. Assigned Products
               </h3>
             </div>
 
-            {activeAssignments.length > 0 && (
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-                {selectedProductsCount} Selected
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {totalQuantity > 0 && !isArchived && (
+                <button
+                  type="button"
+                  onClick={resetAllQuantities}
+                  disabled={saving}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E6E4DD] bg-[#FAF9F5] px-2.5 py-1 text-[11px] font-bold text-slate-600 transition hover:bg-slate-100 hover:text-[#20223A]"
+                >
+                  <RotateCcw size={12} aria-hidden="true" />
+                  <span>Reset</span>
+                </button>
+              )}
+
+              {activeAssignments.length > 0 && (
+                <span className="rounded-full border border-indigo-200/70 bg-indigo-50 px-2.5 py-0.5 text-[10px] sm:text-xs font-extrabold text-indigo-800">
+                  {selectedProductsCount} Selected
+                </span>
+              )}
+            </div>
           </div>
 
           {activeAssignments.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
-              <Truck
-                size={28}
-                className="mx-auto text-slate-400"
-                aria-hidden="true"
-              />
+            <div className="rounded-2xl border border-dashed border-[#E6E4DD] bg-[#FAF9F5] px-4 py-10 text-center">
+              <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
+                <Truck size={24} aria-hidden="true" />
+              </div>
 
-              <p className="mt-3 text-sm font-semibold text-slate-700">
+              <p className="mt-3.5 text-sm font-extrabold text-[#20223A]">
                 No Assigned Products
               </p>
 
               <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-slate-500">
-                Assign products in Customer Products before entering
-                opening delivery.
+                Assign products in Customer Products before entering opening delivery quantities.
               </p>
             </div>
           ) : (
@@ -461,53 +533,49 @@ function OpeningDeliverySection({
           )}
         </section>
 
-        {/* Other Products */}
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        {/* OTHER PRODUCTS ACCORDION */}
+        <section className="overflow-hidden rounded-2xl border border-[#E6E4DD] bg-white shadow-2xs">
           <button
             type="button"
-            onClick={() =>
-              setShowOtherProducts((value) => !value)
-            }
+            onClick={() => setShowOtherProducts((value) => !value)}
             aria-expanded={showOtherProducts}
-            className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-[#FAF9F5]"
           >
             <span className="flex min-w-0 items-center gap-2">
               <Package
-                size={17}
+                size={16}
                 className="shrink-0 text-slate-500"
                 aria-hidden="true"
               />
-              Other Products
+              <span>Other Catalog Products</span>
             </span>
 
             {showOtherProducts ? (
-              <ChevronUp size={18} className="shrink-0" />
+              <ChevronUp size={17} className="shrink-0 text-slate-400" />
             ) : (
-              <ChevronDown size={18} className="shrink-0" />
+              <ChevronDown size={17} className="shrink-0 text-slate-400" />
             )}
           </button>
 
           {showOtherProducts && (
-            <div className="border-t border-slate-100 bg-slate-50 p-4">
-              <p className="text-xs leading-5 text-slate-500">
-                Only assigned products are available here. Other
-                product selection will be enabled after its service
-                integration.
+            <div className="border-t border-[#F1EFEA] bg-[#FAF9F5] p-3.5 sm:p-4">
+              <p className="text-[11px] sm:text-xs leading-5 text-slate-500">
+                Only products assigned to this customer are listed above. Assign additional catalog items under Customer Product first.
               </p>
             </div>
           )}
         </section>
 
-        {/* Messages */}
+        {/* FEEDBACK MESSAGES */}
         {error && (
           <div
             role="alert"
-            aria-live="polite"
-            className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700"
+            aria-live="assertive"
+            className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/90 p-3.5 text-xs sm:text-sm font-medium text-rose-900"
           >
             <AlertCircle
               size={18}
-              className="mt-0.5 shrink-0"
+              className="mt-0.5 shrink-0 text-rose-600"
               aria-hidden="true"
             />
             <p className="min-w-0 leading-5">{error}</p>
@@ -518,74 +586,84 @@ function OpeningDeliverySection({
           <div
             role="status"
             aria-live="polite"
-            className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-700"
+            className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs sm:text-sm font-medium text-emerald-900"
           >
             <CheckCircle2
               size={18}
-              className="mt-0.5 shrink-0"
+              className="mt-0.5 shrink-0 text-emerald-600"
               aria-hidden="true"
             />
             <p className="min-w-0 leading-5">{success}</p>
           </div>
         )}
 
-        {/* Save */}
+        {/* SAVE ACTION BAR (Sticky on mobile, inline on desktop) */}
         {!isArchived && (
-          <div className="sticky bottom-0 z-10 -mx-1 border-t border-slate-200 bg-white/95 px-1 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
-            <button
-              type="submit"
-              disabled={saving || activeAssignments.length === 0}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-600/20 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-56"
-            >
-              {saving ? (
-                <>
-                  <LoaderCircle
-                    size={17}
-                    className="animate-spin"
-                    aria-hidden="true"
-                  />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <Truck size={17} aria-hidden="true" />
-                  Save Opening Delivery
-                </>
-              )}
-            </button>
+          <div className="sticky bottom-2 z-20 rounded-2xl border border-[#E6E4DD] bg-white/95 p-3 shadow-lg backdrop-blur-xs sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+            <div className="flex items-center justify-between gap-3">
+              <div className="sm:hidden">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Selected
+                </p>
+                <p className="text-xs font-extrabold text-[#20223A] tabular-nums">
+                  {totalQuantity} units ({money(estimatedValue)})
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                disabled={saving || activeAssignments.length === 0}
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-56"
+              >
+                {saving ? (
+                  <>
+                    <LoaderCircle
+                      size={16}
+                      className="animate-spin"
+                      aria-hidden="true"
+                    />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  <>
+                    <Truck size={16} aria-hidden="true" />
+                    <span>Save Opening Delivery</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         )}
       </form>
 
-      {/* Information */}
-      <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-3.5 sm:p-4">
+      {/* ACCOUNTING NOTE */}
+      <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-100 bg-gradient-to-r from-[#EEF0FF]/70 to-white p-3.5 sm:p-4">
         <Info
-          size={19}
-          className="mt-0.5 shrink-0 text-blue-700"
+          size={17}
+          className="mt-0.5 shrink-0 text-indigo-700"
           aria-hidden="true"
         />
 
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-blue-900">
+          <p className="text-xs sm:text-sm font-extrabold text-[#20223A]">
             Important Information
           </p>
-
-          <p className="mt-1 text-xs leading-5 text-blue-800 sm:text-sm">
-            Opening delivery records represent previous deliveries.
-            They should be stored separately from regular daily
-            delivery entries to avoid duplicate billing.
+          <p className="mt-0.5 text-[11px] leading-5 text-slate-600 sm:text-xs">
+            Opening delivery records represent historical deliveries carried forward to track empty jar returns. They are stored separately from daily billing deliveries to prevent duplicate charges.
           </p>
         </div>
       </div>
 
       {isArchived && (
-        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/90 p-3 text-xs leading-5 text-amber-900">
           <ShieldCheck
             size={17}
-            className="mt-0.5 shrink-0"
+            className="mt-0.5 shrink-0 text-amber-700"
             aria-hidden="true"
           />
-          This customer is archived. Opening delivery editing is disabled.
+          <span>
+            This customer is archived. Opening delivery editing is disabled.
+          </span>
         </div>
       )}
     </section>

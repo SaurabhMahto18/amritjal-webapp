@@ -1,11 +1,9 @@
-
 import { useMemo, useState } from "react";
 import {
   Search,
   SlidersHorizontal,
   RotateCcw,
   FileText,
-  CalendarDays,
   IndianRupee,
   ChevronRight,
   Receipt,
@@ -14,6 +12,9 @@ import {
   Clock3,
   AlertCircle,
   X,
+  ArrowDownToLine,
+  Sparkles,
+  CalendarDays,
 } from "lucide-react";
 
 const currency = (value) =>
@@ -91,45 +92,57 @@ const getInvoiceDate = (invoice) =>
 
 function StatusBadge({ status }) {
   const styles = {
-    Paid: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-    Partial: "bg-amber-50 text-amber-700 ring-amber-600/20",
-    Unpaid: "bg-rose-50 text-rose-700 ring-rose-600/20",
+    Paid: "border-emerald-200/80 bg-emerald-50 text-emerald-700",
+    Partial: "border-amber-200/80 bg-amber-50 text-amber-800",
+    Unpaid: "border-rose-200/80 bg-rose-50 text-rose-700",
   };
 
   const icons = {
-    Paid: <CircleCheck size={13} />,
-    Partial: <Clock3 size={13} />,
-    Unpaid: <AlertCircle size={13} />,
+    Paid: <CircleCheck size={12} aria-hidden="true" />,
+    Partial: <Clock3 size={12} aria-hidden="true" />,
+    Unpaid: <AlertCircle size={12} aria-hidden="true" />,
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] sm:text-xs font-extrabold ${
         styles[status] || styles.Unpaid
       }`}
     >
       {icons[status] || icons.Unpaid}
-      {status}
+      <span>{status}</span>
     </span>
   );
 }
 
-function SummaryCard({ title, value, icon, subtitle }) {
+function SummaryCard({ title, value, icon, subtitle, tone = "indigo" }) {
+  const tones = {
+    indigo: "bg-indigo-50 text-indigo-700 ring-indigo-100",
+    emerald: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+    rose: "bg-rose-50 text-rose-700 ring-rose-100",
+  };
+
   return (
-    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm sm:rounded-2xl sm:p-5">
-      <div className="flex min-w-0 items-center justify-between gap-1">
-        <p className="min-w-0 truncate text-[10px] font-medium leading-4 text-slate-500 sm:text-sm">{title}</p>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 sm:size-10 sm:rounded-xl">
+    <article className="min-w-0 rounded-2xl border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_20px_rgba(32,34,58,0.035)] transition-all hover:border-indigo-200/80 sm:p-4">
+      <div className="flex min-w-0 items-start justify-between gap-1.5">
+        <p className="min-w-0 truncate text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          {title}
+        </p>
+        <span
+          className={`flex size-7 sm:size-9 shrink-0 items-center justify-center rounded-xl ring-1 ${tones[tone]}`}
+        >
           {icon}
         </span>
       </div>
-      <p className="mt-2 break-words text-xs font-bold leading-tight tracking-tight text-slate-900 sm:mt-3 sm:text-2xl">
+      <p className="mt-1.5 truncate text-xs sm:text-xl lg:text-2xl font-extrabold tracking-tight text-[#20223A] tabular-nums">
         {value}
       </p>
       {subtitle && (
-        <p className="mt-1 hidden text-xs text-slate-400 sm:block">{subtitle}</p>
+        <p className="mt-0.5 hidden truncate text-[11px] text-slate-500 sm:block">
+          {subtitle}
+        </p>
       )}
-    </div>
+    </article>
   );
 }
 
@@ -147,6 +160,20 @@ export default function CustomerInvoicesSection({
   const [showFilters, setShowFilters] = useState(false);
 
   const safeInvoices = Array.isArray(invoices) ? invoices : [];
+
+  const statusCounts = useMemo(() => {
+    return safeInvoices.reduce(
+      (acc, inv) => {
+        const s = getStatus(inv).toLowerCase();
+        acc.all += 1;
+        if (s === "paid") acc.paid += 1;
+        else if (s === "partial") acc.partial += 1;
+        else acc.unpaid += 1;
+        return acc;
+      },
+      { all: 0, paid: 0, partial: 0, unpaid: 0 }
+    );
+  }, [safeInvoices]);
 
   const filteredInvoices = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -167,21 +194,9 @@ export default function CustomerInvoicesSection({
       const matchesFrom = !fromDate || (date && date >= fromDate);
       const matchesTo = !toDate || (date && date <= toDate);
 
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesFrom &&
-        matchesTo
-      );
+      return matchesSearch && matchesStatus && matchesFrom && matchesTo;
     });
-  }, [
-    safeInvoices,
-    search,
-    statusFilter,
-    fromDate,
-    toDate,
-    customer?.name,
-  ]);
+  }, [safeInvoices, search, statusFilter, fromDate, toDate, customer?.name]);
 
   const totals = useMemo(() => {
     return filteredInvoices.reduce(
@@ -217,228 +232,389 @@ export default function CustomerInvoicesSection({
     setToDate("");
   };
 
-  const hasFilters =
-    search || statusFilter !== "all" || fromDate || toDate;
+  const exportCsv = () => {
+    if (!filteredInvoices.length) return;
+
+    const headers = [
+      "Invoice Number",
+      "Date",
+      "Charges",
+      "Discount",
+      "Payable",
+      "Paid",
+      "Balance Due",
+      "Status",
+    ];
+
+    const rows = filteredInvoices.map((inv) => {
+      const payable = getAmount(
+        inv,
+        "amountToPay",
+        "amount_to_pay",
+        "payableAmount",
+        "payable_amount",
+        "totalAmount",
+        "total_amount",
+        "total",
+        "amount"
+      );
+      const paid = getAmount(inv, "paidAmount", "paid_amount");
+      return [
+        getInvoiceNumber(inv),
+        getDateValue(getInvoiceDate(inv)),
+        getAmount(inv, "additionalCharges", "additional_charges", "extraCharges"),
+        getAmount(inv, "discount"),
+        payable,
+        paid,
+        Math.max(0, payable - paid),
+        getStatus(inv),
+      ];
+    });
+
+    const escapeCsv = (val) => {
+      let text = String(val ?? "");
+      if (/^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map(escapeCsv).join(","))
+      .join("\r\n");
+
+    const blob = new Blob(["\uFEFF", csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "customer-invoices.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const hasFilters = Boolean(
+    search || statusFilter !== "all" || fromDate || toDate
+  );
 
   const openInvoice = (invoice) => {
     if (onInvoiceClick) onInvoiceClick(invoice);
   };
 
+  const collectionRate =
+    totals.total > 0
+      ? Math.min(100, Math.round((totals.paid / totals.total) * 100))
+      : 100;
+
   return (
-    <div className="min-w-0 space-y-3 sm:space-y-5">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2 sm:gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 sm:size-10 sm:rounded-xl">
-              <Receipt size={18} />
+    <section
+      aria-labelledby="customer-invoices-heading"
+      className="min-w-0 space-y-3.5 sm:space-y-5 font-sans text-[#20223A]"
+    >
+      {/* EXECUTIVE DARK HERO HEADER */}
+      <header className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#2E3154] bg-gradient-to-br from-[#20223A] via-[#282B4A] to-[#1A1C30] p-4 text-white shadow-[0_12px_32px_rgba(32,34,58,0.12)] sm:p-6">
+        <div className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-indigo-500/20 blur-2xl" />
+
+        <div className="relative flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-indigo-200">
+              <Receipt size={20} aria-hidden="true" />
             </span>
-            <div>
-              <h2 className="text-base font-bold text-slate-900 sm:text-xl">
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/25 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 ring-1 ring-indigo-400/30">
+                  <Sparkles size={10} aria-hidden="true" />
+                  Billing & Statements
+                </span>
+
+                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200 tabular-nums">
+                  {filteredInvoices.length} Invoices
+                </span>
+              </div>
+
+              <h2
+                id="customer-invoices-heading"
+                className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
+              >
                 Invoices & Billing
               </h2>
-              <p className="text-[11px] leading-4 text-slate-500 sm:text-sm">
-                Billing history for {customer?.name || "this customer"}
+
+              <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
+                Billing statements, discounts & payment status for{" "}
+                <strong className="font-bold text-white">
+                  {customer?.name || "this customer"}
+                </strong>
               </p>
             </div>
           </div>
-        </div>
 
-        <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1.5 text-[10px] font-semibold text-slate-600 sm:px-3 sm:text-xs">
-          {filteredInvoices.length} Invoices
-        </span>
-      </div>
-
-      {/* Summary */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <SummaryCard
-          title="Total Invoice Amount"
-          value={currency(totals.total)}
-          icon={<FileText size={19} />}
-          subtitle="Based on current results"
-        />
-        <SummaryCard
-          title="Amount Paid"
-          value={currency(totals.paid)}
-          icon={<Wallet size={19} />}
-          subtitle="Recorded payments"
-        />
-        <SummaryCard
-          title="Outstanding Due"
-          value={currency(totals.due)}
-          icon={<IndianRupee size={19} />}
-          subtitle="Calculated from invoice totals"
-        />
-      </div>
-
-      {/* Search and filters */}
-      <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-2xl sm:p-5">
-        <div className="flex items-center gap-2 lg:flex-row">
-          <div className="relative flex-1">
-            <Search
-              size={18}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search invoice number..."
-              className="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-xs sm:py-3 sm:pl-11 sm:pr-4 sm:text-sm outline-none transition focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-100"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowFilters((value) => !value)}
-            aria-expanded={showFilters}
-            className={`inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
-              showFilters
-                ? "border-teal-200 bg-teal-50 text-teal-800"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
-          >
-            <SlidersHorizontal size={17} />
-            Filters
-            {hasFilters && (
-              <span className="h-2 w-2 rounded-full bg-teal-600" />
-            )}
-          </button>
-
-          {hasFilters && (
+          {filteredInvoices.length > 0 && (
             <button
               type="button"
-              onClick={resetFilters}
-              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              onClick={exportCsv}
+              className="inline-flex h-9 sm:h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-bold text-[#20223A] shadow-2xs transition hover:bg-indigo-50 active:scale-95"
             >
-              <RotateCcw size={16} />
-              Reset
+              <ArrowDownToLine size={14} aria-hidden="true" />
+              <span>Export CSV</span>
             </button>
           )}
         </div>
 
-        {showFilters && (
-          <div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 sm:mt-4 sm:gap-3 sm:pt-4 sm:grid-cols-3">
-            <label className="text-xs font-semibold text-slate-500">
-              Payment Status
-              <select
-                value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
-                className="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-xs sm:mt-2 sm:px-3 sm:py-3 sm:text-sm font-normal text-slate-800 outline-none focus:border-teal-500"
-              >
-                <option value="all">All Status</option>
-                <option value="paid">Paid</option>
-                <option value="partial">Partial</option>
-                <option value="unpaid">Unpaid</option>
-              </select>
-            </label>
+        {/* Collection Progress Strip */}
+        {safeInvoices.length > 0 && (
+          <div className="relative mt-4 rounded-2xl border border-white/10 bg-black/20 p-3">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="font-semibold text-slate-300">
+                Invoice Collection Rate
+              </span>
+              <span className="font-extrabold text-indigo-200 tabular-nums">
+                {collectionRate}% Collected ({currency(totals.paid)} /{" "}
+                {currency(totals.total)})
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-emerald-400 transition-all duration-500"
+                style={{ width: `${collectionRate}%` }}
+              />
+            </div>
+          </div>
+        )}
+      </header>
 
-            <label className="text-xs font-semibold text-slate-500">
+      {/* 3-COLUMN SUMMARY METRICS */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
+        <SummaryCard
+          title="Total Billed"
+          value={currency(totals.total)}
+          icon={<FileText size={17} aria-hidden="true" />}
+          subtitle="Filtered invoice sum"
+          tone="indigo"
+        />
+        <SummaryCard
+          title="Amount Paid"
+          value={currency(totals.paid)}
+          icon={<Wallet size={17} aria-hidden="true" />}
+          subtitle="Settled against bills"
+          tone="emerald"
+        />
+        <SummaryCard
+          title="Pending Due"
+          value={currency(totals.due)}
+          icon={<IndianRupee size={17} aria-hidden="true" />}
+          subtitle="Remaining unpaid balance"
+          tone="rose"
+        />
+      </div>
+
+      {/* SEARCH & STATUS PILL FILTER BAR */}
+      <section className="rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Status Pill Switcher */}
+          <div
+            role="group"
+            aria-label="Filter invoices by payment status"
+            className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {[
+              { key: "all", label: "All", count: statusCounts.all },
+              { key: "paid", label: "Paid", count: statusCounts.paid },
+              { key: "partial", label: "Partial", count: statusCounts.partial },
+              { key: "unpaid", label: "Unpaid", count: statusCounts.unpaid },
+            ].map((tab) => {
+              const active = statusFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setStatusFilter(tab.key)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition-all ${
+                    active
+                      ? "bg-[#20223A] text-white shadow-2xs"
+                      : "text-slate-600 hover:text-[#20223A]"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.2 text-[10px] tabular-nums ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "border border-[#ECEAE2] bg-white text-slate-500"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Search & Date Drawer Toggle */}
+          <div className="flex items-center gap-2">
+            <div className="relative min-w-0 flex-1 sm:w-60">
+              <Search
+                size={15}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search invoice #..."
+                aria-label="Search invoices"
+                className="h-10 w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-9 pr-8 text-xs sm:text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-200/60 hover:text-[#20223A]"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowFilters((value) => !value)}
+              aria-expanded={showFilters}
+              className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-xs font-bold transition ${
+                showFilters || fromDate || toDate
+                  ? "border-indigo-200 bg-indigo-50 text-indigo-800"
+                  : "border-[#E6E4DD] bg-[#FAF9F5] text-[#20223A] hover:bg-white"
+              }`}
+            >
+              <SlidersHorizontal size={15} aria-hidden="true" />
+              <span>Dates</span>
+              {(fromDate || toDate) && (
+                <span className="size-1.5 rounded-full bg-indigo-600" />
+              )}
+            </button>
+
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                title="Reset all filters"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-[#20223A]"
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+                <span className="hidden sm:inline">Reset</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Collapsible Date Range Drawer */}
+        {showFilters && (
+          <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#F1EFEA] pt-3 sm:grid-cols-2">
+            <label className="block text-[11px] font-bold text-slate-600">
               From Date
               <input
                 type="date"
                 value={fromDate}
                 max={toDate || undefined}
                 onChange={(event) => setFromDate(event.target.value)}
-                className="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 px-2.5 py-2.5 text-xs sm:mt-2 sm:px-3 sm:py-3 sm:text-sm font-normal text-slate-800 outline-none focus:border-teal-500"
+                className="mt-1.5 h-10 w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs sm:text-sm font-bold text-[#20223A] outline-none focus:border-indigo-500 focus:bg-white"
               />
             </label>
 
-            <label className="text-xs font-semibold text-slate-500">
+            <label className="block text-[11px] font-bold text-slate-600">
               To Date
               <input
                 type="date"
                 value={toDate}
                 min={fromDate || undefined}
                 onChange={(event) => setToDate(event.target.value)}
-                className="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 px-2.5 py-2.5 text-xs sm:mt-2 sm:px-3 sm:py-3 sm:text-sm font-normal text-slate-800 outline-none focus:border-teal-500"
+                className="mt-1.5 h-10 w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs sm:text-sm font-bold text-[#20223A] outline-none focus:border-indigo-500 focus:bg-white"
               />
             </label>
           </div>
         )}
       </section>
 
-      {/* Invoice list */}
-      <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:rounded-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-3 sm:px-5 sm:py-4">
+      {/* INVOICE REGISTER */}
+      <section className="min-w-0 overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] px-4 py-3.5 sm:px-5">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 sm:text-base">Invoice History</h3>
-            <p className="mt-0.5 text-xs text-slate-500">
-              View customer billing records
+            <h3 className="text-sm sm:text-base font-extrabold text-[#20223A]">
+              Invoice History
+            </h3>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Click any invoice to view full itemized breakdown
             </p>
           </div>
-          <span className="text-[10px] text-slate-400 sm:text-xs">
+          <span className="rounded-full border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-0.5 text-[11px] font-bold text-slate-600 tabular-nums">
             Showing {filteredInvoices.length} of {safeInvoices.length}
           </span>
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center gap-2 p-12 text-sm text-slate-500">
-            <span className="h-5 w-5 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
-            Loading invoices...
+          <div
+            role="status"
+            className="flex items-center justify-center gap-2.5 p-12 text-xs sm:text-sm font-bold text-[#20223A]"
+          >
+            <span className="size-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+            <span>Loading invoices...</span>
           </div>
         ) : error ? (
-          <div className="flex flex-col items-center p-10 text-center">
-            <AlertCircle size={30} className="text-rose-500" />
-            <p className="mt-3 font-semibold text-slate-800">
+          <div role="alert" className="flex flex-col items-center p-10 text-center">
+            <div className="flex size-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
+              <AlertCircle size={24} aria-hidden="true" />
+            </div>
+            <p className="mt-3 text-sm font-extrabold text-[#20223A]">
               Unable to load invoices
             </p>
-            <p className="mt-1 text-sm text-rose-600">{error}</p>
+            <p className="mt-1 text-xs text-rose-600">{error}</p>
           </div>
         ) : filteredInvoices.length === 0 ? (
           <div className="flex flex-col items-center px-5 py-14 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-              <FileText size={27} />
+            <span className="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
+              <FileText size={26} aria-hidden="true" />
             </span>
-            <h3 className="mt-4 font-bold text-slate-800">
-              {safeInvoices.length
-                ? "No matching invoices"
-                : "No invoices yet"}
+            <h3 className="mt-4 text-base font-extrabold text-[#20223A]">
+              {safeInvoices.length ? "No matching invoices" : "No invoices yet"}
             </h3>
-            <p className="mt-1 max-w-sm text-sm text-slate-500">
+            <p className="mt-1 max-w-sm text-xs sm:text-sm text-slate-500">
               {safeInvoices.length
-                ? "Try changing your search or filters."
+                ? "Try adjusting your search or status filter."
                 : "Invoices generated for this customer will appear here."}
             </p>
             {hasFilters && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-indigo-700"
               >
-                <X size={15} />
-                Clear Filters
+                <X size={15} aria-hidden="true" />
+                <span>Clear Filters</span>
               </button>
             )}
           </div>
         ) : (
           <>
-            {/* Desktop table */}
+            {/* DESKTOP TABLE (>= 1024px) */}
             <div className="hidden overflow-x-auto lg:block">
-              <table className="w-full min-w-[900px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                  <tr>
-                    <th className="px-5 py-4 font-semibold">Invoice</th>
-                    <th className="px-5 py-4 font-semibold">Billing Period</th>
-                    <th className="px-5 py-4 text-right font-semibold">
-                      Charges
-                    </th>
-                    <th className="px-5 py-4 text-right font-semibold">
-                      Discount
-                    </th>
-                    <th className="px-5 py-4 text-right font-semibold">
-                      Payable
-                    </th>
-                    <th className="px-5 py-4 text-center font-semibold">
-                      Status
-                    </th>
-                    <th className="px-5 py-4 text-right font-semibold">
-                      Action
-                    </th>
+              <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="px-5 py-3.5">Invoice</th>
+                    <th className="px-5 py-3.5">Billing Period</th>
+                    <th className="px-5 py-3.5 text-right">Charges</th>
+                    <th className="px-5 py-3.5 text-right">Discount</th>
+                    <th className="px-5 py-3.5 text-right">Payable</th>
+                    <th className="px-5 py-3.5 text-center">Status</th>
+                    <th className="px-5 py-3.5 text-right">Action</th>
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#F1EFEA]">
                   {filteredInvoices.map((invoice) => {
                     const number = getInvoiceNumber(invoice);
                     const start = invoice.startDate || invoice.start_date;
@@ -472,49 +648,49 @@ export default function CustomerInvoicesSection({
                       <tr
                         key={invoice.id || number}
                         onClick={() => openInvoice(invoice)}
-                        className={`transition hover:bg-teal-50/40 ${
+                        className={`group transition-colors hover:bg-[#FAF9F5] ${
                           onInvoiceClick ? "cursor-pointer" : ""
                         }`}
                       >
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                              <Receipt size={19} />
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-700 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
+                              <Receipt size={17} aria-hidden="true" />
                             </span>
                             <div>
-                              <p className="font-bold text-slate-900">
+                              <p className="text-[13px] font-extrabold text-[#20223A]">
                                 {number}
                               </p>
-                              <p className="mt-0.5 text-xs text-slate-400">
+                              <p className="mt-0.5 text-[11px] text-slate-400">
                                 {customer?.name || "Customer"}
                               </p>
                             </div>
                           </div>
                         </td>
 
-                        <td className="px-5 py-4 text-slate-600">
+                        <td className="px-5 py-3.5 text-xs font-medium text-slate-600">
                           {start && end
                             ? `${formatDate(start)} – ${formatDate(end)}`
                             : formatDate(date)}
                         </td>
 
-                        <td className="px-5 py-4 text-right text-slate-700">
+                        <td className="px-5 py-3.5 text-right text-xs font-semibold tabular-nums text-slate-700">
                           {currency(charges)}
                         </td>
 
-                        <td className="px-5 py-4 text-right text-slate-700">
+                        <td className="px-5 py-3.5 text-right text-xs font-semibold tabular-nums text-slate-700">
                           {currency(discount)}
                         </td>
 
-                        <td className="px-5 py-4 text-right font-bold text-slate-900">
+                        <td className="px-5 py-3.5 text-right text-sm font-extrabold tabular-nums text-[#20223A]">
                           {currency(payable)}
                         </td>
 
-                        <td className="px-5 py-4 text-center">
+                        <td className="px-5 py-3.5 text-center">
                           <StatusBadge status={status} />
                         </td>
 
-                        <td className="px-5 py-4 text-right">
+                        <td className="px-5 py-3.5 text-right">
                           <button
                             type="button"
                             disabled={!onInvoiceClick}
@@ -522,10 +698,10 @@ export default function CustomerInvoicesSection({
                               event.stopPropagation();
                               openInvoice(invoice);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-40"
+                            className="inline-flex items-center gap-1 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 py-1.5 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40"
                           >
-                            View
-                            <ChevronRight size={15} />
+                            <span>View</span>
+                            <ChevronRight size={14} aria-hidden="true" />
                           </button>
                         </td>
                       </tr>
@@ -535,8 +711,8 @@ export default function CustomerInvoicesSection({
               </table>
             </div>
 
-            {/* Mobile and tablet cards */}
-            <div className="divide-y divide-slate-100 lg:hidden">
+            {/* MOBILE & TABLET CARDS (< 1024px) */}
+            <div className="space-y-2.5 bg-[#FAF9F5] p-2.5 sm:p-4 lg:hidden">
               {filteredInvoices.map((invoice) => {
                 const number = getInvoiceNumber(invoice);
                 const start = invoice.startDate || invoice.start_date;
@@ -556,6 +732,7 @@ export default function CustomerInvoicesSection({
                 );
 
                 const paid = getAmount(invoice, "paidAmount", "paid_amount");
+                const due = Math.max(0, payable - paid);
                 const status = getStatus(invoice);
 
                 return (
@@ -564,46 +741,65 @@ export default function CustomerInvoicesSection({
                     type="button"
                     onClick={() => openInvoice(invoice)}
                     disabled={!onInvoiceClick}
-                    className="block w-full min-w-0 p-3 text-left transition hover:bg-slate-50 disabled:cursor-default sm:p-5"
+                    className="block w-full min-w-0 rounded-2xl border border-[#E6E4DD] bg-white p-3.5 text-left shadow-2xs transition hover:border-indigo-200 active:scale-[0.99] disabled:cursor-default sm:p-4"
                   >
-                    <div className="flex min-w-0 items-start justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 sm:size-11 sm:rounded-xl">
-                          <Receipt size={17} />
+                    <div className="flex min-w-0 items-start justify-between gap-2.5">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-700">
+                          <Receipt size={17} aria-hidden="true" />
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate font-bold text-slate-900">
+                          <p className="truncate text-xs sm:text-sm font-extrabold text-[#20223A]">
                             {number}
                           </p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            {start && end
-                              ? `${formatDate(start)} – ${formatDate(end)}`
-                              : formatDate(date)}
+                          <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-500">
+                            <CalendarDays size={11} aria-hidden="true" />
+                            <span>
+                              {start && end
+                                ? `${formatDate(start)} – ${formatDate(end)}`
+                                : formatDate(date)}
+                            </span>
                           </p>
                         </div>
                       </div>
                       <StatusBadge status={status} />
                     </div>
 
-                    <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg bg-slate-50 p-2.5 sm:mt-4 sm:gap-3 sm:rounded-xl sm:p-3">
-                      <div>
-                        <p className="text-xs text-slate-500">Payable</p>
-                        <p className="mt-1 break-words text-sm font-bold text-slate-900">
+                    <div className="mt-3 grid grid-cols-3 divide-x divide-[#ECEAE2] rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] py-2 text-center">
+                      <div className="min-w-0 px-1.5">
+                        <p className="text-[10px] font-semibold text-slate-500">
+                          Payable
+                        </p>
+                        <p className="mt-0.5 truncate text-xs sm:text-sm font-extrabold text-[#20223A] tabular-nums">
                           {currency(payable)}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-xs text-slate-500">Paid</p>
-                        <p className="mt-1 break-words text-sm font-semibold text-emerald-700">
+                      <div className="min-w-0 px-1.5">
+                        <p className="text-[10px] font-semibold text-slate-500">
+                          Paid
+                        </p>
+                        <p className="mt-0.5 truncate text-xs sm:text-sm font-extrabold text-emerald-700 tabular-nums">
                           {currency(paid)}
+                        </p>
+                      </div>
+                      <div className="min-w-0 px-1.5">
+                        <p className="text-[10px] font-semibold text-slate-500">
+                          Due
+                        </p>
+                        <p
+                          className={`mt-0.5 truncate text-xs sm:text-sm font-extrabold tabular-nums ${
+                            due > 0 ? "text-rose-600" : "text-slate-400"
+                          }`}
+                        >
+                          {currency(due)}
                         </p>
                       </div>
                     </div>
 
                     {onInvoiceClick && (
-                      <div className="mt-3 flex items-center justify-end gap-1 text-xs font-semibold text-teal-700">
-                        View Invoice
-                        <ChevronRight size={15} />
+                      <div className="mt-2.5 flex items-center justify-end gap-1 text-[11px] font-extrabold text-indigo-700">
+                        <span>View Invoice Details</span>
+                        <ChevronRight size={14} aria-hidden="true" />
                       </div>
                     )}
                   </button>
@@ -613,6 +809,6 @@ export default function CustomerInvoicesSection({
           </>
         )}
       </section>
-    </div>
+    </section>
   );
 }

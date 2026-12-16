@@ -1,7 +1,21 @@
-
 import { memo } from "react";
-import { UserRound, ShieldCheck } from "lucide-react";
+import {
+  UserRound,
+  ShieldCheck,
+  Sparkles,
+  Phone,
+  MapPin,
+  Droplets,
+  Lock,
+} from "lucide-react";
 import CustomerForm from "../CustomerForm";
+
+const formatRate = (value) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  }).format(Number(value) || 0);
 
 function CustomerProfileSection({
   customer,
@@ -12,73 +26,147 @@ function CustomerProfileSection({
 }) {
   if (!customer) {
     return (
-      <div className="mx-auto w-full rounded-xl border border-slate-200 bg-white p-6 text-center sm:p-8">
-        <UserRound
-          size={30}
-          className="mx-auto text-slate-400"
-          aria-hidden="true"
-        />
+      <div
+        role="status"
+        className="mx-auto flex w-full flex-col items-center rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white px-5 py-12 text-center shadow-[0_8px_28px_rgba(32,34,58,0.04)] font-sans text-[#20223A]"
+      >
+        <div className="flex size-13 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-indigo-700">
+          <UserRound size={24} aria-hidden="true" />
+        </div>
 
-        <p className="mt-3 text-sm font-medium text-slate-600">
-          Customer information is unavailable.
+        <h3 className="mt-3.5 text-base font-extrabold tracking-tight text-[#20223A]">
+          Profile Unavailable
+        </h3>
+
+        <p className="mt-1 max-w-xs text-xs sm:text-sm text-slate-500">
+          Customer information could not be loaded.
         </p>
       </div>
     );
   }
 
+  const customerName = customer.name?.trim() || "Customer";
+  const initial = customerName.charAt(0).toUpperCase();
+
   return (
     <section
       aria-labelledby="customer-profile-title"
-      className="w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+      className="w-full min-w-0 overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)] font-sans text-[#20223A]"
     >
-      {/* Header */}
-      <header className="flex min-w-0 flex-col gap-3 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5 lg:px-7">
-        <div className="min-w-0">
-          <h2
-            id="customer-profile-title"
-            className="text-base font-bold text-[#102C46] sm:text-lg"
-          >
-            Customer Profile
-          </h2>
+      {/* EXECUTIVE DARK PROFILE HEADER */}
+      <header className="relative overflow-hidden border-b border-[#2E3154] bg-gradient-to-br from-[#20223A] via-[#272A48] to-[#1A1C30] px-4 py-4 text-white sm:px-6 sm:py-5">
+        <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-indigo-500/20 blur-2xl" />
 
-          <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
-            Update customer basic details.
-          </p>
-        </div>
-
-        <span className="inline-flex max-w-full items-center self-start rounded-full bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 sm:self-center">
-          <UserRound
-            size={14}
-            className="mr-1.5 shrink-0"
-            aria-hidden="true"
-          />
-          <span className="truncate">
-            {customer.name || "Customer"}
-          </span>
-        </span>
-      </header>
-
-      {/* Form Content */}
-      <div className="w-full min-w-0 p-3 sm:p-5 lg:p-7">
-        {isArchived ? (
-          <div
-            role="status"
-            className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 sm:p-4"
-          >
-            <ShieldCheck
-              size={20}
-              className="mt-0.5 shrink-0 text-amber-700"
+        <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
+            {/* Avatar Initial */}
+            <div
               aria-hidden="true"
-            />
+              className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-base font-extrabold text-indigo-200 shadow-inner sm:size-12 sm:text-lg"
+            >
+              {initial}
+            </div>
 
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-amber-900">
-                Archived Customer
-              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/25 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 ring-1 ring-indigo-400/30">
+                  <Sparkles size={10} aria-hidden="true" />
+                  Customer Profile
+                </span>
 
-              <p className="mt-1 text-xs leading-5 text-amber-800 sm:text-sm">
-                This customer is archived. Profile editing is disabled.
+                {customer.code && (
+                  <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200 tabular-nums">
+                    #{customer.code}
+                  </span>
+                )}
+              </div>
+
+              <h2
+                id="customer-profile-title"
+                className="mt-1 truncate text-base sm:text-lg font-extrabold tracking-tight text-white"
+              >
+                {customerName}
+              </h2>
+
+              <p className="mt-0.5 truncate text-[11px] sm:text-xs text-slate-300">
+                {isArchived
+                  ? "Read-only archived customer record"
+                  : "Manage contact info, shift schedule & default jar rate"}
               </p>
+            </div>
+          </div>
+
+          {/* Right Status Pill */}
+          <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
+            {isArchived ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-200">
+                <Lock size={12} aria-hidden="true" />
+                Archived
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-200">
+                <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
+                Active Profile
+              </span>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* BODY CONTENT */}
+      <div className="w-full min-w-0 bg-[#FAF9F5]/40 p-3 sm:p-5 lg:p-6">
+        {isArchived ? (
+          <div className="space-y-4">
+            {/* Archive Notice Banner */}
+            <div
+              role="status"
+              className="flex items-start gap-3 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50 to-amber-50/40 p-3.5 sm:p-4"
+            >
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
+                <ShieldCheck size={18} aria-hidden="true" />
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-extrabold text-amber-950">
+                  Archived Customer — Editing Disabled
+                </p>
+                <p className="mt-0.5 text-[11px] sm:text-xs leading-5 text-amber-800/90">
+                  Restore this customer from the archive list to update contact details, pricing, or delivery settings.
+                </p>
+              </div>
+            </div>
+
+            {/* Read-Only Snapshot Grid */}
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="rounded-2xl border border-[#ECEAE2] bg-white p-3.5 shadow-2xs">
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <Phone size={12} className="text-indigo-600" aria-hidden="true" />
+                  <span>Mobile</span>
+                </div>
+                <p className="mt-1.5 truncate text-xs sm:text-sm font-extrabold text-[#20223A] tabular-nums">
+                  {customer.phone || "Not provided"}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-[#ECEAE2] bg-white p-3.5 shadow-2xs">
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <MapPin size={12} className="text-indigo-600" aria-hidden="true" />
+                  <span>Area</span>
+                </div>
+                <p className="mt-1.5 truncate text-xs sm:text-sm font-extrabold text-[#20223A]">
+                  {customer.area || "Not provided"}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-[#ECEAE2] bg-white p-3.5 shadow-2xs">
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <Droplets size={12} className="text-indigo-600" aria-hidden="true" />
+                  <span>Jar Rate</span>
+                </div>
+                <p className="mt-1.5 truncate text-xs sm:text-sm font-extrabold text-[#20223A] tabular-nums">
+                  {formatRate(customer.jarRate)}
+                </p>
+              </div>
             </div>
           </div>
         ) : (
