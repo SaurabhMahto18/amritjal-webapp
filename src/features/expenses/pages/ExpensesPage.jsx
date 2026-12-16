@@ -1,23 +1,23 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-
 import {
   Plus,
   Receipt,
   Search,
   Trash2,
   RefreshCw,
-  Wallet,
-  CalendarDays,
-  TrendingUp,
   Download,
+  SlidersHorizontal,
   X,
+  Wallet,
+  TrendingUp,
+  Layers,
+  ArrowLeft,
 } from "lucide-react";
 
 import expenseService from "../services/expenseService";
 
-const categories = [
+const CATEGORIES = [
   { value: "fuel", label: "Fuel" },
   { value: "salary", label: "Salary" },
   { value: "rent", label: "Rent" },
@@ -28,11 +28,11 @@ const categories = [
   { value: "other", label: "Other" },
 ];
 
-const categoryLabels = Object.fromEntries(
-  categories.map((item) => [item.value, item.label])
+const CATEGORY_LABELS = Object.fromEntries(
+  CATEGORIES.map((item) => [item.value, item.label])
 );
 
-const paymentLabels = {
+const PAYMENT_LABELS = {
   cash: "Cash",
   upi: "UPI",
   bank_transfer: "Bank Transfer",
@@ -48,14 +48,16 @@ const formatCurrency = (amount) =>
 
 const formatDate = (value) => {
   if (!value) return "—";
-
-  const [year, month, day] = String(value)
-    .slice(0, 10)
-    .split("-");
-
-  if (!year || !month || !day) return "—";
-
-  return `${day}/${month}/${year}`;
+  const dateObj = new Date(value);
+  if (Number.isNaN(dateObj.getTime())) {
+    const [year, month, day] = String(value).slice(0, 10).split("-");
+    return year && month && day ? `${day}/${month}/${year}` : "—";
+  }
+  return dateObj.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 };
 
 function exportCSV(rows) {
@@ -70,38 +72,23 @@ function exportCSV(rows) {
 
   const escapeCSV = (value) => {
     let text = String(value ?? "");
-
-    // Protect against spreadsheet formula injection.
-    if (/^[=+\-@\t\r]/.test(text)) {
-      text = `'${text}`;
-    }
-
+    if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
     return `"${text.replaceAll('"', '""')}"`;
   };
 
   const csv = [
     columns.join(","),
-    ...rows.map((row) =>
-      columns.map((key) => escapeCSV(row[key])).join(",")
-    ),
+    ...rows.map((row) => columns.map((key) => escapeCSV(row[key])).join(",")),
   ].join("\r\n");
 
-  const blob = new Blob(["\uFEFF", csv], {
-    type: "text/csv;charset=utf-8;",
-  });
-
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-
   link.href = url;
-  link.download = `business-expenses-${new Date()
-    .toISOString()
-    .slice(0, 10)}.csv`;
-
+  link.download = `business-expenses-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link);
   link.click();
   link.remove();
-
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -117,21 +104,17 @@ export default function ExpensesPage() {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [paymentFilter, setPaymentFilter] = useState("all");
-
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const [deletingId, setDeletingId] = useState(null);
-  const [showQuickActions, setShowQuickActions] = useState(false);
 
-  // LOAD EXPENSES
   const loadExpenses = useCallback(async () => {
     try {
       setLoading(true);
       setError("");
-
       const data = await expenseService.getAll();
-
       setExpenses(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err?.message || "Unable to load expenses.");
@@ -144,118 +127,78 @@ export default function ExpensesPage() {
     loadExpenses();
   }, [loadExpenses]);
 
-  // SUCCESS MESSAGE FROM CREATE PAGE
   useEffect(() => {
     const message = location.state?.success;
-
     if (!message) return;
-
     setSuccess(message);
-
-    navigate(location.pathname, {
-      replace: true,
-      state: null,
-    });
+    navigate(location.pathname, { replace: true, state: null });
   }, [location.pathname, location.state, navigate]);
 
-  // FILTER EXPENSES
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Expenses | Amrit Jal";
+    return () => {
+      document.title = prevTitle;
+    };
+  }, []);
+
   const filteredExpenses = useMemo(() => {
     const query = search.trim().toLowerCase();
 
     return expenses.filter((expense) => {
-      const matchesCategory =
-        categoryFilter === "all" ||
-        expense.category === categoryFilter;
+      if (categoryFilter !== "all" && expense.category !== categoryFilter) {
+        return false;
+      }
+      if (paymentFilter !== "all" && expense.payment_method !== paymentFilter) {
+        return false;
+      }
 
-      const matchesPayment =
-        paymentFilter === "all" ||
-        expense.payment_method === paymentFilter;
+      const expenseDate = String(expense.expense_date || "").slice(0, 10);
+      if (fromDate && expenseDate < fromDate) return false;
+      if (toDate && expenseDate > toDate) return false;
 
-      const matchesSearch =
-        !query ||
-        [
-          expense.title,
-          expense.notes,
-          expense.category,
-          categoryLabels[expense.category],
-          paymentLabels[expense.payment_method],
-        ].some((value) =>
-          String(value ?? "").toLowerCase().includes(query)
-        );
+      if (!query) return true;
 
-      const expenseDate = String(
-        expense.expense_date || ""
-      ).slice(0, 10);
-
-      const matchesFrom =
-        !fromDate || expenseDate >= fromDate;
-
-      const matchesTo =
-        !toDate || expenseDate <= toDate;
-
-      return (
-        matchesCategory &&
-        matchesPayment &&
-        matchesSearch &&
-        matchesFrom &&
-        matchesTo
-      );
+      return [
+        expense.title,
+        expense.notes,
+        CATEGORY_LABELS[expense.category],
+        PAYMENT_LABELS[expense.payment_method],
+      ].some((val) => String(val ?? "").toLowerCase().includes(query));
     });
-  }, [
-    expenses,
-    search,
-    categoryFilter,
-    paymentFilter,
-    fromDate,
-    toDate,
-  ]);
+  }, [expenses, search, categoryFilter, paymentFilter, fromDate, toDate]);
 
-  // TOTAL EXPENDITURE
-  const totalExpense = useMemo(
-    () =>
-      filteredExpenses.reduce(
-        (sum, expense) =>
-          sum + (Number(expense.amount) || 0),
-        0
-      ),
-    [filteredExpenses]
-  );
+  const { allTotal, filteredTotal } = useMemo(() => {
+    const sum = (list) =>
+      list.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+    return {
+      allTotal: sum(expenses),
+      filteredTotal: sum(filteredExpenses),
+    };
+  }, [expenses, filteredExpenses]);
 
-  const allExpenseTotal = useMemo(
+  const categorySummary = useMemo(
     () =>
-      expenses.reduce(
-        (sum, expense) =>
-          sum + (Number(expense.amount) || 0),
-        0
-      ),
+      CATEGORIES.map((cat) => {
+        const items = expenses.filter((e) => e.category === cat.value);
+        return {
+          ...cat,
+          count: items.length,
+          total: items.reduce((s, e) => s + (Number(e.amount) || 0), 0),
+        };
+      })
+        .filter((item) => item.count > 0)
+        .sort((a, b) => b.total - a.total),
     [expenses]
   );
 
-  // CATEGORY SUMMARY
-  const categorySummary = useMemo(
-    () =>
-      categories
-        .map((category) => {
-          const matching = filteredExpenses.filter(
-            (expense) => expense.category === category.value
-          );
+  const activeFilterCount = [
+    categoryFilter !== "all",
+    paymentFilter !== "all",
+    Boolean(fromDate),
+    Boolean(toDate),
+  ].filter(Boolean).length;
 
-          return {
-            ...category,
-            count: matching.length,
-            total: matching.reduce(
-              (sum, expense) =>
-                sum + (Number(expense.amount) || 0),
-              0
-            ),
-          };
-        })
-        .filter((item) => item.count > 0)
-        .sort((a, b) => b.total - a.total),
-    [filteredExpenses]
-  );
-
-  // CLEAR FILTERS
   const clearFilters = () => {
     setSearch("");
     setCategoryFilter("all");
@@ -264,446 +207,518 @@ export default function ExpensesPage() {
     setToDate("");
   };
 
-  const hasFilters =
-    Boolean(search) ||
-    categoryFilter !== "all" ||
-    paymentFilter !== "all" ||
-    Boolean(fromDate) ||
-    Boolean(toDate);
-
-  // DELETE EXPENSE
   const handleDelete = async (expense) => {
     if (deletingId) return;
-
-    const confirmed = window.confirm(
-      `Delete "${expense.title}" expense? This action cannot be undone.`
-    );
-
-    if (!confirmed) return;
+    if (!window.confirm(`Delete "${expense.title}"? This cannot be undone.`)) {
+      return;
+    }
 
     try {
       setDeletingId(expense.id);
       setError("");
       setSuccess("");
-
       await expenseService.delete(expense.id);
-
-      setExpenses((previous) =>
-        previous.filter((item) => item.id !== expense.id)
-      );
-
-      setSuccess("Expense deleted successfully.");
+      setExpenses((prev) => prev.filter((item) => item.id !== expense.id));
+      setSuccess("Expense deleted.");
     } catch (err) {
-      setError(
-        err?.message || "Unable to delete the expense."
-      );
+      setError(err?.message || "Unable to delete expense.");
     } finally {
       setDeletingId(null);
     }
   };
 
-  
-  // SEO: Expenses page
-  useEffect(() => {
-    const previousTitle = document.title;
-
-    document.title = "Expenses | Amrit Jal";
-
-    const setMeta = (name, content) => {
-      let element = document.head.querySelector(
-        `meta[name="${name}"]`
-      );
-
-      if (!element) {
-        element = document.createElement("meta");
-        element.setAttribute("name", name);
-        document.head.appendChild(element);
-      }
-
-      const previousContent = element.getAttribute("content");
-
-      element.setAttribute("content", content);
-
-      return () => {
-        if (previousContent === null) {
-          element.remove();
-        } else {
-          element.setAttribute("content", previousContent);
-        }
-      };
-    };
-
-    const cleanups = [
-      setMeta(
-        "description",
-        "Manage business expenses, track payments, review expenditure and maintain expense records with Amrit Jal."
-      ),
-      setMeta("robots", "noindex, nofollow"),
-      setMeta("googlebot", "noindex, nofollow"),
-    ];
-
-    return () => {
-      document.title = previousTitle;
-      cleanups.forEach((cleanup) => cleanup());
-    };
-  }, []);
-
-
-
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-4 px-3 pb-28 pt-3 sm:space-y-5 sm:px-5 sm:pb-24 sm:pt-5 lg:px-7">
-      {success && (
-        <div role="status" className="flex items-center justify-between gap-3 border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs text-emerald-700">
-          <span>{success}</span>
-          <button type="button" onClick={() => setSuccess("")} aria-label="Dismiss success">
-            <X size={16} />
-          </button>
-        </div>
-      )}
-      {error && (
-        <div role="alert" className="flex items-center justify-between gap-3 border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">
-          <span>{error}</span>
-          <button type="button" onClick={() => setError("")} aria-label="Dismiss error">
-            <X size={16} />
-          </button>
-        </div>
-      )}
+    <div className="min-h-screen bg-[#faf8f5] text-slate-900">
+      <div className="mx-auto w-full max-w-[1380px] space-y-3.5 px-3 pb-24 pt-3.5 sm:space-y-4 sm:px-6 sm:pt-5">
+        {/* Top Header Bar (Matching Ledger Header) */}
+        <header className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate("/dashboard")}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-indigo-600 shadow-2xs transition hover:bg-indigo-50/50"
+            >
+              <ArrowLeft size={14} />
+              <span>Dashboard</span>
+            </button>
 
-      {/* Summary cards */}
-      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:gap-4">
-        <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-medium text-slate-500 sm:text-xs">Total expenditure</p>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 sm:h-9 sm:w-9">
-              <Wallet size={16} />
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="hidden h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 sm:flex">
+                <Receipt size={17} />
+              </span>
+              <div>
+                <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                  Business Expenses
+                </h1>
+                <p className="text-[11px] text-slate-500">
+                  {categorySummary.length} categories · {expenses.length} total entries
+                </p>
+              </div>
+            </div>
           </div>
-          <p className="mt-2 truncate text-lg font-bold tracking-tight text-slate-900 sm:mt-3 sm:text-xl">
-            {loading ? "—" : formatCurrency(allExpenseTotal)}
-          </p>
-          <p className="mt-1 text-[10px] text-slate-400 sm:text-[11px]">All recorded expenses</p>
-        </article>
 
-        <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-medium text-slate-500 sm:text-xs">Filtered total</p>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 sm:h-9 sm:w-9">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={loadExpenses}
+              disabled={loading}
+              aria-label="Refresh expenses"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => exportCSV(filteredExpenses)}
+              disabled={!filteredExpenses.length || loading}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-40"
+            >
+              <Download size={14} />
+              <span>CSV</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate("/expenses/new")}
+              className="hidden h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 sm:inline-flex"
+            >
+              <Plus size={15} />
+              <span>Add Expense</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Status Alerts */}
+        {success && (
+          <div
+            role="status"
+            className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2 text-xs font-medium text-emerald-800"
+          >
+            <span>{success}</span>
+            <button type="button" onClick={() => setSuccess("")} aria-label="Dismiss">
+              <X size={14} />
+            </button>
+          </div>
+        )}
+
+        {error && (
+          <div
+            role="alert"
+            className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50/90 px-3.5 py-2 text-xs font-medium text-rose-800"
+          >
+            <span>{error}</span>
+            <button type="button" onClick={() => setError("")} aria-label="Dismiss">
+              <X size={14} />
+            </button>
+          </div>
+        )}
+
+        {/* KPI Cards Row (Matching Ledger 3/4 Card Style with Dark Highlight Card) */}
+        <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
+          {/* Filtered Expenditure */}
+          <article className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Filtered Spend
+              </p>
+              <p className="mt-1.5 truncate text-lg font-extrabold tabular-nums text-rose-600 sm:text-2xl">
+                {loading ? "—" : formatCurrency(filteredTotal)}
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                {filteredExpenses.length} matching records
+              </p>
+            </div>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500">
               <TrendingUp size={16} />
             </span>
-          </div>
-          <p className="mt-2 truncate text-lg font-bold tracking-tight text-slate-900 sm:mt-3 sm:text-xl">
-            {loading ? "—" : formatCurrency(totalExpense)}
-          </p>
-          <p className="mt-1 text-[10px] text-slate-400 sm:text-[11px]">{filteredExpenses.length} matching records</p>
-        </article>
+          </article>
 
-        <article className="col-span-2 flex min-w-0 items-center justify-between rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:col-span-1 sm:block sm:p-4">
-          <div className="flex items-center gap-2 sm:justify-between">
-            <div>
-              <p className="text-[11px] font-medium text-slate-500 sm:text-xs">Total records</p>
-              <p className="mt-1 text-lg font-bold tracking-tight text-slate-900 sm:mt-3 sm:text-xl">
+          {/* Total Records */}
+          <article className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Total Records
+              </p>
+              <p className="mt-1.5 truncate text-lg font-extrabold tabular-nums text-slate-900 sm:text-2xl">
                 {loading ? "—" : expenses.length}
               </p>
-              <p className="mt-0.5 text-[10px] text-slate-400 sm:text-[11px]">Across all dates</p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                Across {categorySummary.length} active categories
+              </p>
             </div>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700 sm:hidden">
-              <Receipt size={16} />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <Layers size={16} />
             </span>
-          </div>
-          <span className="hidden h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-700 sm:flex">
-            <Receipt size={17} />
-          </span>
-        </article>
-      </section>
+          </article>
 
-      {/* Search and filters */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-        <div className="flex items-center gap-2.5">
-          <div className="relative min-w-0 flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search expenses or notes..."
-              aria-label="Search expenses"
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs outline-none transition placeholder:text-slate-400 focus:border-cyan-600 focus:bg-white sm:h-11 sm:text-sm"
-            />
-          </div>
-
-          <details className="group relative shrink-0">
-            <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:h-11 sm:px-4 sm:text-sm">
-              <span>Filter</span>
-              {hasFilters && <span className="h-1.5 w-1.5 rounded-full bg-cyan-600" />}
-              <span className="text-slate-400 transition group-open:rotate-180">⌄</span>
-            </summary>
-            <div className="absolute right-0 top-12 z-30 w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl sm:top-14 sm:w-80 sm:p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <p className="text-xs font-bold text-slate-800 sm:text-sm">Filter expenses</p>
-                {hasFilters && (
-                  <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="text-[11px] font-semibold text-cyan-700 hover:text-cyan-800"
-                  >
-                    Clear all
-                  </button>
-                )}
-              </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                <label className="text-[10px] font-medium text-slate-500 sm:text-xs">
-                  Category
-                  <select
-                    value={categoryFilter}
-                    onChange={(event) => setCategoryFilter(event.target.value)}
-                    aria-label="Filter category"
-                    className="mt-1.5 h-9 w-full rounded-xl border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none focus:border-cyan-600"
-                  >
-                    <option value="all">All categories</option>
-                    {categories.map((category) => (
-                      <option key={category.value} value={category.value}>{category.label}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="text-[10px] font-medium text-slate-500 sm:text-xs">
-                  Payment
-                  <select
-                    value={paymentFilter}
-                    onChange={(event) => setPaymentFilter(event.target.value)}
-                    aria-label="Filter payment method"
-                    className="mt-1.5 h-9 w-full rounded-xl border border-slate-200 bg-white px-2 text-xs text-slate-700 outline-none focus:border-cyan-600"
-                  >
-                    <option value="all">All payments</option>
-                    {Object.entries(paymentLabels).map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="text-[10px] font-medium text-slate-500 sm:text-xs">
-                  From date
-                  <input
-                    type="date"
-                    value={fromDate}
-                    max={toDate || undefined}
-                    onChange={(event) => setFromDate(event.target.value)}
-                    className="mt-1.5 h-9 w-full rounded-xl border border-slate-200 px-2 text-xs text-slate-700"
-                  />
-                </label>
-                <label className="text-[10px] font-medium text-slate-500 sm:text-xs">
-                  To date
-                  <input
-                    type="date"
-                    value={toDate}
-                    min={fromDate || undefined}
-                    onChange={(event) => setToDate(event.target.value)}
-                    className="mt-1.5 h-9 w-full rounded-xl border border-slate-200 px-2 text-xs text-slate-700"
-                  />
-                </label>
-              </div>
+          {/* Dark Highlight Card: Total Expenditure (Matching Closing Balance Card) */}
+          <article className="col-span-2 flex items-start justify-between rounded-2xl bg-[#161822] p-3.5 text-white shadow-sm sm:col-span-1 sm:p-4">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Total Expenditure
+              </p>
+              <p className="mt-1.5 truncate text-lg font-extrabold tabular-nums text-amber-400 sm:text-2xl">
+                {loading ? "—" : formatCurrency(allTotal)}
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400">
+                All recorded outflow
+              </p>
             </div>
-          </details>
-        </div>
-      </section>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-indigo-300">
+              <Wallet size={16} />
+            </span>
+          </article>
+        </section>
 
-      {/* Category breakdown */}
-      {!loading && categorySummary.length > 0 && (
-        <details className="group rounded-2xl border border-slate-200 bg-white">
-          <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-3 text-xs font-semibold text-slate-800">
-            <span>Category breakdown <span className="ml-1 font-normal text-slate-400">({categorySummary.length})</span></span>
-            <span className="text-slate-400 transition group-open:rotate-180">⌄</span>
-          </summary>
-          <div className="grid grid-cols-2 gap-2 border-t border-slate-100 p-2 sm:grid-cols-4">
-            {categorySummary.map((item) => (
+        {/* Search + Filter Bar & Category Pill Strip (Matching Ledger Filter Card) */}
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5">
+          <div className="relative flex items-center gap-2">
+            <div className="relative min-w-0 flex-1">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search title, category, payment method, notes..."
+                aria-label="Search expenses"
+                className="h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 pl-9 pr-3 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 sm:text-sm"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setFilterOpen((v) => !v)}
+              className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition ${
+                filterOpen || activeFilterCount > 0
+                  ? "border-indigo-600 bg-indigo-50 text-indigo-700"
+                  : "border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              <SlidersHorizontal size={14} />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-[10px] text-white">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+
+            {/* Filter Popover */}
+            {filterOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-20"
+                  onClick={() => setFilterOpen(false)}
+                />
+                <div className="absolute right-0 top-11 z-30 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl">
+                  <div className="mb-2.5 flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-800">
+                      Filter Expenses
+                    </span>
+                    {(activeFilterCount > 0 || search) && (
+                      <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                      >
+                        Reset all
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <label className="text-[11px] font-medium text-slate-600">
+                      Category
+                      <select
+                        value={categoryFilter}
+                        onChange={(e) => setCategoryFilter(e.target.value)}
+                        className="mt-1 h-9 w-full rounded-xl border border-slate-200 bg-white px-2 text-xs text-slate-800 outline-none focus:border-indigo-600"
+                      >
+                        <option value="all">All</option>
+                        {CATEGORIES.map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="text-[11px] font-medium text-slate-600">
+                      Payment
+                      <select
+                        value={paymentFilter}
+                        onChange={(e) => setPaymentFilter(e.target.value)}
+                        className="mt-1 h-9 w-full rounded-xl border border-slate-200 bg-white px-2 text-xs text-slate-800 outline-none focus:border-indigo-600"
+                      >
+                        <option value="all">All</option>
+                        {Object.entries(PAYMENT_LABELS).map(([val, label]) => (
+                          <option key={val} value={val}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="text-[11px] font-medium text-slate-600">
+                      From Date
+                      <input
+                        type="date"
+                        value={fromDate}
+                        max={toDate || undefined}
+                        onChange={(e) => setFromDate(e.target.value)}
+                        className="mt-1 h-9 w-full rounded-xl border border-slate-200 px-2 text-xs text-slate-800 outline-none focus:border-indigo-600"
+                      />
+                    </label>
+
+                    <label className="text-[11px] font-medium text-slate-600">
+                      To Date
+                      <input
+                        type="date"
+                        value={toDate}
+                        min={fromDate || undefined}
+                        onChange={(e) => setToDate(e.target.value)}
+                        className="mt-1 h-9 w-full rounded-xl border border-slate-200 px-2 text-xs text-slate-800 outline-none focus:border-indigo-600"
+                      />
+                    </label>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Pill Filter Bar + Entry Count */}
+          <div className="mt-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 type="button"
-                key={item.value}
-                onClick={() => setCategoryFilter(categoryFilter === item.value ? "all" : item.value)}
-                className={`border p-2.5 text-left transition ${
-                  categoryFilter === item.value
-                    ? "border-cyan-500 bg-cyan-50"
-                    : "border-slate-200 bg-slate-50 hover:border-slate-300"
+                onClick={() => setCategoryFilter("all")}
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  categoryFilter === "all"
+                    ? "bg-indigo-600 text-white shadow-2xs"
+                    : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
               >
-                <p className="text-[10px] text-slate-500">{item.label}</p>
-                <p className="mt-1 text-sm font-bold text-slate-900">{formatCurrency(item.total)}</p>
-                <p className="mt-0.5 text-[10px] text-slate-400">{item.count} record(s)</p>
+                All
               </button>
-            ))}
-          </div>
-        </details>
-      )}
 
-      {/* Expense history */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-3.5 py-3.5 sm:px-5">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900">Expense history</h2>
-            <p className="mt-0.5 text-[10px] text-slate-500">{filteredExpenses.length} records</p>
-          </div>
-          <div className="text-right">
-            <p className="text-[10px] text-slate-400">Filtered amount</p>
-            <p className="text-sm font-bold tabular-nums text-slate-900">{loading ? "—" : formatCurrency(totalExpense)}</p>
-          </div>
-        </div>
+              {categorySummary.map((item) => {
+                const active = categoryFilter === item.value;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() =>
+                      setCategoryFilter(active ? "all" : item.value)
+                    }
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${
+                      active
+                        ? "bg-indigo-600 font-semibold text-white shadow-2xs"
+                        : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
 
-        {loading ? (
-          <div className="px-4 py-12 text-center text-xs text-slate-500">
-            <RefreshCw size={20} className="mx-auto mb-2 animate-spin text-cyan-700" />
-            Loading expenses...
+            <span className="shrink-0 text-[11px] font-medium text-slate-400">
+              {filteredExpenses.length} entries
+            </span>
           </div>
-        ) : error && expenses.length === 0 ? (
-          <div className="px-4 py-10 text-center">
-            <p className="text-sm font-semibold text-slate-800">Unable to load expense records.</p>
-            <button type="button" onClick={loadExpenses} className="mt-3 bg-cyan-700 px-4 py-2 text-xs font-semibold text-white">Try again</button>
+        </section>
+
+        {/* Expense Entries Card (Matching Ledger Entries Table Card) */}
+        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+          {/* Section Sub-Header */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-bold text-slate-900">
+                Expense Entries
+              </h2>
+              <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-600">
+                {filteredExpenses.length}
+              </span>
+            </div>
+
+            {/* Pastel Summary Strip (Matching Debit/Credit Strip in Ledger) */}
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 rounded-xl bg-rose-50/80 px-3 py-1.5 text-xs">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700">
+                  Filtered Outflow
+                </span>
+                <span className="font-extrabold tabular-nums text-rose-600">
+                  {loading ? "—" : formatCurrency(filteredTotal)}
+                </span>
+              </div>
+            </div>
           </div>
-        ) : filteredExpenses.length === 0 ? (
-          <div className="px-4 py-10 text-center">
-            <Receipt size={30} className="mx-auto mb-2 text-slate-300" />
-            <p className="text-sm font-semibold text-slate-800">
-              {expenses.length === 0 ? "No expenses recorded yet" : "No matching expenses found"}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              {expenses.length === 0 ? "Record your first business expense to get started." : "Try changing your search or filters."}
-            </p>
-          </div>
-        ) : (
-          <>
-            {/* Mobile app-style list */}
-            <div className="divide-y divide-slate-100 md:hidden">
-              {filteredExpenses.map((expense) => (
-                <article key={expense.id} className="flex items-start gap-3 px-3.5 py-3.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
-                    <Receipt size={16} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold text-slate-900">{expense.title}</p>
-                        <p className="mt-0.5 text-[10px] text-slate-500">{formatDate(expense.expense_date)} · {paymentLabels[expense.payment_method] || "Other"}</p>
-                      </div>
-                      <p className="shrink-0 text-[13px] font-bold tabular-nums text-slate-900">{formatCurrency(expense.amount)}</p>
+
+          {loading ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-500">
+              <RefreshCw size={16} className="animate-spin text-indigo-600" />
+              <span>Loading expense entries...</span>
+            </div>
+          ) : error && expenses.length === 0 ? (
+            <div className="px-4 py-10 text-center">
+              <p className="text-xs font-semibold text-slate-800">
+                Unable to load expense records
+              </p>
+              <button
+                type="button"
+                onClick={loadExpenses}
+                className="mt-3 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"
+              >
+                Retry
+              </button>
+            </div>
+          ) : filteredExpenses.length === 0 ? (
+            <div className="px-4 py-10 text-center">
+              <Receipt size={26} className="mx-auto mb-2 text-slate-300" />
+              <p className="text-xs font-semibold text-slate-800">
+                {expenses.length === 0
+                  ? "No expenses recorded yet"
+                  : "No matching entries found"}
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                {expenses.length === 0
+                  ? "Record your first business expense to get started."
+                  : "Try adjusting your search or filter pills."}
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* Mobile Compact List */}
+              <div className="divide-y divide-slate-100 md:hidden">
+                {filteredExpenses.map((expense) => (
+                  <article
+                    key={expense.id}
+                    className="flex items-center justify-between gap-3 px-3.5 py-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11px] font-semibold text-indigo-600">
+                        {CATEGORY_LABELS[expense.category] || "Other"}
+                      </p>
+                      <p className="truncate text-xs font-bold text-slate-900">
+                        {expense.title}
+                      </p>
+                      <p className="mt-0.5 truncate text-[11px] text-slate-400">
+                        {formatDate(expense.expense_date)} ·{" "}
+                        {PAYMENT_LABELS[expense.payment_method] || "Other"}
+                        {expense.notes ? ` · ${expense.notes}` : ""}
+                      </p>
                     </div>
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-medium text-slate-600">
-                        {categoryLabels[expense.category] || "Other"}
+
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="text-xs font-extrabold tabular-nums text-rose-600">
+                        {formatCurrency(expense.amount)}
                       </span>
+
                       <button
                         type="button"
                         onClick={() => handleDelete(expense)}
                         disabled={Boolean(deletingId)}
                         aria-label={`Delete ${expense.title}`}
-                        className="inline-flex h-7 w-7 items-center justify-center text-rose-600 hover:bg-rose-50 disabled:opacity-40"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
                       >
-                        {deletingId === expense.id ? <RefreshCw size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                        {deletingId === expense.id ? (
+                          <RefreshCw size={13} className="animate-spin" />
+                        ) : (
+                          <Trash2 size={14} />
+                        )}
                       </button>
                     </div>
-                    {expense.notes && <p className="mt-1 truncate text-[10px] text-slate-400">{expense.notes}</p>}
-                  </div>
-                </article>
-              ))}
-            </div>
+                  </article>
+                ))}
+              </div>
 
-            {/* Desktop table */}
-            <div className="hidden overflow-x-auto md:block">
-              <table className="w-full min-w-[760px] text-left text-xs">
-                <thead className="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Date</th>
-                    <th className="px-4 py-3 font-semibold">Expense</th>
-                    <th className="px-4 py-3 font-semibold">Category</th>
-                    <th className="px-4 py-3 font-semibold">Payment</th>
-                    <th className="px-4 py-3 text-right font-semibold">Amount</th>
-                    <th className="px-4 py-3 text-right font-semibold">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredExpenses.map((expense) => (
-                    <tr key={expense.id} className="transition hover:bg-slate-50">
-                      <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDate(expense.expense_date)}</td>
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-slate-900">{expense.title}</p>
-                        {expense.notes && <p className="mt-0.5 max-w-xs truncate text-[10px] text-slate-500">{expense.notes}</p>}
-                      </td>
-                      <td className="px-4 py-3 text-slate-600">{categoryLabels[expense.category] || "Other"}</td>
-                      <td className="whitespace-nowrap px-4 py-3 text-slate-600">{paymentLabels[expense.payment_method] || "Other"}</td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums text-slate-900">{formatCurrency(expense.amount)}</td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(expense)}
-                          disabled={Boolean(deletingId)}
-                          title="Delete expense"
-                          aria-label={`Delete ${expense.title}`}
-                          className="inline-flex h-8 w-8 items-center justify-center text-rose-600 hover:bg-rose-50 disabled:opacity-40"
-                        >
-                          {deletingId === expense.id ? <RefreshCw size={15} className="animate-spin" /> : <Trash2 size={15} />}
-                        </button>
-                      </td>
+              {/* Desktop Ledger-Style Table */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-100 bg-[#faf8f5]/70 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th className="px-4 py-3">Date</th>
+                      <th className="px-4 py-3">Description</th>
+                      <th className="px-4 py-3">Category</th>
+                      <th className="px-4 py-3">Payment Mode</th>
+                      <th className="px-4 py-3 text-right">Amount</th>
+                      <th className="w-12 px-4 py-3 text-right"></th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </section>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredExpenses.map((expense) => (
+                      <tr
+                        key={expense.id}
+                        className="transition hover:bg-[#faf8f5]/60"
+                      >
+                        <td className="whitespace-nowrap px-4 py-3 text-slate-500">
+                          {formatDate(expense.expense_date)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="text-[11px] font-bold text-indigo-600">
+                            {CATEGORY_LABELS[expense.category] || "Other"}
+                          </p>
+                          <p className="font-semibold text-slate-900">
+                            {expense.title}
+                          </p>
+                          {expense.notes && (
+                            <p className="max-w-md truncate text-[11px] text-slate-400">
+                              {expense.notes}
+                            </p>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <span className="inline-flex items-center rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-600">
+                            {CATEGORY_LABELS[expense.category] || "Other"}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            {PAYMENT_LABELS[expense.payment_method] || "Other"}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-extrabold tabular-nums text-rose-600">
+                          {formatCurrency(expense.amount)}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(expense)}
+                            disabled={Boolean(deletingId)}
+                            title="Delete expense"
+                            aria-label={`Delete ${expense.title}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
+                          >
+                            {deletingId === expense.id ? (
+                              <RefreshCw size={14} className="animate-spin" />
+                            ) : (
+                              <Trash2 size={14} />
+                            )}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </section>
+      </div>
 
-      {/* Floating quick-action popup */}
-      {showQuickActions && (
-        <button
-          type="button"
-          aria-label="Close quick actions"
-          className="fixed inset-0 z-30 cursor-default bg-slate-900/10"
-          onClick={() => setShowQuickActions(false)}
-        />
-      )}
-
-      {showQuickActions && (
-        <div className="fixed bottom-[5.25rem] right-5 z-40 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
-          <button
-            type="button"
-            onClick={() => {
-              setShowQuickActions(false);
-              navigate("/expenses/new");
-            }}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-cyan-50 hover:text-cyan-800"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
-              <Plus size={17} />
-            </span>
-            <span>
-              Record expense
-              <span className="mt-0.5 block text-[10px] font-normal text-slate-400">Add a new business expense</span>
-            </span>
-          </button>
-          <button
-            type="button"
-            disabled={!filteredExpenses.length || loading}
-            onClick={() => {
-              exportCSV(filteredExpenses);
-              setShowQuickActions(false);
-            }}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-              <Download size={16} />
-            </span>
-            <span>
-              Export filtered CSV
-              <span className="mt-0.5 block text-[10px] font-normal text-slate-400">Download visible records</span>
-            </span>
-          </button>
-        </div>
-      )}
-
+      {/* Mobile Floating Action Button (Indigo Theme) */}
       <button
         type="button"
-        onClick={() => setShowQuickActions((value) => !value)}
-        aria-expanded={showQuickActions}
-        aria-label={showQuickActions ? "Close quick actions" : "Open quick actions"}
-        className="fixed bottom-5 right-5 z-40 inline-flex h-12 w-12 sm:bottom-7 sm:right-7 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-cyan-700 text-white shadow-lg shadow-cyan-900/25 transition hover:scale-105 hover:bg-cyan-800 focus:outline-none focus:ring-4 focus:ring-cyan-100"
+        onClick={() => navigate("/expenses/new")}
+        aria-label="Add new expense"
+        className="fixed bottom-5 right-4 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 sm:hidden"
       >
-        {showQuickActions ? <X size={22} /> : <Plus size={23} />}
+        <Plus size={18} />
+        <span>Add Expense</span>
       </button>
     </div>
   );

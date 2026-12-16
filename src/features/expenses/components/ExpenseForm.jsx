@@ -1,18 +1,16 @@
-
 import { useState } from "react";
-
 import {
   Save,
   X,
   CalendarDays,
   Receipt,
   IndianRupee,
-  Wallet,
   FileText,
   CheckCircle2,
+  CreditCard,
 } from "lucide-react";
 
-const categories = [
+const CATEGORIES = [
   { value: "fuel", label: "Fuel" },
   { value: "salary", label: "Salary" },
   { value: "rent", label: "Rent" },
@@ -23,20 +21,18 @@ const categories = [
   { value: "other", label: "Other" },
 ];
 
-const paymentMethods = [
+const PAYMENT_METHODS = [
   { value: "cash", label: "Cash" },
   { value: "upi", label: "UPI" },
-  { value: "bank_transfer", label: "Bank Transfer" },
+  { value: "bank_transfer", label: "Bank" },
   { value: "other", label: "Other" },
 ];
 
 function getToday() {
   const date = new Date();
-
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
-
   return `${year}-${month}-${day}`;
 }
 
@@ -50,10 +46,10 @@ const initialValues = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 disabled:bg-slate-100";
+  "h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 sm:text-sm";
 
 const labelClass =
-  "mb-1.5 block text-sm font-medium text-slate-700";
+  "mb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500";
 
 export default function ExpenseForm({
   onSubmit,
@@ -70,76 +66,47 @@ export default function ExpenseForm({
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  function handleChange(event) {
-    const { name, value } = event.target;
-
+  function updateField(name, value) {
     setForm((previous) => ({
       ...previous,
       [name]: value,
     }));
-
     if (error) setError("");
+  }
+
+  function handleChange(event) {
+    updateField(event.target.name, event.target.value);
   }
 
   function validate() {
     const title = form.title.trim();
     const amount = Number(form.amount);
 
-    if (!title) {
-      return "Please enter an expense title.";
-    }
-
-    if (title.length > 150) {
-      return "Expense title cannot exceed 150 characters.";
-    }
-
-    if (
-      !Number.isFinite(amount) ||
-      amount <= 0
-    ) {
+    if (!title) return "Please enter an expense title.";
+    if (title.length > 150) return "Title cannot exceed 150 characters.";
+    if (!Number.isFinite(amount) || amount <= 0) {
       return "Enter a valid amount greater than zero.";
     }
-
-    if (!form.expense_date) {
-      return "Please select an expense date.";
+    if (!form.expense_date) return "Please select an expense date.";
+    if (!CATEGORIES.some((item) => item.value === form.category)) {
+      return "Please select a valid category.";
     }
-
-    if (
-      !categories.some(
-        (item) => item.value === form.category
-      )
-    ) {
-      return "Please select a valid expense category.";
-    }
-
-    if (
-      !paymentMethods.some(
-        (item) => item.value === form.payment_method
-      )
-    ) {
+    if (!PAYMENT_METHODS.some((item) => item.value === form.payment_method)) {
       return "Please select a valid payment method.";
     }
-
-    if (form.notes.length > 1000) {
-      return "Notes cannot exceed 1000 characters.";
-    }
-
+    if (form.notes.length > 1000) return "Notes cannot exceed 1000 characters.";
     if (typeof onSubmit !== "function") {
       return "Expense submission is not configured.";
     }
-
     return "";
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-
     if (saving) return;
 
     setError("");
-
     const validationError = validate();
-
     if (validationError) {
       setError(validationError);
       return;
@@ -147,7 +114,6 @@ export default function ExpenseForm({
 
     try {
       setSaving(true);
-
       await onSubmit({
         ...form,
         title: form.title.trim(),
@@ -157,102 +123,64 @@ export default function ExpenseForm({
         payment_method: form.payment_method,
         notes: form.notes.trim(),
       });
-
     } catch (err) {
-      setError(
-        err?.message || "Unable to save the expense."
-      );
+      setError(err?.message || "Unable to save the expense.");
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
-    >
-
-      {/* FORM HEADER */}
-      <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-
-        <div className="rounded-xl bg-cyan-50 p-2.5 text-cyan-700">
-          <Receipt size={21} />
-        </div>
-
-        <div>
-          <h2 className="font-semibold text-slate-900">
-            Expense Information
-          </h2>
-
-          <p className="mt-1 text-xs text-slate-500">
-            Enter the details of your business expense.
-          </p>
-        </div>
-
-      </div>
-
-      {/* ERROR MESSAGE */}
+    <form onSubmit={handleSubmit} className="space-y-3.5">
+      {/* Validation Error */}
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
         >
           {error}
         </div>
       )}
 
-      {/* FORM FIELDS */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-        {/* TITLE */}
-        <div className="md:col-span-2">
-
-          <label
-            htmlFor="expense-title"
-            className={labelClass}
-          >
-            Expense Title *
-          </label>
-
-          <div className="relative">
-
-            <Receipt
-              size={17}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-
-            <input
-              id="expense-title"
-              name="title"
-              type="text"
-              required
-              maxLength={150}
-              disabled={saving}
-              value={form.title}
-              onChange={handleChange}
-              placeholder="e.g. Vehicle fuel, Electricity bill"
-              className={`${inputClass} pl-10`}
-            />
-
-          </div>
-
-          <p className="mt-1 text-right text-xs text-slate-400">
+      {/* Title */}
+      <div>
+        <label htmlFor="expense-title" className={labelClass}>
+          <span>
+            Expense Title <span className="text-rose-500">*</span>
+          </span>
+          <span className="font-normal lowercase text-slate-400">
             {form.title.length}/150
-          </p>
+          </span>
+        </label>
 
+        <div className="relative">
+          <Receipt
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+          <input
+            id="expense-title"
+            name="title"
+            type="text"
+            required
+            maxLength={150}
+            disabled={saving}
+            value={form.title}
+            onChange={handleChange}
+            placeholder="e.g. Diesel refill, Staff salary, Shop rent"
+            className={`${inputClass} pl-9`}
+          />
         </div>
+      </div>
 
-        {/* CATEGORY */}
+      {/* Category & Amount */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         <div>
-
-          <label
-            htmlFor="expense-category"
-            className={labelClass}
-          >
-            Expense Category *
+          <label htmlFor="expense-category" className={labelClass}>
+            <span>
+              Category <span className="text-rose-500">*</span>
+            </span>
           </label>
-
           <select
             id="expense-category"
             name="category"
@@ -262,41 +190,30 @@ export default function ExpenseForm({
             onChange={handleChange}
             className={inputClass}
           >
-
-            {categories.map((category) => (
-              <option
-                key={category.value}
-                value={category.value}
-              >
+            {CATEGORIES.map((category) => (
+              <option key={category.value} value={category.value}>
                 {category.label}
               </option>
             ))}
-
           </select>
-
         </div>
 
-        {/* AMOUNT */}
         <div>
-
-          <label
-            htmlFor="expense-amount"
-            className={labelClass}
-          >
-            Amount (₹) *
+          <label htmlFor="expense-amount" className={labelClass}>
+            <span>
+              Amount (₹) <span className="text-rose-500">*</span>
+            </span>
           </label>
-
           <div className="relative">
-
             <IndianRupee
-              size={17}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              size={14}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
             />
-
             <input
               id="expense-amount"
               name="amount"
               type="number"
+              inputMode="decimal"
               min="0.01"
               step="0.01"
               required
@@ -304,164 +221,138 @@ export default function ExpenseForm({
               value={form.amount}
               onChange={handleChange}
               placeholder="0.00"
-              className={`${inputClass} pl-10`}
+              className={`${inputClass} pl-8 font-bold tabular-nums`}
             />
-
           </div>
-
         </div>
-
-        {/* DATE */}
-        <div>
-
-          <label
-            htmlFor="expense-date"
-            className={labelClass}
-          >
-            Expense Date *
-          </label>
-
-          <div className="relative">
-
-            <CalendarDays
-              size={17}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-
-            <input
-              id="expense-date"
-              name="expense_date"
-              type="date"
-              required
-              disabled={saving}
-              value={form.expense_date}
-              onChange={handleChange}
-              className={`${inputClass} pl-10`}
-            />
-
-          </div>
-
-        </div>
-
-        {/* PAYMENT METHOD */}
-        <div>
-
-          <label
-            htmlFor="expense-payment-method"
-            className={labelClass}
-          >
-            Payment Method *
-          </label>
-
-          <div className="relative">
-
-            <Wallet
-              size={17}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-
-            <select
-              id="expense-payment-method"
-              name="payment_method"
-              required
-              disabled={saving}
-              value={form.payment_method}
-              onChange={handleChange}
-              className={`${inputClass} pl-10`}
-            >
-
-              {paymentMethods.map((method) => (
-                <option
-                  key={method.value}
-                  value={method.value}
-                >
-                  {method.label}
-                </option>
-              ))}
-
-            </select>
-
-          </div>
-
-        </div>
-
-        {/* NOTES */}
-        <div className="md:col-span-2">
-
-          <label
-            htmlFor="expense-notes"
-            className={labelClass}
-          >
-            Additional Notes
-            <span className="ml-1 font-normal text-slate-400">
-              (Optional)
-            </span>
-          </label>
-
-          <div className="relative">
-
-            <FileText
-              size={17}
-              className="absolute left-3 top-3 text-slate-400"
-            />
-
-            <textarea
-              id="expense-notes"
-              name="notes"
-              rows={4}
-              maxLength={1000}
-              disabled={saving}
-              value={form.notes}
-              onChange={handleChange}
-              placeholder="Add payment reference, bill details or other remarks..."
-              className={`${inputClass} resize-y pl-10`}
-            />
-
-          </div>
-
-          <p className="mt-1 text-right text-xs text-slate-400">
-            {form.notes.length}/1000
-          </p>
-
-        </div>
-
       </div>
 
-      {/* FORM ACTIONS */}
-      <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+      {/* Expense Date */}
+      <div>
+        <label htmlFor="expense-date" className={labelClass}>
+          <span>
+            Expense Date <span className="text-rose-500">*</span>
+          </span>
+        </label>
+        <div className="relative">
+          <CalendarDays
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+          <input
+            id="expense-date"
+            name="expense_date"
+            type="date"
+            required
+            disabled={saving}
+            value={form.expense_date}
+            onChange={handleChange}
+            className={`${inputClass} pl-9`}
+          />
+        </div>
+      </div>
 
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={saving}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-        >
-          <X size={17} />
-          Cancel
-        </button>
+      {/* Payment Mode Pill Selector */}
+      <fieldset>
+        <legend className={labelClass}>
+          <span>
+            Payment Mode <span className="text-rose-500">*</span>
+          </span>
+        </legend>
+
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+          {PAYMENT_METHODS.map((method) => {
+            const selected = form.payment_method === method.value;
+            return (
+              <button
+                key={method.value}
+                type="button"
+                aria-pressed={selected}
+                disabled={saving}
+                onClick={() => updateField("payment_method", method.value)}
+                className={`flex h-9 items-center justify-center gap-1 rounded-xl border px-2 text-xs font-semibold transition disabled:opacity-50 ${
+                  selected
+                    ? "border-indigo-600 bg-indigo-600 text-white shadow-2xs"
+                    : "border-slate-200/90 bg-[#faf8f5]/70 text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                {selected ? (
+                  <CheckCircle2 size={13} />
+                ) : (
+                  <CreditCard size={13} className="text-slate-400" />
+                )}
+                <span>{method.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      {/* Notes */}
+      <div>
+        <label htmlFor="expense-notes" className={labelClass}>
+          <span>
+            Notes{" "}
+            <span className="font-normal lowercase text-slate-400">
+              (optional)
+            </span>
+          </span>
+          <span className="font-normal lowercase text-slate-400">
+            {form.notes.length}/1000
+          </span>
+        </label>
+
+        <div className="relative">
+          <FileText
+            size={15}
+            className="pointer-events-none absolute left-3 top-2.5 text-slate-400"
+          />
+          <textarea
+            id="expense-notes"
+            name="notes"
+            rows={2}
+            maxLength={1000}
+            disabled={saving}
+            value={form.notes}
+            onChange={handleChange}
+            placeholder="Bill reference, vendor name, or remarks..."
+            className="w-full resize-y rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 py-2 pl-9 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 disabled:bg-slate-100 sm:text-sm"
+          />
+        </div>
+      </div>
+
+      {/* Form Actions */}
+      <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={saving}
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:flex-initial"
+          >
+            <X size={15} />
+            <span>Cancel</span>
+          </button>
+        )}
 
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-5 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-initial"
         >
-
           {saving ? (
             <>
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              Saving...
+              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <span>Saving...</span>
             </>
           ) : (
             <>
-              <Save size={17} />
-              {submitLabel}
+              <Save size={15} />
+              <span>{submitLabel}</span>
             </>
           )}
-
         </button>
-
       </div>
-
     </form>
   );
 }
