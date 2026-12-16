@@ -12,16 +12,47 @@ function normalizeInvoice(invoice) {
   const totalAmount = toNumber(invoice.total_amount);
   const amountPaid = toNumber(invoice.amount_paid);
   const discountAmount = toNumber(invoice.discount_amount);
+  const taxAmount = toNumber(invoice.tax_amount);
+  const subtotal = toNumber(invoice.subtotal);
+  const remainingAmount = Math.max(0, totalAmount - amountPaid);
+
+  const rawStatus = String(invoice.status || "").toLowerCase();
+  const isVoided =
+    rawStatus.includes("void") || rawStatus.includes("cancel");
+  const isPaid = !isVoided && totalAmount > 0 && remainingAmount <= 0;
+
+  const customerName =
+    invoice.customers?.name ||
+    invoice.customer_name ||
+    "Customer";
+
+  const customerPhone =
+    invoice.customers?.phone ||
+    invoice.customer_phone ||
+    "";
+
+  const customerAddress =
+    invoice.customers?.address ||
+    invoice.customers?.area ||
+    invoice.customer_address ||
+    "";
 
   return {
     ...invoice,
 
     invoiceNumber: invoice.invoice_number,
     invoiceDate: invoice.invoice_date,
+    dueDate: invoice.due_date || null,
     startDate: invoice.period_start,
     endDate: invoice.period_end,
 
-    subtotal: toNumber(invoice.subtotal),
+    customerName,
+    customerPhone,
+    customerAddress,
+
+    subtotal,
+    taxAmount,
+    tax_amount: taxAmount,
     discount: discountAmount,
     discount_amount: discountAmount,
 
@@ -34,18 +65,20 @@ function normalizeInvoice(invoice) {
     paid_amount: amountPaid,
     amount_paid: amountPaid,
 
-    remainingAmount: Math.max(0, totalAmount - amountPaid),
+    remainingAmount,
+    balanceDue: remainingAmount,
 
-    // Compatibility with older UI labels.
-    // This is the database subtotal, not an additional-charges column.
-    additionalCharges: toNumber(invoice.subtotal),
+    // Compatibility with older UI labels
+    additionalCharges: subtotal,
 
-    status: invoice.status,
+    isPaid,
+    isVoided,
+    status: invoice.status || (isPaid ? "paid" : "unpaid"),
   };
 }
 
 /**
- * Preview only. The actual invoice number must be generated
+ * Preview only. The actual invoice number is generated
  * inside the database transaction.
  */
 export async function getNextInvoiceNumber(businessId) {
@@ -62,14 +95,17 @@ export async function getNextInvoiceNumber(businessId) {
 
   if (error) throw error;
 
-  const lastNumber = toNumber(data?.[0]?.invoice_number);
+  const rawLast = String(data?.[0]?.invoice_number ?? "");
+  const numericMatch = rawLast.match(/(\d+)$/);
+  const lastNumber = numericMatch
+    ? Number(numericMatch[1])
+    : toNumber(rawLast);
 
   return lastNumber + 1;
 }
 
 /**
  * Build separate invoice lines for each lost-jar category.
- * Keeping quantity and rate on each row makes charges clear to customers.
  */
 function buildExtraLines(invoiceData, settings) {
   const thermalQuantity = Math.max(
@@ -147,9 +183,6 @@ function buildExtraLines(invoiceData, settings) {
 
 /**
  * Create invoice using the discount-aware atomic PostgreSQL RPC.
- *
- * The 9-argument RPC calls the existing 8-argument invoice function
- * in the same transaction, then records and applies the discount.
  */
 export async function createInvoice({
   businessId,
@@ -175,9 +208,7 @@ export async function createInvoice({
   }
 
   if (invoiceData.period_start > invoiceData.period_end) {
-    throw new Error(
-      "Billing start date cannot be after end date."
-    );
+    throw new Error("Billing start date cannot be after end date.");
   }
 
   if (!Array.isArray(deliveryIds) || deliveryIds.length === 0) {
@@ -190,7 +221,6 @@ export async function createInvoice({
     throw new Error("Duplicate delivery records were selected.");
   }
 
-  // Validate discount.
   const rawDiscount = invoiceData?.discount_amount ?? 0;
   const discountAmount = Number(rawDiscount);
 
@@ -199,35 +229,26 @@ export async function createInvoice({
     !Number.isFinite(discountAmount) ||
     discountAmount < 0
   ) {
-    throw new Error(
-      "Discount must be a valid non-negative amount."
-    );
+    throw new Error("Discount must be a valid non-negative amount.");
   }
 
   const extraLines = buildExtraLines(invoiceData, settings);
 
-  // Call the 9-argument discount-aware RPC.
-  const { data, error } = await supabase.rpc(
-    "create_invoice_atomic",
-    {
-      p_business_id: businessId,
-      p_customer_id: customerId,
-      p_invoice_date: invoiceData.invoice_date,
-      p_period_start: invoiceData.period_start,
-      p_period_end: invoiceData.period_end,
-      p_delivery_ids: uniqueDeliveryIds,
-      p_extra_lines: extraLines,
-      p_notes: invoiceData.notes?.trim() || null,
-      p_discount_amount: discountAmount,
-    }
-  );
+  const { data, error } = await supabase.rpc("create_invoice_atomic", {
+    p_business_id: businessId,
+    p_customer_id: customerId,
+    p_invoice_date: invoiceData.invoice_date,
+    p_period_start: invoiceData.period_start,
+    p_period_end: invoiceData.period_end,
+    p_delivery_ids: uniqueDeliveryIds,
+    p_extra_lines: extraLines,
+    p_notes: invoiceData.notes?.trim() || null,
+    p_discount_amount: discountAmount,
+  });
 
   if (error) {
     console.error("Invoice creation failed:", error);
-
-    throw new Error(
-      error.message || "Unable to create invoice."
-    );
+    throw new Error(error.message || "Unable to create invoice.");
   }
 
   const invoice = Array.isArray(data) ? data[0] : data;
@@ -238,13 +259,14 @@ export async function createInvoice({
     );
   }
 
+  window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
+
   return normalizeInvoice(invoice);
 }
 
-
-
-
-
+/**
+ * Update invoice using atomic PostgreSQL RPC.
+ */
 export async function updateInvoice({
   invoiceId,
   businessId,
@@ -267,20 +289,17 @@ export async function updateInvoice({
     source_delivery_item_id: item.source_delivery_item_id || null,
   }));
 
-  const { data, error } = await supabase.rpc(
-    "update_invoice_atomic",
-    {
-      p_invoice_id: invoiceId,
-      p_business_id: businessId,
-      p_invoice_date: invoiceData.invoice_date,
-      p_period_start: invoiceData.period_start,
-      p_period_end: invoiceData.period_end,
-      p_due_date: invoiceData.due_date || null,
-      p_notes: invoiceData.notes || null,
-      p_discount_amount: Number(invoiceData.discount_amount || 0),
-      p_lines: lines,
-    }
-  );
+  const { data, error } = await supabase.rpc("update_invoice_atomic", {
+    p_invoice_id: invoiceId,
+    p_business_id: businessId,
+    p_invoice_date: invoiceData.invoice_date,
+    p_period_start: invoiceData.period_start,
+    p_period_end: invoiceData.period_end,
+    p_due_date: invoiceData.due_date || null,
+    p_notes: invoiceData.notes || null,
+    p_discount_amount: Number(invoiceData.discount_amount || 0),
+    p_lines: lines,
+  });
 
   if (error) {
     throw new Error(error.message || "Unable to update invoice.");
@@ -292,28 +311,17 @@ export async function updateInvoice({
     throw new Error("Invoice update did not return an invoice.");
   }
 
+  window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
+
   return normalizeInvoice(updated);
 }
 
 /**
- * Load invoice list for a business.
- *
- * Optional filters:
- * {
- *   customerId,
- *   startDate,
- *   endDate,
- *   status
- * }
+ * Load invoice list for a business with customer info joined.
  */
 export async function getInvoices(
   businessId,
-  {
-    customerId = "",
-    startDate = "",
-    endDate = "",
-    status = "",
-  } = {}
+  { customerId = "", startDate = "", endDate = "", status = "" } = {}
 ) {
   if (!businessId) {
     throw new Error("Business ID is required.");
@@ -321,7 +329,7 @@ export async function getInvoices(
 
   let query = supabase
     .from("invoices")
-    .select("*")
+    .select("*, customers(name, phone, address, area)")
     .eq("business_id", businessId)
     .order("invoice_date", { ascending: false })
     .order("created_at", { ascending: false });
@@ -351,11 +359,6 @@ export async function getInvoices(
 
 /**
  * Fetch invoice lines and their source delivery information.
- *
- * invoice_lines has:
- * quantity, unit_price, line_total, source_delivery_item_id.
- *
- * Delivery date is retrieved from deliveries through delivery_items.
  */
 async function getInvoiceLines(invoiceId, businessId) {
   const { data: lines, error } = await supabase
@@ -391,19 +394,18 @@ async function getInvoiceLines(invoiceId, businessId) {
   let sourceMap = new Map();
 
   if (sourceIds.length > 0) {
-    const { data: sourceItems, error: sourceError } =
-      await supabase
-        .from("delivery_items")
-        .select(`
-          id,
-          delivery_id,
-          product_id,
-          quantity_delivered,
-          unit_price,
-          line_total
-        `)
-        .eq("business_id", businessId)
-        .in("id", sourceIds);
+    const { data: sourceItems, error: sourceError } = await supabase
+      .from("delivery_items")
+      .select(`
+        id,
+        delivery_id,
+        product_id,
+        quantity_delivered,
+        unit_price,
+        line_total
+      `)
+      .eq("business_id", businessId)
+      .in("id", sourceIds);
 
     if (sourceError) throw sourceError;
 
@@ -418,10 +420,7 @@ async function getInvoiceLines(invoiceId, businessId) {
     let deliveryDateMap = new Map();
 
     if (deliveryIds.length > 0) {
-      const {
-        data: deliveries,
-        error: deliveryError,
-      } = await supabase
+      const { data: deliveries, error: deliveryError } = await supabase
         .from("deliveries")
         .select("id, delivery_date")
         .eq("business_id", businessId)
@@ -442,8 +441,7 @@ async function getInvoiceLines(invoiceId, businessId) {
         item.id,
         {
           ...item,
-          delivery_date:
-            deliveryDateMap.get(item.delivery_id) ?? null,
+          delivery_date: deliveryDateMap.get(item.delivery_id) ?? null,
         },
       ])
     );
@@ -461,13 +459,11 @@ async function getInvoiceLines(invoiceId, businessId) {
     return {
       ...line,
 
-      // Existing InvoiceDetailPage compatibility.
       delivery_date: source?.delivery_date ?? null,
       quantity,
       rate,
       amount,
 
-      // Canonical DB fields are retained.
       unit_price: rate,
       line_total: amount,
     };
@@ -475,18 +471,16 @@ async function getInvoiceLines(invoiceId, businessId) {
 }
 
 /**
- * Load one invoice with its line items.
+ * Load one invoice with its line items and customer details.
  */
 export async function getInvoiceById(invoiceId, businessId) {
   if (!invoiceId || !businessId) {
-    throw new Error(
-      "Invoice ID and business ID are required."
-    );
+    throw new Error("Invoice ID and business ID are required.");
   }
 
   const { data: invoice, error: invoiceError } = await supabase
     .from("invoices")
-    .select("*")
+    .select("*, customers(name, phone, address, area)")
     .eq("id", invoiceId)
     .eq("business_id", businessId)
     .single();
@@ -503,16 +497,41 @@ export async function getInvoiceById(invoiceId, businessId) {
 
 /**
  * Get invoices for one customer.
- * Used by Customer Details > Invoices.
  */
 export async function getCustomerInvoices(businessId, customerId) {
   if (!businessId || !customerId) {
-    throw new Error(
-      "Business ID and customer ID are required."
-    );
+    throw new Error("Business ID and customer ID are required.");
   }
 
   return getInvoices(businessId, { customerId });
+}
+
+/**
+ * Delete an invoice (and unlink/clean up lines).
+ */
+export async function deleteInvoice(invoiceId, businessId) {
+  if (!invoiceId || !businessId) {
+    throw new Error("Invoice ID and business ID are required.");
+  }
+
+  const { error: linesError } = await supabase
+    .from("invoice_lines")
+    .delete()
+    .eq("invoice_id", invoiceId)
+    .eq("business_id", businessId);
+
+  if (linesError) throw linesError;
+
+  const { error } = await supabase
+    .from("invoices")
+    .delete()
+    .eq("id", invoiceId)
+    .eq("business_id", businessId);
+
+  if (error) throw error;
+
+  window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
+  return true;
 }
 
 const invoiceService = {
@@ -522,6 +541,7 @@ const invoiceService = {
   getInvoiceById,
   getCustomerInvoices,
   updateInvoice,
+  deleteInvoice,
 };
 
 export default invoiceService;

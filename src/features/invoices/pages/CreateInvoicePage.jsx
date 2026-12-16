@@ -1,4 +1,3 @@
-
 import {
   useCallback,
   useEffect,
@@ -6,24 +5,23 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { Link, useNavigate } from "react-router-dom";
-
 import {
+  AlertCircle,
   ArrowLeft,
   CalendarDays,
+  CheckCircle2,
   FileText,
+  Info,
   LoaderCircle,
+  Minus,
+  Package,
+  Plus,
+  RefreshCw,
   Save,
   Search,
   Users,
-  Package,
-  AlertCircle,
-  RefreshCw,
-  Info,
   Wallet,
-  Minus,
-  Plus,
 } from "lucide-react";
 
 import { supabase } from "../../../lib/supabase";
@@ -34,14 +32,37 @@ import InvoicePreview from "../components/InvoicePreview";
 // HELPERS
 // ========================================
 
-const getToday = () => {
-  const date = new Date();
-
-  return [
+const formatLocalISO = (date) =>
+  [
     date.getFullYear(),
     String(date.getMonth() + 1).padStart(2, "0"),
     String(date.getDate()).padStart(2, "0"),
   ].join("-");
+
+const getToday = () => formatLocalISO(new Date());
+
+const getDatePresets = () => {
+  const now = new Date();
+  const todayStr = formatLocalISO(now);
+
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(now.getDate() - 6);
+
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+  return [
+    { label: "Today", start: todayStr, end: todayStr },
+    { label: "Last 7 Days", start: formatLocalISO(sevenDaysAgo), end: todayStr },
+    { label: "This Month", start: formatLocalISO(monthStart), end: todayStr },
+    {
+      label: "Last Month",
+      start: formatLocalISO(prevMonthStart),
+      end: formatLocalISO(prevMonthEnd),
+    },
+  ];
 };
 
 const currency = (value) =>
@@ -53,29 +74,18 @@ const currency = (value) =>
   }).format(Number(value) || 0);
 
 const getDeliveryId = (delivery) => delivery.id;
-
-const getDeliveryQuantity = (delivery) =>
-  Number(delivery.jar_quantity ?? 0);
-
-const getDeliveryRate = (delivery) =>
-  Number(delivery.jar_rate ?? 0);
-
+const getDeliveryQuantity = (delivery) => Number(delivery.jar_quantity ?? 0);
+const getDeliveryRate = (delivery) => Number(delivery.jar_rate ?? 0);
 const getDeliveryAmount = (delivery) =>
   Number(
-    delivery.amount ??
-      getDeliveryQuantity(delivery) * getDeliveryRate(delivery)
+    delivery.amount ?? getDeliveryQuantity(delivery) * getDeliveryRate(delivery)
   );
-
-const getDeliveryDate = (delivery) =>
-  delivery.delivery_date ?? "";
+const getDeliveryDate = (delivery) => delivery.delivery_date ?? "";
 
 const formatDate = (value) => {
   if (!value) return "—";
-
   const [year, month, day] = String(value).slice(0, 10).split("-");
-
   if (!year || !month || !day) return "—";
-
   return `${day}/${month}/${year}`;
 };
 
@@ -87,7 +97,7 @@ const SEO = {
   title: "Create Invoice | Amrit Jal",
   description:
     "Create customer invoices in Amrit Jal by selecting a billing period, customer and eligible water jar deliveries.",
-  robots: "noindex, nofollow",
+  robots: "noindex, nofollow, noarchive",
 };
 
 // ========================================
@@ -95,10 +105,13 @@ const SEO = {
 // ========================================
 
 const sectionClass =
-  "min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-6";
+  "min-w-0 rounded-2xl border border-[#E6E3DC] bg-white p-3.5 shadow-2xs sm:p-6";
 
 const inputClass =
-  "min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-[#087F8C] focus:ring-4 focus:ring-[#087F8C]/10 disabled:bg-slate-50";
+  "min-h-[44px] w-full min-w-0 rounded-xl border border-[#E6E3DC] bg-white px-3 text-sm font-medium text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 disabled:cursor-not-allowed disabled:bg-slate-100";
+
+const labelClass =
+  "mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#20223A]";
 
 // ========================================
 // REUSABLE COMPONENTS
@@ -106,21 +119,21 @@ const inputClass =
 
 function StepHeading({ number, title, description, icon: Icon }) {
   return (
-    <div className="mb-3 flex min-w-0 items-start gap-2.5 sm:mb-5 sm:gap-3">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#E5F5F2] text-[#087F8C] sm:size-10">
-        <Icon size={19} />
+    <div className="mb-3.5 flex min-w-0 items-start gap-2.5 sm:mb-5 sm:gap-3">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] ring-1 ring-indigo-100 sm:size-10">
+        <Icon size={18} />
       </div>
 
       <div className="min-w-0 flex-1">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#087F8C]">
+        <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4F46E5]">
           STEP {number}
         </span>
 
-        <h2 className="mt-0.5 text-sm font-bold leading-5 text-slate-900 sm:text-base">
+        <h2 className="mt-0.5 text-sm font-extrabold leading-5 text-[#20223A] sm:text-base">
           {title}
         </h2>
 
-        <p className="mt-0.5 text-[11px] leading-4 text-slate-500 sm:mt-1 sm:text-sm sm:leading-5">
+        <p className="mt-0.5 text-[11px] leading-4 text-slate-500 sm:text-xs">
           {description}
         </p>
       </div>
@@ -130,9 +143,9 @@ function StepHeading({ number, title, description, icon: Icon }) {
 
 function Message({ children, tone = "info" }) {
   const styles = {
-    info: "border-cyan-100 bg-cyan-50 text-cyan-800",
-    error: "border-red-200 bg-red-50 text-red-700",
-    success: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    info: "border-indigo-200 bg-indigo-50 text-[#4F46E5]",
+    error: "border-rose-200 bg-rose-50 text-rose-700",
+    success: "border-emerald-200 bg-emerald-50 text-emerald-800",
     warning: "border-amber-200 bg-amber-50 text-amber-800",
   };
 
@@ -153,14 +166,7 @@ function Message({ children, tone = "info" }) {
 // LOST JAR COUNTER
 // ========================================
 
-function LostJarCard({
-  label,
-  value,
-  setter,
-  rate,
-  field,
-  saving,
-}) {
+function LostJarCard({ label, value, setter, rate, field, saving }) {
   const quantity = Math.max(0, Number(value) || 0);
   const charge = quantity * rate;
 
@@ -173,17 +179,17 @@ function LostJarCard({
   };
 
   return (
-    <div className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:block sm:p-4">
+    <div className="flex min-w-0 items-center justify-between gap-2.5 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/65 p-3 sm:block sm:p-4">
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold text-slate-800 sm:text-sm">
+        <p className="text-xs font-extrabold text-[#20223A] sm:text-sm">
           {label}
         </p>
 
-        <p className="mt-1 text-[10px] text-slate-400 sm:text-xs">
+        <p className="mt-0.5 text-[11px] text-slate-500">
           {currency(rate)} / jar
         </p>
 
-        <p className="mt-1 text-xs font-bold text-[#087F68]">
+        <p className="mt-1 text-xs font-extrabold tabular-nums text-emerald-700">
           {currency(charge)}
         </p>
       </div>
@@ -194,7 +200,7 @@ function LostJarCard({
           disabled={saving || quantity <= 0}
           onClick={decrease}
           aria-label={`Decrease ${label} lost quantity`}
-          className="flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex size-10 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 touch-manipulation"
         >
           <Minus size={15} />
         </button>
@@ -209,7 +215,7 @@ function LostJarCard({
           disabled={saving}
           onChange={(event) => setter(event.target.value)}
           aria-label={`${label} lost quantity`}
-          className="h-9 w-11 rounded-lg border border-slate-200 bg-white px-1 text-center text-sm font-bold tabular-nums outline-none focus:border-[#087F8C] focus:ring-2 focus:ring-[#087F8C]/10 disabled:bg-slate-50 sm:w-14"
+          className="h-10 w-12 rounded-xl border border-[#E6E3DC] bg-white px-1 text-center text-sm font-extrabold tabular-nums text-[#20223A] outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50 sm:w-14"
         />
 
         <button
@@ -217,7 +223,7 @@ function LostJarCard({
           disabled={saving}
           onClick={increase}
           aria-label={`Increase ${label} lost quantity`}
-          className="flex size-9 items-center justify-center rounded-lg bg-[#087F8C] text-white transition hover:bg-[#066B76] disabled:opacity-50"
+          className="flex size-10 items-center justify-center rounded-xl bg-[#4F46E5] text-white transition hover:bg-[#4338CA] disabled:opacity-50 touch-manipulation"
         >
           <Plus size={15} />
         </button>
@@ -243,7 +249,7 @@ export default function CreateInvoicePage() {
   const [customerGroups, setCustomerGroups] = useState([]);
   const [deliveries, setDeliveries] = useState([]);
 
-  const [selectedGroupId, setSelectedGroupId] = useState("");
+  const [selectedGroupId, setSelectedGroupId] = useState("all");
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerId, setCustomerId] = useState("");
 
@@ -278,38 +284,25 @@ export default function CreateInvoicePage() {
   const customerRequestRef = useRef(0);
   const deliveryRequestRef = useRef(0);
 
+  const datePresets = useMemo(() => getDatePresets(), []);
+
   // ======================================
   // SEO METADATA
   // ======================================
 
   useEffect(() => {
     const previousTitle = document.title;
+    const descriptionMeta = document.querySelector('meta[name="description"]');
+    const robotsMeta = document.querySelector('meta[name="robots"]');
+    const previousDescription = descriptionMeta?.getAttribute("content");
+    const previousRobots = robotsMeta?.getAttribute("content");
 
-    const descriptionMeta = document.querySelector(
-      'meta[name="description"]'
-    );
-
-    const robotsMeta = document.querySelector(
-      'meta[name="robots"]'
-    );
-
-    const previousDescription =
-      descriptionMeta?.getAttribute("content");
-
-    const previousRobots =
-      robotsMeta?.getAttribute("content");
-
-    const description =
-      descriptionMeta || document.createElement("meta");
-
-    const robots =
-      robotsMeta || document.createElement("meta");
+    const description = descriptionMeta || document.createElement("meta");
+    const robots = robotsMeta || document.createElement("meta");
 
     document.title = SEO.title;
-
     description.setAttribute("name", "description");
     description.setAttribute("content", SEO.description);
-
     robots.setAttribute("name", "robots");
     robots.setAttribute("content", SEO.robots);
 
@@ -320,21 +313,15 @@ export default function CreateInvoicePage() {
       document.title = previousTitle;
 
       if (descriptionMeta) {
-        if (previousDescription === null) {
-          description.removeAttribute("content");
-        } else {
-          description.setAttribute("content", previousDescription);
-        }
+        if (previousDescription === null) description.removeAttribute("content");
+        else description.setAttribute("content", previousDescription);
       } else {
         description.remove();
       }
 
       if (robotsMeta) {
-        if (previousRobots === null) {
-          robots.removeAttribute("content");
-        } else {
-          robots.setAttribute("content", previousRobots);
-        }
+        if (previousRobots === null) robots.removeAttribute("content");
+        else robots.setAttribute("content", previousRobots);
       } else {
         robots.remove();
       }
@@ -358,49 +345,41 @@ export default function CreateInvoicePage() {
       } = await supabase.auth.getUser();
 
       if (authError) throw authError;
+      if (!user) throw new Error("Please log in to create an invoice.");
 
-      if (!user) {
-        throw new Error("Please log in to create an invoice.");
-      }
-
-      const { data: business, error: businessError } =
-        await supabase
-          .from("businesses")
-          .select("id")
-          .eq("owner_id", user.id)
-          .maybeSingle();
+      const { data: business, error: businessError } = await supabase
+        .from("businesses")
+        .select("id")
+        .eq("owner_id", user.id)
+        .maybeSingle();
 
       if (businessError) throw businessError;
+      if (!business) throw new Error("Business account was not found.");
 
-      if (!business) {
-        throw new Error("Business account was not found.");
-      }
+      const [customerResult, groupResult, settingsResult] = await Promise.all([
+        supabase
+          .from("customers")
+          .select(
+            "id, name, phone, address, jar_rate, opening_balance, group_id"
+          )
+          .eq("business_id", business.id)
+          .eq("archived", false)
+          .order("name", { ascending: true }),
 
-      const [customerResult, groupResult, settingsResult] =
-        await Promise.all([
-          supabase
-            .from("customers")
-            .select(
-              "id, name, phone, address, jar_rate, opening_balance, group_id"
-            )
-            .eq("business_id", business.id)
-            .eq("archived", false)
-            .order("name", { ascending: true }),
+        supabase
+          .from("customer_groups")
+          .select("id, name")
+          .eq("business_id", business.id)
+          .order("name", { ascending: true }),
 
-          supabase
-            .from("customer_groups")
-            .select("id, name")
-            .eq("business_id", business.id)
-            .order("name", { ascending: true }),
-
-          supabase
-            .from("business_invoice_settings")
-            .select(
-              "thermal_jar_charge, capsule_jar_charge, dispenser_jar_charge"
-            )
-            .eq("business_id", business.id)
-            .maybeSingle(),
-        ]);
+        supabase
+          .from("business_invoice_settings")
+          .select(
+            "thermal_jar_charge, capsule_jar_charge, dispenser_jar_charge"
+          )
+          .eq("business_id", business.id)
+          .maybeSingle(),
+      ]);
 
       if (customerResult.error) throw customerResult.error;
       if (groupResult.error) throw groupResult.error;
@@ -427,9 +406,7 @@ export default function CreateInvoicePage() {
       console.error("Unable to load invoice customers:", error);
 
       if (requestId === customerRequestRef.current) {
-        setCustomerError(
-          error?.message || "Unable to load customers."
-        );
+        setCustomerError(error?.message || "Unable to load customers.");
       }
     } finally {
       if (requestId === customerRequestRef.current) {
@@ -447,41 +424,42 @@ export default function CreateInvoicePage() {
   }, [loadCustomers]);
 
   // ======================================
-  // SELECTED CUSTOMER
+  // SELECTED CUSTOMER & GROUP
   // ======================================
 
   const selectedCustomer = useMemo(
     () =>
       customers.find(
-        (customer) =>
-          String(customer.id) === String(customerId)
+        (customer) => String(customer.id) === String(customerId)
       ) || null,
     [customers, customerId]
   );
 
-  const selectedGroup = useMemo(
-    () =>
+  const selectedGroup = useMemo(() => {
+    const targetGroupId =
+      selectedGroupId && selectedGroupId !== "all"
+        ? selectedGroupId
+        : selectedCustomer?.group_id;
+
+    return (
       customerGroups.find(
-        (group) =>
-          String(group.id) === String(selectedGroupId)
-      ) || null,
-    [customerGroups, selectedGroupId]
-  );
+        (group) => String(group.id) === String(targetGroupId)
+      ) || null
+    );
+  }, [customerGroups, selectedGroupId, selectedCustomer]);
 
   // ======================================
   // CUSTOMER SEARCH
   // ======================================
 
   const filteredCustomers = useMemo(() => {
-    if (!selectedGroupId) return [];
-
     const search = customerSearch.trim().toLocaleLowerCase();
 
     return customers
-      .filter(
-        (customer) =>
-          String(customer.group_id || "") === String(selectedGroupId)
-      )
+      .filter((customer) => {
+        if (!selectedGroupId || selectedGroupId === "all") return true;
+        return String(customer.group_id || "") === String(selectedGroupId);
+      })
       .filter((customer) => {
         if (!search) return true;
 
@@ -510,33 +488,32 @@ export default function CreateInvoicePage() {
 
     if (periodStart > periodEnd) {
       setLoadingDeliveries(false);
-      setDeliveryError(
-        "Billing start date cannot be after the end date."
-      );
+      setDeliveryError("Billing start date cannot be after the end date.");
       return;
     }
 
     setLoadingDeliveries(true);
 
     try {
-      const { data: deliveryData, error: deliveryFetchError } =
-        await supabase
-          .from("deliveries")
-          .select(`
-            id,
-            business_id,
-            customer_id,
-            delivery_date,
-            jar_quantity,
-            jars_received,
-            jar_rate,
-            amount
-          `)
-          .eq("business_id", businessId)
-          .eq("customer_id", customerId)
-          .gte("delivery_date", periodStart)
-          .lte("delivery_date", periodEnd)
-          .order("delivery_date", { ascending: true });
+      const { data: deliveryData, error: deliveryFetchError } = await supabase
+        .from("deliveries")
+        .select(
+          `
+          id,
+          business_id,
+          customer_id,
+          delivery_date,
+          jar_quantity,
+          jars_received,
+          jar_rate,
+          amount
+        `
+        )
+        .eq("business_id", businessId)
+        .eq("customer_id", customerId)
+        .gte("delivery_date", periodStart)
+        .lte("delivery_date", periodEnd)
+        .order("delivery_date", { ascending: true });
 
       if (deliveryFetchError) throw deliveryFetchError;
       if (requestId !== deliveryRequestRef.current) return;
@@ -550,12 +527,11 @@ export default function CreateInvoicePage() {
 
       const deliveryIds = rows.map((delivery) => delivery.id);
 
-      const { data: deliveryItems, error: itemsError } =
-        await supabase
-          .from("delivery_items")
-          .select("id, delivery_id")
-          .eq("business_id", businessId)
-          .in("delivery_id", deliveryIds);
+      const { data: deliveryItems, error: itemsError } = await supabase
+        .from("delivery_items")
+        .select("id, delivery_id")
+        .eq("business_id", businessId)
+        .in("delivery_id", deliveryIds);
 
       if (itemsError) throw itemsError;
       if (requestId !== deliveryRequestRef.current) return;
@@ -565,12 +541,11 @@ export default function CreateInvoicePage() {
       let billedItemIds = new Set();
 
       if (itemIds.length > 0) {
-        const { data: invoiceLines, error: invoiceLinesError } =
-          await supabase
-            .from("invoice_lines")
-            .select("source_delivery_item_id")
-            .eq("business_id", businessId)
-            .in("source_delivery_item_id", itemIds);
+        const { data: invoiceLines, error: invoiceLinesError } = await supabase
+          .from("invoice_lines")
+          .select("source_delivery_item_id")
+          .eq("business_id", businessId)
+          .in("source_delivery_item_id", itemIds);
 
         if (invoiceLinesError) throw invoiceLinesError;
         if (requestId !== deliveryRequestRef.current) return;
@@ -582,8 +557,6 @@ export default function CreateInvoicePage() {
         );
       }
 
-      // Existing rule: exclude delivery if any item is billed.
-
       const billedDeliveryIds = new Set(
         (deliveryItems ?? [])
           .filter((item) => billedItemIds.has(item.id))
@@ -593,9 +566,7 @@ export default function CreateInvoicePage() {
       const eligibleDeliveries = rows
         .filter((delivery) => !billedDeliveryIds.has(delivery.id))
         .filter((delivery) =>
-          (deliveryItems ?? []).some(
-            (item) => item.delivery_id === delivery.id
-          )
+          (deliveryItems ?? []).some((item) => item.delivery_id === delivery.id)
         );
 
       if (requestId === deliveryRequestRef.current) {
@@ -605,9 +576,7 @@ export default function CreateInvoicePage() {
       console.error("Unable to load invoice deliveries:", error);
 
       if (requestId === deliveryRequestRef.current) {
-        setDeliveryError(
-          error?.message || "Unable to load deliveries."
-        );
+        setDeliveryError(error?.message || "Unable to load deliveries.");
       }
     } finally {
       if (requestId === deliveryRequestRef.current) {
@@ -625,7 +594,7 @@ export default function CreateInvoicePage() {
   }, [loadDeliveries]);
 
   // ======================================
-  // SELECTED DELIVERY DATA
+  // SELECTED DELIVERY DATA & TOTALS
   // ======================================
 
   const selectedDeliveries = useMemo(() => {
@@ -654,52 +623,28 @@ export default function CreateInvoicePage() {
     [selectedDeliveries]
   );
 
-  // ======================================
-  // LOST JAR CHARGES
-  // ======================================
-
   const lostJarCharges = useMemo(() => {
     const thermal =
       Math.max(0, Number(thermalLostQty) || 0) *
       invoiceSettings.thermal_jar_charge;
-
     const capsule =
       Math.max(0, Number(capsuleLostQty) || 0) *
       invoiceSettings.capsule_jar_charge;
-
     const dispenser =
       Math.max(0, Number(dispenserLostQty) || 0) *
       invoiceSettings.dispenser_jar_charge;
 
     return Number((thermal + capsule + dispenser).toFixed(2));
-  }, [
-    thermalLostQty,
-    capsuleLostQty,
-    dispenserLostQty,
-    invoiceSettings,
-  ]);
+  }, [thermalLostQty, capsuleLostQty, dispenserLostQty, invoiceSettings]);
 
-  // ======================================
-  // ADDITIONAL AMOUNT
-  // ======================================
-
-  const manualAdditionalCharges = Math.max(
-    0,
-    Number(additionalCharges) || 0
-  );
+  const manualAdditionalCharges = Math.max(0, Number(additionalCharges) || 0);
 
   const additionalAmountTotal = Number(
     (lostJarCharges + manualAdditionalCharges).toFixed(2)
   );
 
-  // ======================================
-  // DISCOUNT CALCULATION
-  // ======================================
-
   const discountNumber =
-    discountAmountInput.trim() === ""
-      ? 0
-      : Number(discountAmountInput);
+    discountAmountInput.trim() === "" ? 0 : Number(discountAmountInput);
 
   const discountAmount = Number.isFinite(discountNumber)
     ? Math.max(0, discountNumber)
@@ -713,10 +658,6 @@ export default function CreateInvoicePage() {
     Math.max(0, discountableSubtotal - discountAmount).toFixed(2)
   );
 
-  // ======================================
-  // DELIVERY SELECTION STATUS
-  // ======================================
-
   const allDeliveriesSelected =
     deliveries.length > 0 &&
     deliveries.every((delivery) =>
@@ -726,7 +667,7 @@ export default function CreateInvoicePage() {
     );
 
   // ======================================
-  // GROUP / CUSTOMER ACTIONS
+  // HANDLERS
   // ======================================
 
   function handleGroupChange(value) {
@@ -746,13 +687,8 @@ export default function CreateInvoicePage() {
     setPageError("");
   }
 
-  // ======================================
-  // DELIVERY SELECTION
-  // ======================================
-
   function toggleDelivery(delivery) {
     const id = getDeliveryId(delivery);
-
     if (!id) return;
 
     setSelectedDeliveryIds((current) => {
@@ -761,9 +697,7 @@ export default function CreateInvoicePage() {
       );
 
       return exists
-        ? current.filter(
-            (selectedId) => String(selectedId) !== String(id)
-          )
+        ? current.filter((selectedId) => String(selectedId) !== String(id))
         : [...current, id];
     });
 
@@ -772,14 +706,9 @@ export default function CreateInvoicePage() {
 
   function selectAllDeliveries() {
     const allIds = deliveries.map(getDeliveryId).filter(Boolean);
-
     setSelectedDeliveryIds(allDeliveriesSelected ? [] : allIds);
     setPageError("");
   }
-
-  // ======================================
-  // CREATE INVOICE
-  // ======================================
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -804,16 +733,12 @@ export default function CreateInvoicePage() {
     }
 
     if (periodStart > periodEnd) {
-      setPageError(
-        "Billing period start date cannot be after the end date."
-      );
+      setPageError("Billing period start date cannot be after the end date.");
       return;
     }
 
     if (selectedDeliveryIds.length === 0) {
-      setPageError(
-        "Please select at least one eligible delivery."
-      );
+      setPageError("Please select at least one eligible delivery.");
       return;
     }
 
@@ -842,22 +767,16 @@ export default function CreateInvoicePage() {
       !Number.isFinite(Number(additionalCharges)) ||
       Number(additionalCharges) < 0
     ) {
-      setPageError(
-        "Additional amount must be a valid non-negative value."
-      );
+      setPageError("Additional amount must be a valid non-negative value.");
       return;
     }
 
     if (
       discountAmountInput.trim() !== "" &&
-      (
-        !Number.isFinite(Number(discountAmountInput)) ||
-        Number(discountAmountInput) < 0
-      )
+      (!Number.isFinite(Number(discountAmountInput)) ||
+        Number(discountAmountInput) < 0)
     ) {
-      setPageError(
-        "Discount must be a valid non-negative amount."
-      );
+      setPageError("Discount must be a valid non-negative amount.");
       return;
     }
 
@@ -910,17 +829,12 @@ export default function CreateInvoicePage() {
       console.error("Invoice creation failed:", error);
 
       setPageError(
-        error?.message ||
-          "Unable to create invoice. Please try again."
+        error?.message || "Unable to create invoice. Please try again."
       );
     } finally {
       setSaving(false);
     }
   }
-
-  // ======================================
-  // FORM VALIDATION STATUS
-  // ======================================
 
   const canCreateInvoice =
     Boolean(businessId) &&
@@ -936,49 +850,86 @@ export default function CreateInvoicePage() {
   // ======================================
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#edf2f7] px-3 pb-28 pt-3 text-slate-900 sm:px-5 sm:pb-8 sm:pt-6 lg:px-8">
+    <main className="min-h-screen overflow-x-hidden bg-[#FAF9F5] px-2.5 pt-3 pb-28 text-[#20223A] sm:px-5 sm:pt-6 sm:pb-10 lg:px-8">
       <form
         id="create-invoice-form"
         onSubmit={handleSubmit}
-        className="mx-auto flex w-full max-w-[1350px] min-w-0 flex-col gap-3 sm:gap-5"
+        className="mx-auto flex w-full max-w-[1350px] min-w-0 flex-col gap-3.5 sm:gap-5"
       >
-        {/* TOP BAR */}
+        {/* Executive Top Bar */}
+        <header className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#20223A]/15 bg-[#20223A] px-3.5 py-3 text-white shadow-sm sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <Link
+              to="/invoices"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-bold text-white transition hover:bg-white/15"
+            >
+              <ArrowLeft size={15} />
+              <span>Invoices</span>
+            </Link>
 
-        <div className="flex min-w-0 items-center justify-between gap-2">
-          <Link
-            to="/invoices"
-            className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 sm:min-h-10 sm:px-4 sm:text-sm"
-          >
-            <ArrowLeft size={16} />
-            Back to Invoices
-          </Link>
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-extrabold tracking-tight sm:text-lg">
+                Create Customer Invoice
+              </h1>
+              <p className="hidden truncate text-xs text-indigo-200 sm:block">
+                Generate invoice from unbilled water jar deliveries
+              </p>
+            </div>
+          </div>
 
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#E5F5F2] px-3 py-2 text-[11px] font-semibold text-[#087F8C] sm:text-xs">
-            <FileText size={14} />
-            New Invoice
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-3 py-1.5 text-[11px] font-bold text-white shadow-2xs sm:text-xs">
+            <FileText size={13} />
+            <span>New Bill</span>
           </span>
-        </div>
+        </header>
 
         {pageError && <Message tone="error">{pageError}</Message>}
 
         {/* ======================================
             STEP 1 — INVOICE DATES
         ====================================== */}
-
         <section className={sectionClass}>
           <StepHeading
             number="01"
-            title="Invoice Dates"
-            description="Choose the invoice date and billing period."
+            title="Invoice & Billing Dates"
+            description="Choose the invoice issue date and delivery billing period."
             icon={CalendarDays}
           />
 
+          {/* Quick Period Chips */}
+          <div className="mb-3 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Quick range:
+            </span>
+            {datePresets.map((preset) => {
+              const active =
+                periodStart === preset.start && periodEnd === preset.end;
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  disabled={saving}
+                  onClick={() => {
+                    setPeriodStart(preset.start);
+                    setPeriodEnd(preset.end);
+                  }}
+                  className={`min-h-7.5 shrink-0 rounded-full border px-3 text-[11px] font-bold transition touch-manipulation ${
+                    active
+                      ? "border-[#4F46E5] bg-[#4F46E5] text-white"
+                      : "border-[#E6E3DC] bg-[#FAF9F5] text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
             <label className="min-w-0">
-              <span className="mb-1 block text-[11px] font-semibold text-slate-700 sm:text-sm">
-                Invoice Date <span className="text-rose-500">*</span>
+              <span className={labelClass}>
+                Invoice Date <span className="text-rose-600">*</span>
               </span>
-
               <input
                 type="date"
                 required
@@ -987,17 +938,12 @@ export default function CreateInvoicePage() {
                 onChange={(event) => setInvoiceDate(event.target.value)}
                 className={inputClass}
               />
-
-              <span className="mt-1 block text-[10px] text-slate-400 sm:text-xs">
-                Invoice issue date
-              </span>
             </label>
 
             <label className="min-w-0">
-              <span className="mb-1 block text-[11px] font-semibold text-slate-700 sm:text-sm">
-                Billing From <span className="text-rose-500">*</span>
+              <span className={labelClass}>
+                Billing From <span className="text-rose-600">*</span>
               </span>
-
               <input
                 type="date"
                 required
@@ -1010,10 +956,9 @@ export default function CreateInvoicePage() {
             </label>
 
             <label className="col-span-2 min-w-0 sm:col-span-1">
-              <span className="mb-1 block text-[11px] font-semibold text-slate-700 sm:text-sm">
-                Billing To <span className="text-rose-500">*</span>
+              <span className={labelClass}>
+                Billing To <span className="text-rose-600">*</span>
               </span>
-
               <input
                 type="date"
                 required
@@ -1038,12 +983,11 @@ export default function CreateInvoicePage() {
         {/* ======================================
             STEP 2 — CUSTOMER
         ====================================== */}
-
         <section className={sectionClass}>
           <StepHeading
             number="02"
             title="Select Customer"
-            description="Choose a group, search and select the customer."
+            description="Filter by group or search by customer name / mobile number."
             icon={Users}
           />
 
@@ -1054,7 +998,7 @@ export default function CreateInvoicePage() {
               <button
                 type="button"
                 onClick={loadCustomers}
-                className="inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-[#087F8C]"
+                className="inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-[#4F46E5] hover:underline"
               >
                 <RefreshCw size={14} />
                 Retry loading customers
@@ -1063,30 +1007,25 @@ export default function CreateInvoicePage() {
           )}
 
           {loadingCustomers ? (
-            <div className="flex min-h-20 items-center justify-center gap-2 text-xs text-slate-500">
-              <LoaderCircle
-                size={18}
-                className="animate-spin text-[#087F8C]"
-              />
-              Loading customers...
+            <div className="flex min-h-20 items-center justify-center gap-2 text-xs font-semibold text-slate-500">
+              <LoaderCircle size={18} className="animate-spin text-[#4F46E5]" />
+              <span>Loading customers...</span>
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4">
                 <label className="min-w-0">
-                  <span className="mb-1 block text-[11px] font-semibold text-slate-700 sm:text-sm">
-                    Customer Group <span className="text-rose-500">*</span>
-                  </span>
+                  <span className={labelClass}>Customer Group</span>
 
                   <select
                     value={selectedGroupId}
                     disabled={saving}
-                    onChange={(event) =>
-                      handleGroupChange(event.target.value)
-                    }
+                    onChange={(event) => handleGroupChange(event.target.value)}
                     className={inputClass}
                   >
-                    <option value="">Select a group</option>
+                    <option value="all">
+                      All Customer Groups ({customers.length})
+                    </option>
 
                     {customerGroups.map((group) => (
                       <option key={group.id} value={group.id}>
@@ -1094,21 +1033,10 @@ export default function CreateInvoicePage() {
                       </option>
                     ))}
                   </select>
-
-                  {customerGroups.length === 0 && (
-                    <span className="mt-1 block text-[10px] text-amber-700">
-                      No groups.{" "}
-                      <Link to="/groups/new" className="font-semibold underline">
-                        Create one
-                      </Link>
-                    </span>
-                  )}
                 </label>
 
                 <label className="min-w-0">
-                  <span className="mb-1 block text-[11px] font-semibold text-slate-700 sm:text-sm">
-                    Search Customer
-                  </span>
+                  <span className={labelClass}>Search Customer</span>
 
                   <div className="relative">
                     <Search
@@ -1122,36 +1050,30 @@ export default function CreateInvoicePage() {
                       onChange={(event) =>
                         setCustomerSearch(event.target.value)
                       }
-                      disabled={!selectedGroupId || saving}
-                      placeholder={
-                        selectedGroupId ? "Name or phone..." : "Select group first"
-                      }
-                      className={`${inputClass} pl-8`}
+                      disabled={saving}
+                      placeholder="Filter by name or phone..."
+                      className={`${inputClass} pl-9`}
                     />
                   </div>
                 </label>
               </div>
 
-              <label className="mt-2.5 block sm:mt-4">
-                <span className="mb-1 block text-[11px] font-semibold text-slate-700 sm:text-sm">
-                  Customer <span className="text-rose-500">*</span>
+              <label className="mt-3 block sm:mt-4">
+                <span className={labelClass}>
+                  Customer <span className="text-rose-600">*</span>
                 </span>
 
                 <select
                   value={customerId}
                   required
-                  disabled={!selectedGroupId || saving}
-                  onChange={(event) =>
-                    handleCustomerChange(event.target.value)
-                  }
+                  disabled={saving}
+                  onChange={(event) => handleCustomerChange(event.target.value)}
                   className={inputClass}
                 >
                   <option value="">
-                    {!selectedGroupId
-                      ? "Select a group first"
-                      : filteredCustomers.length
-                        ? "Select a customer"
-                        : "No matching customers"}
+                    {filteredCustomers.length
+                      ? `Select a customer (${filteredCustomers.length} available)...`
+                      : "No matching customers"}
                   </option>
 
                   {filteredCustomers.map((customer) => (
@@ -1161,43 +1083,37 @@ export default function CreateInvoicePage() {
                     </option>
                   ))}
                 </select>
-
-                {selectedGroupId && filteredCustomers.length === 0 && (
-                  <span className="mt-1 block text-[10px] text-slate-500">
-                    {customerSearch
-                      ? "No matching customers."
-                      : "No active customers in this group."}
-                  </span>
-                )}
               </label>
             </>
           )}
 
           {selectedCustomer && (
-            <div className="mt-3 rounded-xl border border-[#CDE9E4] bg-[#F1FAF8] p-3">
+            <div className="mt-3 rounded-2xl border border-indigo-200/80 bg-[#FAF9F5] p-3">
               <div className="flex min-w-0 items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#087F8C]">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
                     <Users size={16} />
                   </div>
 
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-slate-900 sm:text-sm">
+                    <p className="truncate text-xs font-extrabold text-[#20223A] sm:text-sm">
                       {selectedCustomer.name}
                     </p>
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-[11px] font-medium text-slate-500">
                       {selectedCustomer.phone || "No mobile number"}
                     </p>
                   </div>
                 </div>
 
-                <span className="max-w-[40%] shrink-0 truncate rounded-full bg-white px-2 py-1 text-[10px] font-semibold text-[#087F8C]">
-                  {selectedGroup?.name || "Selected Group"}
-                </span>
+                {selectedGroup && (
+                  <span className="max-w-[40%] shrink-0 truncate rounded-lg bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-[#4F46E5] ring-1 ring-indigo-200/70">
+                    {selectedGroup.name}
+                  </span>
+                )}
               </div>
 
               {selectedCustomer.address && (
-                <p className="mt-2 border-t border-[#D9EDE8] pt-2 text-[10px] leading-4 text-slate-500">
+                <p className="mt-2 border-t border-[#E6E3DC] pt-2 text-[11px] leading-4 text-slate-600">
                   {selectedCustomer.address}
                 </p>
               )}
@@ -1208,14 +1124,13 @@ export default function CreateInvoicePage() {
         {/* ======================================
             STEP 3 — DELIVERIES
         ====================================== */}
-
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
           <div className="p-3.5 sm:p-6">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <StepHeading
                 number="03"
-                title="Select Deliveries"
-                description="Choose the unbilled delivery records to include."
+                title="Select Eligible Deliveries"
+                description="Choose unbilled water jar deliveries to include in this invoice."
                 icon={Package}
               />
 
@@ -1224,34 +1139,38 @@ export default function CreateInvoicePage() {
                   type="button"
                   disabled={saving}
                   onClick={selectAllDeliveries}
-                  className="inline-flex min-h-9 w-full items-center justify-center rounded-xl border border-[#BBDDD6] px-3 py-2 text-xs font-semibold text-[#087F8C] transition hover:bg-[#E5F5F2] disabled:opacity-50 sm:w-auto sm:text-sm"
+                  className="inline-flex min-h-9.5 w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-100 disabled:opacity-50 touch-manipulation sm:w-auto"
                 >
-                  {allDeliveriesSelected ? "Deselect All" : "Select All"}
+                  <CheckCircle2 size={14} />
+                  <span>
+                    {allDeliveriesSelected
+                      ? "Deselect All"
+                      : `Select All (${deliveries.length})`}
+                  </span>
                 </button>
               )}
             </div>
 
             {!customerId && !loadingDeliveries && (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-6 text-center">
-                <Package size={25} className="mx-auto text-slate-400" />
-
-                <p className="mt-2 text-xs font-semibold text-slate-700">
+              <div className="rounded-2xl border border-dashed border-[#E6E3DC] bg-[#FAF9F5] px-3 py-8 text-center">
+                <Package size={26} className="mx-auto text-[#4F46E5]" />
+                <p className="mt-2 text-xs font-extrabold text-[#20223A]">
                   Select a customer first
                 </p>
-
                 <p className="mt-1 text-[11px] text-slate-500">
-                  Eligible deliveries will appear here.
+                  Eligible unbilled deliveries for the selected dates will appear
+                  here.
                 </p>
               </div>
             )}
 
             {loadingDeliveries && (
-              <div className="flex min-h-24 flex-col items-center justify-center gap-2 text-xs text-slate-500">
+              <div className="flex min-h-24 flex-col items-center justify-center gap-2 text-xs font-semibold text-slate-500">
                 <LoaderCircle
                   size={22}
-                  className="animate-spin text-[#087F8C]"
+                  className="animate-spin text-[#4F46E5]"
                 />
-                Loading eligible deliveries...
+                <span>Loading eligible deliveries...</span>
               </div>
             )}
 
@@ -1262,7 +1181,7 @@ export default function CreateInvoicePage() {
                 <button
                   type="button"
                   onClick={loadDeliveries}
-                  className="inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-[#087F8C]"
+                  className="inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-[#4F46E5] hover:underline"
                 >
                   <RefreshCw size={14} />
                   Retry
@@ -1274,32 +1193,29 @@ export default function CreateInvoicePage() {
               !deliveryError &&
               customerId &&
               deliveries.length === 0 && (
-                <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-6 text-center">
+                <div className="rounded-2xl border border-dashed border-[#E6E3DC] bg-[#FAF9F5] px-3 py-8 text-center">
                   <CalendarDays
-                    size={25}
+                    size={26}
                     className="mx-auto text-slate-400"
                   />
-
-                  <p className="mt-2 text-xs font-semibold text-slate-700">
+                  <p className="mt-2 text-xs font-extrabold text-[#20223A]">
                     No eligible deliveries found
                   </p>
-
                   <p className="mx-auto mt-1 max-w-md text-[11px] leading-4 text-slate-500">
-                    No unbilled delivery records are available for this
-                    customer and billing period.
+                    No unbilled delivery records are available for this customer
+                    and billing period.
                   </p>
                 </div>
               )}
 
             {/* DESKTOP TABLE */}
-
             {!loadingDeliveries &&
               !deliveryError &&
               deliveries.length > 0 && (
                 <>
-                  <div className="hidden overflow-x-auto rounded-xl border border-slate-200 md:block">
+                  <div className="hidden overflow-x-auto rounded-xl border border-[#E6E3DC] md:block">
                     <table className="w-full min-w-[700px] text-left text-sm">
-                      <thead className="bg-[#F4F7F9] text-xs uppercase tracking-wide text-slate-500">
+                      <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                         <tr>
                           <th className="w-12 px-4 py-3">
                             <input
@@ -1308,7 +1224,7 @@ export default function CreateInvoicePage() {
                               onChange={selectAllDeliveries}
                               disabled={saving}
                               aria-label="Select all deliveries"
-                              className="size-4 accent-[#087F8C]"
+                              className="size-4 accent-[#4F46E5]"
                             />
                           </th>
                           <th className="px-4 py-3">Delivery Date</th>
@@ -1319,44 +1235,46 @@ export default function CreateInvoicePage() {
                         </tr>
                       </thead>
 
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-[#E6E3DC]/70">
                         {deliveries.map((delivery) => {
                           const id = getDeliveryId(delivery);
-
                           const checked = selectedDeliveryIds.some(
-                            (selectedId) =>
-                              String(selectedId) === String(id)
+                            (selectedId) => String(selectedId) === String(id)
                           );
 
                           return (
                             <tr
                               key={id}
-                              className={
+                              onClick={() => !saving && toggleDelivery(delivery)}
+                              className={`cursor-pointer transition ${
                                 checked
-                                  ? "bg-[#F0FAF8]"
-                                  : "transition hover:bg-slate-50"
-                              }
+                                  ? "bg-indigo-50/60"
+                                  : "hover:bg-[#FAF9F5]"
+                              }`}
                             >
-                              <td className="px-4 py-3.5">
+                              <td
+                                onClick={(e) => e.stopPropagation()}
+                                className="px-4 py-3.5"
+                              >
                                 <input
                                   type="checkbox"
                                   checked={checked}
                                   disabled={!id || saving}
                                   onChange={() => toggleDelivery(delivery)}
                                   aria-label={`Select delivery on ${getDeliveryDate(delivery)}`}
-                                  className="size-4 accent-[#087F8C]"
+                                  className="size-4 accent-[#4F46E5]"
                                 />
                               </td>
 
-                              <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">
+                              <td className="whitespace-nowrap px-4 py-3.5 font-medium text-slate-600">
                                 {formatDate(getDeliveryDate(delivery))}
                               </td>
 
-                              <td className="px-4 py-3.5 font-medium text-slate-700">
+                              <td className="px-4 py-3.5 font-bold text-[#20223A]">
                                 Water jar delivery
                               </td>
 
-                              <td className="px-4 py-3.5 text-right tabular-nums">
+                              <td className="px-4 py-3.5 text-right font-bold tabular-nums">
                                 {getDeliveryQuantity(delivery)}
                               </td>
 
@@ -1364,7 +1282,7 @@ export default function CreateInvoicePage() {
                                 {currency(getDeliveryRate(delivery))}
                               </td>
 
-                              <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-slate-900">
+                              <td className="px-4 py-3.5 text-right font-extrabold tabular-nums text-[#20223A]">
                                 {currency(getDeliveryAmount(delivery))}
                               </td>
                             </tr>
@@ -1375,23 +1293,20 @@ export default function CreateInvoicePage() {
                   </div>
 
                   {/* MOBILE DELIVERY CARDS */}
-
-                  <div className="space-y-1.5 grid grid-cols-2 mt-4 gap-2 md:hidden">
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 md:hidden">
                     {deliveries.map((delivery) => {
                       const id = getDeliveryId(delivery);
-
                       const checked = selectedDeliveryIds.some(
-                        (selectedId) =>
-                          String(selectedId) === String(id)
+                        (selectedId) => String(selectedId) === String(id)
                       );
 
                       return (
                         <label
                           key={id}
-                          className={`flex min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 transition ${
+                          className={`flex min-h-[54px] min-w-0 cursor-pointer items-center gap-3 rounded-xl border p-3 transition touch-manipulation ${
                             checked
-                              ? "border-[#8BCDC1] bg-[#F0FAF8]"
-                              : "border-slate-200 bg-white"
+                              ? "border-[#4F46E5] bg-indigo-50/60 ring-1 ring-[#4F46E5]"
+                              : "border-[#E6E3DC] bg-white hover:bg-[#FAF9F5]"
                           }`}
                         >
                           <input
@@ -1399,23 +1314,30 @@ export default function CreateInvoicePage() {
                             checked={checked}
                             disabled={saving}
                             onChange={() => toggleDelivery(delivery)}
-                            className="size-4 shrink-0 accent-[#087F8C]"
+                            className="size-4.5 shrink-0 accent-[#4F46E5]"
                           />
 
-                          <span className="min-w-0 flex-1 ">
+                          <span className="min-w-0 flex-1">
                             <span className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-slate-800">
+                              <span className="text-xs font-extrabold text-[#20223A]">
                                 {formatDate(getDeliveryDate(delivery))}
                               </span>
 
-                              <span className="shrink-0 text-xs font-bold tabular-nums text-slate-900">
+                              <span className="shrink-0 text-xs font-extrabold tabular-nums text-[#4F46E5]">
                                 {currency(getDeliveryAmount(delivery))}
                               </span>
                             </span>
 
-                            <span className="mt-1 flex flex-wrap gap-x-3 text-[10px] text-slate-500">
-                              <span>Jars: {getDeliveryQuantity(delivery)}</span>
-                              <span>Rate: {currency(getDeliveryRate(delivery))}</span>
+                            <span className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] font-medium text-slate-500">
+                              <span>
+                                Jars:{" "}
+                                <strong className="text-[#20223A]">
+                                  {getDeliveryQuantity(delivery)}
+                                </strong>
+                              </span>
+                              <span>
+                                Rate: {currency(getDeliveryRate(delivery))}
+                              </span>
                             </span>
                           </span>
                         </label>
@@ -1426,27 +1348,32 @@ export default function CreateInvoicePage() {
               )}
           </div>
 
-          {/* SELECTED TOTAL */}
-
+          {/* SELECTED TOTAL BAR */}
           {selectedDeliveryIds.length > 0 && (
-            <div className="grid grid-cols-3 gap-2 border-t border-[#D9EDE8] bg-[#F1FAF8] p-3">
+            <div className="grid grid-cols-3 gap-2 border-t border-[#E6E3DC] bg-[#FAF9F5] p-3.5 sm:px-6">
               <div>
-                <p className="text-[10px] text-slate-500">Records</p>
-                <p className="mt-1 text-sm font-bold text-slate-900">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Selected
+                </p>
+                <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#20223A]">
                   {selectedDeliveryIds.length}
                 </p>
               </div>
 
               <div>
-                <p className="text-[10px] text-slate-500">Total Jars</p>
-                <p className="mt-1 text-sm font-bold text-slate-900">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Total Jars
+                </p>
+                <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#4F46E5]">
                   {totalJars}
                 </p>
               </div>
 
-              <div className="min-w-0">
-                <p className="text-[10px] text-slate-500">Delivery Amount</p>
-                <p className="mt-1 truncate text-sm font-extrabold text-[#087F68]">
+              <div className="min-w-0 text-right sm:text-left">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Subtotal
+                </p>
+                <p className="mt-0.5 truncate text-sm font-extrabold tabular-nums text-emerald-700">
                   {currency(subtotal)}
                 </p>
               </div>
@@ -1455,25 +1382,18 @@ export default function CreateInvoicePage() {
         </section>
 
         {/* ======================================
-            STEP 4 — ADDITIONAL CHARGES
+            STEP 4 — ADDITIONAL CHARGES & DISCOUNT
         ====================================== */}
-
         <section className={sectionClass}>
           <StepHeading
             number="04"
-            title="Additional Charges"
-            description="Manage lost jars, other charges and discount."
+            title="Lost Jars, Charges & Discount"
+            description="Adjust lost jar penalties, extra charges, or flat discount."
             icon={Wallet}
           />
 
-          <div className="mb-3 rounded-lg border border-[#D9EDE8] bg-[#F1FAF8] px-3 py-2 text-[10px] leading-4 text-slate-600 sm:text-xs sm:leading-5">
-            Lost-jar rates are loaded from Invoice Settings. Use + and −
-            to adjust quantities.
-          </div>
-
           {/* LOST JAR CARDS */}
-
-          <div className="space-y-2 sm:grid sm:grid-cols-3 sm:gap-3 sm:space-y-0">
+          <div className="space-y-2.5 sm:grid sm:grid-cols-3 sm:gap-3 sm:space-y-0">
             <LostJarCard
               label="Thermal Jar"
               field="thermalLostQty"
@@ -1502,209 +1422,134 @@ export default function CreateInvoicePage() {
             />
           </div>
 
-          {/* OTHER CHARGES */}
+          {/* OTHER CHARGES & DISCOUNT */}
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+            <div className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/65 p-3.5">
+              <label className="block min-w-0">
+                <span className={labelClass}>Other Additional Charges (₹)</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  value={additionalCharges}
+                  disabled={saving}
+                  onChange={(event) =>
+                    setAdditionalCharges(event.target.value)
+                  }
+                  placeholder="0.00"
+                  className={inputClass}
+                />
+              </label>
 
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(220px,0.7fr)]">
-            <label className="block min-w-0">
-              <span className="block text-xs font-semibold text-slate-700 sm:text-sm">
-                Other Additional Amount (₹)
-              </span>
-
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={additionalCharges}
-                disabled={saving}
-                onChange={(event) =>
-                  setAdditionalCharges(event.target.value)
-                }
-                placeholder="0.00"
-                className={`${inputClass} mt-1.5`}
-              />
-
-              <span className="mt-1 block text-[10px] leading-4 text-slate-400 sm:text-xs">
-                Optional delivery or service charges.
-              </span>
-            </label>
-
-            <div className="rounded-xl bg-slate-50 p-3">
-              <div className="flex justify-between gap-2 text-xs text-slate-600">
-                <span>Lost-jar charges</span>
-                <strong className="text-slate-800">
-                  {currency(lostJarCharges)}
+              <div className="mt-2.5 flex items-center justify-between border-t border-[#E6E3DC] pt-2 text-xs">
+                <span className="text-slate-500">
+                  Lost Jars + Extra Charges
+                </span>
+                <strong className="font-extrabold tabular-nums text-[#20223A]">
+                  {currency(additionalAmountTotal)}
                 </strong>
-              </div>
-
-              <div className="mt-2 flex justify-between gap-2 text-xs text-slate-600">
-                <span>Other amount</span>
-                <strong className="text-slate-800">
-                  {currency(manualAdditionalCharges)}
-                </strong>
-              </div>
-
-              <div className="mt-2 flex justify-between gap-2 border-t border-slate-200 pt-2 text-xs font-bold text-slate-900">
-                <span>Additional total</span>
-                <span>{currency(additionalAmountTotal)}</span>
               </div>
             </div>
-          </div>
 
-          {/* DISCOUNT */}
+            <div className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/65 p-3.5">
+              <label className="block min-w-0">
+                <span className={labelClass}>Flat Discount Amount (₹)</span>
+                <input
+                  type="number"
+                  min="0"
+                  max={discountableSubtotal}
+                  step="0.01"
+                  inputMode="decimal"
+                  value={discountAmountInput}
+                  disabled={saving}
+                  onChange={(event) =>
+                    setDiscountAmountInput(event.target.value)
+                  }
+                  placeholder="0.00"
+                  className={inputClass}
+                />
+              </label>
 
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(220px,0.7fr)]">
-            <label className="block min-w-0">
-              <span className="block text-xs font-semibold text-slate-700 sm:text-sm">
-                Discount Amount (₹)
-              </span>
-
-              <input
-                type="number"
-                min="0"
-                max={discountableSubtotal}
-                step="0.01"
-                inputMode="decimal"
-                value={discountAmountInput}
-                disabled={saving}
-                onChange={(event) =>
-                  setDiscountAmountInput(event.target.value)
-                }
-                placeholder="0.00"
-                className={`${inputClass} mt-1.5`}
-              />
-
-              <span className="mt-1 block text-[10px] leading-4 text-slate-400 sm:text-xs">
-                Optional flat discount.
-              </span>
-            </label>
-
-            <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3">
-              <div className="flex justify-between gap-2 text-xs text-slate-600">
-                <span>Current amount</span>
-                <strong>{currency(discountableSubtotal)}</strong>
-              </div>
-
-              <div className="mt-2 flex justify-between gap-2 text-xs text-emerald-700">
-                <span>Discount</span>
-                <strong>− {currency(discountAmount)}</strong>
-              </div>
-
-              <div className="mt-2 flex justify-between gap-2 border-t border-emerald-200 pt-2 text-xs font-bold text-slate-900">
-                <span>After discount</span>
-                <span className="text-[#087F68]">
-                  {currency(estimatedInvoiceTotal)}
-                </span>
+              <div className="mt-2.5 flex items-center justify-between border-t border-[#E6E3DC] pt-2 text-xs">
+                <span className="text-emerald-700">Discount Applied</span>
+                <strong className="font-extrabold tabular-nums text-emerald-700">
+                  − {currency(discountAmount)}
+                </strong>
               </div>
             </div>
           </div>
         </section>
 
         {/* ======================================
-            STEP 5 — REVIEW
+            STEP 5 — REVIEW & NOTES
         ====================================== */}
-
         <section className={sectionClass}>
           <StepHeading
             number="05"
-            title="Review Invoice"
-            description="Check the amount and add optional notes."
+            title="Review & Finalize"
+            description="Verify invoice summary and add optional customer notes."
             icon={FileText}
           />
 
-          {selectedCustomer && (
-            <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase text-slate-400">
-                  Bill To
-                </p>
-
-                <p className="mt-1 truncate text-xs font-bold text-slate-900 sm:text-sm">
-                  {selectedCustomer.name}
-                </p>
-
-                <p className="mt-0.5 text-[10px] text-slate-500">
-                  {selectedCustomer.phone || "No mobile number"}
-                </p>
-              </div>
-
-              <Users size={19} className="shrink-0 text-[#087F8C]" />
-            </div>
-          )}
-
-          <div className="rounded-xl border border-slate-200 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <p className="text-xs font-semibold text-slate-800">
-                  Selected Deliveries
-                </p>
-
-                <p className="mt-1 text-[10px] text-slate-500">
-                  {selectedDeliveryIds.length} records · {totalJars} jars
-                </p>
-              </div>
-
-              <p className="text-xs font-bold text-slate-900">
-                {currency(subtotal)}
-              </p>
-            </div>
-
-            <div className="mt-3 rounded-lg bg-amber-50 p-2.5">
-              <p className="text-[10px] leading-4 text-amber-800 sm:text-xs sm:leading-5">
-                <strong>Previous Outstanding:</strong> Any earlier
-                unpaid balance will be calculated during invoice
-                generation and shown separately. It is not included
-                in the estimate below.
-              </p>
-            </div>
-
-            <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-xs">
+          <div className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/70 p-3.5 sm:p-4">
+            <div className="space-y-2 text-xs sm:text-sm">
               <div className="flex justify-between gap-2 text-slate-600">
-                <span>Delivery subtotal</span>
-                <strong>{currency(subtotal)}</strong>
+                <span>
+                  Delivery subtotal ({selectedDeliveryIds.length} records ·{" "}
+                  {totalJars} jars)
+                </span>
+                <strong className="tabular-nums text-[#20223A]">
+                  {currency(subtotal)}
+                </strong>
               </div>
 
               <div className="flex justify-between gap-2 text-slate-600">
                 <span>Lost-jar charges</span>
-                <strong>{currency(lostJarCharges)}</strong>
+                <strong className="tabular-nums text-[#20223A]">
+                  {currency(lostJarCharges)}
+                </strong>
               </div>
 
               <div className="flex justify-between gap-2 text-slate-600">
                 <span>Other additional amount</span>
-                <strong>{currency(manualAdditionalCharges)}</strong>
+                <strong className="tabular-nums text-[#20223A]">
+                  {currency(manualAdditionalCharges)}
+                </strong>
               </div>
 
               <div className="flex justify-between gap-2 text-emerald-700">
                 <span>Discount</span>
-                <strong>− {currency(discountAmount)}</strong>
+                <strong className="tabular-nums">
+                  − {currency(discountAmount)}
+                </strong>
               </div>
 
-              <div className="flex flex-col gap-1 border-t border-slate-200 pt-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-[11px] font-bold text-slate-900">
-                  Estimated Total
+              <div className="mt-2 flex items-baseline justify-between rounded-xl bg-[#20223A] px-3.5 py-3 text-white">
+                <span className="text-xs font-bold uppercase tracking-wider text-indigo-200">
+                  Estimated Invoice Total
                 </span>
-
-                <span className="text-xl font-extrabold text-[#087F68]">
+                <span className="text-xl font-extrabold tabular-nums text-emerald-400 sm:text-2xl">
                   {currency(estimatedInvoiceTotal)}
                 </span>
               </div>
             </div>
 
-            <p className="mt-2 text-[10px] leading-4 text-slate-400">
-              Previous outstanding, if any, is added separately by the
-              database when the invoice is generated.
-            </p>
+            <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-2.5">
+              <p className="text-[11px] leading-4 text-amber-900">
+                <strong>Note:</strong> Any previous unpaid balance will be
+                calculated automatically by the database when generating the
+                final invoice.
+              </p>
+            </div>
           </div>
 
           {/* NOTES */}
-
-          <div className="mt-3">
-            <label
-              htmlFor="invoiceNotes"
-              className="mb-1.5 block text-xs font-semibold text-slate-700 sm:text-sm"
-            >
+          <div className="mt-3.5">
+            <label htmlFor="invoiceNotes" className={labelClass}>
               Invoice Notes{" "}
-              <span className="font-normal text-slate-400">
-                (Optional)
+              <span className="font-normal lowercase text-slate-400">
+                (optional)
               </span>
             </label>
 
@@ -1715,31 +1560,25 @@ export default function CreateInvoicePage() {
               value={notes}
               disabled={saving}
               onChange={(event) => setNotes(event.target.value)}
-              placeholder="Payment instructions or additional information..."
-              className="w-full min-w-0 resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#087F8C] focus:ring-4 focus:ring-[#087F8C]/10 disabled:bg-slate-50"
+              placeholder="Payment instructions or additional remarks..."
+              className="w-full min-w-0 resize-y rounded-xl border border-[#E6E3DC] bg-white px-3.5 py-2.5 text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 disabled:bg-slate-50"
             />
-
-            <p className="mt-1 text-right text-[10px] text-slate-400">
-              {notes.length}/2000
-            </p>
           </div>
         </section>
 
         {/* ======================================
             LIVE INVOICE PREVIEW
         ====================================== */}
-
         {selectedCustomer && selectedDeliveryIds.length > 0 && (
           <section className="min-w-0 space-y-2 overflow-hidden">
             <div className="flex items-center gap-2 px-1">
-              <FileText size={17} className="text-[#087F8C]" />
-
-              <h2 className="text-sm font-bold text-slate-900">
-                Invoice Preview
+              <FileText size={16} className="text-[#4F46E5]" />
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A] sm:text-sm">
+                Live Invoice Preview
               </h2>
             </div>
 
-            <div className="min-w-0 max-w-full overflow-x-auto rounded-xl">
+            <div className="min-w-0 max-w-full overflow-x-auto rounded-2xl border border-[#E6E3DC] bg-white">
               <InvoicePreview
                 invoice={{
                   invoiceDate,
@@ -1747,15 +1586,11 @@ export default function CreateInvoicePage() {
                   periodEnd,
                   notes,
                   subtotal,
-
                   discountAmount,
                   discount_amount: discountAmount,
-
                   totalAmount: estimatedInvoiceTotal,
-
                   additionalCharges: manualAdditionalCharges,
                   lostJarCharges,
-
                   paidAmount: 0,
                 }}
                 customer={selectedCustomer}
@@ -1774,22 +1609,20 @@ export default function CreateInvoicePage() {
         )}
 
         {/* DESKTOP ACTIONS */}
-
-        <div className="hidden items-center justify-between gap-4 sm:flex">
+        <div className="hidden items-center justify-between gap-4 rounded-2xl border border-[#E6E3DC] bg-white p-4 shadow-2xs sm:flex">
           <div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs font-semibold text-slate-500">
               Estimated total after discount
             </p>
-
-            <p className="text-2xl font-extrabold text-slate-900">
+            <p className="text-2xl font-extrabold tabular-nums text-[#20223A]">
               {currency(estimatedInvoiceTotal)}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <Link
               to="/invoices"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white px-5 text-sm font-semibold text-[#20223A] transition hover:bg-[#FAF9F5]"
             >
               Cancel
             </Link>
@@ -1797,17 +1630,17 @@ export default function CreateInvoicePage() {
             <button
               type="submit"
               disabled={!canCreateInvoice}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#087F8C] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#066B76] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-6 text-sm font-bold text-white shadow-sm transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? (
                 <>
                   <LoaderCircle size={18} className="animate-spin" />
-                  Creating Invoice...
+                  <span>Creating Invoice...</span>
                 </>
               ) : (
                 <>
                   <Save size={18} />
-                  Create Invoice
+                  <span>Create Invoice</span>
                 </>
               )}
             </button>
@@ -1816,15 +1649,13 @@ export default function CreateInvoicePage() {
       </form>
 
       {/* MOBILE STICKY ACTION BAR */}
-
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 p-4 pt-2.5 shadow-[0_-6px_20px_rgba(15,23,42,0.07)] backdrop-blur-md sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E6E3DC] bg-white/95 px-3 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(32,34,58,0.08)] backdrop-blur-md sm:hidden">
         <div className="mx-auto flex max-w-[1350px] items-center gap-2">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] text-slate-500">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Estimated Total
             </p>
-
-            <p className="truncate text-base font-extrabold tabular-nums text-slate-900">
+            <p className="truncate text-base font-extrabold tabular-nums text-[#20223A]">
               {currency(estimatedInvoiceTotal)}
             </p>
           </div>
@@ -1833,7 +1664,7 @@ export default function CreateInvoicePage() {
             type="button"
             onClick={() => navigate("/invoices")}
             disabled={saving}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 disabled:opacity-50"
+            className="inline-flex min-h-10.5 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white px-3.5 text-xs font-semibold text-[#20223A] disabled:opacity-50 touch-manipulation"
           >
             Cancel
           </button>
@@ -1842,23 +1673,21 @@ export default function CreateInvoicePage() {
             type="submit"
             form="create-invoice-form"
             disabled={!canCreateInvoice}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#087F8C] px-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#066B76] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10.5 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation"
           >
             {saving ? (
               <>
                 <LoaderCircle size={15} className="animate-spin" />
-                Saving
+                <span>Saving...</span>
               </>
             ) : (
               <>
                 <Save size={15} />
-                Create
+                <span>Create Invoice</span>
               </>
             )}
           </button>
         </div>
-
-        <div className="h-[env(safe-area-inset-bottom)]" />
       </div>
     </main>
   );

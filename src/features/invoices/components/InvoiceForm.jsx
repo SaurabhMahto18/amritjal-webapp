@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  CalendarDays,
-  FileText,
-  IndianRupee,
-  Save,
-  UserRound,
   AlertCircle,
-  ReceiptText,
+  CalendarDays,
+  IndianRupee,
+  LoaderCircle,
   Package,
+  Phone,
+  ReceiptText,
+  Save,
+  Search,
   Tag,
+  UserRound,
 } from "lucide-react";
 
 import {
@@ -18,13 +20,47 @@ import {
   validateBillingPeriod,
 } from "../utils/invoiceUtils";
 
-const getToday = () => {
-  const date = new Date();
+// ========================================
+// HELPERS
+// ========================================
+
+const formatLocalISO = (date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
-
   return `${year}-${month}-${day}`;
+};
+
+const getToday = () => formatLocalISO(new Date());
+
+const getDatePresets = () => {
+  const now = new Date();
+  const todayStr = formatLocalISO(now);
+
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(now.getDate() - 6);
+
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+  return [
+    { label: "Today", start: todayStr, end: todayStr },
+    { label: "Last 7 Days", start: formatLocalISO(sevenDaysAgo), end: todayStr },
+    { label: "This Month", start: formatLocalISO(monthStart), end: todayStr },
+    {
+      label: "Last Month",
+      start: formatLocalISO(prevMonthStart),
+      end: formatLocalISO(prevMonthEnd),
+    },
+  ];
+};
+
+const formatDisplayDate = (value) => {
+  if (!value) return "—";
+  const [year, month, day] = String(value).slice(0, 10).split("-");
+  if (!year || !month || !day) return String(value);
+  return `${day}/${month}/${year}`;
 };
 
 const initialForm = {
@@ -44,32 +80,38 @@ const getDeliveryAmount = (delivery) => {
     return toNumber(delivery.amount);
   }
 
-  return (
-    toNumber(delivery.jar_quantity) *
-    toNumber(delivery.jar_rate)
-  );
+  return toNumber(delivery.jar_quantity) * toNumber(delivery.jar_rate);
 };
 
+// ========================================
+// STYLES & SHARED COMPONENTS
+// ========================================
+
 const inputClass =
-  "mt-2 block min-h-[52px] w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 hover:border-gray-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 disabled:cursor-not-allowed disabled:bg-gray-50";
+  "mt-1.5 block min-h-[44px] w-full min-w-0 rounded-xl border border-[#E6E3DC] bg-white px-3 text-sm font-medium text-[#20223A] outline-none transition placeholder:text-slate-400 hover:border-indigo-200 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 disabled:cursor-not-allowed disabled:bg-slate-100";
 
 const labelClass =
-  "block text-sm font-medium leading-5 text-gray-700";
+  "block text-[11px] font-bold uppercase tracking-wide text-[#20223A]";
 
-function SectionHeading({ icon: Icon, title, description }) {
+function SectionHeading({ icon: Icon, step, title, description }) {
   return (
-    <div className="mb-6 flex items-start gap-3.5">
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-        <Icon size={20} strokeWidth={1.9} />
+    <div className="mb-4 flex items-start gap-3">
+      <div className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] ring-1 ring-indigo-100">
+        <Icon size={18} strokeWidth={2} />
       </div>
 
       <div className="min-w-0 pt-0.5">
-        <h2 className="text-base font-semibold leading-6 text-gray-900">
+        {step && (
+          <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#4F46E5]">
+            {step}
+          </span>
+        )}
+        <h2 className="text-sm font-extrabold leading-5 text-[#20223A] sm:text-base">
           {title}
         </h2>
 
         {description && (
-          <p className="mt-1 text-sm leading-5 text-gray-500">
+          <p className="mt-0.5 text-[11px] leading-4 text-slate-500 sm:text-xs">
             {description}
           </p>
         )}
@@ -81,12 +123,16 @@ function SectionHeading({ icon: Icon, title, description }) {
 function FormSection({ children, className = "" }) {
   return (
     <section
-      className={`rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6 lg:p-7 ${className}`}
+      className={`min-w-0 rounded-2xl border border-[#E6E3DC] bg-white p-3.5 shadow-2xs sm:p-6 ${className}`}
     >
       {children}
     </section>
   );
 }
+
+// ========================================
+// INVOICE FORM COMPONENT
+// ========================================
 
 export default function InvoiceForm({
   customers = [],
@@ -103,7 +149,10 @@ export default function InvoiceForm({
     ...initialValues,
   }));
 
+  const [customerQuery, setCustomerQuery] = useState("");
   const [error, setError] = useState("");
+
+  const datePresets = useMemo(() => getDatePresets(), []);
 
   useEffect(() => {
     setForm({
@@ -121,39 +170,40 @@ export default function InvoiceForm({
     if (error) setError("");
   };
 
+  // Filter customers by search term while always keeping selected customer visible
+  const visibleCustomers = useMemo(() => {
+    const term = customerQuery.trim().toLowerCase();
+    if (!term) return customers;
+
+    return customers.filter((c) => {
+      if (getId(c.id) === getId(form.customer_id)) return true;
+      return (
+        String(c.name || "").toLowerCase().includes(term) ||
+        String(c.code || "").toLowerCase().includes(term) ||
+        String(c.phone || "").includes(term)
+      );
+    });
+  }, [customers, customerQuery, form.customer_id]);
+
   const filteredDeliveries = useMemo(() => {
     if (!form.customer_id) return [];
 
     return deliveries.filter((delivery) => {
-      if (
-        getId(delivery.customer_id) !==
-        getId(form.customer_id)
-      ) {
+      if (getId(delivery.customer_id) !== getId(form.customer_id)) {
         return false;
       }
 
-      if (
-        form.period_start &&
-        delivery.delivery_date < form.period_start
-      ) {
+      if (form.period_start && delivery.delivery_date < form.period_start) {
         return false;
       }
 
-      if (
-        form.period_end &&
-        delivery.delivery_date > form.period_end
-      ) {
+      if (form.period_end && delivery.delivery_date > form.period_end) {
         return false;
       }
 
       return true;
     });
-  }, [
-    deliveries,
-    form.customer_id,
-    form.period_start,
-    form.period_end,
-  ]);
+  }, [deliveries, form.customer_id, form.period_start, form.period_end]);
 
   const subtotal = useMemo(
     () =>
@@ -165,26 +215,23 @@ export default function InvoiceForm({
     [filteredDeliveries]
   );
 
-  const discountAmount = Math.max(
-    0,
-    toNumber(form.discount_amount)
+  const totalJars = useMemo(
+    () =>
+      filteredDeliveries.reduce(
+        (sum, delivery) => sum + toNumber(delivery.jar_quantity),
+        0
+      ),
+    [filteredDeliveries]
   );
 
-  const taxAmount = Math.max(
-    0,
-    toNumber(form.tax_amount)
-  );
-
-  const totalAmount = Math.max(
-    0,
-    subtotal - discountAmount + taxAmount
-  );
+  const discountAmount = Math.max(0, toNumber(form.discount_amount));
+  const taxAmount = Math.max(0, toNumber(form.tax_amount));
+  const totalAmount = Math.max(0, subtotal - discountAmount + taxAmount);
 
   const selectedCustomer = useMemo(
     () =>
       customers.find(
-        (customer) =>
-          getId(customer.id) === getId(form.customer_id)
+        (customer) => getId(customer.id) === getId(form.customer_id)
       ) || null,
     [customers, form.customer_id]
   );
@@ -262,9 +309,7 @@ export default function InvoiceForm({
         notes: form.notes.trim(),
         subtotal,
         total_amount: totalAmount,
-        delivery_ids: filteredDeliveries.map(
-          (delivery) => delivery.id
-        ),
+        delivery_ids: filteredDeliveries.map((delivery) => delivery.id),
       });
     } catch (submitError) {
       setError(
@@ -277,29 +322,51 @@ export default function InvoiceForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto w-full space-y-6 p-4 sm:space-y-7 sm:p-6 lg:p-8"
+      className="mx-auto w-full max-w-[1200px] space-y-3.5 px-2.5 pt-3 pb-24 text-[#20223A] sm:space-y-5 sm:p-6"
     >
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-700"
+          className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-700 sm:text-sm"
         >
-          <AlertCircle size={19} className="mt-0.5 shrink-0" />
+          <AlertCircle size={17} className="mt-0.5 shrink-0" />
           <p className="leading-5">{error}</p>
         </div>
       )}
 
+      {/* STEP 1 — CUSTOMER & BILLING PERIOD */}
       <FormSection>
         <SectionHeading
           icon={CalendarDays}
+          step="Step 01"
           title="Customer & Billing Period"
           description="Select the customer and define the invoice billing dates."
         />
 
-        <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
-          <div className="md:col-span-2">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
+          {/* Quick Customer Filter */}
+          <div>
+            <label className={labelClass}>Search Customer</label>
+            <div className="relative">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3 top-[calc(50%+3px)] -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="search"
+                value={customerQuery}
+                onChange={(e) => setCustomerQuery(e.target.value)}
+                disabled={loading}
+                placeholder="Search by name, code, or phone..."
+                className={`${inputClass} pl-9`}
+              />
+            </div>
+          </div>
+
+          {/* Customer Dropdown */}
+          <div>
             <label className={labelClass}>
-              Customer <span className="text-red-500">*</span>
+              Customer <span className="text-rose-600">*</span>
             </label>
 
             <select
@@ -311,143 +378,228 @@ export default function InvoiceForm({
               disabled={loading}
               required
             >
-              <option value="">Select customer</option>
+              <option value="">
+                {visibleCustomers.length
+                  ? `Select customer (${visibleCustomers.length})...`
+                  : "No matching customers"}
+              </option>
 
-              {customers.map((customer) => (
+              {visibleCustomers.map((customer) => (
                 <option key={customer.id} value={customer.id}>
                   {customer.name}
                   {customer.code ? ` (${customer.code})` : ""}
+                  {customer.phone ? ` · ${customer.phone}` : ""}
                 </option>
               ))}
             </select>
+          </div>
 
-            {selectedCustomer && (
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-gray-50 px-4 py-3.5">
-                <span className="text-sm font-semibold text-gray-800">
-                  {selectedCustomer.name}
-                </span>
-
-                <span className="text-sm text-gray-500">
-                  {selectedCustomer.phone || "No phone number available"}
-                </span>
+          {selectedCustomer && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200/80 bg-[#FAF9F5] px-3.5 py-2.5 sm:col-span-2">
+              <div className="flex items-center gap-2.5">
+                <div className="flex size-8.5 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
+                  <UserRound size={15} />
+                </div>
+                <div>
+                  <p className="text-xs font-extrabold text-[#20223A] sm:text-sm">
+                    {selectedCustomer.name}
+                  </p>
+                  <p className="flex items-center gap-1 text-[11px] text-slate-500">
+                    <Phone size={10} />
+                    <span>
+                      {selectedCustomer.phone || "No phone number available"}
+                    </span>
+                  </p>
+                </div>
               </div>
-            )}
+
+              {selectedCustomer.code && (
+                <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-[#4F46E5] ring-1 ring-indigo-200/70">
+                  {selectedCustomer.code}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Quick Billing Period Chips */}
+          <div className="sm:col-span-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Quick period:
+              </span>
+              {datePresets.map((preset) => {
+                const active =
+                  form.period_start === preset.start &&
+                  form.period_end === preset.end;
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => {
+                      updateField("period_start", preset.start);
+                      updateField("period_end", preset.end);
+                    }}
+                    className={`min-h-7.5 shrink-0 rounded-full border px-3 text-[11px] font-bold transition touch-manipulation ${
+                      active
+                        ? "border-[#4F46E5] bg-[#4F46E5] text-white"
+                        : "border-[#E6E3DC] bg-[#FAF9F5] text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div>
-            <label className={labelClass}>
-              Invoice Date <span className="text-red-500">*</span>
-            </label>
+          <div className="grid grid-cols-2 gap-2.5 sm:col-span-2 sm:grid-cols-3 sm:gap-4">
+            <div>
+              <label className={labelClass}>
+                Invoice Date <span className="text-rose-600">*</span>
+              </label>
 
-            <input
-              type="date"
-              className={inputClass}
-              value={form.invoice_date}
-              onChange={(event) =>
-                updateField("invoice_date", event.target.value)
-              }
-              disabled={loading}
-              required
-            />
-          </div>
+              <input
+                type="date"
+                className={inputClass}
+                value={form.invoice_date}
+                onChange={(event) =>
+                  updateField("invoice_date", event.target.value)
+                }
+                disabled={loading}
+                required
+              />
+            </div>
 
-          <div className="hidden md:block" />
+            <div>
+              <label className={labelClass}>
+                Period Start <span className="text-rose-600">*</span>
+              </label>
 
-          <div>
-            <label className={labelClass}>
-              Billing Period Start <span className="text-red-500">*</span>
-            </label>
+              <input
+                type="date"
+                className={inputClass}
+                value={form.period_start}
+                onChange={(event) =>
+                  updateField("period_start", event.target.value)
+                }
+                max={form.period_end || undefined}
+                disabled={loading}
+                required
+              />
+            </div>
 
-            <input
-              type="date"
-              className={inputClass}
-              value={form.period_start}
-              onChange={(event) =>
-                updateField("period_start", event.target.value)
-              }
-              max={form.period_end || undefined}
-              disabled={loading}
-              required
-            />
-          </div>
+            <div className="col-span-2 sm:col-span-1">
+              <label className={labelClass}>
+                Period End <span className="text-rose-600">*</span>
+              </label>
 
-          <div>
-            <label className={labelClass}>
-              Billing Period End <span className="text-red-500">*</span>
-            </label>
-
-            <input
-              type="date"
-              className={inputClass}
-              value={form.period_end}
-              onChange={(event) =>
-                updateField("period_end", event.target.value)
-              }
-              min={form.period_start || undefined}
-              disabled={loading}
-              required
-            />
+              <input
+                type="date"
+                className={inputClass}
+                value={form.period_end}
+                onChange={(event) =>
+                  updateField("period_end", event.target.value)
+                }
+                min={form.period_start || undefined}
+                disabled={loading}
+                required
+              />
+            </div>
           </div>
         </div>
       </FormSection>
 
+      {/* STEP 2 — DELIVERY DETAILS */}
       <FormSection>
         <SectionHeading
           icon={Package}
+          step="Step 02"
           title="Delivery Details"
           description="Deliveries matching the selected customer and billing period."
         />
 
         {!form.customer_id ? (
-          <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-10 text-center">
-            <UserRound className="mx-auto mb-3 text-gray-400" size={26} />
-            <p className="text-sm font-medium text-gray-700">
+          <div className="rounded-2xl border border-dashed border-[#E6E3DC] bg-[#FAF9F5] px-4 py-8 text-center">
+            <UserRound className="mx-auto mb-2 text-[#4F46E5]" size={26} />
+            <p className="text-xs font-extrabold text-[#20223A] sm:text-sm">
               Select a customer first
             </p>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
               Customer delivery records will appear here.
             </p>
           </div>
         ) : filteredDeliveries.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-amber-200 bg-amber-50/60 px-4 py-10 text-center">
-            <CalendarDays className="mx-auto mb-3 text-amber-600" size={26} />
-            <p className="text-sm font-medium text-gray-800">
+          <div className="rounded-2xl border border-dashed border-amber-200 bg-amber-50/60 px-4 py-8 text-center">
+            <CalendarDays className="mx-auto mb-2 text-amber-600" size={26} />
+            <p className="text-xs font-extrabold text-[#20223A] sm:text-sm">
               No deliveries found
             </p>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
               Try changing the customer or billing period.
             </p>
           </div>
         ) : (
           <>
-            <div className="overflow-hidden rounded-xl border border-gray-200">
+            {/* Mobile Delivery Cards */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:hidden">
+              {filteredDeliveries.map((delivery) => (
+                <div
+                  key={delivery.id}
+                  className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/70 p-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold text-[#20223A]">
+                      {formatDisplayDate(delivery.delivery_date)}
+                    </span>
+                    <span className="text-xs font-extrabold tabular-nums text-[#4F46E5]">
+                      {formatCurrency(getDeliveryAmount(delivery))}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center gap-3 text-[11px] text-slate-500">
+                    <span>
+                      Jars:{" "}
+                      <strong className="text-[#20223A]">
+                        {toNumber(delivery.jar_quantity)}
+                      </strong>
+                    </span>
+                    <span>
+                      Rate: {formatCurrency(delivery.jar_rate)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Delivery Table */}
+            <div className="hidden overflow-hidden rounded-xl border border-[#E6E3DC] md:block">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[540px] text-sm">
+                <table className="w-full min-w-[540px] text-left text-sm">
                   <thead>
-                    <tr className="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                      <th className="px-4 py-4">Delivery Date</th>
-                      <th className="px-4 py-4 text-right">Quantity</th>
-                      <th className="px-4 py-4 text-right">Rate</th>
-                      <th className="px-4 py-4 text-right">Amount</th>
+                    <tr className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th className="px-4 py-3.5">Delivery Date</th>
+                      <th className="px-4 py-3.5 text-right">Quantity</th>
+                      <th className="px-4 py-3.5 text-right">Rate</th>
+                      <th className="px-4 py-3.5 text-right">Amount</th>
                     </tr>
                   </thead>
 
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-[#E6E3DC]/70">
                     {filteredDeliveries.map((delivery) => (
                       <tr
                         key={delivery.id}
-                        className="transition hover:bg-gray-50"
+                        className="transition hover:bg-[#FAF9F5]/80"
                       >
-                        <td className="whitespace-nowrap px-4 py-4 text-gray-700">
-                          {delivery.delivery_date || "—"}
+                        <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#20223A]">
+                          {formatDisplayDate(delivery.delivery_date)}
                         </td>
-                        <td className="px-4 py-4 text-right tabular-nums text-gray-700">
+                        <td className="px-4 py-3.5 text-right font-bold tabular-nums text-slate-700">
                           {toNumber(delivery.jar_quantity)}
                         </td>
-                        <td className="px-4 py-4 text-right tabular-nums text-gray-700">
+                        <td className="px-4 py-3.5 text-right tabular-nums text-slate-600">
                           {formatCurrency(delivery.jar_rate)}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-4 text-right font-semibold tabular-nums text-gray-900">
+                        <td className="whitespace-nowrap px-4 py-3.5 text-right font-extrabold tabular-nums text-[#20223A]">
                           {formatCurrency(getDeliveryAmount(delivery))}
                         </td>
                       </tr>
@@ -457,11 +609,12 @@ export default function InvoiceForm({
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gray-50 px-4 py-4">
-              <span className="text-sm font-medium text-gray-500">
-                {filteredDeliveries.length} delivery record(s)
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-3.5 py-2.5 text-xs">
+              <span className="font-semibold text-slate-600">
+                {filteredDeliveries.length} record(s) ·{" "}
+                <strong className="text-[#4F46E5]">{totalJars} jars</strong>
               </span>
-              <span className="text-sm font-semibold text-gray-900">
+              <span className="font-extrabold tabular-nums text-[#20223A]">
                 Subtotal: {formatCurrency(subtotal)}
               </span>
             </div>
@@ -469,134 +622,145 @@ export default function InvoiceForm({
         )}
       </FormSection>
 
+      {/* STEP 3 — ADJUSTMENTS & NOTES */}
       <FormSection>
         <SectionHeading
           icon={Tag}
+          step="Step 03"
           title="Adjustments & Notes"
           description="Apply invoice discount, tax and optional remarks."
         />
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
           <div>
-            <label className={labelClass}>
-              Discount Amount (₹)
-            </label>
-            <input
-              type="number"
-              min="0"
-              max={subtotal}
-              step="0.01"
-              className={inputClass}
-              value={form.discount_amount}
-              onChange={(event) =>
-                updateField("discount_amount", event.target.value)
-              }
-              disabled={loading}
-              placeholder="0.00"
-            />
+            <label className={labelClass}>Discount (₹)</label>
+            <div className="relative">
+              <IndianRupee
+                size={14}
+                className="pointer-events-none absolute left-3 top-[calc(50%+3px)] -translate-y-1/2 text-[#4F46E5]"
+              />
+              <input
+                type="number"
+                min="0"
+                max={subtotal}
+                step="0.01"
+                inputMode="decimal"
+                className={`${inputClass} pl-8 font-bold tabular-nums`}
+                value={form.discount_amount}
+                onChange={(event) =>
+                  updateField("discount_amount", event.target.value)
+                }
+                disabled={loading}
+                placeholder="0.00"
+              />
+            </div>
           </div>
 
           <div>
-            <label className={labelClass}>
-              Tax Amount (₹)
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              className={inputClass}
-              value={form.tax_amount}
-              onChange={(event) =>
-                updateField("tax_amount", event.target.value)
-              }
-              disabled={loading}
-              placeholder="0.00"
-            />
+            <label className={labelClass}>Tax (₹)</label>
+            <div className="relative">
+              <IndianRupee
+                size={14}
+                className="pointer-events-none absolute left-3 top-[calc(50%+3px)] -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                className={`${inputClass} pl-8 font-bold tabular-nums`}
+                value={form.tax_amount}
+                onChange={(event) =>
+                  updateField("tax_amount", event.target.value)
+                }
+                disabled={loading}
+                placeholder="0.00"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="mt-6">
-          <label className={labelClass}>
-            Invoice Notes
-          </label>
+        <div className="mt-3.5">
+          <label className={labelClass}>Invoice Notes</label>
           <textarea
-            rows={3}
+            rows={2}
             maxLength={2000}
-            className={`${inputClass} min-h-[104px] resize-y`}
+            className="mt-1.5 block w-full resize-y rounded-xl border border-[#E6E3DC] bg-white px-3.5 py-2.5 text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 disabled:bg-slate-100"
             value={form.notes}
-            onChange={(event) =>
-              updateField("notes", event.target.value)
-            }
+            onChange={(event) => updateField("notes", event.target.value)}
             placeholder="Add any additional information..."
             disabled={loading}
           />
-          <p className="mt-2 text-right text-xs text-gray-400">
+          <p className="mt-1 text-right text-[10px] font-medium text-slate-400">
             {form.notes.length}/2000
           </p>
         </div>
       </FormSection>
 
-      <section className="overflow-hidden rounded-2xl border border-teal-200 bg-white shadow-sm">
-        <div className="flex items-center gap-3 border-b border-teal-100 bg-teal-50/70 px-5 py-5 sm:px-6">
-          <div className="flex size-10 items-center justify-center rounded-lg bg-white text-teal-700 shadow-sm">
-            <ReceiptText size={20} />
+      {/* STEP 4 — EXECUTIVE INVOICE SUMMARY */}
+      <section className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
+        <div className="flex items-center gap-3 border-b border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3.5 sm:px-6">
+          <div className="flex size-9.5 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] ring-1 ring-indigo-100">
+            <ReceiptText size={18} />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-gray-900">
+            <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">
               Invoice Summary
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              Review the calculated invoice amount.
+            <p className="text-[11px] text-slate-500">
+              Review the calculated invoice amount before saving.
             </p>
           </div>
         </div>
 
-        <div className="space-y-4 p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-4 text-sm">
-            <span className="text-gray-600">
-              Deliveries ({filteredDeliveries.length})
+        <div className="space-y-2.5 p-4 text-xs sm:p-6 sm:text-sm">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-slate-600">
+              Deliveries ({filteredDeliveries.length} records · {totalJars} jars)
             </span>
-            <span className="font-medium tabular-nums text-gray-900">
+            <span className="font-bold tabular-nums text-[#20223A]">
               {formatCurrency(subtotal)}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-4 text-sm">
-            <span className="text-gray-600">Discount</span>
-            <span className="font-medium tabular-nums text-gray-900">
+          <div className="flex items-center justify-between gap-4 text-emerald-700">
+            <span>Discount</span>
+            <span className="font-bold tabular-nums">
               − {formatCurrency(discountAmount)}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-4 text-sm">
-            <span className="text-gray-600">Tax</span>
-            <span className="font-medium tabular-nums text-gray-900">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-slate-600">Tax</span>
+            <span className="font-bold tabular-nums text-[#20223A]">
               + {formatCurrency(taxAmount)}
             </span>
           </div>
 
-          <div className="flex flex-col gap-2 border-t border-gray-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <span className="font-semibold text-gray-900">
+          <div className="mt-2 flex items-center justify-between gap-3 rounded-2xl bg-[#20223A] px-4 py-3.5 text-white">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-200">
               Total Invoice Amount
             </span>
-            <span className="text-2xl font-bold tabular-nums text-teal-800">
+            <span className="text-xl font-extrabold tabular-nums text-emerald-400 sm:text-2xl">
               {formatCurrency(totalAmount)}
             </span>
           </div>
 
-          <p className="border-t border-gray-100 pt-4 text-sm leading-6 text-gray-500">
-            Previous outstanding, if any, will be calculated during invoice generation.
+          <p className="pt-1 text-[11px] leading-5 text-slate-500">
+            Previous outstanding, if any, will be calculated during invoice
+            generation.
           </p>
         </div>
       </section>
 
-      <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
+      {/* ACTIONS (STICKY ON MOBILE, INLINE ON DESKTOP) */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-[#E6E3DC] bg-white/95 p-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(32,34,58,0.08)] backdrop-blur-md sm:static sm:justify-end sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl border border-gray-200 bg-white px-6 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white px-5 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:cursor-not-allowed disabled:opacity-60 touch-manipulation sm:flex-none sm:text-sm"
           >
             Cancel
           </button>
@@ -605,10 +769,14 @@ export default function InvoiceForm({
         <button
           type="submit"
           disabled={loading || filteredDeliveries.length === 0}
-          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+          className="inline-flex min-h-11 flex-[1.6] items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-6 text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation sm:flex-none sm:text-sm"
         >
-          <Save size={17} />
-          {loading ? "Saving..." : submitLabel}
+          {loading ? (
+            <LoaderCircle size={16} className="animate-spin" />
+          ) : (
+            <Save size={16} />
+          )}
+          <span>{loading ? "Saving..." : submitLabel}</span>
         </button>
       </div>
     </form>

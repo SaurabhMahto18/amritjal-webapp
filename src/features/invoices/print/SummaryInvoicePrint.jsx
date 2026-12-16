@@ -1,9 +1,16 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link, useParams } from "react-router-dom";
 import {
-  ArrowLeft,
   AlertCircle,
+  ArrowLeft,
   Download,
+  FileText,
   LoaderCircle,
   Printer,
 } from "lucide-react";
@@ -23,6 +30,7 @@ const A4_WIDTH_MM = 210;
 const A4_HEIGHT_MM = 297;
 const A4_WIDTH_PX = 794;
 const A4_HEIGHT_PX = 1123;
+const A4_VERTICAL_PADDING_PX = 48; // 24px top + 24px bottom
 
 const money = (value) => formatCurrency(toNumber(value));
 const textOrDash = (value) =>
@@ -34,13 +42,14 @@ export default function SummaryInvoicePrint() {
   const { invoiceId } = useParams();
 
   const paperRef = useRef(null);
-  const contentRef = useRef(null);
+  const measureRef = useRef(null);
   const pdfFrameRef = useRef(null);
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [fitScale, setFitScale] = useState(1);
+  const [scaleReady, setScaleReady] = useState(false);
   const [pdfUrl, setPdfUrl] = useState("");
   const [pdfGenerating, setPdfGenerating] = useState(false);
   const [pdfError, setPdfError] = useState("");
@@ -60,7 +69,7 @@ export default function SummaryInvoicePrint() {
     description.name = "description";
     description.content = "Customer invoice summary.";
     robots.name = "robots";
-    robots.content = "noindex, nofollow";
+    robots.content = "noindex, nofollow, noarchive";
 
     if (!descriptionMeta) document.head.appendChild(description);
     if (!robotsMeta) document.head.appendChild(robots);
@@ -74,7 +83,7 @@ export default function SummaryInvoicePrint() {
     };
   }, []);
 
-  // Load invoice, customer, settings and source delivery quantities.
+  // Load invoice, customer, settings, and source delivery quantities.
   useEffect(() => {
     let active = true;
 
@@ -87,6 +96,7 @@ export default function SummaryInvoicePrint() {
 
       setLoading(true);
       setError("");
+      setScaleReady(false);
 
       try {
         const {
@@ -97,7 +107,6 @@ export default function SummaryInvoicePrint() {
         if (authError) throw authError;
         if (!user) throw new Error("Please log in first.");
 
-        // Preserve the existing owner-based business lookup.
         const { data: business, error: businessError } = await supabase
           .from("businesses")
           .select("id, name")
@@ -186,13 +195,10 @@ export default function SummaryInvoicePrint() {
           })
         );
 
-        // invoice.items is supplied by getInvoiceById. Match its rows to
-        // invoice_lines by id where possible; fall back to its own quantities.
         const invoiceItems = (invoice.items || []).map((item, index) => {
           const linkedLine =
             lineById.get(item.id) ||
-            invoiceLines[index] &&
-              lineById.get(invoiceLines[index].id);
+            (invoiceLines[index] && lineById.get(invoiceLines[index].id));
 
           return {
             ...item,
@@ -251,19 +257,44 @@ export default function SummaryInvoicePrint() {
   const business = data?.business;
   const items = invoice?.items || [];
 
+  // Separate delivery items from extra/lost-jar lines
+  const { deliveryRows, extraChargeRows } = useMemo(() => {
+    const regular = [];
+    const extras = [];
+
+    items.forEach((item) => {
+      const desc = String(item.description || "").trim();
+      const lower = desc.toLowerCase();
+      const isLostOrExtra =
+        !item.source_delivery_item_id &&
+        (lower.startsWith("lost ") || lower === "additional charges");
+
+      if (isLostOrExtra) {
+        extras.push({
+          description: desc,
+          quantity: toNumber(item.quantity),
+          rate: toNumber(item.unit_price ?? item.rate),
+          amount: toNumber(item.line_total ?? item.amount),
+        });
+      } else {
+        regular.push(item);
+      }
+    });
+
+    return { deliveryRows: regular, extraChargeRows: extras };
+  }, [items]);
+
   const totals = useMemo(() => {
-    const delivered = items.reduce(
+    const delivered = deliveryRows.reduce(
       (sum, item) =>
         sum +
         toNumber(
-          item.delivered_quantity ??
-            item.quantity_delivered ??
-            item.quantity
+          item.delivered_quantity ?? item.quantity_delivered ?? item.quantity
         ),
       0
     );
 
-    const returned = items.reduce(
+    const returned = deliveryRows.reduce(
       (sum, item) =>
         sum +
         toNumber(
@@ -274,54 +305,52 @@ export default function SummaryInvoicePrint() {
       0
     );
 
-    const subtotal = toNumber(invoice?.subtotal);
-    const additionalCharges = toNumber(invoice?.additional_charges);
-    const total = toNumber(invoice?.total_amount);
-    const paid = toNumber(
-      invoice?.paid_amount ?? invoice?.amount_paid
+    const deliverySubtotal = deliveryRows.reduce(
+      (sum, item) => sum + toNumber(item.line_total ?? item.amount),
+      0
     );
+
+    const extraTotal = extraChargeRows.reduce(
+      (sum, item) => sum + item.amount,
+      0
+    );
+
+    const subtotal = toNumber(invoice?.subtotal) || deliverySubtotal + extraTotal;
+    const discount = toNumber(invoice?.discount_amount);
+    const total = toNumber(invoice?.total_amount);
+    const paid = toNumber(invoice?.paid_amount ?? invoice?.amount_paid);
 
     return {
       delivered,
       returned,
+      deliverySubtotal,
+      extraTotal,
       subtotal,
-      additionalCharges,
+      discount,
       total,
       paid,
       balance: Math.max(0, total - paid),
-      quantity: items.reduce(
-        (sum, item) => sum + toNumber(item.quantity),
-        0
-      ),
     };
-  }, [invoice, items]);
+  }, [invoice, deliveryRows, extraChargeRows]);
 
   const customerAddress = [customer?.address, customer?.area]
     .filter(Boolean)
     .join(", ");
 
-  // Product-wise summary: combine repeated delivery rows so the invoice
-  // shows totals per product/rate, not individual date-wise transactions.
+  // Product-wise grouped summary
   const summaryItems = useMemo(() => {
     const groups = new Map();
 
-    items.forEach((item) => {
+    deliveryRows.forEach((item) => {
       const description =
-        item.description ||
-        item.product_name ||
-        item.name ||
-        "Delivery";
+        item.description || item.product_name || item.name || "Delivery";
 
       const delivered = toNumber(
-        item.delivered_quantity ??
-          item.quantity_delivered ??
-          item.quantity
+        item.delivered_quantity ?? item.quantity_delivered ?? item.quantity
       );
 
       const returned = toNumber(
-        item.returned_quantity ??
-          item.quantity_returned ??
-          item.return_quantity
+        item.returned_quantity ?? item.quantity_returned ?? item.return_quantity
       );
 
       const rate = toNumber(item.unit_price ?? item.rate);
@@ -348,8 +377,7 @@ export default function SummaryInvoicePrint() {
     return [...groups.values()].sort((a, b) =>
       a.description.localeCompare(b.description)
     );
-  }, [items]);
-
+  }, [deliveryRows]);
 
   const invoiceRemark =
     settings.invoice_remark ||
@@ -358,42 +386,35 @@ export default function SummaryInvoicePrint() {
     settings.invoice_terms ||
     "";
 
-  const lostJarItems = [
-    ["Thermal", toNumber(invoice?.thermal_jar_lost_qty)],
-    ["Capsule", toNumber(invoice?.capsule_jar_lost_qty)],
-    ["Dispenser", toNumber(invoice?.dispenser_jar_lost_qty)],
-  ].filter(([, quantity]) => quantity > 0);
-
-
-  // Scale the complete compact invoice to fit exactly inside one A4 page.
+  // Measure unscaled natural height & compute exact scale to guarantee 1 A4 page
   useLayoutEffect(() => {
-    if (!data || !paperRef.current || !contentRef.current) return;
+    if (!data || !measureRef.current) return;
 
-    const measure = () => {
-      const content = contentRef.current;
-      const paper = paperRef.current;
-      if (!content || !paper) return;
+    const calculateScale = () => {
+      const el = measureRef.current;
+      if (!el) return;
 
-      const availableHeight = A4_HEIGHT_PX - 64;
-      const naturalHeight = content.scrollHeight;
+      const availableHeight = A4_HEIGHT_PX - A4_VERTICAL_PADDING_PX;
+      const naturalHeight = el.scrollHeight;
       if (!naturalHeight) return;
 
-      setFitScale(
-        Math.min(1, Number((availableHeight / naturalHeight).toFixed(4)))
-      );
+      const computed =
+        naturalHeight > availableHeight
+          ? Number((availableHeight / naturalHeight).toFixed(4))
+          : 1;
+
+      setFitScale(Math.max(0.45, Math.min(1, computed)));
+      setScaleReady(true);
     };
 
-    const observer = new ResizeObserver(measure);
-    observer.observe(contentRef.current);
-    observer.observe(paperRef.current);
-    measure();
-
-    return () => observer.disconnect();
+    calculateScale();
+    const timer = setTimeout(calculateScale, 150);
+    return () => clearTimeout(timer);
   }, [data]);
 
-  // Render the fitted A4 sheet into a single-page PDF without distorting it.
+  // Render A4 sheet into single-page PDF once scale is finalized
   useEffect(() => {
-    if (!data || !paperRef.current) return undefined;
+    if (!data || !scaleReady || !paperRef.current) return undefined;
 
     let cancelled = false;
     let generatedUrl = "";
@@ -405,9 +426,7 @@ export default function SummaryInvoicePrint() {
 
       try {
         await new Promise((resolve) =>
-          requestAnimationFrame(() =>
-            requestAnimationFrame(resolve)
-          )
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
         );
 
         if (cancelled || !paperRef.current) return;
@@ -419,6 +438,7 @@ export default function SummaryInvoicePrint() {
           backgroundColor: "#ffffff",
           logging: false,
           width: A4_WIDTH_PX,
+          height: A4_HEIGHT_PX,
           windowWidth: A4_WIDTH_PX,
           scrollX: 0,
           scrollY: 0,
@@ -465,7 +485,7 @@ export default function SummaryInvoicePrint() {
       cancelled = true;
       if (generatedUrl) URL.revokeObjectURL(generatedUrl);
     };
-  }, [data, fitScale]);
+  }, [data, fitScale, scaleReady]);
 
   useEffect(
     () => () => {
@@ -511,52 +531,60 @@ export default function SummaryInvoicePrint() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center gap-2 bg-slate-100 text-sm text-slate-600">
-        <LoaderCircle size={20} className="animate-spin text-cyan-700" />
-        Loading summary...
+      <main className="flex min-h-screen items-center justify-center gap-2.5 bg-[#FAF9F5] text-sm font-semibold text-[#20223A]">
+        <LoaderCircle size={20} className="animate-spin text-[#4F46E5]" />
+        <span>Preparing summary invoice...</span>
       </main>
     );
   }
 
   if (error || !data) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-100 p-4">
-        <div className="w-full max-w-lg rounded-xl border border-rose-200 bg-white p-5 shadow-sm">
-          <div className="flex items-start gap-2 text-rose-700">
+      <main className="flex min-h-screen items-center justify-center bg-[#FAF9F5] p-4">
+        <div className="w-full max-w-lg rounded-2xl border border-rose-200 bg-white p-5 shadow-2xs">
+          <div className="flex items-start gap-2.5 text-rose-700">
             <AlertCircle size={19} className="mt-0.5 shrink-0" />
-            <p className="font-semibold">{error || "Invoice not found."}</p>
+            <p className="text-sm font-bold">{error || "Invoice not found."}</p>
           </div>
           <Link
-            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-cyan-700 underline"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-4 py-2 text-xs font-bold text-[#20223A] hover:bg-indigo-50 hover:text-[#4F46E5]"
             to={`/invoices/${invoiceId}`}
           >
-            <ArrowLeft size={15} />
-            Back to invoice
+            <ArrowLeft size={14} />
+            <span>Back to Invoice</span>
           </Link>
         </div>
       </main>
     );
   }
 
+  const invoiceNumLabel = formatInvoiceNumber(invoice.invoice_number);
+
   return (
-    <main className="min-h-screen w-full bg-slate-100 font-sans text-slate-800">
-      {/* Responsive app-like toolbar */}
-      <div className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-2 py-2 shadow-sm backdrop-blur sm:px-3">
+    <main className="min-h-screen w-full bg-[#FAF9F5] font-sans text-[#20223A]">
+      {/* App Toolbar */}
+      <div className="no-print sticky top-0 z-30 border-b border-[#E6E3DC] bg-white/95 px-2.5 py-2.5 shadow-2xs backdrop-blur sm:px-4">
         <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between gap-2">
           <Link
             to={`/invoices/${invoiceId}`}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700"
+            className="inline-flex h-9.5 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] sm:text-sm"
           >
-            <ArrowLeft size={16} />
-            <span className="hidden sm:inline">Back to invoice</span>
-            <span className="sm:hidden">Back</span>
+            <ArrowLeft size={15} />
+            <span>Back</span>
           </Link>
 
-          <div className="min-w-0 flex-1 text-center sm:text-left">
-            <p className="truncate text-sm font-bold">Invoice Summary</p>
-            <p className="hidden text-[11px] text-slate-500 sm:block">
-              {formatInvoiceNumber(invoice.invoice_number)}
-            </p>
+          <div className="flex min-w-0 flex-1 items-center justify-center gap-2 sm:justify-start sm:pl-2">
+            <div className="hidden size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-[#4F46E5] sm:flex">
+              <FileText size={15} />
+            </div>
+            <div className="min-w-0 text-center sm:text-left">
+              <p className="truncate text-xs font-extrabold text-[#20223A] sm:text-sm">
+                Summary Invoice · {invoiceNumLabel}
+              </p>
+              <p className="hidden text-[11px] text-slate-400 sm:block">
+                Guaranteed 1-page A4 print format
+              </p>
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -564,97 +592,108 @@ export default function SummaryInvoicePrint() {
               type="button"
               onClick={handlePrint}
               disabled={!pdfUrl || pdfGenerating}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-cyan-700 px-3 text-sm font-bold text-white disabled:opacity-50"
+              className="inline-flex h-9.5 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-3.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#4338CA] disabled:opacity-50 sm:text-sm"
             >
-              <Printer size={16} />
-              <span className="hidden sm:inline">Print</span>
+              <Printer size={15} />
+              <span>Print</span>
             </button>
+
             <button
               type="button"
               onClick={handleDownload}
               disabled={!pdfUrl || pdfGenerating}
               aria-label="Download PDF"
-              className="inline-flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-lg border border-cyan-700 bg-white px-3 text-sm font-bold text-cyan-800 disabled:opacity-50"
+              className="inline-flex h-9.5 items-center justify-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] disabled:opacity-50 sm:text-sm"
             >
-              <Download size={17} />
-              <span className="hidden sm:inline">Download</span>
+              <Download size={15} />
+              <span className="hidden sm:inline">Download PDF</span>
             </button>
           </div>
         </div>
       </div>
 
       {pdfGenerating && (
-        <div className="no-print mx-auto mt-3 flex max-w-[1100px] items-center gap-2 px-3 text-sm text-slate-600">
-          <LoaderCircle size={17} className="animate-spin text-cyan-700" />
-          Preparing one-page A4 invoice...
+        <div className="no-print mx-auto mt-3 flex max-w-[1100px] items-center gap-2 px-3 text-xs font-semibold text-slate-600">
+          <LoaderCircle size={16} className="animate-spin text-[#4F46E5]" />
+          <span>Fitting invoice cleanly onto 1 A4 page...</span>
         </div>
       )}
 
       {pdfError && (
         <div
           role="alert"
-          className="no-print mx-3 mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700 sm:mx-auto sm:max-w-[1100px]"
+          className="no-print mx-3 mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700 sm:mx-auto sm:max-w-[1100px]"
         >
           {pdfError}
         </div>
       )}
 
       {pdfUrl ? (
-        <section className="no-print mx-auto h-[calc(100dvh-60px)] min-h-[360px] w-full max-w-[1100px] overflow-hidden bg-slate-200 sm:h-[calc(100dvh-66px)] sm:min-h-[420px] sm:p-3">
-          <div className="h-full overflow-hidden bg-slate-300 shadow-sm sm:rounded-lg sm:border sm:border-slate-300">
+        <section className="no-print mx-auto h-[calc(100dvh-58px)] min-h-[380px] w-full max-w-[1100px] overflow-hidden sm:h-[calc(100dvh-64px)] sm:p-3">
+          <div className="h-full overflow-hidden bg-slate-200/80 shadow-2xs sm:rounded-2xl sm:border sm:border-[#E6E3DC]">
             <iframe
               ref={pdfFrameRef}
               title="Invoice summary PDF preview"
               src={`${pdfUrl}#toolbar=1&navpanes=0&view=FitH`}
-              className="block h-full w-full border-0 bg-slate-200"
+              className="block h-full w-full border-0"
             />
           </div>
         </section>
       ) : null}
 
-      {/* A4 PDF source — compact redesigned one-page layout */}
+      {/* ================================================================
+          GUARANTEED 1-PAGE A4 PRINT SHEET (AUTO-FITTED & HIGH-DENSITY)
+      ================================================================ */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed left-[-100000px] top-0 z-[-1]"
       >
         <article
           ref={paperRef}
-          className="box-border h-[1123px] w-[794px] overflow-hidden bg-white px-[34px] py-[28px] text-slate-800"
+          className="box-border overflow-hidden bg-white px-[34px] py-[24px] text-slate-900"
           style={{ width: `${A4_WIDTH_PX}px`, height: `${A4_HEIGHT_PX}px` }}
         >
           <div
-            ref={contentRef}
+            ref={measureRef}
             className="origin-top-left"
             style={{
-              width: `${100 / fitScale}%`,
+              width: `${(A4_WIDTH_PX - 68) / fitScale}px`,
               transform: `scale(${fitScale})`,
             }}
           >
-            {/* Header */}
-            <header className="flex items-start justify-between gap-5 border-b-[3px] border-cyan-800 pb-4">
+            {/* 1. Header */}
+            <header className="flex items-start justify-between gap-6 border-b-2 border-[#20223A] pb-3">
               <div className="flex min-w-0 items-center gap-3">
                 {settings.business_logo_url && (
                   <img
                     src={settings.business_logo_url}
                     alt="Business logo"
                     crossOrigin="anonymous"
-                    className="h-[58px] w-[58px] shrink-0 rounded-lg border border-slate-200 object-contain p-1"
+                    onLoad={() => {
+                      if (measureRef.current) {
+                        const avail = A4_HEIGHT_PX - A4_VERTICAL_PADDING_PX;
+                        const nat = measureRef.current.scrollHeight;
+                        if (nat > avail) {
+                          setFitScale(
+                            Math.max(0.45, Number((avail / nat).toFixed(4)))
+                          );
+                        }
+                      }
+                    }}
+                    className="h-[50px] w-[50px] shrink-0 rounded-lg border border-slate-200 object-contain p-1"
                   />
                 )}
                 <div className="min-w-0">
-                  <p className="text-[9px] font-bold uppercase tracking-[2px] text-cyan-700">
-                    Water Delivery Invoice
-                  </p>
-                  <h1 className="mt-0.5 text-[20px] font-black leading-tight text-slate-900">
-                    {business.name || "Business"}
+                  <h1 className="text-[20px] font-black tracking-tight text-[#20223A]">
+                    {business.name || "AMRIT JAL"}
                   </h1>
                   {settings.business_address && (
-                    <p className="mt-1 max-w-[410px] text-[10px] leading-snug text-slate-500">
+                    <p className="mt-0.5 max-w-[420px] text-[9.5px] leading-snug text-slate-500">
                       {settings.business_address}
                     </p>
                   )}
                   {settings.business_phone && (
-                    <p className="mt-1 text-[10px] font-semibold text-slate-600">
+                    <p className="mt-0.5 text-[9.5px] font-medium text-slate-600">
                       Phone: {settings.business_phone}
                     </p>
                   )}
@@ -663,99 +702,123 @@ export default function SummaryInvoicePrint() {
 
               <div className="shrink-0 text-right">
                 <p className="text-[9px] font-bold uppercase tracking-[2px] text-slate-400">
-                  Invoice Summary
+                  Summary Invoice
                 </p>
-                <p className="mt-1 text-[17px] font-black text-slate-900">
-                  {formatInvoiceNumber(invoice.invoice_number)}
+                <p className="mt-0.5 text-[17px] font-black tabular-nums text-[#20223A]">
+                  {invoiceNumLabel}
                 </p>
-                <p className="mt-1 text-[10px] text-slate-500">
-                  {formatDate(invoice.invoice_date)}
+                <p className="mt-0.5 text-[9.5px] text-slate-500">
+                  Date:{" "}
+                  <strong className="text-slate-800">
+                    {formatDate(invoice.invoice_date)}
+                  </strong>
                 </p>
-                <span className="mt-2 inline-flex rounded-full bg-cyan-50 px-3 py-1 text-[9px] font-bold text-cyan-800">
-                  {String(invoice.status || "Issued").toUpperCase()}
-                </span>
+                <p className="mt-1 inline-block rounded border border-slate-300 px-2 py-0.5 text-[8px] font-bold uppercase tracking-wider text-slate-700">
+                  {String(invoice.status || "Issued").replace("_", " ")}
+                </p>
               </div>
             </header>
 
-            {/* Customer and billing period */}
-            <section className="mt-3 grid grid-cols-2 gap-4 border-b border-slate-200 pb-3">
-              <div className="pr-4">
-                <p className="text-[9px] font-black uppercase tracking-[1.3px] text-cyan-800">
-                  Bill To
+            {/* 2. Bill To & Billing Period */}
+            <section className="mt-3 grid grid-cols-2 gap-5 border-b border-slate-200 pb-3">
+              <div>
+                <p className="text-[8px] font-bold uppercase tracking-[1.5px] text-slate-400">
+                  Billed To
                 </p>
-                <p className="mt-2 text-[16px] font-extrabold text-slate-900">
+                <p className="mt-0.5 text-[14px] font-extrabold text-[#20223A]">
                   {customer?.name || "Customer"}
                 </p>
-                <p className="mt-1 text-[10px] text-slate-500">
-                  Customer ID: {textOrDash(customer?.code)}
-                </p>
-                {customer?.phone && (
-                  <p className="mt-1 text-[10px] text-slate-600">
-                    Phone: {customer.phone}
-                  </p>
-                )}
-                {customerAddress && (
-                  <p className="mt-1 max-w-[330px] text-[10px] leading-snug text-slate-600">
-                    {customerAddress}
-                  </p>
-                )}
+                <div className="mt-0.5 space-y-0.5 text-[9.5px] text-slate-600">
+                  {customer?.code && (
+                    <p>
+                      Customer ID:{" "}
+                      <strong className="text-slate-800">{customer.code}</strong>
+                    </p>
+                  )}
+                  {customer?.phone && <p>Phone: {customer.phone}</p>}
+                  {customerAddress && (
+                    <p className="max-w-[330px] leading-snug text-slate-500">
+                      {customerAddress}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="border-l border-slate-200 pl-5">
-                <p className="text-[9px] font-black uppercase tracking-[1.3px] text-cyan-800">
-                  Billing Period
+                <p className="text-[8px] font-bold uppercase tracking-[1.5px] text-slate-400">
+                  Billing Period & Details
                 </p>
-                <div className="mt-2 flex items-center justify-between gap-2 text-[10px]">
-                  <span className="text-slate-400">From</span>
-                  <strong>{formatDate(invoice.period_start)}</strong>
-                  <span className="text-slate-400">To</span>
-                  <strong>{formatDate(invoice.period_end)}</strong>
+                <div className="mt-1 space-y-1 text-[9.5px]">
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Period From</span>
+                    <strong className="text-slate-800">
+                      {formatDate(invoice.period_start)}
+                    </strong>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Period To</span>
+                    <strong className="text-slate-800">
+                      {formatDate(invoice.period_end)}
+                    </strong>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Delivery Entries</span>
+                    <strong className="text-slate-800">
+                      {deliveryRows.length} records
+                    </strong>
+                  </div>
+                  {invoice.due_date && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Due Date</span>
+                      <strong className="text-slate-800">
+                        {formatDate(invoice.due_date)}
+                      </strong>
+                    </div>
+                  )}
                 </div>
-
               </div>
             </section>
 
-            {/* Product-wise delivered and returned summary */}
-            <section className="mt-4">
-              <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-[11px] font-black uppercase tracking-[1px] text-slate-800">
-                  Product-wise Delivery Summary
+            {/* 3. Product-Wise Summary Table */}
+            <section className="mt-3">
+              <div className="mb-1.5 flex items-center justify-between">
+                <h2 className="text-[9.5px] font-extrabold uppercase tracking-[1.2px] text-[#20223A]">
+                  Product-Wise Delivery Summary
                 </h2>
-                <span className="text-[9px] text-slate-400">
-                  {summaryItems.length} product types
+                <span className="text-[8.5px] text-slate-400">
+                  {summaryItems.length} item{summaryItems.length === 1 ? "" : "s"}
                 </span>
               </div>
 
-              <table className="w-full table-fixed border-collapse">
+              <table className="w-full table-fixed border-collapse border border-slate-200">
                 <thead>
-                  <tr className="bg-slate-100 text-[9px] font-bold uppercase tracking-wide text-slate-500">
-                    <th className="w-[36%] px-3 py-2 text-left">Product</th>
-                    <th className="w-[16%] px-2 py-2 text-right">Delivered</th>
-                    <th className="w-[16%] px-2 py-2 text-right">Returned</th>
-                    <th className="w-[15%] px-2 py-2 text-right">Rate</th>
-                    <th className="w-[17%] px-3 py-2 text-right">Amount</th>
+                  <tr className="border-b border-slate-300 bg-slate-50 text-[8.5px] font-bold uppercase tracking-wider text-slate-600">
+                    <th className="w-[38%] px-3 py-1.5 text-left">
+                      Product / Item
+                    </th>
+                    <th className="w-[15%] px-2 py-1.5 text-right">Delivered</th>
+                    <th className="w-[15%] px-2 py-1.5 text-right">Returned</th>
+                    <th className="w-[15%] px-2 py-1.5 text-right">Rate</th>
+                    <th className="w-[17%] px-3 py-1.5 text-right">Amount</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-200">
                   {summaryItems.length ? (
                     summaryItems.map((item) => (
-                      <tr
-                        key={item.key}
-                        className="border-b border-slate-100 text-[10px]"
-                      >
-                        <td className="px-3 py-[6px] font-semibold text-slate-700">
+                      <tr key={item.key} className="text-[9.5px]">
+                        <td className="px-3 py-1.5 font-semibold text-slate-800">
                           {item.description}
                         </td>
-                        <td className="px-2 py-[6px] text-right font-bold tabular-nums text-cyan-800">
+                        <td className="px-2 py-1.5 text-right font-bold tabular-nums text-slate-900">
                           {item.delivered}
                         </td>
-                        <td className="px-2 py-[6px] text-right font-bold tabular-nums text-rose-700">
+                        <td className="px-2 py-1.5 text-right tabular-nums text-slate-600">
                           {item.returned > 0 ? item.returned : "—"}
                         </td>
-                        <td className="px-2 py-[6px] text-right tabular-nums text-slate-600">
+                        <td className="px-2 py-1.5 text-right tabular-nums text-slate-600">
                           {money(item.rate)}
                         </td>
-                        <td className="px-3 py-[6px] text-right font-bold tabular-nums text-slate-800">
+                        <td className="px-3 py-1.5 text-right font-bold tabular-nums text-slate-900">
                           {money(item.amount)}
                         </td>
                       </tr>
@@ -764,7 +827,7 @@ export default function SummaryInvoicePrint() {
                     <tr>
                       <td
                         colSpan={5}
-                        className="px-3 py-5 text-center text-[10px] text-slate-400"
+                        className="px-3 py-4 text-center text-[9.5px] text-slate-400"
                       >
                         No delivery entries found.
                       </td>
@@ -772,193 +835,214 @@ export default function SummaryInvoicePrint() {
                   )}
                 </tbody>
                 <tfoot>
-                  <tr className="bg-slate-50 text-[10px] font-black">
-                    <td className="px-3 py-2 text-left">Total</td>
-                    <td className="px-2 py-2 text-right text-cyan-800">
+                  <tr className="border-t-2 border-slate-300 bg-slate-50 text-[9.5px] font-extrabold text-[#20223A]">
+                    <td className="px-3 py-1.5 text-left">Delivery Total</td>
+                    <td className="px-2 py-1.5 text-right tabular-nums">
                       {totals.delivered}
                     </td>
-                    <td className="px-2 py-2 text-right text-rose-700">
+                    <td className="px-2 py-1.5 text-right tabular-nums">
                       {totals.returned}
                     </td>
                     <td />
-                    <td className="px-3 py-2 text-right">
-                      {money(totals.subtotal)}
+                    <td className="px-3 py-1.5 text-right tabular-nums">
+                      {money(totals.deliverySubtotal)}
                     </td>
                   </tr>
                 </tfoot>
               </table>
             </section>
 
-            {/* Optional lost-jar strip */}
-            {lostJarItems.length > 0 && (
-              <section className="mt-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2">
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-[9px] font-black uppercase tracking-[1px] text-amber-900">
-                    Lost Jar Summary
+            {/* 4. Lost Jar & Additional Charges Table (Only if present) */}
+            {extraChargeRows.length > 0 && (
+              <section className="mt-2.5">
+                <div className="mb-1 flex items-center justify-between">
+                  <h2 className="text-[9px] font-extrabold uppercase tracking-[1.2px] text-[#20223A]">
+                    Lost Jars & Additional Charges
                   </h2>
-                  <span className="text-[8px] font-bold text-amber-800">
-                    Total: {lostJarItems.reduce((sum, [, qty]) => sum + qty, 0)}
-                  </span>
                 </div>
-                <div className="mt-1.5 flex flex-wrap gap-2">
-                  {lostJarItems.map(([label, quantity]) => (
-                    <div
-                      key={label}
-                      className="flex min-w-[90px] flex-1 items-center justify-between rounded-md border border-amber-100 bg-white/80 px-2.5 py-1.5"
-                    >
-                      <span className="text-[8px] text-slate-600">{label}</span>
-                      <strong className="text-[11px] text-amber-900">
-                        {quantity}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
+
+                <table className="w-full table-fixed border-collapse border border-slate-200">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-[8px] font-bold uppercase tracking-wider text-slate-600">
+                      <th className="w-[53%] px-3 py-1 text-left">
+                        Charge Description
+                      </th>
+                      <th className="w-[15%] px-2 py-1 text-right">Qty</th>
+                      <th className="w-[15%] px-2 py-1 text-right">Rate</th>
+                      <th className="w-[17%] px-3 py-1 text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {extraChargeRows.map((row, idx) => (
+                      <tr key={idx} className="text-[9px]">
+                        <td className="px-3 py-1 font-semibold text-slate-800">
+                          {row.description}
+                        </td>
+                        <td className="px-2 py-1 text-right tabular-nums text-slate-700">
+                          {row.quantity}
+                        </td>
+                        <td className="px-2 py-1 text-right tabular-nums text-slate-600">
+                          {money(row.rate)}
+                        </td>
+                        <td className="px-3 py-1 text-right font-bold tabular-nums text-slate-900">
+                          {money(row.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </section>
             )}
 
-            {/* Payment and invoice totals */}
-            <section className="mt-3 grid grid-cols-[1.18fr_0.82fr] items-stretch gap-3">
-              {/* Payment information: QR/UPI left, bank right */}
-              <div className="min-w-0 rounded-lg border border-slate-200 p-3">
-                <h2 className="text-[9px] font-black uppercase tracking-[1px] text-slate-800">
+            {/* 5. Payment Info (Large QR Scanner + Compact Bank Details) & Invoice Totals */}
+            <section className="mt-3 grid grid-cols-[1.22fr_0.78fr] items-stretch gap-3.5">
+              {/* Payment Information */}
+              <div className="min-w-0 rounded-lg border border-slate-200 p-2.5">
+                <h2 className="text-[8.5px] font-extrabold uppercase tracking-[1.2px] text-[#20223A]">
                   Payment Information
                 </h2>
 
-                <div className="mt-2 grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-2.5">
-                  <div className="flex min-w-0 flex-col items-center border-r border-slate-200 pr-2.5">
-                     <p className="mb-1 text-[7px] font-black uppercase tracking-wide text-cyan-800">
-                      Scan & Pay
+                <div className="mt-2 grid grid-cols-[144px_minmax(0,1fr)] items-center gap-3">
+                  {/* Large Prominent QR Scanner */}
+                  <div className="flex flex-col items-center rounded-lg border border-slate-200 bg-slate-50/50 p-1.5">
+                    <p className="mb-1 text-[7.5px] font-extrabold uppercase tracking-wider text-[#20223A]">
+                      Scan & Pay (UPI)
                     </p>
+
                     {settings.payment_qr_url ? (
                       <img
                         src={settings.payment_qr_url}
                         alt="Payment QR code"
                         crossOrigin="anonymous"
-                        className="h-[94px] w-[94px] object-contain"
+                        className="h-[124px] w-[124px] rounded bg-white p-1 object-contain"
                       />
                     ) : (
-                      <div className="flex h-[94px] w-[94px] items-center justify-center rounded-md border border-dashed border-slate-300 text-center text-[8px] text-slate-400">
-                        QR not added
+                      <div className="flex h-[124px] w-[124px] items-center justify-center rounded border border-dashed border-slate-300 bg-white text-center text-[8px] text-slate-400">
+                        QR Not Added
                       </div>
                     )}
 
-                   
-
                     {settings.upi_id && (
-                      <p className="mt-1.5 w-full break-all text-center text-[7px] font-semibold leading-snug text-slate-700">
+                      <p className="mt-1 w-full break-all text-center text-[7.5px] font-bold text-slate-800">
                         {settings.upi_id}
                       </p>
                     )}
-
                   </div>
 
-                  <div className="min-w-0">
-                    <h3 className="mb-2 text-[8px] font-black uppercase tracking-wide text-cyan-800">
-                      Bank Details
-                    </h3>
+                  {/* Compact Bank Details */}
+                  <div className="min-w-0 space-y-1.5 border-l border-slate-200 pl-3">
+                    <p className="text-[7.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                      Bank Transfer Details
+                    </p>
 
-                    <div className="space-y-2">
-                      {[
-                        ["Account Name", settings.bank_account_name],
-                        ["Bank Name", settings.bank_name],
-                        ["Account No.", settings.bank_account_number],
-                        ["IFSC Code", settings.bank_ifsc],
-                        ["UPI No.", settings.upi_phone],
-                      ]
-                        .filter(([, value]) => value)
-                        .map(([label, value]) => (
-                          <div
-                            key={label}
-                            className="grid min-w-0 grid-cols-[76px_minmax(0,1fr)] items-start gap-1 text-[7px] leading-snug"
-                          >
-                            <span className="text-slate-500">{label}</span>
-                            <strong className="break-all text-slate-700">
-                              — {value}
-                            </strong>
-                          </div>
-                        ))}
+                    {[
+                      ["Account Name", settings.bank_account_name],
+                      ["Bank Name", settings.bank_name],
+                      ["Account No.", settings.bank_account_number],
+                      ["IFSC Code", settings.bank_ifsc],
+                      ["UPI Phone", settings.upi_phone],
+                    ]
+                      .filter(([, value]) => value)
+                      .map(([label, value]) => (
+                        <div key={label} className="text-[8px] leading-tight">
+                          <span className="block text-[6.5px] uppercase tracking-wide text-slate-400">
+                            {label}
+                          </span>
+                          <strong className="break-all text-slate-800">
+                            {textOrDash(value)}
+                          </strong>
+                        </div>
+                      ))}
 
-                      {!settings.bank_account_name &&
-                        !settings.bank_name &&
-                        !settings.bank_account_number &&
-                        !settings.bank_ifsc && (
-                          <p className="text-[8px] text-slate-400">
-                            Bank details not configured.
-                          </p>
-                        )}
-                    </div>
+                    {!settings.bank_account_name &&
+                      !settings.bank_name &&
+                      !settings.bank_account_number &&
+                      !settings.bank_ifsc && (
+                        <p className="text-[8px] text-slate-400">
+                          Bank details not configured.
+                        </p>
+                      )}
                   </div>
                 </div>
               </div>
 
-              {/* Invoice totals */}
-              <div className="min-w-0 rounded-lg border border-slate-200 p-3">
-                <h2 className="mb-2 text-[9px] font-black uppercase tracking-[1px] text-slate-800">
-                  Invoice Summary
-                </h2>
-
-                <div className="space-y-2">
-                  <div className="flex justify-between gap-2 text-[8px]">
+              {/* Totals Box */}
+              <div className="flex flex-col justify-between rounded-lg border border-slate-200 p-2.5">
+                <div className="space-y-1.5 text-[9px]">
+                  <div className="flex justify-between">
                     <span className="text-slate-500">Delivery Subtotal</span>
-                    <strong className="text-slate-700">
-                      {money(totals.subtotal)}
+                    <strong className="tabular-nums text-slate-800">
+                      {money(totals.deliverySubtotal)}
                     </strong>
                   </div>
 
-                  {totals.additionalCharges !== 0 && (
-                    <div className="flex justify-between gap-2 text-[8px]">
-                      <span className="text-slate-500">Additional Charges</span>
-                      <strong className="text-slate-700">
-                        {money(totals.additionalCharges)}
+                  {totals.extraTotal > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">
+                        Lost Jars & Extras
+                      </span>
+                      <strong className="tabular-nums text-slate-800">
+                        + {money(totals.extraTotal)}
                       </strong>
                     </div>
                   )}
 
-                  <div className="rounded-md bg-cyan-50 px-2.5 py-2">
-                    <div className="flex justify-between gap-2 text-[9px] font-black text-cyan-900">
-                      <span>Total Invoice</span>
-                      <span>{money(totals.total)}</span>
+                  {totals.discount > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">Discount</span>
+                      <strong className="tabular-nums text-slate-800">
+                        − {money(totals.discount)}
+                      </strong>
                     </div>
-                  </div>
+                  )}
 
-                  <div className="flex justify-between gap-2 text-[8px]">
-                    <span className="text-slate-500">Amount Paid</span>
-                    <strong className="text-slate-700">
-                      {money(totals.paid)}
+                  <div className="mt-1 flex items-center justify-between rounded bg-[#20223A] px-2.5 py-1.5 text-white">
+                    <span className="text-[8.5px] font-bold uppercase tracking-wider">
+                      Total Invoice
+                    </span>
+                    <strong className="text-[11.5px] font-black tabular-nums">
+                      {money(totals.total)}
                     </strong>
                   </div>
 
-                  <div className="border-t border-slate-100 pt-2">
-                    <div className="flex justify-between gap-2 text-[8px] font-bold text-slate-600">
-                      <span>Outstanding Balance</span>
-                      <strong className="text-[12px] text-rose-700">
-                        {money(totals.balance)}
-                      </strong>
-                    </div>
+                  <div className="flex justify-between pt-0.5">
+                    <span className="text-slate-500">Amount Paid</span>
+                    <strong className="tabular-nums text-slate-800">
+                      {money(totals.paid)}
+                    </strong>
                   </div>
+                </div>
+
+                <div className="mt-1.5 flex items-baseline justify-between border-t border-slate-200 pt-1.5">
+                  <span className="text-[8.5px] font-bold uppercase tracking-wider text-slate-600">
+                    Balance Due
+                  </span>
+                  <strong className="text-[13.5px] font-black tabular-nums text-[#20223A]">
+                    {money(totals.balance)}
+                  </strong>
                 </div>
               </div>
             </section>
 
-            <footer className="mt-3 flex items-center justify-between border-t border-slate-200 pt-2 text-[8px] text-slate-400">
-              <span>Generated from the saved invoice record.</span>
-              <span className="font-semibold text-slate-600">
-                Thank you for your business.
+            {/* 6. Notes / Remark */}
+            {invoiceRemark && (
+              <section className="mt-2.5 rounded-lg border border-slate-200 px-3 py-1.5">
+                <p className="text-[7.5px] font-bold uppercase tracking-wider text-slate-400">
+                  Notes & Terms
+                </p>
+                <p className="mt-0.5 whitespace-pre-wrap break-words text-[8px] leading-snug text-slate-600">
+                  {invoiceRemark}
+                </p>
+              </section>
+            )}
+
+            {/* 7. Footer */}
+            <footer className="mt-2.5 flex items-center justify-between border-t border-slate-200 pt-2 text-[8px] text-slate-400">
+              <span>Computer-generated invoice summary.</span>
+              <span className="font-bold text-slate-700">
+                Thank you for your business!
               </span>
             </footer>
-
-            {/* Invoice remark is intentionally the final section */}
-            <section className="mt-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2.5">
-              <div className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                <h2 className="text-[8px] font-black uppercase tracking-[1.2px] text-amber-900">
-                  Invoice Remark
-                </h2>
-              </div>
-              <p className="mt-1 whitespace-pre-wrap break-words text-[7.5px] leading-relaxed text-slate-700">
-                {invoiceRemark || "No invoice remark added."}
-              </p>
-            </section>
           </div>
         </article>
       </div>

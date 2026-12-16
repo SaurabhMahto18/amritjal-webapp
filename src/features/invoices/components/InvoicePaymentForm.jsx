@@ -1,21 +1,49 @@
-
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
+  AlertCircle,
   Banknote,
   CalendarDays,
+  CheckCircle2,
   CreditCard,
   IndianRupee,
+  LoaderCircle,
+  ReceiptText,
+  Save,
   Smartphone,
 } from "lucide-react";
+
 import { formatCurrency } from "../utils/invoiceUtils";
 import { validateInvoicePayment } from "../utils/invoiceValidation";
+
+// ========================================
+// HELPERS & CONSTANTS
+// ========================================
+
+const getTodayLocal = () => {
+  const date = new Date();
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+};
 
 const PAYMENT_METHODS = [
   { value: "Cash", label: "Cash", icon: Banknote },
   { value: "UPI", label: "UPI", icon: Smartphone },
-  { value: "Bank Transfer", label: "Bank Transfer", icon: CreditCard },
+  { value: "Bank Transfer", label: "Bank", icon: CreditCard },
   { value: "Other", label: "Other", icon: IndianRupee },
 ];
+
+const QUICK_PRESETS = [500, 1000, 2000];
+
+const inputClass =
+  "min-h-[44px] w-full min-w-0 rounded-xl border border-[#E6E3DC] bg-white px-3 text-sm font-medium text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 disabled:cursor-not-allowed disabled:bg-slate-100";
+
+const labelClass =
+  "mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#20223A]";
+
+// ========================================
+// INVOICE PAYMENT FORM
+// ========================================
 
 export default function InvoicePaymentForm({
   invoice,
@@ -25,7 +53,7 @@ export default function InvoicePaymentForm({
 }) {
   const [form, setForm] = useState({
     payment_amount: "",
-    payment_date: new Date().toISOString().slice(0, 10),
+    payment_date: getTodayLocal(),
     payment_method: "Cash",
     reference_number: "",
     notes: "",
@@ -33,15 +61,29 @@ export default function InvoicePaymentForm({
 
   const [error, setError] = useState("");
 
-  const totalAmount = Number(invoice?.total_amount) || 0;
-  const paidAmount = Number(invoice?.paid_amount) || 0;
-  const balance = Math.max(0, totalAmount - paidAmount);
+  const totalAmount = Number(invoice?.total_amount ?? invoice?.totalAmount ?? 0);
+  const paidAmount = Number(
+    invoice?.amount_paid ?? invoice?.paid_amount ?? invoice?.paidAmount ?? 0
+  );
+  const balance = Math.max(0, Number((totalAmount - paidAmount).toFixed(2)));
+
+  const enteredAmount = Math.max(0, Number(form.payment_amount) || 0);
+  const remainingAfterPayment = Math.max(
+    0,
+    Number((balance - enteredAmount).toFixed(2))
+  );
+
+  const validQuickChips = useMemo(
+    () => QUICK_PRESETS.filter((amt) => amt < balance),
+    [balance]
+  );
 
   const updateField = (field, value) => {
     setForm((current) => ({
       ...current,
       [field]: value,
     }));
+    if (error) setError("");
   };
 
   const handleSubmit = async (event) => {
@@ -53,10 +95,7 @@ export default function InvoicePaymentForm({
       return;
     }
 
-    const paymentError = validateInvoicePayment(
-      form.payment_amount,
-      balance
-    );
+    const paymentError = validateInvoicePayment(form.payment_amount, balance);
 
     if (paymentError) {
       setError(paymentError);
@@ -90,49 +129,71 @@ export default function InvoicePaymentForm({
     }
   };
 
-  const inputClass =
-    "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
-
-  const labelClass =
-    "block text-sm font-medium text-gray-700";
+  const invoiceLabel =
+    invoice?.invoice_number != null
+      ? `INV-${String(invoice.invoice_number).padStart(6, "0")}`
+      : "Invoice";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-4 text-[#20223A]">
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-700 sm:text-sm"
         >
-          {error}
+          <AlertCircle size={16} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
-      <section className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-        <p className="text-sm text-gray-500">Invoice</p>
-        <p className="mt-1 text-lg font-semibold text-gray-900">
-          {invoice?.invoice_number != null
-            ? `INV-${String(invoice.invoice_number).padStart(6, "0")}`
-            : "Invoice"}
-        </p>
+      {/* Executive Invoice Snapshot */}
+      <section className="overflow-hidden rounded-2xl border border-[#20223A]/15 bg-[#20223A] text-white shadow-xs">
+        <div className="flex items-center justify-between gap-2 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-8.5 shrink-0 items-center justify-center rounded-xl bg-[#4F46E5] text-white">
+              <ReceiptText size={16} />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-200">
+                Recording Payment For
+              </p>
+              <p className="text-sm font-extrabold tracking-tight text-white">
+                {invoiceLabel}
+              </p>
+            </div>
+          </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
-            <p className="text-xs text-gray-500">Invoice Total</p>
-            <p className="mt-1 font-semibold text-gray-900">
+          {invoice?.customerName && (
+            <span className="max-w-[45%] truncate rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-bold text-indigo-100">
+              {invoice.customerName}
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-3 border-t border-white/10 bg-white/5">
+          <div className="px-3 py-2.5 sm:px-4">
+            <p className="text-[9px] font-bold uppercase tracking-wider text-indigo-200">
+              Total
+            </p>
+            <p className="mt-0.5 text-xs font-extrabold tabular-nums text-white sm:text-sm">
               {formatCurrency(totalAmount)}
             </p>
           </div>
 
-          <div>
-            <p className="text-xs text-gray-500">Already Paid</p>
-            <p className="mt-1 font-semibold text-green-700">
+          <div className="border-l border-white/10 px-3 py-2.5 sm:px-4">
+            <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300">
+              Paid
+            </p>
+            <p className="mt-0.5 text-xs font-extrabold tabular-nums text-emerald-400 sm:text-sm">
               {formatCurrency(paidAmount)}
             </p>
           </div>
 
-          <div>
-            <p className="text-xs text-gray-500">Balance Due</p>
-            <p className="mt-1 font-semibold text-red-600">
+          <div className="border-l border-white/10 bg-white/5 px-3 py-2.5 sm:px-4">
+            <p className="text-[9px] font-bold uppercase tracking-wider text-amber-300">
+              Balance Due
+            </p>
+            <p className="mt-0.5 text-xs font-extrabold tabular-nums text-amber-400 sm:text-sm">
               {formatCurrency(balance)}
             </p>
           </div>
@@ -140,124 +201,204 @@ export default function InvoicePaymentForm({
       </section>
 
       {balance <= 0 ? (
-        <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
-          This invoice is fully paid. No additional payment is required.
+        <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-bold text-emerald-800 sm:text-sm">
+          <CheckCircle2 size={18} className="shrink-0 text-emerald-600" />
+          <span>
+            This invoice is fully paid. No additional payment is required.
+          </span>
         </div>
       ) : (
-        <>
+        <div className="space-y-4 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/70 p-3.5 sm:p-4">
+          {/* Payment Mode Selector Pills */}
           <div>
-            <label className={labelClass}>
-              Payment Amount (₹) *
-            </label>
+            <span className={labelClass}>
+              Payment Method <span className="text-rose-600">*</span>
+            </span>
 
-            <input
-              type="number"
-              min="0.01"
-              max={balance}
-              step="0.01"
-              className={inputClass}
-              value={form.payment_amount}
-              onChange={(event) =>
-                updateField("payment_amount", event.target.value)
-              }
-              placeholder="Enter payment amount"
-              required
-            />
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {PAYMENT_METHODS.map((method) => {
+                const Icon = method.icon;
+                const active = form.payment_method === method.value;
 
-            <button
-              type="button"
-              onClick={() =>
-                updateField("payment_amount", balance.toFixed(2))
-              }
-              className="mt-2 text-xs font-semibold text-blue-600 hover:text-blue-800"
-            >
-              Pay full balance ({formatCurrency(balance)})
-            </button>
+                return (
+                  <button
+                    key={method.value}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => updateField("payment_method", method.value)}
+                    className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition touch-manipulation ${
+                      active
+                        ? "border-[#4F46E5] bg-[#4F46E5] text-white shadow-2xs"
+                        : "border-[#E6E3DC] bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-[#20223A]"
+                    }`}
+                  >
+                    <Icon size={14} />
+                    <span>{method.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {/* Payment Amount & Date */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className={labelClass}>
-                <span className="inline-flex items-center gap-2">
-                  <CalendarDays size={15} />
-                  Payment Date *
-                </span>
+                Payment Amount (₹) <span className="text-rose-600">*</span>
               </label>
 
-              <input
-                type="date"
-                className={inputClass}
-                value={form.payment_date}
-                onChange={(event) =>
-                  updateField("payment_date", event.target.value)
-                }
-                required
-              />
-            </div>
+              <div className="relative">
+                <IndianRupee
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#4F46E5]"
+                />
+                <input
+                  type="number"
+                  min="0.01"
+                  max={balance}
+                  step="0.01"
+                  inputMode="decimal"
+                  disabled={loading}
+                  className={`${inputClass} pl-9 text-base font-extrabold tabular-nums`}
+                  value={form.payment_amount}
+                  onChange={(event) =>
+                    updateField("payment_amount", event.target.value)
+                  }
+                  placeholder="0.00"
+                  required
+                />
+              </div>
 
-            <div>
-              <label className={labelClass}>
-                Payment Method *
-              </label>
+              {/* Quick Balance Chips */}
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() =>
+                    updateField("payment_amount", balance.toFixed(2))
+                  }
+                  className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-[#4F46E5] transition hover:bg-indigo-100 touch-manipulation"
+                >
+                  Full ({formatCurrency(balance)})
+                </button>
 
-              <select
-                className={inputClass}
-                value={form.payment_method}
-                onChange={(event) =>
-                  updateField("payment_method", event.target.value)
-                }
-                required
-              >
-                {PAYMENT_METHODS.map((method) => (
-                  <option key={method.value} value={method.value}>
-                    {method.label}
-                  </option>
+                {balance > 10 && (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() =>
+                      updateField("payment_amount", (balance / 2).toFixed(2))
+                    }
+                    className="rounded-lg border border-[#E6E3DC] bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 transition hover:border-indigo-200 hover:text-[#4F46E5] touch-manipulation"
+                  >
+                    50% ({formatCurrency(balance / 2)})
+                  </button>
+                )}
+
+                {validQuickChips.map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => updateField("payment_amount", String(amt))}
+                    className="rounded-lg border border-[#E6E3DC] bg-white px-2 py-1 text-[11px] font-bold text-slate-600 transition hover:border-indigo-200 hover:text-[#4F46E5] touch-manipulation"
+                  >
+                    ₹{amt}
+                  </button>
                 ))}
-              </select>
+              </div>
+            </div>
+
+            <div>
+              <label className={labelClass}>
+                Payment Date <span className="text-rose-600">*</span>
+              </label>
+
+              <div className="relative">
+                <input
+                  type="date"
+                  max={getTodayLocal()}
+                  disabled={loading}
+                  className={`${inputClass} pr-9`}
+                  value={form.payment_date}
+                  onChange={(event) =>
+                    updateField("payment_date", event.target.value)
+                  }
+                  required
+                />
+                <CalendarDays
+                  size={15}
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#4F46E5]"
+                />
+              </div>
+
+              {enteredAmount > 0 && (
+                <p className="mt-2 text-[11px] font-semibold text-slate-500">
+                  Remaining after payment:{" "}
+                  <strong
+                    className={
+                      remainingAfterPayment === 0
+                        ? "text-emerald-700"
+                        : "text-amber-700"
+                    }
+                  >
+                    {formatCurrency(remainingAfterPayment)}
+                  </strong>
+                </p>
+              )}
             </div>
           </div>
 
+          {/* Reference Number */}
           <div>
             <label className={labelClass}>
-              Transaction / Reference Number
+              Transaction / Reference Number{" "}
+              <span className="font-normal lowercase text-slate-400">
+                (optional)
+              </span>
             </label>
 
             <input
               type="text"
+              disabled={loading}
               className={inputClass}
               value={form.reference_number}
               onChange={(event) =>
                 updateField("reference_number", event.target.value)
               }
-              placeholder="Optional UPI or bank reference"
+              placeholder="UPI ID, UTR number, or cheque reference"
             />
           </div>
 
+          {/* Payment Notes */}
           <div>
             <label className={labelClass}>
-              Payment Notes
+              Payment Notes{" "}
+              <span className="font-normal lowercase text-slate-400">
+                (optional)
+              </span>
             </label>
 
             <textarea
-              rows={3}
-              className={inputClass}
+              rows={2}
+              disabled={loading}
+              className="w-full resize-y rounded-xl border border-[#E6E3DC] bg-white px-3.5 py-2.5 text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 disabled:bg-slate-100"
               value={form.notes}
-              onChange={(event) =>
-                updateField("notes", event.target.value)
-              }
-              placeholder="Optional payment notes"
+              onChange={(event) => updateField("notes", event.target.value)}
+              placeholder="Optional payment remarks..."
             />
           </div>
-        </>
+        </div>
       )}
 
-      <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
+      {/* Action Buttons */}
+      <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
         {onCancel && (
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+            className="min-h-[44px] w-full rounded-xl border border-[#E6E3DC] bg-white px-5 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-60 touch-manipulation sm:w-auto sm:text-sm"
           >
             Cancel
           </button>
@@ -267,9 +408,19 @@ export default function InvoicePaymentForm({
           <button
             type="submit"
             disabled={loading}
-            className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-6 text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 touch-manipulation sm:w-auto sm:text-sm"
           >
-            {loading ? "Recording Payment..." : "Record Payment"}
+            {loading ? (
+              <>
+                <LoaderCircle size={16} className="animate-spin" />
+                <span>Recording Payment...</span>
+              </>
+            ) : (
+              <>
+                <Save size={16} />
+                <span>Record Payment</span>
+              </>
+            )}
           </button>
         )}
       </div>

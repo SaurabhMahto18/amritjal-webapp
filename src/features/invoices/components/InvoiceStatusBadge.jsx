@@ -1,32 +1,54 @@
-
 import {
   AlertCircle,
+  Ban,
   CheckCircle2,
-  Clock,
   CircleDollarSign,
+  Clock,
+  FileEdit,
 } from "lucide-react";
 
-const STATUS_CONFIG = {
-  Paid: {
+const STATUS_MAP = {
+  paid: {
     label: "Paid",
-    className: "bg-green-100 text-green-800 ring-green-600/20",
+    badge: "bg-emerald-50 text-emerald-700 ring-emerald-200/80",
     Icon: CheckCircle2,
   },
-  Unpaid: {
-    label: "Unpaid",
-    className: "bg-red-100 text-red-800 ring-red-600/20",
-    Icon: CircleDollarSign,
-  },
-  Partial: {
+  partially_paid: {
     label: "Partially Paid",
-    className: "bg-amber-100 text-amber-800 ring-amber-600/20",
+    badge: "bg-amber-50 text-amber-700 ring-amber-200/80",
     Icon: Clock,
   },
-  Overdue: {
+  partial: {
+    label: "Partially Paid",
+    badge: "bg-amber-50 text-amber-700 ring-amber-200/80",
+    Icon: Clock,
+  },
+  unpaid: {
+    label: "Unpaid",
+    badge: "bg-rose-50 text-rose-700 ring-rose-200/80",
+    Icon: CircleDollarSign,
+  },
+  overdue: {
     label: "Overdue",
-    className: "bg-orange-100 text-orange-800 ring-orange-600/20",
+    badge: "bg-orange-50 text-orange-700 ring-orange-200/80",
     Icon: AlertCircle,
   },
+  draft: {
+    label: "Draft",
+    badge: "bg-slate-100 text-slate-600 ring-slate-200",
+    Icon: FileEdit,
+  },
+  void: {
+    label: "Void",
+    badge: "bg-slate-100 text-slate-400 ring-slate-200",
+    Icon: Ban,
+  },
+};
+
+const SIZE_MAP = {
+  sm: "px-2 py-0.5 text-[10px]",
+  md: "px-2.5 py-1 text-[11px]",
+  lg: "px-3 py-1.5 text-xs",
 };
 
 export default function InvoiceStatusBadge({
@@ -35,35 +57,28 @@ export default function InvoiceStatusBadge({
   size = "md",
   className = "",
 }) {
-  const config = STATUS_CONFIG[status] || {
+  const key = String(status || "unpaid")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "_");
+
+  const config = STATUS_MAP[key] || {
     label: status || "Unknown",
-    className: "bg-gray-100 text-gray-700 ring-gray-500/20",
+    badge: "bg-slate-100 text-slate-600 ring-slate-200",
     Icon: CircleDollarSign,
   };
 
-  const { label, Icon } = config;
-
-  const sizeClasses = {
-    sm: "px-2 py-0.5 text-xs",
-    md: "px-2.5 py-1 text-xs",
-    lg: "px-3 py-1.5 text-sm",
-  };
-
-  const badgeSize = sizeClasses[size] || sizeClasses.md;
+  const { label, badge, Icon } = config;
+  const iconSize = size === "sm" ? 11 : size === "lg" ? 14 : 12;
 
   return (
     <span
-      className={[
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-medium ring-1 ring-inset",
-        config.className,
-        badgeSize,
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg font-bold ring-1 ring-inset ${badge} ${
+        SIZE_MAP[size] || SIZE_MAP.md
+      } ${className}`.trim()}
     >
-      {showIcon && <Icon size={14} aria-hidden="true" />}
-      {label}
+      {showIcon && <Icon size={iconSize} aria-hidden="true" />}
+      <span>{label}</span>
     </span>
   );
 }
