@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -11,6 +10,9 @@ import {
   Save,
   UserRound,
   Wallet,
+  IndianRupee,
+  Sparkles,
+  Hash,
 } from "lucide-react";
 
 import paymentService from "../services/paymentService";
@@ -31,14 +33,14 @@ const today = () => {
 };
 
 const paymentMethods = [
-  { value: "cash", label: "Cash", description: "Cash received" },
-  { value: "upi", label: "UPI", description: "QR or UPI app" },
+  { value: "cash", label: "Cash", description: "Direct cash received" },
+  { value: "upi", label: "UPI", description: "GPay, PhonePe, QR" },
   {
     value: "bank_transfer",
     label: "Bank Transfer",
-    description: "Bank account",
+    description: "NEFT / IMPS / RTGS",
   },
-  { value: "other", label: "Other", description: "Other method" },
+  { value: "other", label: "Other", description: "Cheque or wallet" },
 ];
 
 export default function PaymentCreatePage() {
@@ -56,6 +58,7 @@ export default function PaymentCreatePage() {
     amount: "",
     date: today(),
     method: "cash",
+    referenceNo: "",
     notes: "",
   });
 
@@ -88,7 +91,17 @@ export default function PaymentCreatePage() {
   });
 
   const selectedCustomer = customers.find(
-    (customer) => customer.id === form.customerId
+    (customer) => String(customer.id) === String(form.customerId)
+  );
+
+  const customerDue = Math.max(
+    0,
+    Number(
+      selectedCustomer?.due ??
+        selectedCustomer?.totalDue ??
+        selectedCustomer?.total_due ??
+        0
+    )
   );
 
   const updateField = (field, value) => {
@@ -118,14 +131,9 @@ export default function PaymentCreatePage() {
       errors.amount = "Enter an amount greater than zero.";
     }
 
-    if (
-      !form.date ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(form.date)
-    ) {
+    if (!form.date || !/^\d{4}-\d{2}-\d{2}$/.test(form.date)) {
       errors.date = "Please select a valid payment date.";
     } else {
-      // Validate using local date parts. Comparing toISOString() can
-      // incorrectly reject valid dates in timezones ahead of UTC (e.g. India).
       const [year, month, day] = form.date.split("-").map(Number);
       const parsedDate = new Date(year, month - 1, day);
       const isRealDate =
@@ -147,6 +155,10 @@ export default function PaymentCreatePage() {
 
     if (!paymentMethods.some((method) => method.value === form.method)) {
       errors.method = "Please select a valid payment method.";
+    }
+
+    if (form.referenceNo.length > 120) {
+      errors.referenceNo = "Reference number cannot exceed 120 characters.";
     }
 
     if (form.notes.length > 500) {
@@ -173,6 +185,7 @@ export default function PaymentCreatePage() {
         amount: Number(form.amount),
         date: form.date,
         method: form.method,
+        referenceNo: form.referenceNo.trim(),
         notes: form.notes.trim(),
       });
 
@@ -195,46 +208,55 @@ export default function PaymentCreatePage() {
   };
 
   const inputClass =
-    "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-cyan-600 focus:ring-4 focus:ring-cyan-50";
+    "h-11 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 text-xs sm:text-sm font-bold text-[#20223A] outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10";
 
   const fieldLabel =
-    "mb-2 block text-sm font-medium text-slate-700";
+    "mb-1.5 block text-xs font-extrabold text-[#20223A]";
 
   const fieldError = (message) =>
     message ? (
-      <p className="mt-1.5 text-xs text-red-600" role="alert">
+      <p className="mt-1.5 text-xs font-medium text-rose-600" role="alert">
         {message}
       </p>
     ) : null;
 
   return (
-    <main className="min-h-screen bg-[#edf2f7] px-4 py-5 text-slate-900 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl space-y-5">
-        <header className="flex items-center gap-3">
-          <Link
-            to="/payments"
-            aria-label="Back to payments"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-50"
-          >
-            <ArrowLeft size={19} />
-          </Link>
+    <main className="min-h-screen bg-[#FAF9F5] px-3.5 py-5 font-sans text-[#20223A] sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl space-y-4 sm:space-y-5">
+        {/* EXECUTIVE DARK HERO HEADER */}
+        <header className="relative overflow-hidden rounded-[22px] sm:rounded-[26px] border border-[#2E3154] bg-gradient-to-br from-[#20223A] via-[#282B4A] to-[#1A1C30] p-4 text-white shadow-[0_12px_32px_rgba(32,34,58,0.12)] sm:p-6">
+          <div className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-indigo-500/20 blur-2xl" />
 
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Record Payment
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Amrit Jal · Record a customer collection
-            </p>
+          <div className="relative flex items-center gap-3.5">
+            <Link
+              to="/payments"
+              aria-label="Back to payments"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
+            >
+              <ArrowLeft size={18} />
+            </Link>
+
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/25 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 ring-1 ring-indigo-400/30">
+                <Sparkles size={10} aria-hidden="true" />
+                Collection Entry
+              </span>
+              <h1 className="mt-1 text-lg sm:text-2xl font-extrabold tracking-tight text-white">
+                Record Payment
+              </h1>
+              <p className="mt-0.5 text-xs text-slate-300">
+                Amrit Jal · Log a customer collection & generate receipt
+              </p>
+            </div>
           </div>
         </header>
 
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-xs sm:text-sm font-medium text-rose-900"
           >
-            <CircleAlert size={18} className="mt-0.5 shrink-0" />
+            <CircleAlert size={18} className="mt-0.5 shrink-0 text-rose-600" />
             <span>{error}</span>
           </div>
         )}
@@ -242,18 +264,20 @@ export default function PaymentCreatePage() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+          className="overflow-hidden rounded-[22px] sm:rounded-[26px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
         >
-          <div className="border-b border-slate-100 px-5 py-5 sm:px-7">
+          <div className="border-b border-[#F1EFEA] px-5 py-4 sm:px-7">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-800">
-                <Wallet size={22} />
+              <span className="flex size-10 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-indigo-700">
+                <Wallet size={20} />
               </span>
 
               <div>
-                <h2 className="font-semibold">Payment Details</h2>
-                <p className="mt-0.5 text-sm text-slate-500">
-                  Enter the details of the payment received.
+                <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">
+                  Payment Details
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Select customer, enter amount collected, and choose payment mode.
                 </p>
               </div>
             </div>
@@ -269,21 +293,19 @@ export default function PaymentCreatePage() {
                 id="customerSearch"
                 type="search"
                 value={customerSearch}
-                onChange={(event) =>
-                  setCustomerSearch(event.target.value)
-                }
+                onChange={(event) => setCustomerSearch(event.target.value)}
                 placeholder="Search by customer name or phone..."
-                className={`${inputClass} mb-3`}
+                className={`${inputClass} mb-3.5`}
               />
 
               <label htmlFor="customerId" className={fieldLabel}>
-                Customer <span className="text-red-600">*</span>
+                Customer <span className="text-rose-600">*</span>
               </label>
 
               <div className="relative">
                 <UserRound
-                  size={17}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={16}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                 />
 
                 <select
@@ -294,7 +316,7 @@ export default function PaymentCreatePage() {
                   }
                   disabled={loadingCustomers}
                   aria-invalid={Boolean(fieldErrors.customerId)}
-                  className={`${inputClass} appearance-none pl-10 disabled:bg-slate-50`}
+                  className={`${inputClass} appearance-none pl-10 disabled:opacity-60`}
                 >
                   <option value="">
                     {loadingCustomers
@@ -314,7 +336,7 @@ export default function PaymentCreatePage() {
               {fieldError(fieldErrors.customerId)}
 
               {!loadingCustomers && customers.length === 0 && (
-                <p className="mt-2 text-xs text-amber-700">
+                <p className="mt-2 text-xs font-medium text-amber-800">
                   No active customers found. Add or activate a customer first.
                 </p>
               )}
@@ -329,45 +351,69 @@ export default function PaymentCreatePage() {
             </div>
 
             <div>
-              <label htmlFor="amount" className={fieldLabel}>
-                Amount (₹) <span className="text-red-600">*</span>
-              </label>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label htmlFor="amount" className="text-xs font-extrabold text-[#20223A]">
+                  Amount (₹) <span className="text-rose-600">*</span>
+                </label>
 
-              <input
-                id="amount"
-                type="number"
-                inputMode="decimal"
-                min="0.01"
-                step="0.01"
-                value={form.amount}
-                onChange={(event) =>
-                  updateField("amount", event.target.value)
-                }
-                placeholder="Enter amount"
-                aria-invalid={Boolean(fieldErrors.amount)}
-                className={inputClass}
-              />
+                {customerDue > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => updateField("amount", String(customerDue))}
+                    className="text-[11px] font-extrabold text-indigo-700 hover:underline"
+                  >
+                    Settle Full Due ({currency(customerDue)})
+                  </button>
+                )}
+              </div>
+
+              <div className="relative">
+                <IndianRupee
+                  size={15}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  id="amount"
+                  type="number"
+                  inputMode="decimal"
+                  min="0.01"
+                  step="0.01"
+                  value={form.amount}
+                  onChange={(event) =>
+                    updateField("amount", event.target.value)
+                  }
+                  placeholder="0.00"
+                  aria-invalid={Boolean(fieldErrors.amount)}
+                  className={`${inputClass} pl-9 text-base font-extrabold tabular-nums`}
+                />
+              </div>
 
               {fieldError(fieldErrors.amount)}
 
-              {form.amount !== "" &&
-                Number.isFinite(Number(form.amount)) &&
-                Number(form.amount) > 0 && (
-                  <p className="mt-1.5 text-xs text-slate-500">
-                    Amount received: {currency(form.amount)}
-                  </p>
-                )}
+              {/* Quick Amount Chips */}
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {[500, 1000, 2000, 5000].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => updateField("amount", String(preset))}
+                    className="rounded-lg border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-1 text-[10px] font-bold text-slate-600 tabular-nums transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+                  >
+                    ₹{preset.toLocaleString("en-IN")}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div>
               <label htmlFor="date" className={fieldLabel}>
-                Payment Date <span className="text-red-600">*</span>
+                Payment Date <span className="text-rose-600">*</span>
               </label>
 
               <div className="relative">
                 <CalendarDays
-                  size={17}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={16}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                 />
 
                 <input
@@ -388,10 +434,10 @@ export default function PaymentCreatePage() {
 
             <div className="sm:col-span-2">
               <label className={fieldLabel}>
-                Payment Mode <span className="text-red-600">*</span>
+                Payment Mode <span className="text-rose-600">*</span>
               </label>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {paymentMethods.map((method) => {
                   const selected = form.method === method.value;
 
@@ -401,31 +447,29 @@ export default function PaymentCreatePage() {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => updateField("method", method.value)}
-                      className={`rounded-xl border p-3 text-left transition ${
+                      className={`rounded-2xl border p-3.5 text-left transition active:scale-95 ${
                         selected
-                          ? "border-cyan-600 bg-cyan-50 ring-2 ring-cyan-100"
-                          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                          ? "border-indigo-600 bg-indigo-50/80 ring-2 ring-indigo-500/15"
+                          : "border-[#E6E4DD] bg-[#FAF9F5] hover:border-slate-300 hover:bg-white"
                       }`}
                     >
-                      <span className="flex items-center gap-2 text-sm font-semibold">
+                      <span className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#20223A]">
                         <CreditCard
-                          size={17}
+                          size={16}
                           className={
-                            selected
-                              ? "text-cyan-700"
-                              : "text-slate-400"
+                            selected ? "text-indigo-700" : "text-slate-400"
                           }
                         />
-                        {method.label}
+                        <span>{method.label}</span>
                         {selected && (
                           <CheckCircle2
                             size={15}
-                            className="ml-auto text-cyan-700"
+                            className="ml-auto text-indigo-700"
                           />
                         )}
                       </span>
 
-                      <span className="mt-1 block text-xs text-slate-500">
+                      <span className="mt-1 block text-[11px] text-slate-500">
                         {method.description}
                       </span>
                     </button>
@@ -437,68 +481,102 @@ export default function PaymentCreatePage() {
             </div>
 
             <div className="sm:col-span-2">
+              <label htmlFor="referenceNo" className={fieldLabel}>
+                Transaction / Reference No.{" "}
+                <span className="font-normal text-slate-400">(Optional)</span>
+              </label>
+
+              <div className="relative">
+                <Hash
+                  size={15}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  id="referenceNo"
+                  type="text"
+                  maxLength={120}
+                  value={form.referenceNo}
+                  onChange={(event) =>
+                    updateField("referenceNo", event.target.value)
+                  }
+                  placeholder="UPI transaction ID, UTR, or cheque number..."
+                  className={`${inputClass} pl-9`}
+                />
+              </div>
+              {fieldError(fieldErrors.referenceNo)}
+            </div>
+
+            <div className="sm:col-span-2">
               <label htmlFor="notes" className={fieldLabel}>
                 Notes{" "}
-                <span className="font-normal text-slate-400">
-                  (Optional)
-                </span>
+                <span className="font-normal text-slate-400">(Optional)</span>
               </label>
 
               <textarea
                 id="notes"
-                rows={3}
+                rows={2}
                 maxLength={500}
                 value={form.notes}
                 onChange={(event) =>
                   updateField("notes", event.target.value)
                 }
-                placeholder="Transaction reference or additional details..."
+                placeholder="Additional payment remarks..."
                 aria-invalid={Boolean(fieldErrors.notes)}
-                className={`${inputClass} resize-y`}
+                className="w-full resize-y rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 py-2.5 text-xs sm:text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
               />
 
               <div className="mt-1 flex items-center justify-between">
                 {fieldError(fieldErrors.notes)}
-                <p className="ml-auto text-xs text-slate-400">
+                <p className="ml-auto text-[10px] font-semibold text-slate-400 tabular-nums">
                   {form.notes.length}/500
                 </p>
               </div>
             </div>
 
+            {/* Live Selected Customer & Receipt Preview */}
             {selectedCustomer && (
-              <div className="sm:col-span-2 rounded-xl border border-cyan-100 bg-cyan-50/70 p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-cyan-900">
-                  Selected Customer
-                </p>
-
-                <p className="mt-1 font-semibold text-slate-900">
-                  {selectedCustomer.name}
-                </p>
-
-                <p className="mt-0.5 text-sm text-slate-600">
-                  {selectedCustomer.phone || "No phone number"}
-                </p>
-
-                {Number(form.amount) > 0 && (
-                  <div className="mt-3 border-t border-cyan-100 pt-3">
-                    <p className="text-sm text-slate-600">
-                      Payment to record
+              <div className="sm:col-span-2 rounded-2xl border border-indigo-100 bg-gradient-to-r from-[#EEF0FF]/80 to-white p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">
+                      Selected Customer
                     </p>
-                    <p className="mt-1 text-xl font-bold text-emerald-700">
-                      {currency(form.amount)}
+
+                    <p className="mt-0.5 text-sm sm:text-base font-extrabold text-[#20223A]">
+                      {selectedCustomer.name}
+                    </p>
+
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {selectedCustomer.phone || "No phone number"}
+                      {customerDue > 0 && (
+                        <span className="ml-2 font-bold text-rose-600">
+                          · Current Due: {currency(customerDue)}
+                        </span>
+                      )}
                     </p>
                   </div>
-                )}
+
+                  {Number(form.amount) > 0 && (
+                    <div className="rounded-xl border border-emerald-200/80 bg-emerald-50 px-3.5 py-2 text-right">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
+                        Receipt Amount
+                      </p>
+                      <p className="mt-0.5 text-lg font-extrabold text-emerald-700 tabular-nums">
+                        {currency(form.amount)}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>
 
-          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-7">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-[#F1EFEA] bg-[#FAF9F5] px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-7">
             <button
               type="button"
               onClick={() => navigate("/payments")}
               disabled={saving}
-              className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="h-11 rounded-xl border border-[#E6E4DD] bg-white px-5 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-100 disabled:opacity-50"
             >
               Cancel
             </button>
@@ -506,14 +584,14 @@ export default function PaymentCreatePage() {
             <button
               type="submit"
               disabled={saving || loadingCustomers || customers.length === 0}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-800 focus:outline-none focus:ring-4 focus:ring-cyan-100 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving ? (
-                <LoaderCircle size={17} className="animate-spin" />
+                <LoaderCircle size={16} className="animate-spin" />
               ) : (
-                <Save size={17} />
+                <Save size={16} />
               )}
-              {saving ? "Saving Payment..." : "Save Payment"}
+              <span>{saving ? "Saving Payment..." : "Save Payment"}</span>
             </button>
           </div>
         </form>

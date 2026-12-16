@@ -4,7 +4,9 @@ import {
   CalendarDays,
   CheckCircle2,
   ChevronDown,
-  ChevronLeft,
+  ChevronRight,
+  Download,
+  Eye,
   Filter,
   LoaderCircle,
   Pencil,
@@ -12,6 +14,7 @@ import {
   Printer,
   Search,
   Trash2,
+  UserCheck,
   Wallet,
   X,
   XCircle,
@@ -34,6 +37,16 @@ const methodLabels = {
   cheque: "Cheque",
   wallet: "Wallet",
   other: "Other",
+};
+
+const methodBadgeStyles = {
+  cash: "bg-emerald-50 text-emerald-700 ring-emerald-200/70",
+  upi: "bg-indigo-50 text-[#4F46E5] ring-indigo-200/70",
+  bank_transfer: "bg-sky-50 text-sky-700 ring-sky-200/70",
+  card: "bg-violet-50 text-violet-700 ring-violet-200/70",
+  cheque: "bg-amber-50 text-amber-700 ring-amber-200/70",
+  wallet: "bg-teal-50 text-teal-700 ring-teal-200/70",
+  other: "bg-slate-100 text-slate-700 ring-slate-200/70",
 };
 
 const purposeLabels = {
@@ -68,7 +81,7 @@ function CustomerAvatar({ name }) {
     .toUpperCase();
 
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cyan-100 text-xs font-bold text-cyan-800 ring-1 ring-cyan-200 sm:h-10 sm:w-10">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-xs font-bold text-[#4F46E5] ring-1 ring-indigo-100 sm:h-10 sm:w-10">
       {initials || "?"}
     </span>
   );
@@ -77,31 +90,55 @@ function CustomerAvatar({ name }) {
 function ModalShell({ title, subtitle, onClose, children, footer }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/55 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#20223A]/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section className="flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[90vh] sm:max-w-lg sm:rounded-2xl">
-        <header className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-5">
+      <section className="flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-[#E6E3DC] bg-white shadow-2xl sm:max-h-[90vh] sm:max-w-lg sm:rounded-2xl">
+        <header className="flex shrink-0 items-center justify-between border-b border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-slate-900 sm:text-lg">{title}</h2>
+            <h2 className="text-base font-bold text-[#20223A] sm:text-lg">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="ml-3 rounded-lg p-2 text-slate-500 hover:bg-slate-100">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="ml-3 rounded-xl p-2 text-slate-500 transition hover:bg-black/5 hover:text-[#20223A]"
+          >
             <X size={19} />
           </button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">{children}</div>
-        {footer && <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 p-3 sm:flex-row sm:justify-end sm:p-4">{footer}</footer>}
+        {footer && (
+          <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[#E6E3DC] bg-[#FAF9F5] p-3 sm:flex-row sm:justify-end sm:p-4">
+            {footer}
+          </footer>
+        )}
       </section>
     </div>
   );
 }
 
-function PaymentReceipt({ payment, onClose }) {
+function DetailRow({ label, value, mono = false }) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <dt className="shrink-0 text-slate-500">{label}</dt>
+      <dd
+        className={`max-w-[68%] break-words text-right font-semibold text-[#20223A] ${
+          mono ? "font-mono text-xs" : ""
+        }`}
+      >
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function PaymentReceipt({ payment, receiverName, onClose }) {
   if (!payment) return null;
 
   return (
@@ -111,8 +148,18 @@ function PaymentReceipt({ payment, onClose }) {
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700">Close</button>
-          <button type="button" onClick={() => window.print()} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-10 rounded-xl border border-[#E6E3DC] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4338CA]"
+          >
             <Printer size={16} /> Print Receipt
           </button>
         </>
@@ -120,73 +167,115 @@ function PaymentReceipt({ payment, onClose }) {
     >
       <div id="payment-receipt-print" className="space-y-5">
         <div className="border-b border-dashed border-slate-300 pb-5 text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><CheckCircle2 size={27} /></div>
-          <p className="text-xs text-slate-500">Payment Recorded</p>
-          <p className="mt-1 text-3xl font-bold text-emerald-600">{currency(payment.amount)}</p>
-          <p className="mt-2 text-xs text-slate-500">Payment Date: {displayDate(payment.date)}</p>
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70">
+            <CheckCircle2 size={28} />
+          </div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Payment Receipt
+          </p>
+          <p className="mt-1 text-3xl font-extrabold tabular-nums text-emerald-600">
+            {currency(payment.amount)}
+          </p>
+          <p className="mt-2 text-xs text-slate-500">
+            Payment Date:{" "}
+            <span className="font-semibold text-[#20223A]">
+              {displayDate(payment.date)}
+            </span>
+          </p>
         </div>
         <dl className="space-y-3 text-sm">
           <DetailRow label="Customer" value={payment.customerName || "Unknown Customer"} />
           <DetailRow label="Mobile" value={payment.customerPhone || "—"} />
-          <DetailRow label="Payment Mode" value={methodLabels[payment.method] || payment.method || "—"} />
-          <DetailRow label="Purpose" value={purposeLabels[payment.purpose] || payment.purpose || "—"} />
+          <DetailRow label="Received By" value={receiverName || "—"} />
+          <DetailRow
+            label="Payment Mode"
+            value={methodLabels[payment.method] || payment.method || "—"}
+          />
+          <DetailRow
+            label="Purpose"
+            value={purposeLabels[payment.purpose] || payment.purpose || "—"}
+          />
           <DetailRow label="Reference No." value={payment.referenceNo || "—"} />
           <DetailRow label="Payment ID" value={payment.id} mono />
           {payment.notes && <DetailRow label="Notes" value={payment.notes} />}
         </dl>
         <div className="border-t border-dashed border-slate-300 pt-4 text-center">
-          <p className="text-sm font-medium text-slate-700">Thank you!</p>
-          <p className="mt-1 text-xs text-slate-500">Amrit Jal — R.O. Mineral Water Supplier</p>
+          <p className="text-sm font-bold text-[#20223A]">Thank you for your payment!</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Amrit Jal — R.O. Mineral Water Supplier
+          </p>
         </div>
       </div>
     </ModalShell>
   );
 }
 
-function DetailRow({ label, value, mono = false }) {
-  return (
-    <div className="flex items-start justify-between gap-4">
-      <dt className="shrink-0 text-slate-500">{label}</dt>
-      <dd className={`max-w-[68%] break-words text-right font-medium text-slate-800 ${mono ? "font-mono text-xs" : ""}`}>{value}</dd>
-    </div>
-  );
-}
-
-function PaymentDetails({ payment, onClose, onEdit, onDelete, onPrint }) {
+function PaymentDetails({ payment, receiverName, onClose, onEdit, onDelete, onPrint }) {
   if (!payment) return null;
 
   return (
     <ModalShell
       title="Payment Details"
-      subtitle={`Payment recorded on ${displayDate(payment.date)}`}
+      subtitle={`Recorded on ${displayDate(payment.date)}`}
       onClose={onClose}
       footer={
         <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:justify-end">
-          <button type="button" onClick={onEdit} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-xs font-semibold text-cyan-800 sm:text-sm">
+          <button
+            type="button"
+            onClick={onEdit}
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-[#4F46E5] transition hover:bg-indigo-100/70 sm:text-sm"
+          >
             <Pencil size={15} /> Edit
           </button>
-          <button type="button" onClick={onDelete} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 sm:text-sm">
+          <button
+            type="button"
+            onClick={onDelete}
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100/70 sm:text-sm"
+          >
             <Trash2 size={15} /> Delete
           </button>
-          <button type="button" onClick={onPrint} className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-cyan-700 px-3 py-2 text-xs font-semibold text-white sm:text-sm">
-            <Printer size={15} /> Print
+          <button
+            type="button"
+            onClick={onPrint}
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#4F46E5] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#4338CA] sm:text-sm"
+          >
+            <Printer size={15} /> Receipt
           </button>
         </div>
       }
     >
-      <div className="mb-4 flex items-center gap-3 rounded-xl bg-emerald-50 p-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-emerald-600"><Wallet size={20} /></div>
-        <div>
-          <p className="text-[11px] font-medium text-emerald-700">Amount collected</p>
-          <p className="text-xl font-bold text-emerald-700">{currency(payment.amount)}</p>
+      <div className="mb-4 flex items-center justify-between rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-3.5">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-xs">
+            <Wallet size={21} />
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
+              Amount Collected
+            </p>
+            <p className="text-2xl font-extrabold tabular-nums text-emerald-700">
+              {currency(payment.amount)}
+            </p>
+          </div>
         </div>
+        <span
+          className={`rounded-lg px-2.5 py-1 text-xs font-semibold ring-1 ${
+            methodBadgeStyles[payment.method] || methodBadgeStyles.other
+          }`}
+        >
+          {methodLabels[payment.method] || payment.method || "—"}
+        </span>
       </div>
-      <dl className="space-y-3 rounded-xl border border-slate-200 p-3 text-sm">
+
+      <dl className="space-y-3 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/60 p-3.5 text-sm">
         <DetailRow label="Customer" value={payment.customerName || "Unknown Customer"} />
         <DetailRow label="Mobile" value={payment.customerPhone || "—"} />
+        <DetailRow label="Received By" value={receiverName || "—"} />
         <DetailRow label="Payment Date" value={displayDate(payment.date)} />
-        <DetailRow label="Payment Mode" value={methodLabels[payment.method] || payment.method || "—"} />
-        <DetailRow label="Purpose" value={purposeLabels[payment.purpose] || payment.purpose || "—"} />
+        <DetailRow
+          label="Purpose"
+          value={purposeLabels[payment.purpose] || payment.purpose || "—"}
+        />
         <DetailRow label="Reference No." value={payment.referenceNo || "—"} />
         <DetailRow label="Payment ID" value={payment.id} mono />
         {payment.notes && <DetailRow label="Notes" value={payment.notes} />}
@@ -200,6 +289,7 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
     .toISOString()
     .slice(0, 10);
+
   const [form, setForm] = useState({
     customerId: "",
     employeeId: "",
@@ -212,6 +302,7 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
     eventId: null,
   });
   const [formError, setFormError] = useState("");
+
   const updateField = (key, value) =>
     setForm((current) => ({ ...current, [key]: value }));
 
@@ -235,16 +326,21 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
       return;
     }
     try {
-      await onSave({ ...form, amount: Number(form.amount), employeeId: form.employeeId || null });
+      await onSave({
+        ...form,
+        amount: Number(form.amount),
+        employeeId: form.employeeId || null,
+      });
     } catch (error) {
       setFormError(error.message || "Unable to record payment.");
     }
   };
 
-  const inputClass = "h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-50 disabled:bg-slate-50";
-  const labelClass = "mb-1 block text-[11px] font-semibold text-slate-700";
-  const selectedCustomer = customers.find((customer) => customer.id === form.customerId);
-  const selectedEmployee = employees.find((employee) => employee.id === form.employeeId);
+  const inputClass =
+    "h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-white px-3 text-[13px] text-[#20223A] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50";
+  const labelClass = "mb-1 block text-[11px] font-semibold text-[#20223A]";
+  const selectedCustomer = customers.find((c) => c.id === form.customerId);
+  const selectedEmployee = employees.find((e) => e.id === form.employeeId);
 
   return (
     <ModalShell
@@ -253,87 +349,199 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
       onClose={onClose}
       footer={
         <div className="flex w-full flex-row gap-2">
-          <button type="button" onClick={onClose} disabled={saving} className="min-h-9 flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-50">Cancel</button>
-          <button form="add-payment-form" type="submit" disabled={saving || customers.length === 0} className="inline-flex min-h-9 flex-[1.4] items-center justify-center gap-2 rounded-lg bg-cyan-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
-            {saving && <LoaderCircle size={15} className="animate-spin" />} {saving ? "Saving..." : "Save Payment"}
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+            className="min-h-10 flex-1 rounded-xl border border-[#E6E3DC] bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            form="add-payment-form"
+            type="submit"
+            disabled={saving || customers.length === 0}
+            className="inline-flex min-h-10 flex-[1.4] items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4338CA] disabled:opacity-60"
+          >
+            {saving && <LoaderCircle size={15} className="animate-spin" />}
+            {saving ? "Saving..." : "Save Payment"}
           </button>
         </div>
       }
     >
-      <form id="add-payment-form" onSubmit={submit} className="space-y-3" noValidate>
-        {formError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-700">{formError}</p>}
+      <form id="add-payment-form" onSubmit={submit} className="space-y-3.5" noValidate>
+        {formError && (
+          <p
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs font-medium text-red-700"
+          >
+            {formError}
+          </p>
+        )}
 
-        {/* Section 1: Collection details */}
-        <section className="rounded-xl border border-slate-200 p-3">
+        <section className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/50 p-3.5">
           <div className="mb-2.5 flex items-center justify-between">
-            <h3 className="text-xs font-bold text-slate-800">1. Collection Details</h3>
-            <span className="text-[10px] text-slate-400">Customer & amount</span>
+            <h3 className="text-xs font-bold text-[#20223A]">1. Collection Details</h3>
+            <span className="text-[10px] font-medium text-slate-400">Customer & amount</span>
           </div>
           <div className="space-y-2.5">
             <div>
-              <label htmlFor="add-payment-customer" className={labelClass}>Customer <span className="text-red-600">*</span></label>
-              <select id="add-payment-customer" required value={form.customerId} disabled={saving} onChange={(e) => updateField("customerId", e.target.value)} className={inputClass}>
+              <label htmlFor="add-payment-customer" className={labelClass}>
+                Customer <span className="text-red-600">*</span>
+              </label>
+              <select
+                id="add-payment-customer"
+                required
+                value={form.customerId}
+                disabled={saving}
+                onChange={(e) => updateField("customerId", e.target.value)}
+                className={inputClass}
+              >
                 <option value="">Select customer</option>
-                {customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name}{customer.phone ? ` — ${customer.phone}` : ""}</option>)}
+                {customers.map((customer) => (
+                  <option key={customer.id} value={customer.id}>
+                    {customer.name}
+                    {customer.phone ? ` — ${customer.phone}` : ""}
+                  </option>
+                ))}
               </select>
-              {customers.length === 0 && <p className="mt-1 text-[10px] text-amber-700">No active customers available. Add a customer first.</p>}
+              {customers.length === 0 && (
+                <p className="mt-1 text-[10px] text-amber-700">
+                  No active customers available. Add a customer first.
+                </p>
+              )}
             </div>
+
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="add-payment-employee" className={labelClass}>Received By</label>
-                <select id="add-payment-employee" value={form.employeeId} disabled={saving} onChange={(e) => updateField("employeeId", e.target.value)} className={inputClass}>
-                  <option value="">Select employee</option>
-                  {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
-                </select>
+                <label htmlFor="add-payment-amount" className={labelClass}>
+                  Amount (₹) <span className="text-red-600">*</span>
+                </label>
+                <input
+                  id="add-payment-amount"
+                  required
+                  min="0.01"
+                  step="0.01"
+                  type="number"
+                  inputMode="decimal"
+                  value={form.amount}
+                  disabled={saving}
+                  onChange={(e) => updateField("amount", e.target.value)}
+                  className={inputClass}
+                  placeholder="0.00"
+                />
               </div>
               <div>
-                <label htmlFor="add-payment-amount" className={labelClass}>Amount (₹) <span className="text-red-600">*</span></label>
-                <input id="add-payment-amount" required min="0.01" step="0.01" type="number" inputMode="decimal" value={form.amount} disabled={saving} onChange={(e) => updateField("amount", e.target.value)} className={inputClass} placeholder="0.00" />
+                <label htmlFor="add-payment-date" className={labelClass}>
+                  Payment Date <span className="text-red-600">*</span>
+                </label>
+                <input
+                  id="add-payment-date"
+                  required
+                  max={today}
+                  type="date"
+                  value={form.date}
+                  disabled={saving}
+                  onChange={(e) => updateField("date", e.target.value)}
+                  className={inputClass}
+                />
               </div>
             </div>
+
             <div>
-              <label htmlFor="add-payment-date" className={labelClass}>Payment Date <span className="text-red-600">*</span></label>
-              <input id="add-payment-date" required max={today} type="date" value={form.date} disabled={saving} onChange={(e) => updateField("date", e.target.value)} className={inputClass} />
+              <label htmlFor="add-payment-employee" className={labelClass}>
+                Received By
+              </label>
+              <select
+                id="add-payment-employee"
+                value={form.employeeId}
+                disabled={saving}
+                onChange={(e) => updateField("employeeId", e.target.value)}
+                className={inputClass}
+              >
+                <option value="">Select staff / receiver (optional)</option>
+                {employees.map((employee) => (
+                  <option key={employee.id} value={employee.id}>
+                    {employee.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </section>
 
-        {/* Section 2: Payment information */}
-        <section className="rounded-xl border border-slate-200 p-3">
+        <section className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/50 p-3.5">
           <div className="mb-2.5 flex items-center justify-between">
-            <h3 className="text-xs font-bold text-slate-800">2. Payment Information</h3>
-            <span className="text-[10px] text-slate-400">Mode & reference</span>
+            <h3 className="text-xs font-bold text-[#20223A]">2. Payment Information</h3>
+            <span className="text-[10px] font-medium text-slate-400">Mode & reference</span>
           </div>
           <div className="space-y-2.5">
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="add-payment-method" className={labelClass}>Payment Mode <span className="text-red-600">*</span></label>
-                <select id="add-payment-method" value={form.method} disabled={saving} onChange={(e) => updateField("method", e.target.value)} className={inputClass}>
-                  {Object.entries(methodLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                <label htmlFor="add-payment-method" className={labelClass}>
+                  Payment Mode <span className="text-red-600">*</span>
+                </label>
+                <select
+                  id="add-payment-method"
+                  value={form.method}
+                  disabled={saving}
+                  onChange={(e) => updateField("method", e.target.value)}
+                  className={inputClass}
+                >
+                  {Object.entries(methodLabels).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
-                <label htmlFor="add-payment-reference" className={labelClass}>Reference No.</label>
-                <input id="add-payment-reference" maxLength={120} value={form.referenceNo} disabled={saving} onChange={(e) => updateField("referenceNo", e.target.value)} className={inputClass} placeholder="Transaction ID" />
+                <label htmlFor="add-payment-reference" className={labelClass}>
+                  Reference No.
+                </label>
+                <input
+                  id="add-payment-reference"
+                  maxLength={120}
+                  value={form.referenceNo}
+                  disabled={saving}
+                  onChange={(e) => updateField("referenceNo", e.target.value)}
+                  className={inputClass}
+                  placeholder="UPI / Transaction ID"
+                />
               </div>
             </div>
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <label htmlFor="add-payment-notes" className={labelClass + " mb-0"}>Notes <span className="font-normal text-slate-400">(Optional)</span></label>
+                <label htmlFor="add-payment-notes" className={`${labelClass} mb-0`}>
+                  Notes <span className="font-normal text-slate-400">(Optional)</span>
+                </label>
                 <span className="text-[10px] text-slate-400">{form.notes.length}/500</span>
               </div>
-              <textarea id="add-payment-notes" maxLength={500} rows={2} value={form.notes} disabled={saving} onChange={(e) => updateField("notes", e.target.value)} className="w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-[13px] outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-50 disabled:bg-slate-50" placeholder="Additional details..." />
+              <textarea
+                id="add-payment-notes"
+                maxLength={500}
+                rows={2}
+                value={form.notes}
+                disabled={saving}
+                onChange={(e) => updateField("notes", e.target.value)}
+                className="w-full resize-y rounded-xl border border-[#E6E3DC] bg-white px-3 py-2 text-[13px] text-[#20223A] outline-none transition focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50"
+                placeholder="Additional details..."
+              />
             </div>
           </div>
         </section>
 
         {selectedCustomer && (
-          <div className="flex items-center justify-between rounded-lg bg-cyan-50 px-3 py-2 text-xs">
+          <div className="flex items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs">
             <div className="min-w-0">
-              <p className="truncate font-semibold text-slate-800">{selectedCustomer.name}</p>
-              <p className="truncate text-[10px] text-slate-500">{selectedEmployee ? `Received by ${selectedEmployee.name}` : "Received by —"}</p>
+              <p className="truncate font-bold text-[#20223A]">{selectedCustomer.name}</p>
+              <p className="truncate text-[11px] text-slate-600">
+                {selectedEmployee ? `Received by ${selectedEmployee.name}` : "Direct collection"}
+              </p>
             </div>
-            <strong className="ml-3 shrink-0 text-sm text-emerald-700">{currency(form.amount)}</strong>
+            <strong className="ml-3 shrink-0 text-sm font-extrabold tabular-nums text-emerald-700">
+              {currency(form.amount)}
+            </strong>
           </div>
         )}
       </form>
@@ -341,9 +549,10 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
   );
 }
 
-function PaymentEditModal({ payment, customers, onClose, onSave, saving }) {
+function PaymentEditModal({ payment, customers, employees, onClose, onSave, saving }) {
   const [form, setForm] = useState({
     customerId: payment.customerId || "",
+    employeeId: payment.employeeId || "",
     amount: String(payment.amount ?? ""),
     date: payment.date || "",
     method: payment.method || "cash",
@@ -354,19 +563,33 @@ function PaymentEditModal({ payment, customers, onClose, onSave, saving }) {
   });
   const [formError, setFormError] = useState("");
 
-  const updateField = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  const updateField = (key, value) =>
+    setForm((current) => ({ ...current, [key]: value }));
 
   const submit = async (event) => {
     event.preventDefault();
     setFormError("");
+    if (!form.customerId) {
+      setFormError("Please select a customer.");
+      return;
+    }
+    if (!Number.isFinite(Number(form.amount)) || Number(form.amount) <= 0) {
+      setFormError("Amount must be greater than zero.");
+      return;
+    }
     try {
-      await onSave(form);
+      await onSave({
+        ...form,
+        amount: Number(form.amount),
+        employeeId: form.employeeId || null,
+      });
     } catch (error) {
       setFormError(error.message || "Unable to update payment.");
     }
   };
 
-  const inputClass = "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-cyan-600 focus:ring-4 focus:ring-cyan-50";
+  const inputClass =
+    "h-10 w-full rounded-xl border border-[#E6E3DC] bg-white px-3 text-sm text-[#20223A] outline-none transition focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50";
 
   return (
     <ModalShell
@@ -375,8 +598,20 @@ function PaymentEditModal({ payment, customers, onClose, onSave, saving }) {
       onClose={onClose}
       footer={
         <>
-          <button type="button" onClick={onClose} disabled={saving} className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-50">Cancel</button>
-          <button form="payment-edit-form" type="submit" disabled={saving} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-cyan-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+            className="min-h-10 rounded-xl border border-[#E6E3DC] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            form="payment-edit-form"
+            type="submit"
+            disabled={saving}
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4338CA] disabled:opacity-60"
+          >
             {saving && <LoaderCircle size={15} className="animate-spin" />}
             Save Changes
           </button>
@@ -384,53 +619,200 @@ function PaymentEditModal({ payment, customers, onClose, onSave, saving }) {
       }
     >
       <form id="payment-edit-form" onSubmit={submit} className="space-y-3">
-        {formError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700">{formError}</p>}
+        {formError && (
+          <p
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs font-medium text-red-700"
+          >
+            {formError}
+          </p>
+        )}
         <div>
-          <label htmlFor="edit-payment-customer" className="mb-1 block text-xs font-semibold text-slate-700">Customer</label>
-          <select id="edit-payment-customer" required value={form.customerId} onChange={(e) => updateField("customerId", e.target.value)} className={inputClass}>
+          <label
+            htmlFor="edit-payment-customer"
+            className="mb-1 block text-xs font-semibold text-[#20223A]"
+          >
+            Customer
+          </label>
+          <select
+            id="edit-payment-customer"
+            required
+            value={form.customerId}
+            onChange={(e) => updateField("customerId", e.target.value)}
+            className={inputClass}
+          >
             <option value="">Select customer</option>
-            {customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.name}{customer.phone ? ` — ${customer.phone}` : ""}</option>)}
+            {customers.map((customer) => (
+              <option key={customer.id} value={customer.id}>
+                {customer.name}
+                {customer.phone ? ` — ${customer.phone}` : ""}
+              </option>
+            ))}
           </select>
         </div>
+
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="edit-payment-amount" className="mb-1 block text-xs font-semibold text-slate-700">Amount (₹)</label>
-            <input id="edit-payment-amount" required min="0.01" step="0.01" type="number" value={form.amount} onChange={(e) => updateField("amount", e.target.value)} className={inputClass} />
+            <label
+              htmlFor="edit-payment-amount"
+              className="mb-1 block text-xs font-semibold text-[#20223A]"
+            >
+              Amount (₹)
+            </label>
+            <input
+              id="edit-payment-amount"
+              required
+              min="0.01"
+              step="0.01"
+              type="number"
+              value={form.amount}
+              onChange={(e) => updateField("amount", e.target.value)}
+              className={inputClass}
+            />
           </div>
           <div>
-            <label htmlFor="edit-payment-date" className="mb-1 block text-xs font-semibold text-slate-700">Payment Date</label>
-            <input id="edit-payment-date" required type="date" value={form.date} onChange={(e) => updateField("date", e.target.value)} className={inputClass} />
+            <label
+              htmlFor="edit-payment-date"
+              className="mb-1 block text-xs font-semibold text-[#20223A]"
+            >
+              Payment Date
+            </label>
+            <input
+              id="edit-payment-date"
+              required
+              type="date"
+              value={form.date}
+              onChange={(e) => updateField("date", e.target.value)}
+              className={inputClass}
+            />
           </div>
         </div>
-        <div>
-          <label htmlFor="edit-payment-method" className="mb-1 block text-xs font-semibold text-slate-700">Payment Mode</label>
-          <select id="edit-payment-method" value={form.method} onChange={(e) => updateField("method", e.target.value)} className={inputClass}>
-            {Object.entries(methodLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label
+              htmlFor="edit-payment-method"
+              className="mb-1 block text-xs font-semibold text-[#20223A]"
+            >
+              Payment Mode
+            </label>
+            <select
+              id="edit-payment-method"
+              value={form.method}
+              onChange={(e) => updateField("method", e.target.value)}
+              className={inputClass}
+            >
+              {Object.entries(methodLabels).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label
+              htmlFor="edit-payment-employee"
+              className="mb-1 block text-xs font-semibold text-[#20223A]"
+            >
+              Received By
+            </label>
+            <select
+              id="edit-payment-employee"
+              value={form.employeeId}
+              onChange={(e) => updateField("employeeId", e.target.value)}
+              className={inputClass}
+            >
+              <option value="">None</option>
+              {employees.map((employee) => (
+                <option key={employee.id} value={employee.id}>
+                  {employee.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
+
         <div>
-          <label htmlFor="edit-payment-reference" className="mb-1 block text-xs font-semibold text-slate-700">Reference Number</label>
-          <input id="edit-payment-reference" maxLength={120} value={form.referenceNo} onChange={(e) => updateField("referenceNo", e.target.value)} className={inputClass} placeholder="Transaction / cheque reference" />
+          <label
+            htmlFor="edit-payment-reference"
+            className="mb-1 block text-xs font-semibold text-[#20223A]"
+          >
+            Reference Number
+          </label>
+          <input
+            id="edit-payment-reference"
+            maxLength={120}
+            value={form.referenceNo}
+            onChange={(e) => updateField("referenceNo", e.target.value)}
+            className={inputClass}
+            placeholder="Transaction / cheque reference"
+          />
         </div>
+
         <div>
-          <label htmlFor="edit-payment-notes" className="mb-1 block text-xs font-semibold text-slate-700">Notes</label>
-          <textarea id="edit-payment-notes" maxLength={500} rows={3} value={form.notes} onChange={(e) => updateField("notes", e.target.value)} className="w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-cyan-600 focus:ring-4 focus:ring-cyan-50" placeholder="Optional notes" />
-          <p className="mt-1 text-right text-[10px] text-slate-400">{form.notes.length}/500</p>
+          <label
+            htmlFor="edit-payment-notes"
+            className="mb-1 block text-xs font-semibold text-[#20223A]"
+          >
+            Notes
+          </label>
+          <textarea
+            id="edit-payment-notes"
+            maxLength={500}
+            rows={3}
+            value={form.notes}
+            onChange={(e) => updateField("notes", e.target.value)}
+            className="w-full resize-y rounded-xl border border-[#E6E3DC] bg-white px-3 py-2 text-sm text-[#20223A] outline-none transition focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50"
+            placeholder="Optional notes"
+          />
+          <p className="mt-1 text-right text-[10px] text-slate-400">
+            {form.notes.length}/500
+          </p>
         </div>
       </form>
     </ModalShell>
   );
 }
 
-function PaymentTotal({ label, value, emphasis = false }) {
+function SummaryCard({ label, value, count, accent = false }) {
   return (
-    <div className={`min-w-0 rounded-lg border p-2 sm:rounded-xl sm:p-3 ${emphasis ? "border-cyan-100 bg-cyan-50/70" : "border-slate-200 bg-white"}`}>
-      <p className="truncate text-[9px] font-medium text-slate-500 sm:text-xs">{label}</p>
-      <p className="mt-1 truncate text-[11px] font-bold tabular-nums text-slate-900 sm:text-sm">{currency(value)}</p>
+    <div
+      className={`min-w-0 rounded-2xl border p-3 transition sm:p-4 ${
+        accent
+          ? "border-[#20223A] bg-[#20223A] text-white shadow-sm"
+          : "border-[#E6E3DC] bg-white text-[#20223A] shadow-2xs"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p
+          className={`truncate text-[11px] font-semibold uppercase tracking-wide ${
+            accent ? "text-indigo-200" : "text-slate-500"
+          }`}
+        >
+          {label}
+        </p>
+        {typeof count === "number" && (
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+              accent
+                ? "bg-white/10 text-indigo-100"
+                : "bg-[#FAF9F5] text-slate-600 ring-1 ring-[#E6E3DC]"
+            }`}
+          >
+            {count}
+          </span>
+        )}
+      </div>
+      <p
+        className={`mt-1.5 truncate text-base font-extrabold tabular-nums sm:text-xl ${
+          accent ? "text-white" : "text-[#20223A]"
+        }`}
+      >
+        {currency(value)}
+      </p>
     </div>
   );
 }
-
 export default function PaymentsPage() {
   const location = useLocation();
 
@@ -444,6 +826,7 @@ export default function PaymentsPage() {
   const [filterMethod, setFilterMethod] = useState("all");
   const [search, setSearch] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [receiptPayment, setReceiptPayment] = useState(null);
   const [showAddPayment, setShowAddPayment] = useState(false);
@@ -451,7 +834,7 @@ export default function PaymentsPage() {
   const [editingPayment, setEditingPayment] = useState(null);
   const [savingEdit, setSavingEdit] = useState(false);
   const [deletingPayment, setDeletingPayment] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -527,19 +910,40 @@ export default function PaymentsPage() {
   }, [loadPayments]);
 
   useEffect(() => {
-    if (!selectedPayment && !receiptPayment && !editingPayment && !showDeleteConfirm && !showAddPayment) return undefined;
+    if (
+      !selectedPayment &&
+      !receiptPayment &&
+      !editingPayment &&
+      !deleteTarget &&
+      !showAddPayment
+    )
+      return undefined;
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setSelectedPayment(null);
         setReceiptPayment(null);
         setEditingPayment(null);
-        setShowDeleteConfirm(false);
+        setDeleteTarget(null);
         setShowAddPayment(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedPayment, receiptPayment, editingPayment, showDeleteConfirm, showAddPayment]);
+  }, [selectedPayment, receiptPayment, editingPayment, deleteTarget, showAddPayment]);
+
+  const employeeMap = useMemo(() => {
+    const map = new Map();
+    employees.forEach((emp) => map.set(emp.id, emp.name));
+    return map;
+  }, [employees]);
+
+  const getReceiverName = useCallback(
+    (payment) => {
+      if (!payment) return "—";
+      return payment.employeeName || employeeMap.get(payment.employeeId) || "—";
+    },
+    [employeeMap]
+  );
 
   const activeFilterCount = Number(Boolean(filterDate)) + Number(filterMethod !== "all");
   const hasFilters = Boolean(search || filterDate || filterMethod !== "all");
@@ -549,23 +953,49 @@ export default function PaymentsPage() {
     return payments.filter((payment) => {
       const matchesDate = !filterDate || payment.date === filterDate;
       const matchesMethod = filterMethod === "all" || payment.method === filterMethod;
+      const receiver = getReceiverName(payment);
       const searchable = [
         payment.customerName,
         payment.customerPhone,
         payment.notes,
         payment.referenceNo,
         payment.id,
+        receiver,
         methodLabels[payment.method] || payment.method,
       ];
-      const matchesSearch = !term || searchable.some((value) => String(value || "").toLowerCase().includes(term));
+      const matchesSearch =
+        !term ||
+        searchable.some((value) => String(value || "").toLowerCase().includes(term));
       return matchesDate && matchesMethod && matchesSearch;
     });
-  }, [payments, filterDate, filterMethod, search]);
+  }, [payments, filterDate, filterMethod, search, getReceiverName]);
 
-  const totalCollected = visiblePayments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
-  const cashTotal = visiblePayments.filter((payment) => payment.method === "cash").reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
-  const digitalTotal = visiblePayments.filter((payment) => ["upi", "bank_transfer", "card", "wallet"].includes(payment.method)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
-  const otherTotal = visiblePayments.filter((payment) => ["other", "cheque"].includes(payment.method)).reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+  const stats = useMemo(() => {
+    let total = 0;
+    let cash = 0;
+    let cashCount = 0;
+    let digital = 0;
+    let digitalCount = 0;
+    let other = 0;
+    let otherCount = 0;
+
+    visiblePayments.forEach((p) => {
+      const amt = Number(p.amount || 0);
+      total += amt;
+      if (p.method === "cash") {
+        cash += amt;
+        cashCount += 1;
+      } else if (["upi", "bank_transfer", "card", "wallet"].includes(p.method)) {
+        digital += amt;
+        digitalCount += 1;
+      } else {
+        other += amt;
+        otherCount += 1;
+      }
+    });
+
+    return { total, cash, cashCount, digital, digitalCount, other, otherCount };
+  }, [visiblePayments]);
 
   const clearFilters = () => {
     setFilterDate("");
@@ -573,14 +1003,60 @@ export default function PaymentsPage() {
     setSearch("");
   };
 
+  const handleExportCsv = () => {
+    if (visiblePayments.length === 0) return;
+    const headers = [
+      "Payment ID",
+      "Date",
+      "Customer",
+      "Mobile",
+      "Received By",
+      "Amount (INR)",
+      "Mode",
+      "Purpose",
+      "Reference No",
+      "Notes",
+    ];
+    const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const rows = visiblePayments.map((p) => [
+      p.id,
+      displayDate(p.date),
+      p.customerName || "Unknown Customer",
+      p.customerPhone || "",
+      getReceiverName(p),
+      Number(p.amount || 0).toFixed(2),
+      methodLabels[p.method] || p.method || "",
+      purposeLabels[p.purpose] || p.purpose || "",
+      p.referenceNo || "",
+      p.notes || "",
+    ]);
+
+    const csvContent = [headers, ...rows]
+      .map((row) => row.map(escapeCsv).join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `amrit-jal-payments-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const openReceipt = (payment) => {
     setSelectedPayment(null);
     setReceiptPayment(payment);
   };
 
-  const beginEdit = () => {
-    setEditingPayment(selectedPayment);
+  const openEdit = (payment) => {
     setSelectedPayment(null);
+    setEditingPayment(payment);
+  };
+
+  const openDelete = (payment) => {
+    setSelectedPayment(null);
+    setDeleteTarget(payment);
   };
 
   const saveEdit = async (form) => {
@@ -588,11 +1064,11 @@ export default function PaymentsPage() {
     setSavingEdit(true);
     try {
       const updated = await paymentService.updatePayment(editingPayment.id, form);
-      setPayments((current) => current.map((item) => item.id === updated.id ? updated : item));
+      setPayments((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item))
+      );
       setEditingPayment(null);
       setSuccess("Payment updated successfully.");
-    } catch (err) {
-      throw err;
     } finally {
       setSavingEdit(false);
     }
@@ -605,190 +1081,446 @@ export default function PaymentsPage() {
       setPayments((current) => [created, ...current]);
       setShowAddPayment(false);
       setSuccess("Payment recorded successfully.");
-    } catch (err) {
-      throw err;
     } finally {
       setSavingNewPayment(false);
     }
   };
 
   const confirmDelete = async () => {
-    if (!selectedPayment) return;
+    if (!deleteTarget) return;
     setDeletingPayment(true);
     setError("");
     try {
-      await paymentService.deletePayment(selectedPayment.id);
-      setPayments((current) => current.filter((item) => item.id !== selectedPayment.id));
-      setSelectedPayment(null);
-      setShowDeleteConfirm(false);
+      await paymentService.deletePayment(deleteTarget.id);
+      setPayments((current) => current.filter((item) => item.id !== deleteTarget.id));
+      setDeleteTarget(null);
       setSuccess("Payment deleted successfully.");
     } catch (err) {
       setError(err.message || "Unable to delete payment.");
-      setShowDeleteConfirm(false);
+      setDeleteTarget(null);
     } finally {
       setDeletingPayment(false);
     }
   };
 
   return (
-    <main className="min-h-screen bg-[#edf2f7] text-slate-900">
-      <div className="mx-auto w-full max-w-[1600px] space-y-3 px-3 py-3 sm:space-y-5 sm:px-6 sm:py-5 lg:px-8">
-
-
+    <main className="min-h-screen bg-[#FAF9F5] text-[#20223A]">
+      <div className="mx-auto w-full max-w-[1600px] space-y-3.5 px-3 py-3.5 pb-24 sm:space-y-5 sm:px-6 sm:py-6 md:pb-8 lg:px-8">
+        {/* Alerts */}
         {success && (
-          <div role="status" className="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 sm:p-4 sm:text-sm">
-            <div className="flex items-start gap-2"><CheckCircle2 size={17} className="mt-0.5 shrink-0" /><span>{success}</span></div>
-            <button type="button" aria-label="Dismiss success message" onClick={() => setSuccess("")}><XCircle size={18} /></button>
+          <div
+            role="status"
+            className="flex items-start justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-800 sm:text-sm"
+          >
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-600" />
+              <span>{success}</span>
+            </div>
+            <button
+              type="button"
+              aria-label="Dismiss success message"
+              onClick={() => setSuccess("")}
+              className="text-emerald-700 hover:text-emerald-900"
+            >
+              <XCircle size={18} />
+            </button>
           </div>
         )}
+
         {error && (
-          <div role="alert" className="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 sm:p-4 sm:text-sm">
+          <div
+            role="alert"
+            className="flex items-start justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs font-medium text-red-700 sm:text-sm"
+          >
             <span>{error}</span>
-            <button type="button" aria-label="Dismiss error" onClick={() => setError("")}><XCircle size={18} /></button>
+            <button
+              type="button"
+              aria-label="Dismiss error"
+              onClick={() => setError("")}
+              className="text-red-600 hover:text-red-800"
+            >
+              <XCircle size={18} />
+            </button>
           </div>
         )}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-2xl sm:p-4">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="relative min-w-0 flex justify-between gap-4">
-              <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search customer, mobile, reference..." aria-label="Search payments" className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-3 text-xs outline-none placeholder:text-slate-400 focus:border-cyan-600 focus:ring-4 focus:ring-cyan-50 sm:h-11 sm:text-sm" />
+        {/* Executive Summary Strip */}
+        <section
+          aria-label="Collection summary"
+          className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4"
+        >
+          <SummaryCard
+            label="Total Collected"
+            value={stats.total}
+            count={visiblePayments.length}
+            accent
+          />
+          <SummaryCard label="Cash" value={stats.cash} count={stats.cashCount} />
+          <SummaryCard
+            label="UPI & Digital"
+            value={stats.digital}
+            count={stats.digitalCount}
+          />
+          <SummaryCard
+            label="Cheque & Other"
+            value={stats.other}
+            count={stats.otherCount}
+          />
+        </section>
 
-
-              <div className="">
-                <button type="button" aria-expanded={showFilters} onClick={() => setShowFilters((value) => !value)} className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-3 text-xs font-semibold sm:h-11 sm:px-4 sm:text-sm ${showFilters || activeFilterCount ? "border-cyan-200 bg-cyan-50 text-cyan-800" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
-                  <Filter size={15} /> Filters
-                  {activeFilterCount > 0 && <span className="rounded-full bg-cyan-700 px-1.5 py-0.5 text-[10px] text-white">{activeFilterCount}</span>}
-                  <ChevronDown size={14} className={`transition-transform ${showFilters ? "rotate-180" : ""}`} />
-                </button>
+        {/* Search, Filters & Actions Bar */}
+        <section className="rounded-2xl border border-[#E6E3DC] bg-white p-3 shadow-2xs sm:p-4">
+          <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-1 items-center gap-2">
+              <div className="relative min-w-0 flex-1">
+                <Search
+                  size={16}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search customer, mobile, receiver, reference..."
+                  aria-label="Search payments"
+                  className="h-10 w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/60 pl-10 pr-3 text-xs text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-50 sm:h-11 sm:text-sm"
+                />
               </div>
+
+              <button
+                type="button"
+                aria-expanded={showFilters}
+                onClick={() => setShowFilters((value) => !value)}
+                className={`inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition sm:h-11 sm:px-4 sm:text-sm ${
+                  showFilters || activeFilterCount
+                    ? "border-indigo-200 bg-indigo-50 text-[#4F46E5]"
+                    : "border-[#E6E3DC] bg-white text-[#20223A] hover:bg-[#FAF9F5]"
+                }`}
+              >
+                <Filter size={15} />
+                <span>Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="rounded-full bg-[#4F46E5] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {activeFilterCount}
+                  </span>
+                )}
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform ${showFilters ? "rotate-180" : ""}`}
+                />
+              </button>
             </div>
 
+            <div className="hidden items-center gap-2.5 md:flex">
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={visiblePayments.length === 0}
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#E6E3DC] bg-white px-4 text-sm font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <Download size={16} /> Export CSV
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAddPayment(true)}
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#4F46E5] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4338CA]"
+              >
+                <Plus size={17} /> Record Payment
+              </button>
+            </div>
           </div>
 
           {showFilters && (
-            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[minmax(180px,240px)_minmax(180px,240px)_auto] sm:items-end sm:gap-3">
+            <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-[#E6E3DC] pt-3 sm:grid-cols-[minmax(180px,240px)_minmax(180px,240px)_auto] sm:items-end sm:gap-3">
               <div>
-                <label htmlFor="paymentFilterDate" className="mb-1 block text-[11px] font-semibold text-slate-700 sm:text-xs">Payment Date</label>
+                <label
+                  htmlFor="paymentFilterDate"
+                  className="mb-1 block text-[11px] font-semibold text-[#20223A] sm:text-xs"
+                >
+                  Payment Date
+                </label>
                 <div className="relative">
-                  <CalendarDays size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input id="paymentFilterDate" type="date" value={filterDate} onChange={(event) => setFilterDate(event.target.value)} className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-1 text-[11px] outline-none focus:border-cyan-600 sm:text-xs" />
+                  <CalendarDays
+                    size={14}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    id="paymentFilterDate"
+                    type="date"
+                    value={filterDate}
+                    onChange={(event) => setFilterDate(event.target.value)}
+                    className="h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-white pl-8.5 pr-2 text-xs text-[#20223A] outline-none focus:border-[#4F46E5]"
+                  />
                 </div>
               </div>
+
               <div>
-                <label htmlFor="paymentFilterMethod" className="mb-1 block text-[11px] font-semibold text-slate-700 sm:text-xs">Payment Mode</label>
-                <select id="paymentFilterMethod" value={filterMethod} onChange={(event) => setFilterMethod(event.target.value)} className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-[11px] outline-none focus:border-cyan-600 sm:text-xs">
+                <label
+                  htmlFor="paymentFilterMethod"
+                  className="mb-1 block text-[11px] font-semibold text-[#20223A] sm:text-xs"
+                >
+                  Payment Mode
+                </label>
+                <select
+                  id="paymentFilterMethod"
+                  value={filterMethod}
+                  onChange={(event) => setFilterMethod(event.target.value)}
+                  className="h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs text-[#20223A] outline-none focus:border-[#4F46E5]"
+                >
                   <option value="all">All Modes</option>
-                  {Object.entries(methodLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  {Object.entries(methodLabels).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
                 </select>
               </div>
-              {hasFilters && <button type="button" onClick={clearFilters} className="col-span-2 justify-self-start rounded-lg px-2 py-2 text-[11px] font-semibold text-cyan-800 hover:bg-cyan-50 sm:col-span-1 sm:text-xs">Clear filters</button>}
+
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="col-span-2 justify-self-start rounded-xl px-3 py-2 text-xs font-semibold text-[#4F46E5] transition hover:bg-indigo-50 sm:col-span-1"
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
           )}
         </section>
 
-        <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:rounded-2xl">
+        {/* Payments List / Table */}
+        <section className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
           {loading ? (
-            <div className="flex flex-col items-center justify-center gap-2 px-4 py-14 text-slate-500">
-              <LoaderCircle size={26} className="animate-spin text-cyan-700" />
-              <p className="text-xs">Loading payments...</p>
+            <div className="flex flex-col items-center justify-center gap-2.5 px-4 py-16 text-slate-500">
+              <LoaderCircle size={28} className="animate-spin text-[#4F46E5]" />
+              <p className="text-xs font-medium">Loading payment records...</p>
             </div>
           ) : visiblePayments.length === 0 ? (
-            <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-              <div className="mb-3 rounded-xl bg-cyan-50 p-3 text-cyan-700"><Wallet size={27} /></div>
-              <h2 className="text-sm font-semibold text-slate-800">No payments found</h2>
-              <p className="mt-1 max-w-sm text-xs text-slate-500">No payments match your search or filters.</p>
-              {hasFilters && <button type="button" onClick={clearFilters} className="mt-3 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700">Clear filters</button>}
-              <button type="button" onClick={() => setShowAddPayment(true)} className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg bg-cyan-700 px-4 py-2 text-xs font-semibold text-white"><Plus size={15} /> Record Payment</button>
+            <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
+              <div className="mb-3 rounded-2xl bg-indigo-50 p-3.5 text-[#4F46E5]">
+                <Wallet size={28} />
+              </div>
+              <h2 className="text-base font-bold text-[#20223A]">No payments found</h2>
+              <p className="mt-1 max-w-sm text-xs text-slate-500">
+                {hasFilters
+                  ? "No payment records match your active search or filters."
+                  : "Start recording customer collections to track cash and digital payments."}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                {hasFilters && (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="rounded-xl border border-[#E6E3DC] bg-white px-4 py-2 text-xs font-semibold text-[#20223A] hover:bg-[#FAF9F5]"
+                  >
+                    Clear filters
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowAddPayment(true)}
+                  className="inline-flex min-h-9.5 items-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#4338CA]"
+                >
+                  <Plus size={15} /> Record Payment
+                </button>
+              </div>
             </div>
           ) : (
             <>
-              {/* Small, tappable mobile cards. Tap anywhere on card for details. */}
-              <div className="divide-y divide-slate-100 md:hidden">
-                {visiblePayments.map((payment) => (
-                  <button key={payment.id} type="button" onClick={() => setSelectedPayment(payment)} className="block w-full p-3 text-left transition hover:bg-slate-50 active:bg-cyan-50/60 sm:p-3.5">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <CustomerAvatar name={payment.customerName} />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-slate-900">{payment.customerName || "Unknown Customer"}</p>
-                        <p className="mt-0.5 truncate text-[10px] text-slate-500">{payment.customerPhone || "No phone"} <span className="px-1 text-slate-300">•</span> {displayDate(payment.date)}</p>
+              {/* Mobile Cards */}
+              <div className="divide-y divide-[#E6E3DC]/70 md:hidden">
+                {visiblePayments.map((payment) => {
+                  const receiver = getReceiverName(payment);
+                  return (
+                    <button
+                      key={payment.id}
+                      type="button"
+                      onClick={() => setSelectedPayment(payment)}
+                      className="block w-full p-3.5 text-left transition hover:bg-[#FAF9F5] active:bg-indigo-50/40"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <CustomerAvatar name={payment.customerName} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-bold text-[#20223A]">
+                            {payment.customerName || "Unknown Customer"}
+                          </p>
+                          <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                            {displayDate(payment.date)}
+                            {receiver !== "—" && (
+                              <>
+                                <span className="px-1 text-slate-300">•</span>
+                                <span>By {receiver}</span>
+                              </>
+                            )}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="text-sm font-extrabold tabular-nums text-emerald-600">
+                            {currency(payment.amount)}
+                          </p>
+                          <span
+                            className={`mt-0.5 inline-flex rounded-md px-2 py-0.5 text-[10px] font-semibold ring-1 ${
+                              methodBadgeStyles[payment.method] || methodBadgeStyles.other
+                            }`}
+                          >
+                            {methodLabels[payment.method] || payment.method || "—"}
+                          </span>
+                        </div>
+                        <ChevronRight size={16} className="shrink-0 text-slate-300" />
                       </div>
-                      <div className="shrink-0 text-right">
-                        <p className="text-sm font-bold tabular-nums text-emerald-600">{currency(payment.amount)}</p>
-                        <span className="mt-0.5 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-semibold text-slate-600">{methodLabels[payment.method] || payment.method || "—"}</span>
-                      </div>
-                      <ChevronLeft size={15} className="rotate-180 shrink-0 text-slate-300" />
-                    </div>
-                    {payment.notes && <p className="mt-1.5 truncate pl-12 text-[10px] text-slate-400">{payment.notes}</p>}
-                  </button>
-                ))}
+                      {payment.notes && (
+                        <p className="mt-1.5 truncate pl-12 text-[11px] text-slate-400">
+                          {payment.notes}
+                        </p>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Desktop / tablet table */}
+              {/* Desktop / Tablet Table */}
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[760px] table-auto text-left text-sm">
-                  <thead className="bg-[#edf2f7] text-xs text-slate-600 lg:text-sm">
+                <table className="w-full min-w-[780px] table-auto text-left text-sm">
+                  <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-xs font-bold uppercase tracking-wider text-slate-500">
                     <tr>
-                      <th className="px-4 py-3.5 font-semibold lg:px-5">Customer</th>
-                      <th className="px-4 py-3.5 font-semibold lg:px-5">Receiver</th>
-                      <th className="px-4 py-3.5 text-right font-semibold lg:px-5">Amount</th>
-                      <th className="px-4 py-3.5 font-semibold lg:px-5">Mode</th>
-                      <th className="px-4 py-3.5 font-semibold lg:px-5">Date</th>
-                      <th className="px-4 py-3.5 text-right font-semibold lg:px-5">Actions</th>
+                      <th className="px-5 py-3.5">Customer</th>
+                      <th className="px-5 py-3.5">Received By</th>
+                      <th className="px-5 py-3.5 text-right">Amount</th>
+                      <th className="px-5 py-3.5">Mode</th>
+                      <th className="px-5 py-3.5">Date</th>
+                      <th className="px-5 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {visiblePayments.map((payment) => (
-                      <tr key={payment.id} className="transition hover:bg-slate-50/70">
-                        <td className="px-4 py-3 lg:px-5">
-                          <div className="flex items-center gap-3">
-                            <CustomerAvatar name={payment.customerName} />
-                            <div className="min-w-0">
-                              <p className="truncate font-medium text-slate-900">{payment.customerName || "Unknown Customer"}</p>
-                              {payment.customerPhone && <p className="mt-0.5 text-xs text-slate-400">{payment.customerPhone}</p>}
+                  <tbody className="divide-y divide-[#E6E3DC]/70">
+                    {visiblePayments.map((payment) => {
+                      const receiver = getReceiverName(payment);
+                      return (
+                        <tr
+                          key={payment.id}
+                          onClick={() => setSelectedPayment(payment)}
+                          className="cursor-pointer transition hover:bg-[#FAF9F5]/80"
+                        >
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <CustomerAvatar name={payment.customerName} />
+                              <div className="min-w-0">
+                                <p className="truncate font-semibold text-[#20223A]">
+                                  {payment.customerName || "Unknown Customer"}
+                                </p>
+                                <p className="mt-0.5 truncate text-xs text-slate-400">
+                                  {payment.customerPhone || payment.referenceNo || "—"}
+                                </p>
+                              </div>
                             </div>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-slate-500 lg:px-5">—</td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-semibold text-emerald-600 lg:px-5">{currency(payment.amount)}</td>
-                        <td className="px-4 py-3 lg:px-5"><span className="rounded-md bg-slate-100 px-2 py-1.5 text-xs font-medium text-blue-700">{methodLabels[payment.method] || payment.method || "—"}</span></td>
-                        <td className="whitespace-nowrap px-4 py-3 text-slate-700 lg:px-5">{displayDate(payment.date)}</td>
-                        <td className="px-4 py-3 text-right lg:px-5">
-                          <div className="inline-flex items-center gap-1">
-                            <button type="button" onClick={() => setSelectedPayment(payment)} aria-label="View payment" title="View details" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"><Search size={15} /></button>
-                            <button type="button" onClick={() => { setSelectedPayment(payment); setEditingPayment(payment); }} aria-label="Edit payment" title="Edit" className="rounded-lg p-2 text-cyan-700 hover:bg-cyan-50"><Pencil size={15} /></button>
-                            <button type="button" onClick={() => { setSelectedPayment(payment); setShowDeleteConfirm(true); }} aria-label="Delete payment" title="Delete" className="rounded-lg p-2 text-red-600 hover:bg-red-50"><Trash2 size={15} /></button>
-                            <button type="button" onClick={() => openReceipt(payment)} aria-label="Print receipt" title="Print receipt" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"><Printer size={15} /></button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            {receiver !== "—" ? (
+                              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                <UserCheck size={14} className="text-[#4F46E5]" />
+                                {receiver}
+                              </span>
+                            ) : (
+                              <span className="text-slate-400">—</span>
+                            )}
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-3.5 text-right font-bold tabular-nums text-emerald-600">
+                            {currency(payment.amount)}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold ring-1 ${
+                                methodBadgeStyles[payment.method] || methodBadgeStyles.other
+                              }`}
+                            >
+                              {methodLabels[payment.method] || payment.method || "—"}
+                            </span>
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-3.5 font-medium text-slate-700">
+                            {displayDate(payment.date)}
+                          </td>
+                          <td
+                            className="px-5 py-3.5 text-right"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedPayment(payment)}
+                                aria-label="View payment"
+                                title="View details"
+                                className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-[#20223A]"
+                              >
+                                <Eye size={16} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openEdit(payment)}
+                                aria-label="Edit payment"
+                                title="Edit"
+                                className="rounded-lg p-2 text-[#4F46E5] transition hover:bg-indigo-50"
+                              >
+                                <Pencil size={16} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openDelete(payment)}
+                                aria-label="Delete payment"
+                                title="Delete"
+                                className="rounded-lg p-2 text-red-600 transition hover:bg-red-50"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openReceipt(payment)}
+                                aria-label="Print receipt"
+                                title="Print receipt"
+                                className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-[#20223A]"
+                              >
+                                <Printer size={16} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
 
-              <div className="border-t border-slate-200 bg-slate-50/70 px-2.5 py-3 sm:px-5 sm:py-4">
-                <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
-                  <p className="text-[10px] text-slate-500 sm:text-sm">Showing <span className="font-semibold text-slate-700">{visiblePayments.length}</span> record{visiblePayments.length === 1 ? "" : "s"}</p>
-                  {hasFilters && <button type="button" onClick={clearFilters} className="text-[10px] font-semibold text-cyan-800 sm:text-xs">Clear search</button>}
-                </div>
-                <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
-                  <PaymentTotal label="Collected" value={totalCollected} emphasis />
-                  <PaymentTotal label="Cash" value={cashTotal} />
-                  <PaymentTotal label="Digital" value={digitalTotal} />
-                  <PaymentTotal label="Other" value={otherTotal} />
-                </div>
+              {/* Footer Record Count */}
+              <div className="flex items-center justify-between gap-2 border-t border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3 sm:px-5">
+                <p className="text-xs text-slate-500">
+                  Showing{" "}
+                  <span className="font-bold text-[#20223A]">{visiblePayments.length}</span>{" "}
+                  payment record{visiblePayments.length === 1 ? "" : "s"}
+                </p>
+                {hasFilters && (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="text-xs font-semibold text-[#4F46E5] hover:underline"
+                  >
+                    Reset filters
+                  </button>
+                )}
               </div>
             </>
           )}
         </section>
       </div>
 
-      {/* Floating mobile action + Event Payment style bottom-sheet modal */}
-      <button type="button" onClick={() => setShowAddPayment(true)} className="fixed bottom-5 right-4 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-cyan-700 px-5 text-sm font-semibold text-white shadow-lg shadow-cyan-900/20 transition hover:bg-cyan-800 active:scale-95 md:hidden">
+      {/* Floating Mobile Action Button */}
+      <button
+        type="button"
+        onClick={() => setShowAddPayment(true)}
+        className="fixed bottom-5 right-4 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-[#4F46E5] px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/25 transition hover:bg-[#4338CA] active:scale-95 md:hidden"
+      >
         <Plus size={18} /> Add Payment
       </button>
 
+      {/* Modals */}
       {showAddPayment && (
         <AddPaymentModal
           customers={customers}
@@ -799,12 +1531,13 @@ export default function PaymentsPage() {
         />
       )}
 
-      {selectedPayment && !editingPayment && !showDeleteConfirm && (
+      {selectedPayment && (
         <PaymentDetails
           payment={selectedPayment}
+          receiverName={getReceiverName(selectedPayment)}
           onClose={() => setSelectedPayment(null)}
-          onEdit={beginEdit}
-          onDelete={() => setShowDeleteConfirm(true)}
+          onEdit={() => openEdit(selectedPayment)}
+          onDelete={() => openDelete(selectedPayment)}
           onPrint={() => openReceipt(selectedPayment)}
         />
       )}
@@ -813,29 +1546,52 @@ export default function PaymentsPage() {
         <PaymentEditModal
           payment={editingPayment}
           customers={customers}
+          employees={employees}
           saving={savingEdit}
-          onClose={() => setEditingPayment(null)}
+          onClose={() => !savingEdit && setEditingPayment(null)}
           onSave={saveEdit}
         />
       )}
 
-      {showDeleteConfirm && selectedPayment && (
+      {deleteTarget && (
         <ModalShell
           title="Delete Payment?"
           subtitle="This action cannot be undone."
-          onClose={() => !deletingPayment && setShowDeleteConfirm(false)}
+          onClose={() => !deletingPayment && setDeleteTarget(null)}
           footer={
             <>
-              <button type="button" disabled={deletingPayment} onClick={() => setShowDeleteConfirm(false)} className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700">Cancel</button>
-              <button type="button" disabled={deletingPayment} onClick={confirmDelete} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+              <button
+                type="button"
+                disabled={deletingPayment}
+                onClick={() => setDeleteTarget(null)}
+                className="min-h-10 rounded-xl border border-[#E6E3DC] bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingPayment}
+                onClick={confirmDelete}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+              >
                 {deletingPayment && <LoaderCircle size={15} className="animate-spin" />}
                 Delete Payment
               </button>
             </>
           }
         >
-          <p className="text-sm text-slate-600">Delete the payment of <strong>{currency(selectedPayment.amount)}</strong> received from <strong>{selectedPayment.customerName}</strong>?</p>
-          <p className="mt-2 text-xs text-slate-500">The record will be permanently removed from this business account.</p>
+          <p className="text-sm text-slate-600">
+            Delete the payment of{" "}
+            <strong className="text-[#20223A]">{currency(deleteTarget.amount)}</strong>{" "}
+            received from{" "}
+            <strong className="text-[#20223A]">
+              {deleteTarget.customerName || "Unknown Customer"}
+            </strong>
+            ?
+          </p>
+          <p className="mt-2 text-xs text-slate-500">
+            The record will be permanently removed from this business account.
+          </p>
         </ModalShell>
       )}
 
@@ -859,7 +1615,11 @@ export default function PaymentsPage() {
               }
             `}
           </style>
-          <PaymentReceipt payment={receiptPayment} onClose={() => setReceiptPayment(null)} />
+          <PaymentReceipt
+            payment={receiptPayment}
+            receiverName={getReceiverName(receiptPayment)}
+            onClose={() => setReceiptPayment(null)}
+          />
         </>
       )}
     </main>
