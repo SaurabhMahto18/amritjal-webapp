@@ -1,47 +1,87 @@
-﻿import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+﻿import { ArrowDownLeft, ArrowUpRight, Clock } from "lucide-react";
 
 export default function WalletTransactionItem({ transaction }) {
   const incoming = transaction.type === "in";
+  const outgoing = transaction.type === "out";
 
-  const date = transaction.date
-    ? new Date(transaction.date)
-    : null;
+  const dateObj = transaction.date ? new Date(transaction.date) : null;
+  const validDate = dateObj && !Number.isNaN(dateObj.getTime());
+
+  const formattedAmount = Number(transaction.amount || 0).toLocaleString(
+    "en-IN",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }
+  );
 
   return (
-    <article className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
-        incoming ? "bg-slate-100 text-teal-600" : "bg-red-50 text-red-600"
-      }`}>
-        {incoming
-          ? <ArrowDownLeft size={25} />
-          : <ArrowUpRight size={25} />}
-      </div>
+    <article className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 transition hover:border-indigo-200/80 hover:bg-[#faf8f5]/70 sm:px-3.5">
+      {/* Left Icon + Details */}
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+        <div
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+            incoming
+              ? "bg-emerald-50 text-emerald-600"
+              : "bg-rose-50 text-rose-600"
+          }`}
+        >
+          {incoming ? (
+            <ArrowDownLeft size={17} />
+          ) : (
+            <ArrowUpRight size={17} />
+          )}
+        </div>
 
-      <div className="min-w-0 flex-1">
-        <h3 className="font-semibold text-slate-900">
-          {transaction.title}
-        </h3>
-        <p className="mt-1 break-words text-sm text-slate-500">
-          {transaction.description || "Wallet transaction"}
-        </p>
-        {date && (
-          <p className="mt-1 text-xs text-slate-400">
-            {date.toLocaleTimeString("en-IN", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <h4 className="truncate text-xs font-bold text-slate-900 sm:text-[13px]">
+              {transaction.title || "Wallet Entry"}
+            </h4>
+            {transaction.reference && (
+              <span className="hidden shrink-0 rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 sm:inline">
+                #{transaction.reference}
+              </span>
+            )}
+          </div>
+
+          <p className="mt-0.5 truncate text-[11px] text-slate-500">
+            {transaction.description || "Wallet transaction"}
           </p>
-        )}
+
+          {validDate && (
+            <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-slate-400">
+              <Clock size={10} />
+              <span>
+                {dateObj.toLocaleTimeString("en-IN", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className={`shrink-0 text-right text-sm font-bold sm:text-base ${
-        incoming ? "text-teal-600" : "text-red-600"
-      }`}>
-        {incoming ? "+" : transaction.type === "out" ? "−" : ""}
-        {" "}₹ {transaction.amount.toLocaleString("en-IN", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}
+      {/* Right Amount + Type Badge */}
+      <div className="shrink-0 text-right">
+        <p
+          className={`text-xs font-extrabold tabular-nums sm:text-sm ${
+            incoming ? "text-emerald-600" : "text-rose-600"
+          }`}
+        >
+          {incoming ? "+" : outgoing ? "−" : ""}₹{formattedAmount}
+        </p>
+
+        <span
+          className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+            incoming
+              ? "bg-emerald-50 text-emerald-700"
+              : "bg-rose-50 text-rose-600"
+          }`}
+        >
+          {incoming ? "Credit" : outgoing ? "Debit" : "Entry"}
+        </span>
       </div>
     </article>
   );
