@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   PackageCheck,
@@ -11,29 +10,19 @@ import {
   ClipboardList,
   RotateCcw,
   CheckCircle2,
-  ChevronDown,
+  Search,
+  Loader2,
+  Sparkles,
 } from "lucide-react";
 
 import { employeeService } from "../services/employeeService";
+import { Empty, ErrorText, dateLabel, useFilter } from "./shared";
 
-import {
-  Empty,
-  ErrorText,
-  LoadingButton,
-  Metric,
-  Panel,
-  SearchBox,
-  dateLabel,
-  useFilter,
-} from "./shared";
-
-// Local date helper: avoids UTC date mismatch
 function todayLocal() {
   const date = new Date();
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
-
   return `${year}-${month}-${day}`;
 }
 
@@ -50,6 +39,12 @@ const initial = () => ({
   notes: "",
 });
 
+const FILTER_TABS = [
+  { id: "all", label: "All Trips" },
+  { id: "pending", label: "Pending Jars" },
+  { id: "settled", label: "Settled" },
+];
+
 function FormField({
   label,
   value,
@@ -61,8 +56,10 @@ function FormField({
   placeholder,
 }) {
   return (
-    <label className="block text-sm font-medium text-slate-700">
-      {label}
+    <label className="block">
+      <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        {label}
+      </span>
 
       <input
         type={type}
@@ -72,7 +69,7 @@ function FormField({
         step={step}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+        className="h-9 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 sm:text-sm"
       />
     </label>
   );
@@ -81,24 +78,17 @@ function FormField({
 export default function DeliveryPerformanceTab({ employee, month }) {
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(initial);
+  const [statusFilter, setStatusFilter] = useState("all");
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
-  // Dropdowns are collapsed by default
   const [formOpen, setFormOpen] = useState(false);
-  const [summaryOpen, setSummaryOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
       setError("");
-
-      const result = await employeeService.dispatches(
-        employee.id,
-        month
-      );
-
+      const result = await employeeService.dispatches(employee.id, month);
       setRows(result || []);
     } catch (e) {
       setError(e);
@@ -134,13 +124,26 @@ export default function DeliveryPerformanceTab({ employee, month }) {
     [rows]
   );
 
-  const { query, setQuery, filtered } = useFilter(rows, [
+  const { query, setQuery, filtered: searchedRows } = useFilter(rows, [
     "trip_label",
     "area",
     "vehicle_number",
     "notes",
     "dispatch_date",
   ]);
+
+  const filtered = useMemo(() => {
+    if (statusFilter === "all") return searchedRows;
+    if (statusFilter === "pending") {
+      return searchedRows.filter((r) => Number(r.pending_jars || 0) > 0);
+    }
+    return searchedRows.filter((r) => Number(r.pending_jars || 0) === 0);
+  }, [searchedRows, statusFilter]);
+
+  const deliveryRate =
+    totals.taken > 0
+      ? Math.min(Math.round((totals.delivered / totals.taken) * 100), 100)
+      : 0;
 
   const jarsTaken = Number(form.jars_taken || 0);
   const jarsDelivered = Number(form.jars_delivered || 0);
@@ -149,11 +152,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
   const jarsMissing = Number(form.jars_missing || 0);
 
   const pendingPreview =
-    jarsTaken -
-    jarsDelivered -
-    jarsReturned -
-    jarsDamaged -
-    jarsMissing;
+    jarsTaken - jarsDelivered - jarsReturned - jarsDamaged - jarsMissing;
 
   function change(key, value) {
     setForm((old) => ({
@@ -227,48 +226,395 @@ export default function DeliveryPerformanceTab({ employee, month }) {
   }
 
   return (
-    <div className="space-y-3 sm:space-y-5 pb-24 sm:pb-0">
-
-      {/* COLLAPSIBLE PERFORMANCE SUMMARY */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <button
-          type="button"
-          onClick={() => setSummaryOpen((open) => !open)}
-          aria-expanded={summaryOpen}
-          className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left transition hover:bg-slate-50 sm:px-4"
-        >
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold text-slate-900">Delivery Summary</span>
-            <span className="mt-0.5 block text-[11px] text-slate-500">{month} · {totals.trips} trips recorded</span>
-          </span>
-          <ChevronDown
-            size={18}
-            className={`shrink-0 text-slate-500 transition-transform ${summaryOpen ? "rotate-180" : ""}`}
-          />
-        </button>
-
-        {summaryOpen && (
-          <div className="grid grid-cols-3 gap-1.5 border-t border-slate-100 p-2 sm:grid-cols-3 sm:gap-2 sm:p-3 xl:grid-cols-6">
-            <Metric label="Total trips" value={totals.trips} icon={Truck} />
-            <Metric label="Jars taken" value={totals.taken} />
-            <Metric label="Delivered" value={totals.delivered} icon={PackageCheck} />
-            <Metric label="Returned" value={totals.returned} />
-            <Metric label="Damaged / missing" value={totals.damaged + totals.missing} icon={PackageX} />
-            <Metric label="Pending jars" value={totals.pending} />
-          </div>
-        )}
-      </section>
-
+    <div className="space-y-3.5 pb-24 lg:pb-6">
       <ErrorText error={error} />
 
       {success && (
-        <div className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-          <CheckCircle2 size={18} />
-          {success}
+        <div
+          role="status"
+          className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2.5 text-xs font-medium text-emerald-800"
+        >
+          <div className="flex items-center gap-2">
+            <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
+            <span>{success}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSuccess("")}
+            aria-label="Dismiss"
+            className="text-emerald-600 hover:text-emerald-800"
+          >
+            <X size={14} />
+          </button>
         </div>
       )}
 
-      {/* FLOATING ADD TRIP ACTION */}
+      {/* 2-COLUMN SPLIT WORKSPACE (MATCHING SALARY, ATTENDANCE & WALLET LAYOUT) */}
+      <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-[330px_1fr] lg:gap-4">
+        {/* LEFT COLUMN: LIGHT GREY DELIVERY HERO + MONTHLY BREAKDOWN */}
+        <aside className="space-y-3">
+          {/* Light Grey Delivery Overview Card */}
+          <section className="rounded-2xl border border-slate-200/90 bg-slate-100/90 p-4 text-slate-900 shadow-2xs">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Jars Delivered · {month}
+                </p>
+                <p className="mt-1 text-2xl font-extrabold tabular-nums tracking-tight text-slate-900">
+                  {totals.delivered}{" "}
+                  <span className="text-sm font-semibold text-slate-400">
+                    / {totals.taken} taken
+                  </span>
+                </p>
+              </div>
+
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-2xs ring-1 ring-slate-200/80">
+                <Truck size={16} />
+              </span>
+            </div>
+
+            {/* Delivery Rate Progress Bar */}
+            <div className="mt-3.5 space-y-1.5">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-slate-500">
+                  {totals.trips} {totals.trips === 1 ? "trip" : "trips"} ·{" "}
+                  {totals.pending} pending
+                </span>
+                <span className="font-bold tabular-nums text-indigo-600">
+                  {deliveryRate}%
+                </span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-white ring-1 ring-inset ring-slate-200/70">
+                <div
+                  className="h-full rounded-full bg-indigo-600 transition-all"
+                  style={{ width: `${deliveryRate}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Direct Add Trip CTA */}
+            <div className="mt-3.5 border-t border-slate-200/80 pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setFormOpen(true);
+                  setError("");
+                  setSuccess("");
+                }}
+                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+              >
+                <Plus size={15} />
+                <span>Record Delivery Trip</span>
+              </button>
+            </div>
+          </section>
+
+          {/* Compact Jar Movement Statement */}
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
+            <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                Jar Movement Summary
+              </h3>
+              <span className="text-[11px] font-semibold text-slate-400">
+                {month}
+              </span>
+            </div>
+
+            <dl className="space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <dt className="text-slate-500">Total Trips</dt>
+                <dd className="font-bold tabular-nums text-slate-900">
+                  {totals.trips}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <dt className="text-slate-500">Jars Taken</dt>
+                <dd className="font-bold tabular-nums text-indigo-600">
+                  {totals.taken}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <dt className="text-slate-500">Jars Delivered</dt>
+                <dd className="font-bold tabular-nums text-emerald-600">
+                  {totals.delivered}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <dt className="text-slate-500">Empty Returned</dt>
+                <dd className="font-bold tabular-nums text-slate-800">
+                  {totals.returned}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <dt className="flex items-center gap-1 text-slate-500">
+                  <PackageX size={13} className="text-rose-500" />
+                  <span>Damaged & Missing</span>
+                </dt>
+                <dd className="font-bold tabular-nums text-rose-600">
+                  {totals.damaged + totals.missing}
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between rounded-xl bg-[#faf8f5] px-2.5 py-2 font-bold">
+                <dt className="text-slate-700">Pending Jars</dt>
+                <dd
+                  className={`tabular-nums ${
+                    totals.pending > 0 ? "text-amber-600" : "text-emerald-600"
+                  }`}
+                >
+                  {totals.pending}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
+
+        {/* RIGHT COLUMN: TRIP HISTORY LEDGER */}
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+          {/* Filter Tabs + Search Bar */}
+          <div className="flex flex-col gap-2.5 border-b border-slate-100 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+            <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {FILTER_TABS.map((tab) => {
+                const active = statusFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setStatusFilter(tab.id)}
+                    className={`h-8 shrink-0 rounded-xl px-3 text-xs font-semibold transition ${
+                      active
+                        ? "bg-indigo-600 text-white shadow-2xs"
+                        : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative min-w-0 sm:w-56">
+              <Search
+                size={13}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search trip, area, vehicle..."
+                aria-label="Search trip history"
+                className="h-8 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 pl-8 pr-7 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {filtered.length ? (
+            <>
+              {/* Mobile Compact Trip Cards */}
+              <div className="divide-y divide-slate-100 md:hidden">
+                {filtered.map((r) => {
+                  const pendingCount = Number(r.pending_jars || 0);
+
+                  return (
+                    <article key={r.id} className="space-y-2.5 p-3.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs font-bold text-slate-900">
+                              {r.trip_label || "Trip"}
+                            </span>
+                            <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600">
+                              {dateLabel(r.dispatch_date)}
+                            </span>
+                          </div>
+
+                          <p className="mt-1 flex items-center gap-1 truncate text-[11px] text-slate-500">
+                            <MapPin
+                              size={11}
+                              className="shrink-0 text-slate-400"
+                            />
+                            <span>{r.area || "Area not specified"}</span>
+                            {r.vehicle_number && (
+                              <span className="font-mono text-slate-400">
+                                · {r.vehicle_number}
+                              </span>
+                            )}
+                          </p>
+                        </div>
+
+                        <span
+                          className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold tabular-nums ${
+                            pendingCount > 0
+                              ? "border-amber-200 bg-amber-50 text-amber-700"
+                              : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          }`}
+                        >
+                          {pendingCount} pending
+                        </span>
+                      </div>
+
+                      {/* 5-Column Mini Jar Stats */}
+                      <div className="grid grid-cols-5 gap-1 rounded-xl border border-slate-100 bg-[#faf8f5]/85 p-2 text-center">
+                        <div>
+                          <p className="text-[9px] font-bold uppercase text-slate-400">
+                            Taken
+                          </p>
+                          <p className="text-xs font-extrabold tabular-nums text-slate-800">
+                            {Number(r.jars_taken || 0)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] font-bold uppercase text-slate-400">
+                            Deliv
+                          </p>
+                          <p className="text-xs font-extrabold tabular-nums text-emerald-600">
+                            {Number(r.jars_delivered || 0)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] font-bold uppercase text-slate-400">
+                            Ret
+                          </p>
+                          <p className="text-xs font-extrabold tabular-nums text-slate-700">
+                            {Number(r.jars_returned || 0)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] font-bold uppercase text-slate-400">
+                            Dmg
+                          </p>
+                          <p className="text-xs font-extrabold tabular-nums text-rose-600">
+                            {Number(r.jars_damaged || 0)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] font-bold uppercase text-slate-400">
+                            Miss
+                          </p>
+                          <p className="text-xs font-extrabold tabular-nums text-rose-600">
+                            {Number(r.jars_missing || 0)}
+                          </p>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Ledger Table */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[740px] text-left text-xs">
+                  <thead className="border-b border-slate-100 bg-[#faf8f5]/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <tr>
+                      {[
+                        "Date",
+                        "Trip / Area",
+                        "Vehicle",
+                        "Taken",
+                        "Delivered",
+                        "Returned",
+                        "Dmg / Miss",
+                        "Pending",
+                      ].map((heading) => (
+                        <th key={heading} className="px-4 py-3">
+                          {heading}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-100">
+                    {filtered.map((r) => {
+                      const pendingCount = Number(r.pending_jars || 0);
+                      const lossCount =
+                        Number(r.jars_damaged || 0) +
+                        Number(r.jars_missing || 0);
+
+                      return (
+                        <tr
+                          key={r.id}
+                          className="transition hover:bg-[#faf8f5]/60"
+                        >
+                          <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-700">
+                            {dateLabel(r.dispatch_date)}
+                          </td>
+
+                          <td className="px-4 py-3">
+                            <p className="font-bold text-slate-900">
+                              {r.trip_label || "Trip"}
+                            </p>
+                            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
+                              <MapPin size={11} className="text-slate-400" />
+                              <span>{r.area || "Area not specified"}</span>
+                            </p>
+                          </td>
+
+                          <td className="px-4 py-3 font-mono text-[11px] text-slate-600">
+                            {r.vehicle_number || "—"}
+                          </td>
+
+                          <td className="px-4 py-3 font-bold tabular-nums text-slate-800">
+                            {Number(r.jars_taken || 0)}
+                          </td>
+
+                          <td className="px-4 py-3 font-bold tabular-nums text-emerald-600">
+                            {Number(r.jars_delivered || 0)}
+                          </td>
+
+                          <td className="px-4 py-3 tabular-nums text-slate-700">
+                            {Number(r.jars_returned || 0)}
+                          </td>
+
+                          <td className="px-4 py-3 tabular-nums text-rose-600">
+                            {lossCount}
+                          </td>
+
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                                pendingCount > 0
+                                  ? "border-amber-200 bg-amber-50 text-amber-700"
+                                  : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              }`}
+                            >
+                              {pendingCount}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : (
+            <div className="p-6">
+              <Empty>
+                {query || statusFilter !== "all"
+                  ? "No matching trip records found."
+                  : "No trip records found for this month."}
+              </Empty>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* FLOATING ADD TRIP ACTION (MOBILE) */}
       <button
         type="button"
         onClick={() => {
@@ -276,340 +622,253 @@ export default function DeliveryPerformanceTab({ employee, month }) {
           setError("");
           setSuccess("");
         }}
-        className="fixed bottom-20 right-4 z-40 inline-flex items-center gap-2 rounded-xl bg-cyan-700 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-cyan-800 sm:bottom-6 sm:right-6"
+        className="fixed bottom-20 right-4 z-40 inline-flex h-10 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700 active:scale-[0.98] lg:hidden"
       >
-        <Plus size={18} />
-        Add Trip
+        <Plus size={16} />
+        <span>Add Trip</span>
       </button>
 
       {/* ADD TRIP MODAL */}
       {formOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#161822]/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget && !busy) {
               setFormOpen(false);
             }
           }}
         >
-          <div className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3 sm:px-5">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
-                  <Truck size={18} />
-                </div>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-trip-modal-title"
+            className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-t-3xl border border-slate-200/80 bg-[#faf8f5] shadow-2xl sm:rounded-2xl"
+          >
+            {/* Dark Slate Modal Header */}
+            <div className="sticky top-0 z-10 flex items-center justify-between bg-[#161822] px-4 py-3 text-white sm:px-5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Sparkles size={15} className="shrink-0 text-amber-400" />
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-slate-900 sm:text-base">Add Delivery Trip</h3>
-                  <p className="text-[11px] text-slate-500 sm:text-xs">Record trip details and jar movement</p>
+                  <h3
+                    id="add-trip-modal-title"
+                    className="text-xs font-bold uppercase tracking-wider sm:text-sm"
+                  >
+                    Add Delivery Trip
+                  </h3>
+                  <p className="text-[11px] text-slate-400">
+                    Record trip details and jar movement
+                  </p>
                 </div>
               </div>
+
               <button
                 type="button"
                 onClick={() => !busy && setFormOpen(false)}
                 disabled={busy}
                 aria-label="Close dialog"
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-50"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20 disabled:opacity-50"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
-            <div className="p-3 sm:p-5">
-              <form onSubmit={submit} className="space-y-6">
 
-  {/* SECTION 1: TRIP INFORMATION */}
-  <section>
-    <div className="mb-4 flex items-center gap-2">
-      <CalendarDays size={18} className="text-cyan-700" />
+            <div className="p-3.5 sm:p-5">
+              <form onSubmit={submit} className="space-y-3.5">
+                {/* SECTION 1: TRIP INFORMATION */}
+                <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
+                  <div className="mb-3 flex items-center gap-2">
+                    <CalendarDays size={15} className="text-indigo-600" />
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Trip Information
+                    </h4>
+                  </div>
 
-      <h4 className="font-semibold text-slate-800">
-        Trip Information
-      </h4>
-    </div>
+                  <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                    <FormField
+                      label="Trip Date *"
+                      type="date"
+                      value={form.dispatch_date}
+                      onChange={(v) => change("dispatch_date", v)}
+                      required
+                    />
 
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <FormField
+                      label="Trip / Shift"
+                      value={form.trip_label}
+                      onChange={(v) => change("trip_label", v)}
+                      placeholder="Morning / Trip 1"
+                    />
 
-      <FormField
-        label="Trip Date"
-        type="date"
-        value={form.dispatch_date}
-        onChange={(v) => change("dispatch_date", v)}
-        required
-      />
+                    <FormField
+                      label="Delivery Area"
+                      value={form.area}
+                      onChange={(v) => change("area", v)}
+                      placeholder="Area / Locality"
+                    />
 
-      <FormField
-        label="Trip / Shift"
-        value={form.trip_label}
-        onChange={(v) => change("trip_label", v)}
-        placeholder="Morning / Evening / Trip 1"
-      />
+                    <FormField
+                      label="Vehicle Number"
+                      value={form.vehicle_number}
+                      onChange={(v) => change("vehicle_number", v)}
+                      placeholder="JH-01-AB-1234"
+                    />
+                  </div>
+                </section>
 
-      <FormField
-        label="Delivery Area"
-        value={form.area}
-        onChange={(v) => change("area", v)}
-        placeholder="Area / Locality"
-      />
+                {/* SECTION 2: JAR MOVEMENT */}
+                <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
+                  <div className="mb-3 flex items-center gap-2">
+                    <PackageCheck size={15} className="text-indigo-600" />
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Jar Movement Details
+                    </h4>
+                  </div>
 
-      <FormField
-        label="Vehicle Number"
-        value={form.vehicle_number}
-        onChange={(v) => change("vehicle_number", v)}
-        placeholder="JH-01-AB-1234"
-      />
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+                    <FormField
+                      label="Jars Taken *"
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={form.jars_taken}
+                      onChange={(v) => change("jars_taken", v)}
+                      placeholder="0"
+                      required
+                    />
 
-    </div>
-  </section>
+                    <FormField
+                      label="Delivered"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={form.jars_delivered}
+                      onChange={(v) => change("jars_delivered", v)}
+                      placeholder="0"
+                    />
 
-  <div className="border-t border-slate-100" />
+                    <FormField
+                      label="Returned"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={form.jars_returned}
+                      onChange={(v) => change("jars_returned", v)}
+                      placeholder="0"
+                    />
 
-  {/* SECTION 2: JAR MOVEMENT */}
-  <section>
-    <div className="mb-4 flex items-center gap-2">
-      <PackageCheck size={18} className="text-cyan-700" />
+                    <FormField
+                      label="Damaged"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={form.jars_damaged}
+                      onChange={(v) => change("jars_damaged", v)}
+                      placeholder="0"
+                    />
 
-      <h4 className="font-semibold text-slate-800">
-        Jar Movement Details
-      </h4>
-    </div>
+                    <FormField
+                      label="Missing"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={form.jars_missing}
+                      onChange={(v) => change("jars_missing", v)}
+                      placeholder="0"
+                    />
+                  </div>
 
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                  {/* PENDING CALCULATION */}
+                  <div
+                    className={`mt-3 rounded-xl border px-3.5 py-2.5 ${
+                      pendingPreview < 0
+                        ? "border-rose-200 bg-rose-50/85"
+                        : "border-slate-200/80 bg-[#faf8f5]/85"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-bold text-slate-800">
+                          Pending Jars
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Taken − Delivered − Returned − Damaged − Missing
+                        </p>
+                      </div>
 
-      <FormField
-        label="Jars Taken *"
-        type="number"
-        min="1"
-        step="1"
-        value={form.jars_taken}
-        onChange={(v) => change("jars_taken", v)}
-        placeholder="0"
-        required
-      />
+                      <div className="text-right">
+                        <p
+                          className={`text-xl font-extrabold tabular-nums ${
+                            pendingPreview < 0
+                              ? "text-rose-600"
+                              : pendingPreview > 0
+                              ? "text-amber-600"
+                              : "text-emerald-600"
+                          }`}
+                        >
+                          {pendingPreview}
+                        </p>
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          Remaining
+                        </p>
+                      </div>
+                    </div>
 
-      <FormField
-        label="Jars Delivered"
-        type="number"
-        min="0"
-        step="1"
-        value={form.jars_delivered}
-        onChange={(v) => change("jars_delivered", v)}
-        placeholder="0"
-      />
+                    {pendingPreview < 0 && (
+                      <p className="mt-1.5 text-[11px] font-semibold text-rose-600">
+                        Jar quantities exceed the total jars taken.
+                      </p>
+                    )}
+                  </div>
+                </section>
 
-      <FormField
-        label="Jars Returned"
-        type="number"
-        min="0"
-        step="1"
-        value={form.jars_returned}
-        onChange={(v) => change("jars_returned", v)}
-        placeholder="0"
-      />
+                {/* SECTION 3: NOTES */}
+                <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
+                  <div className="mb-2 flex items-center gap-2">
+                    <ClipboardList size={15} className="text-indigo-600" />
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Trip Notes
+                    </h4>
+                  </div>
 
-      <FormField
-        label="Damaged Jars"
-        type="number"
-        min="0"
-        step="1"
-        value={form.jars_damaged}
-        onChange={(v) => change("jars_damaged", v)}
-        placeholder="0"
-      />
+                  <textarea
+                    rows={2}
+                    value={form.notes}
+                    onChange={(e) => change("notes", e.target.value)}
+                    placeholder="Add trip remarks, collection issues or other details..."
+                    className="w-full resize-y rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 py-2 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 sm:text-sm"
+                  />
+                </section>
 
-      <FormField
-        label="Missing Jars"
-        type="number"
-        min="0"
-        step="1"
-        value={form.jars_missing}
-        onChange={(v) => change("jars_missing", v)}
-        placeholder="0"
-      />
+                {/* ACTIONS */}
+                <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    disabled={busy}
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  >
+                    <RotateCcw size={14} />
+                    <span>Reset</span>
+                  </button>
 
-    </div>
-
-    {/* PENDING CALCULATION */}
-    <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-
-        <div>
-          <p className="text-sm font-medium text-slate-700">
-            Pending Jars
-          </p>
-
-          <p className="mt-1 text-xs text-slate-500">
-            Taken − Delivered − Returned − Damaged − Missing
-          </p>
-        </div>
-
-        <div className="text-right">
-          <p
-            className={`text-2xl font-bold tabular-nums ${
-              pendingPreview < 0
-                ? "text-red-600"
-                : "text-slate-900"
-            }`}
-          >
-            {pendingPreview}
-          </p>
-
-          <p className="text-xs text-slate-500">
-            Remaining jars
-          </p>
-        </div>
-      </div>
-
-      {pendingPreview < 0 && (
-        <p className="mt-2 text-xs font-medium text-red-600">
-          Jar quantities exceed the total jars taken.
-        </p>
-      )}
-    </div>
-  </section>
-
-  <div className="border-t border-slate-100" />
-
-  {/* SECTION 3: NOTES */}
-  <section>
-    <div className="mb-3 flex items-center gap-2">
-      <ClipboardList size={18} className="text-cyan-700" />
-
-      <h4 className="font-semibold text-slate-800">
-        Additional Details
-      </h4>
-    </div>
-
-    <label className="block text-sm font-medium text-slate-700">
-      Trip Notes
-
-      <textarea
-        rows={3}
-        value={form.notes}
-        onChange={(e) => change("notes", e.target.value)}
-        placeholder="Add any trip remarks, collection issues or other details..."
-        className="mt-1.5 w-full resize-y rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
-      />
-    </label>
-  </section>
-
-  {/* ACTIONS */}
-  <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
-
-    <button
-      type="button"
-      onClick={resetForm}
-      disabled={busy}
-      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-    >
-      <RotateCcw size={16} />
-      Reset
-    </button>
-
-    <LoadingButton busy={busy}>
-      <Plus size={17} />
-      Save Delivery Trip
-    </LoadingButton>
-
-  </div>
-
-</form>
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700 disabled:opacity-50"
+                  >
+                    {busy ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <Plus size={15} />
+                    )}
+                    <span>{busy ? "Saving..." : "Save Delivery Trip"}</span>
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>
       )}
-
-      {/* TRIP HISTORY */}
-      <Panel
-        title="Trip History"
-        subtitle={`${month} · Employee dispatch records`}
-        action={
-          <SearchBox
-            value={query}
-            onChange={setQuery}
-            placeholder="Search trip, area, vehicle..."
-          />
-        }
-      >
-
-        {filtered.length ? (
-          <div className="overflow-x-auto">
-
-            <table className="w-full min-w-[850px] text-left text-sm">
-
-              <thead className="border-b border-slate-100 text-xs uppercase text-slate-500">
-                <tr>
-                  {[
-                    "Date",
-                    "Trip / Area",
-                    "Vehicle",
-                    "Taken",
-                    "Delivered",
-                    "Returned",
-                    "Damaged",
-                    "Missing",
-                    "Pending",
-                  ].map((heading) => (
-                    <th key={heading} className="py-3 pr-3 font-medium">
-                      {heading}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-slate-100">
-
-                {filtered.map((r) => (
-                  <tr key={r.id} className="transition hover:bg-slate-50">
-
-                    <td className="py-3 pr-3 whitespace-nowrap text-slate-600">
-                      {dateLabel(r.dispatch_date)}
-                    </td>
-
-                    <td className="py-3 pr-3">
-                      <p className="font-medium text-slate-800">
-                        {r.trip_label || "Trip"}
-                      </p>
-
-                      <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
-                        <MapPin size={12} />
-                        {r.area || "Area not specified"}
-                      </p>
-                    </td>
-
-                    <td className="pr-3 text-slate-600">
-                      {r.vehicle_number || "—"}
-                    </td>
-
-                    {[
-                      "jars_taken",
-                      "jars_delivered",
-                      "jars_returned",
-                      "jars_damaged",
-                      "jars_missing",
-                      "pending_jars",
-                    ].map((key) => (
-                      <td
-                        key={key}
-                        className="pr-3 tabular-nums text-slate-700"
-                      >
-                        {Number(r[key] || 0)}
-                      </td>
-                    ))}
-
-                  </tr>
-                ))}
-
-              </tbody>
-            </table>
-
-          </div>
-        ) : (
-          <Empty>
-            No trip records found for this month.
-          </Empty>
-        )}
-
-      </Panel>
-
     </div>
   );
 }
