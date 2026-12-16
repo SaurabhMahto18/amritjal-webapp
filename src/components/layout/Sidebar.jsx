@@ -33,75 +33,151 @@ import {
   Megaphone,
   Headphones,
   ChevronRight,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
+  RotateCcw,
 } from "lucide-react";
 
-// Keep route definitions aligned with the existing application router.
-const navigationGroups = [
+const STORAGE_KEY = "amrit_jal_sidebar_order_v2";
+
+// Consolidated into 4 high-priority groups
+const DEFAULT_GROUPS = [
   {
-    title: "Workspace",
+    id: "operations",
+    title: "Daily Operations",
     items: [
       { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard, end: true },
+      { label: "Deliveries", path: "/deliveries", icon: Truck, end: true },
+      { label: "Bulk Delivery", path: "/deliveries/bulk", icon: ClipboardList, end: true },
+      { label: "Jar Management", path: "/jars", icon: Package },
+      { label: "Routes", path: "/routes", icon: Route },
+      { label: "Events", path: "/events", icon: CalendarDays },
+      { label: "Products", path: "/products", icon: Box },
     ],
   },
   {
-    title: "Customers",
+    id: "people",
+    title: "Customers & Staff",
     items: [
       { label: "Customers", path: "/customers", icon: UserRound },
       { label: "Customer Groups", path: "/groups", icon: Users },
+      { label: "Employees", path: "/employees", icon: UserRoundCog },
     ],
   },
   {
-    title: "Daily Operations",
-    items: [
-      { label: "Jar Management", path: "/jars", icon: Package },
-      { label: "Products", path: "/products", icon: Box },
-      { label: "Deliveries", path: "/deliveries", icon: Truck, end: true },
-      { label: "Bulk Delivery", path: "/deliveries/bulk", icon: ClipboardList, end: true },
-      { label: "Routes", path: "/routes", icon: Route },
-      { label: "Events", path: "/events", icon: CalendarDays },
-    ],
-  },
-  {
-    title: "Finance",
+    id: "finance",
+    title: "Finance & Reports",
     items: [
       { label: "Customer Payments", path: "/payments", icon: CreditCard },
       { label: "Ledger", path: "/ledger", icon: BookOpen },
-      { label: "Invoices", path: "/invoices", icon: FileText },
       { label: "Expenses", path: "/expenses", icon: Receipt },
+      { label: "Invoices", path: "/invoices", icon: FileText },
       { label: "Wallet Transactions", path: "/wallet-transactions", icon: Wallet },
       { label: "Employee Payments", path: "/employee-payments", icon: Wallet },
       { label: "Monthly Card", path: "/monthly-card", icon: FileSpreadsheet },
+      { label: "Reports", path: "/reports", icon: BarChart3, end: true },
+      { label: "Bulk Report", path: "/reports/bulk", icon: ClipboardList, end: true },
       { label: "Subscription", path: "/subscription", icon: CreditCard },
     ],
   },
   {
-    title: "Insights",
+    id: "communication",
+    title: "Messages & Shop",
     items: [
-      { label: "Reports", path: "/reports", icon: BarChart3, end: true },
-      { label: "Bulk Report", path: "/reports/bulk", icon: ClipboardList, end: true },
-    ],
-  },
-  {
-    title: "People",
-    items: [{ label: "Employees", path: "/employees", icon: UserRoundCog }],
-  },
-  {
-    title: "Communication",
-    items: [
-      { label: "Support & Complaints", path: "/support", icon: Headphones },
-      { label: "SMS Center", path: "/sms", icon: MessageSquare },
       { label: "WhatsApp Center", path: "/whatsapp", icon: MessageCircle },
+      { label: "SMS Center", path: "/sms", icon: MessageSquare },
+      { label: "Support & Complaints", path: "/support", icon: Headphones },
       { label: "Announcement Centre", path: "/announcements", icon: Megaphone },
+      { label: "My Shop", path: "/settings", icon: Settings, end: true },
     ],
-  },
-  {
-    title: "Preferences",
-    items: [{ label: "My Shop", path: "/settings", icon: Settings, end: true }],
   },
 ];
 
+function applySavedOrder(savedOrder) {
+  if (!savedOrder || !Array.isArray(savedOrder.groupIds)) return DEFAULT_GROUPS;
+
+  const groupMap = new Map(DEFAULT_GROUPS.map((g) => [g.id, g]));
+  const orderedGroupIds = [
+    ...savedOrder.groupIds.filter((id) => groupMap.has(id)),
+    ...DEFAULT_GROUPS.map((g) => g.id).filter((id) => !savedOrder.groupIds.includes(id)),
+  ];
+
+  return orderedGroupIds.map((groupId) => {
+    const group = groupMap.get(groupId);
+    const savedPaths = savedOrder.itemsByGroup?.[groupId];
+    if (!Array.isArray(savedPaths)) return group;
+
+    const itemMap = new Map(group.items.map((item) => [item.path, item]));
+    const orderedPaths = [
+      ...savedPaths.filter((p) => itemMap.has(p)),
+      ...group.items.map((item) => item.path).filter((p) => !savedPaths.includes(p)),
+    ];
+
+    return {
+      ...group,
+      items: orderedPaths.map((p) => itemMap.get(p)),
+    };
+  });
+}
+
+function moveArrayItem(list, index, direction) {
+  const target = index + direction;
+  if (target < 0 || target >= list.length) return list;
+  const copy = [...list];
+  const [moved] = copy.splice(index, 1);
+  copy.splice(target, 0, moved);
+  return copy;
+}
+
 function Sidebar({ onNavigate, onLogout }) {
   const [unreadAnnouncements, setUnreadAnnouncements] = useState(0);
+  const [editOrder, setEditOrder] = useState(false);
+  const [groups, setGroups] = useState(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? applySavedOrder(JSON.parse(raw)) : DEFAULT_GROUPS;
+    } catch {
+      return DEFAULT_GROUPS;
+    }
+  });
+
+  const persistOrder = useCallback((nextGroups) => {
+    setGroups(nextGroups);
+    try {
+      const payload = {
+        groupIds: nextGroups.map((g) => g.id),
+        itemsByGroup: Object.fromEntries(
+          nextGroups.map((g) => [g.id, g.items.map((i) => i.path)])
+        ),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, []);
+
+  const moveGroup = (groupIndex, direction) => {
+    persistOrder(moveArrayItem(groups, groupIndex, direction));
+  };
+
+  const moveItem = (groupIndex, itemIndex, direction) => {
+    const nextGroups = groups.map((group, idx) =>
+      idx === groupIndex
+        ? { ...group, items: moveArrayItem(group.items, itemIndex, direction) }
+        : group
+    );
+    persistOrder(nextGroups);
+  };
+
+  const resetOrder = () => {
+    setGroups(DEFAULT_GROUPS);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const loadUnreadCount = useCallback(async () => {
     try {
@@ -117,105 +193,216 @@ function Sidebar({ onNavigate, onLogout }) {
     loadUnreadCount();
     const handleAnnouncementUpdate = () => loadUnreadCount();
     window.addEventListener("amrit-jal-announcements-updated", handleAnnouncementUpdate);
-    return () => window.removeEventListener("amrit-jal-announcements-updated", handleAnnouncementUpdate);
+    return () =>
+      window.removeEventListener("amrit-jal-announcements-updated", handleAnnouncementUpdate);
   }, [loadUnreadCount]);
 
   return (
-    <aside className="aj-sidebar flex h-full min-h-0 w-[264px] max-w-full flex-col overflow-hidden text-slate-200">
-      <div className="relative flex shrink-0 items-center gap-3 px-5 pb-5 pt-6">
-        <div className="absolute inset-x-5 bottom-0 h-px bg-gradient-to-r from-cyan-400/50 via-white/10 to-transparent" />
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-300 to-teal-500 text-[#062632] shadow-[0_8px_24px_rgba(20,184,166,0.22)]">
-          <Droplets size={23} strokeWidth={2.2} />
+    <aside className="flex h-full min-h-0 w-[264px] max-w-full flex-col overflow-hidden border-r border-white/10 bg-[#161822] text-slate-300 antialiased">
+      {/* BRAND HEADER */}
+      <div className="flex shrink-0 items-center gap-2.5 border-b border-white/10 px-4 py-3.5">
+        <div className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 ring-1 ring-inset ring-indigo-400/30">
+          <Droplets size={19} strokeWidth={2.2} />
         </div>
-        <div className="min-w-0">
-          <p className="truncate text-[16px] font-bold tracking-[-0.035em] text-white">Amrit Jal</p>
-          <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.17em] text-cyan-200/65">Business Suite</p>
+
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-extrabold tracking-tight text-white">
+            Amrit Jal
+          </p>
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-indigo-300/80">
+            Business Suite
+          </p>
         </div>
+
+        {/* REORDER TOGGLE */}
+        <button
+          type="button"
+          onClick={() => setEditOrder((prev) => !prev)}
+          title={editOrder ? "Done reordering" : "Reorder menu"}
+          aria-label={editOrder ? "Done reordering" : "Reorder menu"}
+          className={`flex size-8 shrink-0 items-center justify-center rounded-lg border transition ${
+            editOrder
+              ? "border-indigo-400 bg-indigo-600 text-white"
+              : "border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
+          }`}
+        >
+          <ArrowUpDown size={14} />
+        </button>
+
         <button
           type="button"
           onClick={onNavigate}
           aria-label="Close navigation"
-          className="ml-auto rounded-xl p-2 text-slate-400 transition hover:bg-white/10 hover:text-white lg:hidden"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white lg:hidden"
         >
-          <X size={19} />
+          <X size={16} />
         </button>
       </div>
 
-      <nav aria-label="Main navigation" className="aj-sidebar-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-3.5 py-5">
-        {navigationGroups.map((group, groupIndex) => (
-          <section key={group.title}>
-            <div className="mb-2 flex items-center gap-2 px-2">
-              <span className="text-[9px] font-bold uppercase tracking-[0.19em] text-slate-500">{group.title}</span>
-              {groupIndex === 0 && <span className="h-px flex-1 bg-white/[0.07]" />}
+      {/* REORDER HELPER BAR */}
+      {editOrder && (
+        <div className="flex shrink-0 items-center justify-between border-b border-indigo-500/20 bg-indigo-600/15 px-3.5 py-2 text-[11px]">
+          <span className="font-semibold text-indigo-200">
+            Move groups & items
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={resetOrder}
+              className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-300 hover:text-white"
+            >
+              <RotateCcw size={11} />
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditOrder(false)}
+              className="rounded-md bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-indigo-500"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* SCROLLABLE NAVIGATION */}
+      <nav
+        aria-label="Main navigation"
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-3.5 [scrollbar-color:#2e3244_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#2e3244] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1"
+      >
+        {groups.map((group, groupIndex) => (
+          <section key={group.id}>
+            <div className="mb-1.5 flex items-center gap-2 px-2.5">
+              <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-slate-500">
+                {group.title}
+              </span>
+              <span className="h-px flex-1 bg-white/[0.06]" />
+
+              {editOrder && (
+                <div className="flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    disabled={groupIndex === 0}
+                    onClick={() => moveGroup(groupIndex, -1)}
+                    aria-label={`Move ${group.title} section up`}
+                    className="flex size-5 items-center justify-center rounded bg-white/10 text-slate-300 hover:bg-indigo-600 hover:text-white disabled:opacity-25"
+                  >
+                    <ArrowUp size={11} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={groupIndex === groups.length - 1}
+                    onClick={() => moveGroup(groupIndex, 1)}
+                    aria-label={`Move ${group.title} section down`}
+                    className="flex size-5 items-center justify-center rounded bg-white/10 text-slate-300 hover:bg-indigo-600 hover:text-white disabled:opacity-25"
+                  >
+                    <ArrowDown size={11} />
+                  </button>
+                </div>
+              )}
             </div>
-            <div className="space-y-1">
-              {group.items.map(({ label, path, icon: Icon, end }) => (
-                <NavLink
-                  key={path}
-                  to={path}
-                  end={Boolean(end)}
-                  onClick={onNavigate}
-                  title={label}
-                  className={({ isActive }) =>
-                    `aj-nav-item group relative flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2 text-[12.5px] font-medium tracking-[-0.01em] transition-all duration-200 ${
-                      isActive
-                        ? "is-active bg-gradient-to-r from-[#123E4A] to-[#123441] text-white shadow-[inset_0_0_0_1px_rgba(94,234,212,0.13),0_5px_16px_rgba(0,0,0,0.12)]"
-                        : "text-slate-400 hover:bg-white/[0.055] hover:text-slate-100"
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <span className={`flex size-[30px] shrink-0 items-center justify-center rounded-[10px] transition ${isActive ? "bg-cyan-300/10 text-cyan-200" : "text-slate-500 group-hover:bg-white/[0.06] group-hover:text-cyan-200"}`}>
-                        <Icon size={16} strokeWidth={1.85} />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{label}</span>
-                      {path === "/announcements" && unreadAnnouncements > 0 && (
-                        <span className="flex h-[19px] min-w-[19px] shrink-0 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white shadow-sm" aria-label={`${unreadAnnouncements} unread announcements`}>
-                          {unreadAnnouncements > 99 ? "99+" : unreadAnnouncements}
+
+            <div className="space-y-0.5">
+              {group.items.map(({ label, path, icon: Icon, end }, itemIndex) =>
+                editOrder ? (
+                  <div
+                    key={path}
+                    className="flex min-h-[38px] items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[12.5px] font-medium text-slate-200"
+                  >
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/5 text-indigo-300">
+                      <Icon size={15} strokeWidth={2} />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{label}</span>
+                    <div className="flex shrink-0 items-center gap-0.5">
+                      <button
+                        type="button"
+                        disabled={itemIndex === 0}
+                        onClick={() => moveItem(groupIndex, itemIndex, -1)}
+                        aria-label={`Move ${label} up`}
+                        className="flex size-6 items-center justify-center rounded-md bg-white/10 text-slate-300 hover:bg-indigo-600 hover:text-white disabled:opacity-25"
+                      >
+                        <ArrowUp size={12} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={itemIndex === group.items.length - 1}
+                        onClick={() => moveItem(groupIndex, itemIndex, 1)}
+                        aria-label={`Move ${label} down`}
+                        className="flex size-6 items-center justify-center rounded-md bg-white/10 text-slate-300 hover:bg-indigo-600 hover:text-white disabled:opacity-25"
+                      >
+                        <ArrowDown size={12} />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <NavLink
+                    key={path}
+                    to={path}
+                    end={Boolean(end)}
+                    onClick={onNavigate}
+                    title={label}
+                    className={({ isActive }) =>
+                      `group relative flex min-h-[38px] items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[12.5px] font-medium transition-all duration-150 ${
+                        isActive
+                          ? "bg-indigo-600 text-white shadow-xs shadow-indigo-600/25"
+                          : "text-slate-400 hover:bg-white/[0.06] hover:text-slate-100"
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <span
+                          className={`flex size-7 shrink-0 items-center justify-center rounded-lg transition ${
+                            isActive
+                              ? "bg-white/15 text-white"
+                              : "text-slate-500 group-hover:bg-white/[0.06] group-hover:text-indigo-300"
+                          }`}
+                        >
+                          <Icon size={15} strokeWidth={2} />
                         </span>
-                      )}
-                      {isActive && <ChevronRight size={14} className="shrink-0 text-cyan-200/70" />}
-                    </>
-                  )}
-                </NavLink>
-              ))}
+
+                        <span className="min-w-0 flex-1 truncate">{label}</span>
+
+                        {path === "/announcements" && unreadAnnouncements > 0 && (
+                          <span
+                            aria-label={`${unreadAnnouncements} unread announcements`}
+                            className={`flex h-4.5 min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 text-[9.5px] font-extrabold tabular-nums ${
+                              isActive
+                                ? "bg-amber-400 text-[#161822]"
+                                : "bg-rose-500 text-white"
+                            }`}
+                          >
+                            {unreadAnnouncements > 99 ? "99+" : unreadAnnouncements}
+                          </span>
+                        )}
+
+                        {isActive && (
+                          <ChevronRight size={13} className="shrink-0 text-indigo-200" />
+                        )}
+                      </>
+                    )}
+                  </NavLink>
+                )
+              )}
             </div>
           </section>
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-white/[0.07] bg-[#071522]/80 p-3.5">
+      {/* COMPACT FOOTER */}
+      <div className="shrink-0 border-t border-white/10 bg-black/20 p-3">
         <button
           type="button"
           onClick={onLogout}
-          className="group flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 text-[12px] font-semibold text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-300"
+          className="group flex h-9 w-full items-center gap-2.5 rounded-xl px-2.5 text-xs font-semibold text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300"
         >
-          <span className="flex size-[30px] items-center justify-center rounded-[10px] text-slate-500 transition group-hover:bg-rose-500/10 group-hover:text-rose-300">
-            <LogOut size={16} />
+          <span className="flex size-7 items-center justify-center rounded-lg bg-white/5 text-slate-400 transition group-hover:bg-rose-500/20 group-hover:text-rose-300">
+            <LogOut size={14} />
           </span>
-          Sign out
+          <span className="flex-1 text-left">Sign out</span>
+          <span className="text-[9.5px] font-medium text-slate-600">v1.0</span>
         </button>
-        <div className="mt-3 flex items-center justify-between px-3">
-          <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-600">Amrit Jal</span>
-          <span className="text-[9px] font-medium text-slate-600">v1.0</span>
-        </div>
       </div>
-
-      <style>{`
-        .aj-sidebar {
-          background: radial-gradient(ellipse at 8% 0%, rgba(19, 112, 126, .20), transparent 34%), linear-gradient(180deg, #0B1B2A 0%, #091725 54%, #071522 100%);
-          font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-          -webkit-font-smoothing: antialiased;
-          text-rendering: optimizeLegibility;
-        }
-        .aj-sidebar-scroll { scrollbar-width: thin; scrollbar-color: #294353 transparent; }
-        .aj-sidebar-scroll::-webkit-scrollbar { width: 4px; }
-        .aj-sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
-        .aj-sidebar-scroll::-webkit-scrollbar-thumb { background: #294353; border-radius: 20px; }
-        .aj-sidebar-scroll::-webkit-scrollbar-thumb:hover { background: #3C6475; }
-        .aj-nav-item.is-active::before { content: ""; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 2px; border-radius: 0 4px 4px 0; background: #5EEAD4; }
-      `}</style>
     </aside>
   );
 }
