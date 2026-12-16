@@ -1,8 +1,9 @@
+import { useEffect, useRef } from "react";
 import {
-  User,
-  ShieldCheck,
-  MessageSquare,
   Headphones,
+  MessageSquare,
+  CheckCheck,
+  ShieldCheck,
 } from "lucide-react";
 
 import { formatSupportDate } from "../utils/supportHelpers";
@@ -11,15 +12,20 @@ export default function TicketConversation({
   messages = [],
   loading = false,
 }) {
+  const bottomRef = useRef(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length]);
+
   if (loading) {
     return (
-      <div className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70">
-        <div className="flex size-10 items-center justify-center rounded-2xl bg-cyan-50 text-cyan-700">
-          <MessageSquare size={19} className="animate-pulse" />
-        </div>
-
-        <p className="text-sm font-medium text-slate-500">
-          Loading conversation...
+      <div className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/70 bg-white/80 py-8 text-center">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <MessageSquare size={17} className="animate-pulse" />
+        </span>
+        <p className="text-xs font-medium text-slate-500">
+          Loading messages...
         </p>
       </div>
     );
@@ -27,18 +33,17 @@ export default function TicketConversation({
 
   if (!messages.length) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-4 py-12 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-white text-slate-300 shadow-sm">
-          <MessageSquare size={25} />
-        </div>
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/70 px-4 py-10 text-center">
+        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#faf8f5] text-slate-400">
+          <MessageSquare size={19} />
+        </span>
 
-        <p className="mt-4 text-sm font-bold text-slate-800">
-          No replies yet
+        <p className="mt-2.5 text-xs font-bold text-slate-800">
+          No messages yet
         </p>
 
-        <p className="mt-1.5 max-w-xs text-xs leading-5 text-slate-500">
-          Your conversation will appear here. Messages from our support
-          team will be displayed in this section.
+        <p className="mt-1 max-w-xs text-[11px] leading-relaxed text-slate-500">
+          Send a reply below to start chatting with our support team.
         </p>
       </div>
     );
@@ -46,80 +51,102 @@ export default function TicketConversation({
 
   return (
     <div
-      className="space-y-5"
       aria-label="Support conversation"
+      className="max-h-[420px] space-y-1.5 overflow-y-auto px-1 py-1 sm:max-h-[480px]"
     >
-      {messages.map((message) => {
+      {messages.map((message, index) => {
         const isAdmin = message.sender_role === "admin";
+        const prevMessage = messages[index - 1];
+        const nextMessage = messages[index + 1];
+
+        const isFirstInGroup =
+          !prevMessage || prevMessage.sender_role !== message.sender_role;
+        const isLastInGroup =
+          !nextMessage || nextMessage.sender_role !== message.sender_role;
 
         return (
           <article
             key={message.id}
             className={`flex w-full ${
               isAdmin ? "justify-start" : "justify-end"
-            }`}
+            } ${isFirstInGroup && index !== 0 ? "pt-2.5" : ""}`}
           >
-            <div className="flex max-w-[92%] items-end gap-2 sm:max-w-[82%]">
+            <div
+              className={`flex max-w-[88%] items-end gap-2 sm:max-w-[78%] ${
+                isAdmin ? "flex-row" : "flex-row-reverse"
+              }`}
+            >
+              {/* Support Avatar (only on last bubble of admin group) */}
               {isAdmin && (
-                <div className="mb-5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700">
-                  <Headphones size={16} />
-                </div>
-              )}
-
-              <div className="min-w-0 flex-1">
-                {/* Sender */}
-                <div
-                  className={`mb-2 flex items-center gap-1.5 text-[11px] font-bold ${
-                    isAdmin
-                      ? "justify-start text-cyan-800"
-                      : "justify-end text-slate-600"
-                  }`}
-                >
-                  {isAdmin ? (
-                    <>
-                      <ShieldCheck size={13} />
-                      Support Team
-                    </>
-                  ) : (
-                    <>
-                      You
-                      <User size={13} />
-                    </>
+                <div className="w-7 shrink-0">
+                  {isLastInGroup && (
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 shadow-2xs">
+                      <Headphones size={13} />
+                    </span>
                   )}
                 </div>
+              )}
 
-                {/* Message bubble */}
+              <div
+                className={`flex min-w-0 flex-col ${
+                  isAdmin ? "items-start" : "items-end"
+                }`}
+              >
+                {/* Sender Label (only on first bubble of group) */}
+                {isFirstInGroup && (
+                  <span
+                    className={`mb-1 inline-flex items-center gap-1 px-1 text-[10px] font-bold ${
+                      isAdmin ? "text-indigo-600" : "text-slate-400"
+                    }`}
+                  >
+                    {isAdmin ? (
+                      <>
+                        <ShieldCheck size={11} />
+                        <span>Support Team</span>
+                      </>
+                    ) : (
+                      <span>You</span>
+                    )}
+                  </span>
+                )}
+
+                {/* Chat Bubble */}
                 <div
-                  className={`rounded-2xl px-4 py-3.5 shadow-sm ${
+                  className={`px-3.5 py-2.5 shadow-2xs ${
                     isAdmin
-                      ? "rounded-bl-md border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white text-slate-800"
-                      : "rounded-br-md bg-gradient-to-br from-cyan-700 to-blue-700 text-white"
+                      ? `border border-slate-200/80 bg-white text-slate-800 ${
+                          isLastInGroup
+                            ? "rounded-2xl rounded-bl-xs"
+                            : "rounded-2xl"
+                        }`
+                      : `bg-indigo-600 text-white ${
+                          isLastInGroup
+                            ? "rounded-2xl rounded-br-xs"
+                            : "rounded-2xl"
+                        }`
                   }`}
                 >
-                  <p className="whitespace-pre-wrap break-words text-sm leading-6">
+                  <p className="whitespace-pre-wrap break-words text-xs leading-5 sm:text-[13px]">
                     {message.message}
                   </p>
-                </div>
 
-                {/* Timestamp */}
-                <p
-                  className={`mt-2 text-[10px] font-medium text-slate-400 ${
-                    isAdmin ? "text-left" : "text-right"
-                  }`}
-                >
-                  {formatSupportDate(message.created_at)}
-                </p>
+                  {/* Inline Timestamp + Delivered Check */}
+                  <div
+                    className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${
+                      isAdmin ? "text-slate-400" : "text-indigo-200"
+                    }`}
+                  >
+                    <span>{formatSupportDate(message.created_at)}</span>
+                    {!isAdmin && <CheckCheck size={12} />}
+                  </div>
+                </div>
               </div>
-
-              {!isAdmin && (
-                <div className="mb-5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-                  <User size={16} />
-                </div>
-              )}
             </div>
           </article>
         );
       })}
+
+      <div ref={bottomRef} />
     </div>
   );
 }

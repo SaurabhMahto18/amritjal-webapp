@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import {
   ArrowLeft,
   CalendarDays,
@@ -10,16 +9,15 @@ import {
   AlertCircle,
   ShieldCheck,
   Clock3,
+  Tag,
 } from "lucide-react";
 
 import TicketConversation from "./TicketConversation";
-
 import {
   SupportStatusBadge,
   SupportPriorityBadge,
   SupportCategoryBadge,
 } from "./SupportStatusBadge";
-
 import {
   formatSupportDate,
   getTicketReference,
@@ -42,9 +40,9 @@ export default function TicketDetails({
 
   const handleReply = async (event) => {
     event.preventDefault();
+    if (replying) return;
 
     const validationError = validateSupportReply(reply);
-
     if (validationError) {
       setReplyError(validationError);
       return;
@@ -52,224 +50,196 @@ export default function TicketDetails({
 
     try {
       setReplyError("");
-
       await onSendReply?.(reply.trim());
       setReply("");
     } catch (error) {
-      setReplyError(
-        error?.message || "Unable to send your reply."
-      );
+      setReplyError(error?.message || "Unable to send your reply.");
     }
   };
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
-
-      {/* Top Navigation */}
-      <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-4 py-4 sm:px-6">
+    <div className="space-y-3.5 sm:space-y-4">
+      {/* Top Bar */}
+      <div className="flex items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-cyan-800 hover:shadow-sm"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-indigo-600 shadow-2xs transition hover:bg-indigo-50/60"
         >
-          <ArrowLeft size={17} />
-          All Tickets
+          <ArrowLeft size={14} />
+          <span>All Tickets</span>
         </button>
 
-        <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold tracking-wide text-slate-500">
+        <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-bold tracking-wide text-indigo-600">
           {getTicketReference(ticket.id)}
         </span>
       </div>
 
-      <div className="space-y-6 p-4 sm:p-6 lg:p-7">
+      {/* Dark Slate (#161822) Ticket Header Card */}
+      <section className="rounded-2xl bg-[#161822] p-4 text-white shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <SupportStatusBadge status={ticket.status} />
+          <SupportPriorityBadge priority={ticket.priority} />
+        </div>
 
-        {/* Ticket Heading */}
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <SupportStatusBadge status={ticket.status} />
-            <SupportPriorityBadge priority={ticket.priority} />
+        <h2 className="mt-2.5 text-base font-bold leading-snug tracking-tight text-white sm:text-lg">
+          {ticket.subject || "Untitled ticket"}
+        </h2>
+
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays size={12} className="text-indigo-300" />
+            Created {formatSupportDate(ticket.created_at)}
+          </span>
+
+          <span className="inline-flex items-center gap-1.5">
+            <Building2 size={12} className="text-amber-300" />
+            Business Support
+          </span>
+        </div>
+      </section>
+
+      {/* Compact Metadata Strip */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+        <div className="rounded-xl border border-slate-200/80 bg-[#faf8f5]/75 px-3.5 py-2.5">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <Tag size={12} className="text-indigo-600" />
+            <span>Category</span>
           </div>
-
-          <h2 className="mt-4 text-xl font-bold leading-8 tracking-tight text-slate-900 sm:text-2xl">
-            {ticket.subject || "Untitled ticket"}
-          </h2>
-
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays size={14} className="text-slate-400" />
-              {formatSupportDate(ticket.created_at)}
-            </span>
-
-            <span className="inline-flex items-center gap-1.5">
-              <Building2 size={14} className="text-slate-400" />
-              Business Support
-            </span>
+          <div className="mt-1.5">
+            <SupportCategoryBadge category={ticket.category} />
           </div>
         </div>
 
-        {/* Ticket Information */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-
-          <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-              <MessageSquare size={14} />
-              Category
-            </div>
-
-            <div className="mt-3">
-              <SupportCategoryBadge category={ticket.category} />
-            </div>
+        <div className="rounded-xl border border-slate-200/80 bg-[#faf8f5]/75 px-3.5 py-2.5">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <Clock3 size={12} className="text-indigo-600" />
+            <span>Last Updated</span>
           </div>
-
-          <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-              <Clock3 size={14} />
-              Last Updated
-            </div>
-
-            <p className="mt-3 text-sm font-semibold text-slate-700">
-              {formatSupportDate(ticket.updated_at)}
-            </p>
-          </div>
-
-        </div>
-
-        {/* Issue Description */}
-        <div className="rounded-2xl border border-slate-100 bg-white p-4 sm:p-5">
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
-              <MessageSquare size={16} />
-            </div>
-
-            <h3 className="text-sm font-bold text-slate-900">
-              Issue Description
-            </h3>
-          </div>
-
-          <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">
-            {ticket.description || "No description provided."}
+          <p className="mt-1.5 truncate text-xs font-bold text-slate-800 sm:text-sm">
+            {formatSupportDate(ticket.updated_at)}
           </p>
         </div>
+      </div>
 
-        {/* Conversation */}
-        <div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-4 sm:p-5">
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700">
-                <MessageSquare size={17} />
-              </div>
+      {/* Issue Description */}
+      <section className="rounded-2xl border border-slate-200/80 bg-[#faf8f5]/60 p-3.5 sm:p-4">
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <MessageSquare size={14} />
+          </span>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            Issue Description
+          </h3>
+        </div>
 
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">
-                  Conversation
-                </h3>
+        <p className="mt-2.5 whitespace-pre-wrap break-words text-xs leading-6 text-slate-700 sm:text-sm">
+          {ticket.description || "No description provided."}
+        </p>
+      </section>
 
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Your support communication
-                </p>
-              </div>
+      {/* Conversation Thread */}
+      <section className="rounded-2xl border border-slate-200/80 bg-[#faf8f5]/45 p-3.5 sm:p-4">
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200/70 pb-2.5">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+              <MessageSquare size={14} />
+            </span>
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                Conversation
+              </h3>
+              <p className="text-[11px] text-slate-400">
+                Support communication thread
+              </p>
             </div>
+          </div>
 
-            <span className="rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-slate-500 shadow-sm">
-              {messages.length} {messages.length === 1 ? "Message" : "Messages"}
+          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-600">
+            {messages.length} {messages.length === 1 ? "Message" : "Messages"}
+          </span>
+        </div>
+
+        <TicketConversation messages={messages} loading={loading} />
+      </section>
+
+      {/* Reply Composer or Closed Notice */}
+      {canReplyToTicket(ticket.status) ? (
+        <form
+          onSubmit={handleReply}
+          className="rounded-2xl border border-indigo-100 bg-[#faf8f5]/80 p-3.5 sm:p-4"
+        >
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <label
+              htmlFor="support-reply"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700"
+            >
+              <Send size={13} className="text-indigo-600" />
+              <span>Your Reply</span>
+            </label>
+
+            <span className="text-[11px] font-medium text-slate-400">
+              {reply.length}/5000
             </span>
           </div>
 
-          <TicketConversation
-            messages={messages}
-            loading={loading}
+          <textarea
+            id="support-reply"
+            value={reply}
+            onChange={(event) => {
+              setReply(event.target.value);
+              if (replyError) setReplyError("");
+            }}
+            rows={3}
+            maxLength={5000}
+            placeholder="Write your reply to the support team..."
+            disabled={replying}
+            className="w-full resize-y rounded-xl border border-slate-200/90 bg-white p-3 text-xs leading-5 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-50 sm:text-sm"
           />
-        </div>
 
-        {/* Reply Section */}
-        {canReplyToTicket(ticket.status) ? (
-          <form
-            onSubmit={handleReply}
-            className="rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50/70 to-white p-4 sm:p-5"
-          >
-            <div className="mb-4 flex items-center gap-2.5">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700">
-                <Send size={16} />
-              </div>
-
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">
-                  Your Reply
-                </h3>
-
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Send a message to the support team
-                </p>
-              </div>
+          {replyError && (
+            <div
+              role="alert"
+              className="mt-2 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700"
+            >
+              <AlertCircle size={14} className="shrink-0 text-rose-600" />
+              <p>{replyError}</p>
             </div>
+          )}
 
-            <textarea
-              id="support-reply"
-              value={reply}
-              onChange={(event) => {
-                setReply(event.target.value);
-                setReplyError("");
-              }}
-              rows={4}
-              maxLength={5000}
-              placeholder="Write your message to the support team..."
-              disabled={replying}
-              className="w-full resize-y rounded-xl border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100 disabled:cursor-not-allowed disabled:bg-slate-50"
-            />
-
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-              <span>Maximum 5000 characters</span>
-              <span className="font-medium">
-                {reply.length}/5000
-              </span>
-            </div>
-
-            {replyError && (
-              <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-xs text-red-600">
-                <AlertCircle size={15} className="mt-0.5 shrink-0" />
-                <p>{replyError}</p>
-              </div>
-            )}
-
-            <div className="mt-4 flex justify-end">
-              <button
-                type="submit"
-                disabled={replying || !reply.trim()}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-cyan-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-cyan-800 hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {replying ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  <>
-                    <Send size={16} />
-                    Send Reply
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-100 bg-amber-50/70 p-4">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-              <ShieldCheck size={17} />
-            </div>
-
-            <div>
-              <p className="text-sm font-bold text-slate-800">
-                Ticket Closed
-              </p>
-
-              <p className="mt-1 text-xs leading-5 text-slate-600">
-                This ticket is closed. Replies are disabled for this ticket.
-              </p>
-            </div>
+          <div className="mt-2.5 flex justify-end">
+            <button
+              type="submit"
+              disabled={replying || !reply.trim()}
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {replying ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" />
+                  <span>Sending...</span>
+                </>
+              ) : (
+                <>
+                  <Send size={14} />
+                  <span>Send Reply</span>
+                </>
+              )}
+            </button>
           </div>
-        )}
-
-      </div>
-    </section>
+        </form>
+      ) : (
+        <div className="flex items-center gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/80 px-3.5 py-3 text-xs text-amber-900">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-amber-600 shadow-2xs">
+            <ShieldCheck size={16} />
+          </span>
+          <div>
+            <p className="font-bold">Ticket Closed</p>
+            <p className="text-[11px] text-amber-800/80">
+              This ticket is closed and replies are disabled.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

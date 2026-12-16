@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   X,
   Send,
   Loader2,
   AlertCircle,
   MessageSquare,
-  Sparkles,
   ShieldCheck,
 } from "lucide-react";
 
@@ -22,6 +21,12 @@ const INITIAL_FORM = {
   description: "",
 };
 
+const inputClass =
+  "h-10 w-full min-w-0 rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+
+const labelClass =
+  "mb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500";
+
 export default function CreateTicketForm({
   open,
   onClose,
@@ -32,36 +37,36 @@ export default function CreateTicketForm({
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
 
-  if (!open) return null;
-
-  const updateField = (field, value) => {
-    setForm((previous) => ({
-      ...previous,
-      [field]: value,
-    }));
-
-    setErrors((previous) => ({
-      ...previous,
-      [field]: "",
-    }));
-
-    setSubmitError("");
-  };
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     if (submitting) return;
-
     setForm(INITIAL_FORM);
     setErrors({});
     setSubmitError("");
     onClose?.();
+  }, [submitting, onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") handleClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, handleClose]);
+
+  if (!open) return null;
+
+  const updateField = (field, value) => {
+    setForm((previous) => ({ ...previous, [field]: value }));
+    setErrors((previous) => ({ ...previous, [field]: "" }));
+    setSubmitError("");
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (submitting) return;
 
     const validation = validateTicketForm(form);
-
     if (!validation.isValid) {
       setErrors(validation.errors);
       return;
@@ -69,7 +74,6 @@ export default function CreateTicketForm({
 
     try {
       setSubmitError("");
-
       await onSubmit?.({
         subject: form.subject.trim(),
         category: form.category,
@@ -87,15 +91,9 @@ export default function CreateTicketForm({
     }
   };
 
-  const inputClass =
-    "w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 outline-none transition duration-200 placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-60";
-
-  const labelClass =
-    "mb-2 block text-sm font-semibold text-slate-700";
-
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#161822]/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) handleClose();
       }}
@@ -104,119 +102,116 @@ export default function CreateTicketForm({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-ticket-title"
-        className="my-auto flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/70 bg-white shadow-2xl shadow-slate-950/20 sm:max-h-[90vh]"
+        className="flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-slate-200/80 bg-[#faf8f5] shadow-2xl sm:rounded-2xl"
       >
-        {/* Modal Header */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 px-5 py-5 text-white sm:px-7 sm:py-6">
-          <div className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full bg-indigo-500/20 blur-3xl" />
-
-          <div className="relative flex items-start justify-between gap-4">
-            <div className="flex min-w-0 items-start gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white shadow-inner">
-                <MessageSquare size={22} />
-              </div>
-
-              <div className="min-w-0">
-                <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-100">
-                  <Sparkles size={11} />
-                  Support Center
-                </div>
-
-                <h2
-                  id="create-ticket-title"
-                  className="text-lg font-bold tracking-tight sm:text-xl"
-                >
-                  Raise a Support Ticket
-                </h2>
-
-                <p className="mt-1 text-xs leading-5 text-slate-300 sm:text-sm">
-                  Share your concern and our team will assist you.
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={submitting}
-              aria-label="Close form"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <X size={18} />
-            </button>
-          </div>
-
-          <div className="relative mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-slate-300">
-            <ShieldCheck size={15} className="text-emerald-400" />
-            Your request will be handled by our support team.
-          </div>
+        {/* Mobile Drag Handle */}
+        <div className="flex justify-center bg-[#161822] pt-2.5 sm:hidden">
+          <span className="h-1 w-10 rounded-full bg-white/20" />
         </div>
 
-        {/* Form */}
+        {/* Compact Dark Slate Header */}
+        <header className="flex items-center justify-between gap-3 bg-[#161822] px-4 py-3 text-white sm:px-5 sm:py-3.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-indigo-300">
+              <MessageSquare size={17} />
+            </span>
+
+            <div className="min-w-0">
+              <h2
+                id="create-ticket-title"
+                className="truncate text-sm font-bold tracking-tight text-white sm:text-base"
+              >
+                Raise a Support Ticket
+              </h2>
+              <p className="truncate text-[11px] text-slate-400">
+                Describe your issue for quick assistance
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleClose}
+            disabled={submitting}
+            aria-label="Close popup"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-slate-300 transition hover:bg-white/20 hover:text-white disabled:opacity-50"
+          >
+            <X size={16} />
+          </button>
+        </header>
+
+        {/* Scrollable Form */}
         <form
           onSubmit={handleSubmit}
           className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3.5 sm:p-4">
+            {/* Submit Error */}
             {submitError && (
-              <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-red-600">
-                  <AlertCircle size={18} />
-                </div>
-                <div className="min-w-0 pt-0.5">
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700"
+              >
+                <AlertCircle size={15} className="mt-0.5 shrink-0 text-rose-600" />
+                <div className="min-w-0">
                   <p className="font-semibold">Unable to submit ticket</p>
-                  <p className="mt-1 leading-5">{submitError}</p>
+                  <p className="mt-0.5">{submitError}</p>
                 </div>
               </div>
             )}
 
-            {/* Subject */}
-            <div>
-              <label htmlFor="support-subject" className={labelClass}>
-                Ticket Subject <span className="text-red-500">*</span>
-              </label>
+            {/* Main Form Card */}
+            <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
+              {/* Subject */}
+              <div>
+                <label htmlFor="support-subject" className={labelClass}>
+                  <span>
+                    Subject <span className="text-rose-500">*</span>
+                  </span>
+                  <span className="font-normal lowercase text-slate-400">
+                    {form.subject.length}/150
+                  </span>
+                </label>
 
-              <input
-                id="support-subject"
-                type="text"
-                maxLength={150}
-                value={form.subject}
-                onChange={(event) =>
-                  updateField("subject", event.target.value)
-                }
-                placeholder="e.g. Payment issue, Account problem..."
-                disabled={submitting}
-                aria-invalid={Boolean(errors.subject)}
-                className={`${inputClass} ${
-                  errors.subject ? "border-red-400 focus:border-red-500 focus:ring-red-100" : ""
-                }`}
-              />
+                <input
+                  id="support-subject"
+                  type="text"
+                  maxLength={150}
+                  value={form.subject}
+                  onChange={(e) => updateField("subject", e.target.value)}
+                  placeholder="e.g. Payment mismatch, Wallet credit delay..."
+                  disabled={submitting}
+                  aria-invalid={Boolean(errors.subject)}
+                  className={`${inputClass} ${
+                    errors.subject
+                      ? "border-rose-400 focus:border-rose-500 focus:ring-rose-100"
+                      : ""
+                  }`}
+                />
 
-              {errors.subject && (
-                <p className="mt-1.5 text-xs font-medium text-red-600">
-                  {errors.subject}
-                </p>
-              )}
-            </div>
+                {errors.subject && (
+                  <p className="mt-1 text-[11px] font-medium text-rose-600">
+                    {errors.subject}
+                  </p>
+                )}
+              </div>
 
-            {/* Category and Priority */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {/* Category */}
               <div>
                 <label htmlFor="support-category" className={labelClass}>
-                  Category <span className="text-red-500">*</span>
+                  <span>
+                    Category <span className="text-rose-500">*</span>
+                  </span>
                 </label>
 
                 <select
                   id="support-category"
                   value={form.category}
-                  onChange={(event) =>
-                    updateField("category", event.target.value)
-                  }
+                  onChange={(e) => updateField("category", e.target.value)}
                   disabled={submitting}
                   aria-invalid={Boolean(errors.category)}
                   className={`${inputClass} ${
-                    errors.category ? "border-red-400" : ""
+                    errors.category ? "border-rose-400" : ""
                   }`}
                 >
                   {SUPPORT_CATEGORIES.map((category) => (
@@ -227,107 +222,104 @@ export default function CreateTicketForm({
                 </select>
 
                 {errors.category && (
-                  <p className="mt-1.5 text-xs font-medium text-red-600">
+                  <p className="mt-1 text-[11px] font-medium text-rose-600">
                     {errors.category}
                   </p>
                 )}
               </div>
 
+              {/* Priority Pill Selector */}
               <div>
-                <label htmlFor="support-priority" className={labelClass}>
-                  Priority <span className="text-red-500">*</span>
-                </label>
+                <span className={labelClass}>
+                  <span>
+                    Priority <span className="text-rose-500">*</span>
+                  </span>
+                </span>
 
-                <select
-                  id="support-priority"
-                  value={form.priority}
-                  onChange={(event) =>
-                    updateField("priority", event.target.value)
-                  }
-                  disabled={submitting}
-                  aria-invalid={Boolean(errors.priority)}
-                  className={`${inputClass} ${
-                    errors.priority ? "border-red-400" : ""
-                  }`}
-                >
-                  {SUPPORT_PRIORITIES.map((priority) => (
-                    <option key={priority.value} value={priority.value}>
-                      {priority.label}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex flex-wrap gap-1.5">
+                  {SUPPORT_PRIORITIES.map((priority) => {
+                    const active = form.priority === priority.value;
+                    return (
+                      <button
+                        key={priority.value}
+                        type="button"
+                        aria-pressed={active}
+                        disabled={submitting}
+                        onClick={() => updateField("priority", priority.value)}
+                        className={`h-8 flex-1 rounded-xl border px-3 text-xs font-semibold transition disabled:opacity-50 ${
+                          active
+                            ? "border-indigo-600 bg-indigo-600 text-white shadow-2xs"
+                            : "border-slate-200/90 bg-[#faf8f5]/70 text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        {priority.label}
+                      </button>
+                    );
+                  })}
+                </div>
 
                 {errors.priority && (
-                  <p className="mt-1.5 text-xs font-medium text-red-600">
+                  <p className="mt-1 text-[11px] font-medium text-rose-600">
                     {errors.priority}
+                  </p>
+                )}
+              </div>
+
+              {/* Description */}
+              <div>
+                <label htmlFor="support-description" className={labelClass}>
+                  <span>
+                    Issue Details <span className="text-rose-500">*</span>
+                  </span>
+                  <span
+                    className={`font-normal lowercase ${
+                      form.description.length >= 4500
+                        ? "text-amber-600"
+                        : "text-slate-400"
+                    }`}
+                  >
+                    {form.description.length}/5000
+                  </span>
+                </label>
+
+                <textarea
+                  id="support-description"
+                  rows={4}
+                  maxLength={5000}
+                  value={form.description}
+                  onChange={(e) => updateField("description", e.target.value)}
+                  placeholder="Explain what happened and any helpful details..."
+                  disabled={submitting}
+                  aria-invalid={Boolean(errors.description)}
+                  className={`w-full resize-y rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 p-3 text-xs leading-5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 disabled:opacity-60 sm:text-sm ${
+                    errors.description
+                      ? "border-rose-400 focus:border-rose-500 focus:ring-rose-100"
+                      : ""
+                  }`}
+                />
+
+                {errors.description && (
+                  <p className="mt-1 text-[11px] font-medium text-rose-600">
+                    {errors.description}
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Description */}
-            <div>
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <label
-                  htmlFor="support-description"
-                  className="text-sm font-semibold text-slate-700"
-                >
-                  Describe Your Issue{" "}
-                  <span className="text-red-500">*</span>
-                </label>
-
-                <span
-                  className={`text-xs font-medium ${
-                    form.description.length >= 4500
-                      ? "text-amber-600"
-                      : "text-slate-400"
-                  }`}
-                >
-                  {form.description.length}/5000
-                </span>
-              </div>
-
-              <textarea
-                id="support-description"
-                rows={6}
-                maxLength={5000}
-                value={form.description}
-                onChange={(event) =>
-                  updateField("description", event.target.value)
-                }
-                placeholder="Explain what happened, what you expected, and any steps you have already tried..."
-                disabled={submitting}
-                aria-invalid={Boolean(errors.description)}
-                className={`${inputClass} min-h-36 resize-y leading-6 ${
-                  errors.description
-                    ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                    : ""
-                }`}
-              />
-
-              {errors.description && (
-                <p className="mt-1.5 text-xs font-medium text-red-600">
-                  {errors.description}
-                </p>
-              )}
-
-              <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-3 text-xs leading-5 text-amber-800">
-                <ShieldCheck size={15} className="mt-0.5 shrink-0" />
-                <p>
-                  For your security, never share passwords, OTPs or other
-                  confidential information.
-                </p>
-              </div>
+            {/* Compact Security Note */}
+            <div className="flex items-center gap-2 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-[11px] text-amber-800">
+              <ShieldCheck size={14} className="shrink-0 text-amber-600" />
+              <p>Never share passwords, PINs, or OTPs in your ticket.</p>
             </div>
           </div>
 
-          {/* Footer Actions */}
-          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
+          {/* Sticky Footer Actions */}
+          <footer className="flex items-center justify-end gap-2 border-t border-slate-200/80 bg-white px-4 py-3 sm:px-5">
             <button
               type="button"
               onClick={handleClose}
               disabled={submitting}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 flex-1 items-center justify-center rounded-xl border border-slate-200/90 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:flex-initial"
             >
               Cancel
             </button>
@@ -335,21 +327,21 @@ export default function CreateTicketForm({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 px-6 text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:from-indigo-700 hover:to-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-5 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:flex-initial"
             >
               {submitting ? (
                 <>
-                  <Loader2 size={17} className="animate-spin" />
-                  Submitting...
+                  <Loader2 size={15} className="animate-spin" />
+                  <span>Submitting...</span>
                 </>
               ) : (
                 <>
-                  <Send size={16} />
-                  Submit Ticket
+                  <Send size={14} />
+                  <span>Submit Ticket</span>
                 </>
               )}
             </button>
-          </div>
+          </footer>
         </form>
       </section>
     </div>
