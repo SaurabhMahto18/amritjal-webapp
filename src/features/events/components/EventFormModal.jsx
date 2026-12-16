@@ -1,19 +1,22 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   CalendarDays,
   Check,
-  ChevronDown,
+  IndianRupee,
+  LoaderCircle,
   MapPin,
   Phone,
+  Sparkles,
+  UserCheck,
+  UserPlus,
   UserRound,
   X,
 } from "lucide-react";
 
 const EMPTY_FORM = {
   customerId: "",
-  customerType: "new",
+  customerType: "existing",
   customerName: "",
   customerPhone: "",
   customerAddress: "",
@@ -26,10 +29,22 @@ const EMPTY_FORM = {
   ratePerJar: "",
 };
 
-const inputClass =
-  "h-12 w-full min-w-0 border-b border-slate-300 bg-transparent px-0 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#08A6D0] disabled:opacity-60";
+const QUICK_EVENT_NAMES = [
+  "Wedding",
+  "Reception",
+  "Birthday",
+  "Engagement",
+  "Puja / Function",
+  "Corporate Event",
+];
 
-const labelClass = "mb-1 block text-xs font-medium text-slate-500";
+const QUICK_RATES = [25, 30, 35, 40, 50];
+
+const inputClass =
+  "min-h-[44px] w-full min-w-0 rounded-xl border border-[#E6E3DC] bg-white px-3 text-sm font-medium text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60";
+
+const labelClass =
+  "mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#20223A]";
 
 function getToday() {
   const now = new Date();
@@ -37,11 +52,17 @@ function getToday() {
   return local.toISOString().slice(0, 10);
 }
 
-function SectionTitle({ children }) {
+function SectionCard({ title, badge, children }) {
   return (
-    <h3 className="mb-3 w-fit border-b-2 border-slate-300 pb-2 text-sm font-medium text-slate-700">
+    <section className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/65 p-3.5 sm:p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A]">
+          {title}
+        </h3>
+        {badge}
+      </div>
       {children}
-    </h3>
+    </section>
   );
 }
 
@@ -51,28 +72,6 @@ function Field({ label, children, className = "" }) {
       <span className={labelClass}>{label}</span>
       {children}
     </label>
-  );
-}
-
-function SelectField({ value, onChange, options }) {
-  return (
-    <div className="relative">
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-10 appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-xs text-[#079BC4] outline-none focus:border-[#08A6D0]"
-      >
-        {options.map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown
-        size={15}
-        className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-500"
-      />
-    </div>
   );
 }
 
@@ -87,8 +86,8 @@ function AddressField({ value, onChange, placeholder }) {
         autoComplete="street-address"
       />
       <MapPin
-        size={18}
-        className="absolute right-1 top-1/2 -translate-y-1/2 text-[#08A6D0]"
+        size={16}
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#4F46E5]"
       />
     </div>
   );
@@ -150,21 +149,28 @@ export default function EventFormModal({
     } else {
       setForm({
         ...EMPTY_FORM,
+        customerType: activeCustomers.length > 0 ? "existing" : "new",
         startOn: getToday(),
         endOn: getToday(),
       });
     }
-  }, [open, event]);
+  }, [open, event, activeCustomers.length]);
 
   useEffect(() => {
     if (!open) return undefined;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     const handleEscape = (e) => {
       if (e.key === "Escape" && !saving) onClose?.();
     };
 
     window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
   }, [open, saving, onClose]);
 
   useEffect(() => {
@@ -183,6 +189,7 @@ export default function EventFormModal({
 
   const update = (key, value) => {
     setForm((previous) => ({ ...previous, [key]: value }));
+    setError("");
   };
 
   async function handleSubmit(e) {
@@ -209,8 +216,6 @@ export default function EventFormModal({
         return;
       }
     } else {
-      // Match a new-contact phone against existing customers.
-      // Never send a null customer_id to the events table.
       const matchedCustomer = activeCustomers.find(
         (customer) =>
           String(customer.phone || "").replace(/\D/g, "") === phone
@@ -282,133 +287,176 @@ export default function EventFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#20223A]/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="event-form-title"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !saving) onClose?.();
       }}
     >
       <form
         onSubmit={handleSubmit}
-        aria-labelledby="event-form-title"
-        className="flex max-h-[95dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl"
+        className="flex max-h-[94dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-[#E6E3DC] bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl"
       >
-        <header className="flex shrink-0 items-center gap-3 bg-[#079FCB] px-4 py-3 text-white">
+        {/* Executive Header */}
+        <header className="flex shrink-0 items-center justify-between gap-3 bg-[#20223A] px-4 py-3.5 text-white sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-[#4F46E5] text-white">
+              <Sparkles size={18} />
+            </div>
+            <div className="min-w-0">
+              <h2
+                id="event-form-title"
+                className="truncate text-base font-extrabold tracking-tight"
+              >
+                {event ? "Update Event" : "Create New Event"}
+              </h2>
+              <p className="truncate text-[11px] text-indigo-200">
+                Customer details, event schedule & jar pricing
+              </p>
+            </div>
+          </div>
+
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
             aria-label="Close form"
-            className="flex size-9 items-center justify-center rounded-full border border-white/70"
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50 touch-manipulation"
           >
-            <X size={19} />
+            <X size={18} />
           </button>
-
-          <div>
-            <h2 id="event-form-title" className="text-base font-semibold">
-              {event ? "Update Event" : "Create Event"}
-            </h2>
-            <p className="text-[11px] text-white/80">
-              Customer and event information
-            </p>
-          </div>
         </header>
 
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4">
-          <section>
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <SectionTitle>Customer Details</SectionTitle>
-
-              <SelectField
-                value={form.customerType}
-                onChange={(value) => {
-                  setForm((previous) => ({
-                    ...previous,
-                    customerType: value,
-                    customerId: "",
-                    customerName: "",
-                    customerPhone: "",
-                    customerAddress: "",
-                  }));
-                  setError("");
-                }}
-                options={[
-                  ["new", "New Customer"],
-                  ["existing", "Existing Customer"],
-                ]}
-              />
+        {/* Scrollable Body */}
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3.5 sm:p-5">
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700 sm:text-sm"
+            >
+              <AlertCircle size={16} className="mt-0.5 shrink-0" />
+              <span>{error}</span>
             </div>
+          )}
 
-            {form.customerType === "existing" && (
-              <Field label="Select Customer *">
-                <select
-                  value={form.customerId}
-                  onChange={(e) => update("customerId", e.target.value)}
-                  className={inputClass}
-                  required
+          {/* 1. Customer Details */}
+          <SectionCard
+            title="1. Customer Details"
+            badge={
+              <div className="inline-flex rounded-xl border border-[#E6E3DC] bg-white p-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForm((prev) => ({
+                      ...prev,
+                      customerType: "existing",
+                    }));
+                    setError("");
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition touch-manipulation ${
+                    form.customerType === "existing"
+                      ? "bg-[#4F46E5] text-white"
+                      : "text-slate-600 hover:text-[#20223A]"
+                  }`}
                 >
-                  <option value="">Choose existing customer</option>
-                  {activeCustomers.map((customer) => (
-                    <option key={customer.id} value={customer.id}>
-                      {customer.name}
-                      {customer.phone ? ` · ${customer.phone}` : ""}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            )}
-
-            {form.customerType === "new" && (
-              <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-5 text-amber-800">
-                If this contact is already registered, its mobile number will
-                be matched automatically. Otherwise, create the customer first
-                in Customer Management.
-              </p>
-            )}
-
-            <div className="mt-3 space-y-3">
-              <Field label="Name *">
-                <div className="relative">
-                  <input
-                    value={form.customerName}
-                    onChange={(e) => update("customerName", e.target.value)}
-                    placeholder="Enter customer name"
+                  <UserCheck size={12} />
+                  <span>Existing</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForm((prev) => ({
+                      ...prev,
+                      customerType: "new",
+                      customerId: "",
+                    }));
+                    setError("");
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition touch-manipulation ${
+                    form.customerType === "new"
+                      ? "bg-[#4F46E5] text-white"
+                      : "text-slate-600 hover:text-[#20223A]"
+                  }`}
+                >
+                  <UserPlus size={12} />
+                  <span>By Phone</span>
+                </button>
+              </div>
+            }
+          >
+            <div className="space-y-3">
+              {form.customerType === "existing" ? (
+                <Field label="Select Registered Customer *">
+                  <select
+                    value={form.customerId}
+                    onChange={(e) => update("customerId", e.target.value)}
                     className={inputClass}
-                    autoComplete="name"
                     required
-                  />
-                  <UserRound
-                    size={17}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-                </div>
-              </Field>
+                  >
+                    <option value="">Choose existing customer...</option>
+                    {activeCustomers.map((customer) => (
+                      <option key={customer.id} value={customer.id}>
+                        {customer.name}
+                        {customer.phone ? ` · ${customer.phone}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              ) : (
+                <p className="rounded-xl border border-amber-200/80 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
+                  Enter a registered 10-digit mobile number to link this event
+                  automatically. Unregistered numbers must be added in{" "}
+                  <strong>Customers</strong> first.
+                </p>
+              )}
 
-              <Field label="Mobile No. *">
-                <div className="relative">
-                  <input
-                    type="tel"
-                    inputMode="numeric"
-                    maxLength={10}
-                    value={form.customerPhone}
-                    onChange={(e) =>
-                      update(
-                        "customerPhone",
-                        e.target.value.replace(/\D/g, "").slice(0, 10)
-                      )
-                    }
-                    placeholder="Enter 10-digit mobile number"
-                    className={inputClass}
-                    autoComplete="tel"
-                    required
-                  />
-                  <Phone
-                    size={17}
-                    className="absolute right-1 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-                </div>
-              </Field>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field label="Customer Name *">
+                  <div className="relative">
+                    <input
+                      value={form.customerName}
+                      onChange={(e) => update("customerName", e.target.value)}
+                      placeholder="Customer name"
+                      className={`${inputClass} pr-9`}
+                      autoComplete="name"
+                      required
+                    />
+                    <UserRound
+                      size={15}
+                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                  </div>
+                </Field>
 
-              <Field label="Address">
+                <Field label="Mobile Number *">
+                  <div className="relative">
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={form.customerPhone}
+                      onChange={(e) =>
+                        update(
+                          "customerPhone",
+                          e.target.value.replace(/\D/g, "").slice(0, 10)
+                        )
+                      }
+                      placeholder="10-digit mobile"
+                      className={`${inputClass} pr-9 tabular-nums`}
+                      autoComplete="tel"
+                      required
+                    />
+                    <Phone
+                      size={15}
+                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                  </div>
+                </Field>
+              </div>
+
+              <Field label="Customer Address">
                 <AddressField
                   value={form.customerAddress}
                   onChange={(value) => update("customerAddress", value)}
@@ -416,53 +464,64 @@ export default function EventFormModal({
                 />
               </Field>
 
-              <p className="text-[11px] leading-4 text-slate-500">
-                For more accuracy, use the actual customer address.
-              </p>
-            </div>
+              {/* Agent Switch */}
+              <div className="flex items-center justify-between rounded-xl border border-[#E6E3DC] bg-white px-3 py-2.5">
+                <div>
+                  <span className="block text-xs font-bold text-[#20223A]">
+                    Agent / Coordinator Booking
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    Enable if booked via an event coordinator
+                  </span>
+                </div>
 
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-sm font-medium text-slate-700">
-                Agent
-              </span>
-
-              <button
-                type="button"
-                role="switch"
-                aria-checked={form.agentEnabled}
-                onClick={() => update("agentEnabled", !form.agentEnabled)}
-                className={`relative h-6 w-11 rounded-full transition ${
-                  form.agentEnabled ? "bg-[#80DDE4]" : "bg-slate-300"
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 size-5 rounded-full bg-[#08B5C8] shadow transition ${
-                    form.agentEnabled ? "left-[22px]" : "left-0.5 bg-white"
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={form.agentEnabled}
+                  onClick={() => update("agentEnabled", !form.agentEnabled)}
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition touch-manipulation ${
+                    form.agentEnabled ? "bg-[#4F46E5]" : "bg-slate-300"
                   }`}
-                />
-              </button>
+                >
+                  <span
+                    className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition ${
+                      form.agentEnabled ? "left-[22px]" : "left-0.5"
+                    }`}
+                  />
+                </button>
+              </div>
             </div>
-          </section>
+          </SectionCard>
 
-          <section>
-            <SectionTitle>Event Details</SectionTitle>
-
+          {/* 2. Event Details & Venue */}
+          <SectionCard title="2. Event Schedule & Venue">
             <div className="space-y-3">
               <Field label="Event Name *">
                 <input
                   value={form.eventName}
                   onChange={(e) => update("eventName", e.target.value)}
-                  placeholder="Enter event name"
+                  placeholder="e.g. Sharma Wedding Reception"
                   maxLength={100}
                   className={inputClass}
                   required
                 />
-                <p className="mt-1 text-right text-[10px] text-slate-400">
-                  {form.eventName.length}/100
-                </p>
+                {/* Quick Event Presets */}
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {QUICK_EVENT_NAMES.map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => update("eventName", preset)}
+                      className="rounded-lg border border-[#E6E3DC] bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] touch-manipulation"
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
               </Field>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 <Field label="Start Date *">
                   <div className="relative">
                     <input
@@ -479,12 +538,12 @@ export default function EventFormModal({
                               : previous.endOn,
                         }));
                       }}
-                      className={inputClass}
+                      className={`${inputClass} pr-8 text-xs sm:text-sm`}
                       required
                     />
                     <CalendarDays
-                      size={17}
-                      className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[#08A6D0]"
+                      size={15}
+                      className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#4F46E5]"
                     />
                   </div>
                 </Field>
@@ -496,60 +555,57 @@ export default function EventFormModal({
                       min={form.startOn || undefined}
                       value={form.endOn}
                       onChange={(e) => update("endOn", e.target.value)}
-                      className={inputClass}
+                      className={`${inputClass} pr-8 text-xs sm:text-sm`}
                       required
                     />
                     <CalendarDays
-                      size={17}
-                      className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[#08A6D0]"
+                      size={15}
+                      className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#4F46E5]"
                     />
                   </div>
                 </Field>
               </div>
-            </div>
-          </section>
 
-          <section>
-            <div className="space-y-3">
-              <label className="flex min-h-11 items-center gap-3 text-xs text-slate-600">
-                <input
-                  type="checkbox"
-                  checked={form.sameAsCustomerAddress}
-                  onChange={(e) =>
-                    update("sameAsCustomerAddress", e.target.checked)
-                  }
-                  className="size-5 accent-[#08A6D0]"
-                />
-                <span>Set event address same as customer address</span>
-              </label>
-
-              {!form.sameAsCustomerAddress ? (
-                <Field label="Event Address *">
-                  <AddressField
-                    value={form.eventAddress}
-                    onChange={(value) => update("eventAddress", value)}
-                    placeholder="Enter event venue address"
+              {/* Venue Address Toggle */}
+              <div className="space-y-2 pt-1">
+                <label className="flex min-h-9 cursor-pointer items-center gap-2.5 text-xs font-semibold text-[#20223A]">
+                  <input
+                    type="checkbox"
+                    checked={form.sameAsCustomerAddress}
+                    onChange={(e) =>
+                      update("sameAsCustomerAddress", e.target.checked)
+                    }
+                    className="size-4.5 rounded accent-[#4F46E5]"
                   />
-                  <p className="mt-1 text-[11px] leading-4 text-slate-500">
-                    Enter the venue or delivery location for this event.
-                  </p>
-                </Field>
-              ) : (
-                <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                  {form.customerAddress || "Customer address will be used."}
-                </div>
-              )}
+                  <span>Event venue is same as customer address</span>
+                </label>
+
+                {!form.sameAsCustomerAddress ? (
+                  <Field label="Event Venue Address *">
+                    <AddressField
+                      value={form.eventAddress}
+                      onChange={(value) => update("eventAddress", value)}
+                      placeholder="Enter banquet hall / venue address"
+                    />
+                  </Field>
+                ) : (
+                  <div className="rounded-xl border border-[#E6E3DC] bg-white px-3 py-2 text-xs text-slate-600">
+                    <span className="font-semibold text-[#20223A]">Venue: </span>
+                    {form.customerAddress || "Customer address will be used."}
+                  </div>
+                )}
+              </div>
             </div>
-          </section>
+          </SectionCard>
 
-          <section>
-            <SectionTitle>Jar Rate</SectionTitle>
-
+          {/* 3. Jar Pricing */}
+          <SectionCard title="3. Event Jar Rate">
             <Field label="Rate Per Jar (₹) *">
               <div className="relative">
-                <span className="absolute left-0 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500">
-                  ₹
-                </span>
+                <IndianRupee
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#4F46E5]"
+                />
                 <input
                   type="number"
                   min="0"
@@ -557,35 +613,44 @@ export default function EventFormModal({
                   inputMode="decimal"
                   value={form.ratePerJar}
                   onChange={(e) => update("ratePerJar", e.target.value)}
-                  placeholder="Enter rate per jar"
-                  className={`${inputClass} pl-5`}
+                  placeholder="0.00"
+                  className={`${inputClass} pl-9 text-base font-extrabold tabular-nums`}
                   required
                 />
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">
-                This rate will be used for this event's jar deliveries.
-              </p>
-            </Field>
-          </section>
 
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
-            >
-              <AlertCircle size={16} className="mt-0.5 shrink-0" />
-              {error}
-            </div>
-          )}
+              {/* Quick Rate Chips */}
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-medium text-slate-400">
+                  Quick rates:
+                </span>
+                {QUICK_RATES.map((rate) => (
+                  <button
+                    key={rate}
+                    type="button"
+                    onClick={() => update("ratePerJar", String(rate))}
+                    className={`rounded-lg border px-2.5 py-0.5 text-xs font-bold transition touch-manipulation ${
+                      Number(form.ratePerJar) === rate
+                        ? "border-[#4F46E5] bg-[#4F46E5] text-white"
+                        : "border-[#E6E3DC] bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
+                    }`}
+                  >
+                    ₹{rate}
+                  </button>
+                ))}
+              </div>
+            </Field>
+          </SectionCard>
         </div>
 
-        <footer className="shrink-0 border-t border-slate-200 bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
-          <div className="flex gap-3">
+        {/* Sticky Footer Actions */}
+        <footer className="shrink-0 border-t border-[#E6E3DC] bg-[#FAF9F5] px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+          <div className="flex gap-2.5">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="h-12 flex-1 rounded-lg border border-slate-300 text-sm font-semibold text-slate-600 disabled:opacity-50"
+              className="min-h-[44px] flex-1 rounded-xl border border-[#E6E3DC] bg-white text-xs font-semibold text-[#20223A] transition hover:bg-slate-50 disabled:opacity-50 touch-manipulation sm:text-sm"
             >
               Cancel
             </button>
@@ -593,14 +658,17 @@ export default function EventFormModal({
             <button
               type="submit"
               disabled={saving}
-              className="flex h-12 flex-[1.5] items-center justify-center gap-2 rounded-lg bg-[#079FCB] text-sm font-semibold text-white shadow-sm disabled:opacity-60"
+              className="inline-flex min-h-[44px] flex-[1.6] items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-5 text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA] active:scale-[0.99] disabled:opacity-60 touch-manipulation sm:text-sm"
             >
               {saving ? (
-                "Saving..."
+                <>
+                  <LoaderCircle size={16} className="animate-spin" />
+                  <span>Saving...</span>
+                </>
               ) : (
                 <>
-                  <Check size={17} />
-                  {event ? "Update Event" : "Next"}
+                  <Check size={16} />
+                  <span>{event ? "Update Event" : "Save Event"}</span>
                 </>
               )}
             </button>

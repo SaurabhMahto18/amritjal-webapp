@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -6,14 +5,13 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ClipboardList,
   FileText,
+  IndianRupee,
   Printer,
   ReceiptText,
   RefreshCw,
   Wallet,
-  Droplets,
-  IndianRupee,
-  ClipboardList,
 } from "lucide-react";
 
 import { supabase } from "../../../../lib/supabase/client";
@@ -29,9 +27,7 @@ const money = (value) =>
 
 function formatDate(value) {
   if (!value) return "—";
-
-  const date = new Date(`${value}T00:00:00`);
-
+  const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
   if (Number.isNaN(date.getTime())) return "—";
 
   return date.toLocaleDateString("en-IN", {
@@ -66,66 +62,83 @@ function StatusBadge({ status }) {
 
   const styles =
     normalized === "paid"
-      ? "bg-emerald-50 text-emerald-700"
+      ? "bg-emerald-50 text-emerald-700 ring-emerald-200/80"
       : normalized.includes("void") || normalized.includes("cancel")
-        ? "bg-rose-50 text-rose-700"
-        : normalized.includes("partial")
-          ? "bg-blue-50 text-blue-700"
-          : "bg-amber-50 text-amber-700";
+      ? "bg-rose-50 text-rose-700 ring-rose-200/80"
+      : normalized.includes("partial")
+      ? "bg-indigo-50 text-[#4F46E5] ring-indigo-200/80"
+      : "bg-amber-50 text-amber-700 ring-amber-200/80";
 
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold capitalize ${styles}`}
+      className={`inline-flex rounded-lg px-2 py-0.5 text-[10px] font-bold capitalize ring-1 ${styles}`}
     >
       {status || "Unpaid"}
     </span>
   );
 }
 
-function SummaryCard({ icon: Icon, label, value, accent = "cyan" }) {
-  const accentStyles = {
-    cyan: "bg-cyan-50 text-cyan-700",
-    green: "bg-emerald-50 text-emerald-700",
-    amber: "bg-amber-50 text-amber-700",
+function SummaryCard({ icon: Icon, label, value, tone = "indigo" }) {
+  const isInk = tone === "ink";
+
+  const toneStyles = {
+    ink: "bg-white/10 text-indigo-200",
+    indigo: "bg-indigo-50 text-[#4F46E5]",
+    emerald: "bg-emerald-50 text-emerald-600",
+    amber: "bg-amber-50 text-amber-600",
   };
 
   return (
-    <div className="min-w-0 rounded-xl border border-slate-100 bg-white p-2.5 sm:rounded-2xl sm:p-4">
-      <div
-        className={`mb-2 flex size-9 items-center justify-center rounded-xl ${
-          accentStyles[accent]
-        }`}
-      >
-        <Icon size={18} />
+    <div
+      className={`min-w-0 rounded-2xl border p-3 transition sm:p-4 ${
+        isInk
+          ? "border-[#20223A] bg-[#20223A] text-white shadow-sm"
+          : "border-[#E6E3DC] bg-white text-[#20223A] shadow-2xs"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p
+            className={`truncate text-[10px] font-bold uppercase tracking-wider ${
+              isInk ? "text-indigo-200" : "text-slate-400"
+            }`}
+          >
+            {label}
+          </p>
+          <p
+            className={`mt-1 truncate text-base font-extrabold tabular-nums sm:text-lg ${
+              isInk ? "text-white" : "text-[#20223A]"
+            }`}
+          >
+            {value}
+          </p>
+        </div>
+
+        <div
+          className={`flex size-8.5 shrink-0 items-center justify-center rounded-xl sm:size-9.5 ${toneStyles[tone]}`}
+        >
+          <Icon size={17} />
+        </div>
       </div>
-
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-xs">
-        {label}
-      </p>
-
-      <p className="mt-1 break-words text-base font-extrabold text-slate-900 sm:text-lg">
-        {value}
-      </p>
     </div>
   );
 }
 
 function EmptyState({ title, description }) {
   return (
-    <div className="flex flex-col items-center px-4 py-6 text-center sm:px-5 sm:py-16">
-      <div className="relative mb-3 flex size-16 items-center justify-center rounded-full bg-cyan-50 sm:mb-5 sm:size-24">
-        <div className="flex size-12 items-center justify-center rounded-xl bg-white shadow-sm sm:size-16 sm:rounded-2xl">
-          <ReceiptText size={34} className="text-cyan-600" />
-        </div>
-
-        <span className="absolute -bottom-1 -right-1 flex size-8 items-center justify-center rounded-full border-4 border-white bg-cyan-500 text-white">
-          <FileText size={14} />
+    <div className="flex flex-col items-center px-4 py-10 text-center sm:px-5 sm:py-14">
+      <div className="relative mb-3.5 flex size-16 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5] ring-1 ring-indigo-100">
+        <ReceiptText size={30} />
+        <span className="absolute -bottom-1.5 -right-1.5 flex size-7 items-center justify-center rounded-xl border-2 border-white bg-[#20223A] text-white">
+          <FileText size={13} />
         </span>
       </div>
 
-      <h3 className="text-base font-bold text-slate-800">{title}</h3>
+      <h3 className="text-sm font-extrabold text-[#20223A] sm:text-base">
+        {title}
+      </h3>
 
-      <p className="mt-2 max-w-xs text-xs leading-5 text-slate-500 sm:text-sm">
+      <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">
         {description}
       </p>
     </div>
@@ -138,18 +151,18 @@ function InvoiceLine({ item }) {
   const total = Number(item.line_total || quantity * rate);
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-dashed border-slate-100 py-3 last:border-0">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-dashed border-[#E6E3DC] py-2.5 last:border-0">
       <div className="min-w-0">
-        <p className="break-words text-xs font-semibold text-slate-800 sm:text-sm">
+        <p className="break-words text-xs font-bold text-[#20223A] sm:text-sm">
           {item.description || "Invoice item"}
         </p>
 
-        <p className="mt-1 text-[10px] text-slate-400 sm:text-xs">
+        <p className="mt-0.5 text-[11px] font-medium text-slate-500">
           {quantity} × {money(rate)}
         </p>
       </div>
 
-      <p className="self-center text-xs font-bold text-slate-800 sm:text-sm">
+      <p className="self-center text-xs font-extrabold tabular-nums text-[#20223A] sm:text-sm">
         {money(total)}
       </p>
     </div>
@@ -163,124 +176,141 @@ function InvoiceCard({ invoice, expanded, onToggle, onPrint }) {
   const status = getInvoiceStatus(invoice);
 
   return (
-    <article className="overflow-hidden rounded-xl border border-slate-200 bg-white sm:rounded-2xl sm:shadow-sm">
+    <article className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs transition hover:border-indigo-200">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
-        className="flex w-full items-start gap-2.5 p-3 text-left transition hover:bg-slate-50 sm:gap-3 sm:p-4"
+        className="flex w-full items-start gap-3 p-3.5 text-left transition hover:bg-[#FAF9F5]/60 sm:p-4"
       >
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700 sm:size-11 sm:rounded-xl">
-          <ReceiptText size={21} />
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] ring-1 ring-indigo-100 sm:size-11">
+          <ReceiptText size={20} />
         </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="break-all text-sm font-extrabold text-slate-900">
+            <p className="break-all text-sm font-extrabold text-[#20223A]">
               {invoice.invoice_number || "Invoice"}
             </p>
 
             <StatusBadge status={status} />
           </div>
 
-          <p className="mt-1 text-[11px] text-slate-500">
-            Invoice date: {formatDate(invoice.invoice_date)}
+          <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+            Issued: {formatDate(invoice.invoice_date)}
           </p>
 
-          <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-3 sm:gap-3">
+          <div className="mt-2.5 grid grid-cols-2 gap-2 rounded-xl border border-[#E6E3DC]/70 bg-[#FAF9F5] p-2.5 sm:gap-3">
             <div>
-              <p className="text-[10px] font-medium text-slate-400">
-                Invoice Amount
+              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                Invoice Total
               </p>
-              <p className="mt-0.5 text-sm font-bold text-slate-800">
+              <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#20223A]">
                 {money(total)}
               </p>
             </div>
 
             <div>
-              <p className="text-[10px] font-medium text-slate-400">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
                 Balance Due
               </p>
-              <p className="mt-0.5 text-sm font-bold text-rose-600">
+              <p
+                className={`mt-0.5 text-sm font-extrabold tabular-nums ${
+                  balance > 0 ? "text-rose-600" : "text-emerald-700"
+                }`}
+              >
                 {money(balance)}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="mt-1 shrink-0 text-slate-400">
-          {expanded ? <ChevronUp size={19} /> : <ChevronDown size={19} />}
+        <div className="mt-1 shrink-0 rounded-lg bg-[#FAF9F5] p-1 text-slate-500">
+          {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </div>
       </button>
 
       {expanded && (
-        <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h4 className="text-xs font-bold text-slate-800">
-              Invoice Items
+        <div className="border-t border-[#E6E3DC] bg-[#FAF9F5]/70 px-3.5 py-3.5 sm:px-4">
+          <div className="mb-2.5 flex items-center justify-between gap-2">
+            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A]">
+              Line Items
             </h4>
 
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onPrint("pdf")}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 sm:px-3 sm:text-xs"
-                title="Print or save as PDF"
+                className="inline-flex min-h-8.5 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] touch-manipulation"
+                title="Print or save as A4 PDF"
               >
-                <FileText size={14} />
-                PDF
+                <FileText size={13} />
+                <span>A4 PDF</span>
               </button>
+
               <button
                 type="button"
                 onClick={() => onPrint("thermal")}
-                className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-cyan-200 bg-cyan-50 px-2.5 text-[11px] font-semibold text-cyan-800 hover:bg-cyan-100 sm:px-3 sm:text-xs"
+                className="inline-flex min-h-8.5 items-center gap-1 rounded-xl bg-[#20223A] px-2.5 text-xs font-bold text-white transition hover:bg-[#4F46E5] touch-manipulation"
                 title="Print on 80mm thermal printer"
               >
-                <Printer size={14} />
-                80mm
+                <Printer size={13} />
+                <span>80mm</span>
               </button>
             </div>
           </div>
 
           {invoice.items?.length ? (
-            <div className="rounded-xl border border-slate-100 bg-white px-3">
+            <div className="rounded-xl border border-[#E6E3DC] bg-white px-3">
               {invoice.items.map((item) => (
                 <InvoiceLine key={item.id} item={item} />
               ))}
             </div>
           ) : (
-            <p className="rounded-xl bg-white p-3 text-xs text-slate-500">
+            <p className="rounded-xl border border-[#E6E3DC] bg-white p-3 text-xs text-slate-500">
               No invoice line items found.
             </p>
           )}
 
-          <div className="mt-3 space-y-2 rounded-xl bg-white p-3">
+          <div className="mt-3 space-y-1.5 rounded-xl border border-[#E6E3DC] bg-white p-3">
             <div className="flex justify-between text-xs text-slate-500">
               <span>Subtotal</span>
-              <span>{money(invoice.subtotal)}</span>
+              <span className="font-semibold tabular-nums text-[#20223A]">
+                {money(invoice.subtotal)}
+              </span>
             </div>
 
-            <div className="flex justify-between text-xs text-slate-500">
-              <span>Discount</span>
-              <span>{money(invoice.discount_amount)}</span>
-            </div>
+            {Number(invoice.discount_amount || 0) > 0 && (
+              <div className="flex justify-between text-xs text-slate-500">
+                <span>Discount</span>
+                <span className="font-semibold tabular-nums text-emerald-700">
+                  −{money(invoice.discount_amount)}
+                </span>
+              </div>
+            )}
 
             <div className="flex justify-between text-xs text-slate-500">
               <span>Paid Amount</span>
-              <span className="font-semibold text-emerald-700">
+              <span className="font-bold tabular-nums text-emerald-700">
                 {money(paid)}
               </span>
             </div>
 
-            <div className="flex justify-between border-t border-dashed border-slate-200 pt-2 text-sm font-extrabold text-slate-900">
-              <span>Remaining</span>
-              <span>{money(balance)}</span>
+            <div className="flex justify-between border-t border-dashed border-[#E6E3DC] pt-2 text-sm font-extrabold text-[#20223A]">
+              <span>Remaining Balance</span>
+              <span
+                className={`tabular-nums ${
+                  balance > 0 ? "text-rose-600" : "text-emerald-700"
+                }`}
+              >
+                {money(balance)}
+              </span>
             </div>
           </div>
 
           {invoice.notes && (
-            <div className="mt-3 rounded-xl bg-white p-3">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+            <div className="mt-3 rounded-xl border border-[#E6E3DC] bg-white p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Notes
               </p>
               <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-slate-600">
@@ -294,43 +324,7 @@ function InvoiceCard({ invoice, expanded, onToggle, onPrint }) {
   );
 }
 
-function PrintHeader({ event, customerName }) {
-  return (
-    <div className="mb-6 border-b-2 border-slate-800 pb-4">
-      <h1 className="text-2xl font-extrabold text-slate-900">
-        AMRIT JAL
-      </h1>
-
-      <p className="mt-1 text-sm font-semibold text-slate-600">
-        Event Invoice Statement
-      </p>
-
-      <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-        <div>
-          <p className="text-xs text-slate-500">Event</p>
-          <p className="font-bold">{event?.eventName || "Event"}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-slate-500">Customer</p>
-          <p className="font-bold">{customerName || "Customer"}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-slate-500">Start Date</p>
-          <p className="font-semibold">{formatDate(event?.startOn)}</p>
-        </div>
-
-        <div>
-          <p className="text-xs text-slate-500">End Date</p>
-          <p className="font-semibold">{formatDate(event?.endOn)}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default function EventInvoiceTab({ event, customer }) {
+export default function EventInvoicesTab({ event, customer }) {
   const [activeView, setActiveView] = useState("invoices");
   const [deliveries, setDeliveries] = useState([]);
   const [invoices, setInvoices] = useState([]);
@@ -370,15 +364,12 @@ export default function EventInvoiceTab({ event, customer }) {
           throw new Error("Business account not found.");
         }
 
-        // Fetch only deliveries linked to this event.
         const eventDeliveries = await deliveryService.getAll({
           eventId,
         });
 
         setDeliveries(eventDeliveries || []);
 
-        // Invoice lines are linked to delivery_items.
-        // Use that relation to find invoices belonging to this event.
         const deliveryItemIds = [
           ...new Set(
             (eventDeliveries || [])
@@ -393,25 +384,24 @@ export default function EventInvoiceTab({ event, customer }) {
           return;
         }
 
-        const { data: invoiceLines, error: linesError } =
-          await supabase
-            .from("invoice_lines")
-            .select(
-              `
-                id,
-                business_id,
-                invoice_id,
-                product_id,
-                description,
-                quantity,
-                unit_price,
-                line_total,
-                source_delivery_item_id,
-                created_at
-              `
-            )
-            .eq("business_id", businessId)
-            .in("source_delivery_item_id", deliveryItemIds);
+        const { data: invoiceLines, error: linesError } = await supabase
+          .from("invoice_lines")
+          .select(
+            `
+              id,
+              business_id,
+              invoice_id,
+              product_id,
+              description,
+              quantity,
+              unit_price,
+              line_total,
+              source_delivery_item_id,
+              created_at
+            `
+          )
+          .eq("business_id", businessId)
+          .in("source_delivery_item_id", deliveryItemIds);
 
         if (linesError) throw linesError;
 
@@ -428,41 +418,33 @@ export default function EventInvoiceTab({ event, customer }) {
           return;
         }
 
-        const { data: invoiceRows, error: invoiceError } =
-          await supabase
-            .from("invoices")
-            .select("*")
-            .eq("business_id", businessId)
-            .in("id", invoiceIds)
-            .order("invoice_date", { ascending: false });
+        const { data: invoiceRows, error: invoiceError } = await supabase
+          .from("invoices")
+          .select("*")
+          .eq("business_id", businessId)
+          .in("id", invoiceIds)
+          .order("invoice_date", { ascending: false });
 
         if (invoiceError) throw invoiceError;
 
-        const linesByInvoice = (invoiceLines || []).reduce(
-          (result, line) => {
-            if (!result[line.invoice_id]) {
-              result[line.invoice_id] = [];
-            }
+        const linesByInvoice = (invoiceLines || []).reduce((result, line) => {
+          if (!result[line.invoice_id]) {
+            result[line.invoice_id] = [];
+          }
 
-            result[line.invoice_id].push(line);
-            return result;
-          },
-          {}
-        );
+          result[line.invoice_id].push(line);
+          return result;
+        }, {});
 
-        const normalizedInvoices = (invoiceRows || []).map(
-          (invoice) => ({
-            ...invoice,
-            items: linesByInvoice[invoice.id] || [],
-          })
-        );
+        const normalizedInvoices = (invoiceRows || []).map((invoice) => ({
+          ...invoice,
+          items: linesByInvoice[invoice.id] || [],
+        }));
 
         setInvoices(normalizedInvoices);
       } catch (err) {
         console.error("Event invoice load failed:", err);
-        setError(
-          err?.message || "Unable to load event invoices."
-        );
+        setError(err?.message || "Unable to load event invoices.");
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -478,26 +460,12 @@ export default function EventInvoiceTab({ event, customer }) {
       void loadData({ silent: true });
     };
 
-    window.addEventListener(
-      "amrit-jal-deliveries-updated",
-      handleUpdate
-    );
-
-    window.addEventListener(
-      "amrit-jal-invoices-updated",
-      handleUpdate
-    );
+    window.addEventListener("amrit-jal-deliveries-updated", handleUpdate);
+    window.addEventListener("amrit-jal-invoices-updated", handleUpdate);
 
     return () => {
-      window.removeEventListener(
-        "amrit-jal-deliveries-updated",
-        handleUpdate
-      );
-
-      window.removeEventListener(
-        "amrit-jal-invoices-updated",
-        handleUpdate
-      );
+      window.removeEventListener("amrit-jal-deliveries-updated", handleUpdate);
+      window.removeEventListener("amrit-jal-invoices-updated", handleUpdate);
     };
   }, [loadData]);
 
@@ -551,9 +519,7 @@ export default function EventInvoiceTab({ event, customer }) {
         const description = escapeHtml(item.description || "Item");
         const quantity = Number(item.quantity || 0);
         const rate = Number(item.unit_price || 0);
-        const lineTotal = Number(
-          item.line_total ?? quantity * rate
-        );
+        const lineTotal = Number(item.line_total ?? quantity * rate);
 
         if (isThermal) {
           return `
@@ -580,8 +546,7 @@ export default function EventInvoiceTab({ event, customer }) {
 
     const taxAmount = Number(invoice.tax_amount || 0);
     const discountAmount = Number(invoice.discount_amount || 0);
-    const customerPhone =
-      customer?.phone || event?.customerPhone || "";
+    const customerPhone = customer?.phone || event?.customerPhone || "";
 
     const invoiceBody = isThermal
       ? `
@@ -701,7 +666,7 @@ export default function EventInvoiceTab({ event, customer }) {
             * { box-sizing: border-box; }
             body {
               margin: 0;
-              color: #172033;
+              color: #20223A;
               font-family: Arial, Helvetica, sans-serif;
               -webkit-print-color-adjust: exact;
               print-color-adjust: exact;
@@ -727,11 +692,11 @@ export default function EventInvoiceTab({ event, customer }) {
               justify-content: space-between;
               gap: 24px;
               padding-bottom: 22px;
-              border-bottom: 3px solid #079fcB;
+              border-bottom: 3px solid #20223A;
             }
             .brand-header h1 {
               margin: 0;
-              color: #087fa5;
+              color: #20223A;
               font-size: 29px;
               letter-spacing: 1px;
             }
@@ -739,7 +704,7 @@ export default function EventInvoiceTab({ event, customer }) {
             .invoice-label { min-width: 145px; text-align: right; }
             .invoice-label span {
               display: block;
-              color: #079fcB;
+              color: #4F46E5;
               font-size: 19px;
               font-weight: 800;
               letter-spacing: 2px;
@@ -754,8 +719,8 @@ export default function EventInvoiceTab({ event, customer }) {
               margin-top: 8px;
               padding: 5px 9px;
               border-radius: 20px;
-              background: #eff6ff;
-              color: #1d4ed8;
+              background: #eef2ff;
+              color: #4F46E5;
               font-size: 10px;
               font-weight: 700;
             }
@@ -771,8 +736,9 @@ export default function EventInvoiceTab({ event, customer }) {
               gap: 6px;
               min-height: 86px;
               padding: 14px;
-              border: 1px solid #e2e8f0;
+              border: 1px solid #e6e3dc;
               border-radius: 8px;
+              background: #faf9f5;
               font-size: 11px;
             }
             .meta-card strong { font-size: 13px; }
@@ -784,8 +750,8 @@ export default function EventInvoiceTab({ event, customer }) {
             }
             th {
               padding: 12px 10px;
-              background: #eaf7fa;
-              color: #087fa5;
+              background: #20223A;
+              color: #ffffff;
               font-size: 10px;
               text-align: left;
               text-transform: uppercase;
@@ -793,7 +759,7 @@ export default function EventInvoiceTab({ event, customer }) {
             }
             td {
               padding: 12px 10px;
-              border-bottom: 1px solid #e2e8f0;
+              border-bottom: 1px solid #e6e3dc;
               font-size: 11px;
             }
             .center { text-align: center; }
@@ -808,8 +774,9 @@ export default function EventInvoiceTab({ event, customer }) {
             .notes-box {
               min-height: 90px;
               padding: 14px;
-              border: 1px solid #e2e8f0;
+              border: 1px solid #e6e3dc;
               border-radius: 8px;
+              background: #faf9f5;
               font-size: 11px;
               line-height: 1.6;
             }
@@ -827,8 +794,8 @@ export default function EventInvoiceTab({ event, customer }) {
               margin: 5px 0;
               padding: 12px 10px;
               border-radius: 6px;
-              background: #eaf7fa;
-              color: #075985;
+              background: #eef2ff;
+              color: #4F46E5;
               font-size: 14px;
               font-weight: 800;
             }
@@ -847,7 +814,7 @@ export default function EventInvoiceTab({ event, customer }) {
               color: #64748b;
               font-size: 10px;
             }
-            .a4-footer strong { color: #087fa5; letter-spacing: 1px; }
+            .a4-footer strong { color: #20223A; letter-spacing: 1px; }
 
             .thermal {
               width: 100%;
@@ -932,13 +899,17 @@ export default function EventInvoiceTab({ event, customer }) {
             @media print {
               body { margin: 0; }
               .a4 { max-width: none; padding: 0; }
-              ${isThermal ? `
+              ${
+                isThermal
+                  ? `
                 @page { size: 80mm auto; margin: 2mm; }
                 .a4 { display: none !important; }
                 .thermal { max-width: none; width: 100%; padding: 0; }
-              ` : `
+              `
+                  : `
                 .thermal { display: none !important; }
-              `}
+              `
+              }
             }
           </style>
         </head>
@@ -962,7 +933,6 @@ export default function EventInvoiceTab({ event, customer }) {
   };
 
   const handlePrintStatement = (printMode = "pdf") => {
-    // Open synchronously from the click handler so popup blockers allow it.
     const printWindow = window.open("", "_blank");
 
     if (!printWindow) {
@@ -1032,7 +1002,7 @@ export default function EventInvoiceTab({ event, customer }) {
 
           <div class="divider"></div>
           <h2>DELIVERY DETAILS</h2>
-          ${statementRows || '<p>No delivery records.</p>'}
+          ${statementRows || "<p>No delivery records.</p>"}
           <div class="divider"></div>
 
           <section class="total-box">
@@ -1126,7 +1096,7 @@ export default function EventInvoiceTab({ event, customer }) {
             * { box-sizing: border-box; }
             body {
               margin: 0;
-              color: #172033;
+              color: #20223A;
               font-family: Arial, Helvetica, sans-serif;
               -webkit-print-color-adjust: exact;
               print-color-adjust: exact;
@@ -1151,11 +1121,11 @@ export default function EventInvoiceTab({ event, customer }) {
               justify-content: space-between;
               gap: 20px;
               padding-bottom: 20px;
-              border-bottom: 3px solid #079fcb;
+              border-bottom: 3px solid #20223A;
             }
             .brand-header h1 {
               margin: 0;
-              color: #087fa5;
+              color: #20223A;
               font-size: 28px;
               letter-spacing: 1px;
             }
@@ -1163,7 +1133,7 @@ export default function EventInvoiceTab({ event, customer }) {
             .document-label { text-align: right; }
             .document-label span {
               display: block;
-              color: #079fcb;
+              color: #4F46E5;
               font-size: 17px;
               font-weight: 800;
               letter-spacing: 1.5px;
@@ -1185,8 +1155,9 @@ export default function EventInvoiceTab({ event, customer }) {
               gap: 6px;
               min-height: 82px;
               padding: 13px;
-              border: 1px solid #e2e8f0;
+              border: 1px solid #e6e3dc;
               border-radius: 8px;
+              background: #faf9f5;
               font-size: 11px;
             }
             .meta-card strong { font-size: 13px; }
@@ -1202,27 +1173,27 @@ export default function EventInvoiceTab({ event, customer }) {
               gap: 7px;
               padding: 13px;
               border-radius: 8px;
-              background: #eaf7fa;
+              background: #eef2ff;
             }
-            .summary-grid span { color: #527184; font-size: 10px; }
-            .summary-grid strong { color: #075985; font-size: 15px; }
+            .summary-grid span { color: #475569; font-size: 10px; }
+            .summary-grid strong { color: #4F46E5; font-size: 15px; }
             .section-title {
               margin: 22px 0 8px;
-              color: #087fa5;
+              color: #20223A;
               font-size: 11px;
               letter-spacing: .8px;
             }
             table { width: 100%; border-collapse: collapse; }
             th {
               padding: 11px 8px;
-              background: #eaf7fa;
-              color: #087fa5;
+              background: #20223A;
+              color: #ffffff;
               font-size: 9px;
               text-align: left;
             }
             td {
               padding: 11px 8px;
-              border-bottom: 1px solid #e2e8f0;
+              border-bottom: 1px solid #e6e3dc;
               font-size: 10px;
             }
             .center { text-align: center; }
@@ -1234,8 +1205,8 @@ export default function EventInvoiceTab({ event, customer }) {
               margin-top: 18px;
               padding: 15px;
               border-radius: 8px;
-              background: #eaf7fa;
-              color: #075985;
+              background: #20223A;
+              color: #ffffff;
               font-size: 14px;
               font-weight: 800;
             }
@@ -1259,7 +1230,7 @@ export default function EventInvoiceTab({ event, customer }) {
               color: #64748b;
               font-size: 9px;
             }
-            footer strong { color: #087fa5; letter-spacing: 1px; }
+            footer strong { color: #20223A; letter-spacing: 1px; }
 
             .thermal {
               width: 100%;
@@ -1322,14 +1293,18 @@ export default function EventInvoiceTab({ event, customer }) {
             @page { size: A4; margin: 12mm; }
             @media print {
               body { margin: 0; }
-              ${isThermal ? `
+              ${
+                isThermal
+                  ? `
                 @page { size: 80mm auto; margin: 2mm; }
                 .a4 { display: none !important; }
                 .thermal { display: block !important; width: 100%; max-width: none; padding: 0; }
-              ` : `
+              `
+                  : `
                 .thermal { display: none !important; }
                 .a4 { display: block !important; max-width: none; padding: 0; }
-              `}
+              `
+              }
             }
           </style>
         </head>
@@ -1358,30 +1333,30 @@ export default function EventInvoiceTab({ event, customer }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-[300px] items-center justify-center">
-        <div className="flex items-center gap-3 text-sm font-medium text-slate-500">
-          <RefreshCw size={18} className="animate-spin text-cyan-600" />
-          Loading event invoices...
+      <div className="flex min-h-[260px] items-center justify-center rounded-2xl border border-[#E6E3DC] bg-white">
+        <div className="flex items-center gap-2.5 text-xs font-semibold text-[#20223A] sm:text-sm">
+          <RefreshCw size={17} className="animate-spin text-[#4F46E5]" />
+          <span>Loading event invoices...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-3 pb-4 sm:space-y-4 sm:pb-5">
-      {/* Top header */}
-      <header className="flex items-center justify-between gap-2 rounded-xl bg-[#079FCB] px-3 py-3 text-white sm:rounded-2xl sm:px-4 sm:py-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/15 sm:size-11 sm:rounded-xl">
-            <ReceiptText size={23} />
+    <div className="space-y-3.5 pb-4">
+      {/* Compact Header */}
+      <header className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#E6E3DC] bg-white px-3.5 py-3 shadow-2xs sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] ring-1 ring-indigo-100">
+            <ReceiptText size={18} />
           </div>
 
           <div className="min-w-0">
-            <h2 className="text-sm font-extrabold sm:text-lg">
-              Event Invoice
+            <h2 className="truncate text-sm font-extrabold text-[#20223A] sm:text-base">
+              Invoices & Billing Statement
             </h2>
-            <p className="mt-0.5 text-[11px] text-cyan-50">
-              {event?.eventName || "Event billing"}
+            <p className="truncate text-[11px] text-slate-500">
+              {event?.eventName || "Event billing records"}
             </p>
           </div>
         </div>
@@ -1391,11 +1366,11 @@ export default function EventInvoiceTab({ event, customer }) {
           onClick={() => void loadData({ silent: true })}
           disabled={refreshing}
           aria-label="Refresh invoices"
-          className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/10 transition hover:bg-white/20 disabled:opacity-60"
+          className="flex size-9.5 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] disabled:opacity-60"
         >
           <RefreshCw
-            size={18}
-            className={refreshing ? "animate-spin" : ""}
+            size={16}
+            className={refreshing ? "animate-spin text-[#4F46E5]" : ""}
           />
         </button>
       </header>
@@ -1403,68 +1378,70 @@ export default function EventInvoiceTab({ event, customer }) {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-rose-100 bg-rose-50 p-3 text-xs leading-5 text-rose-700"
+          className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700"
         >
-          <AlertCircle size={17} className="mt-0.5 shrink-0" />
+          <AlertCircle size={16} className="mt-0.5 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Summary */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      {/* 4-Card KPI Summary */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
         <SummaryCard
           icon={IndianRupee}
           label="Delivery Total"
           value={money(totals.deliveryAmount)}
+          tone="ink"
         />
 
         <SummaryCard
           icon={ReceiptText}
           label="Invoices"
           value={activeInvoices.length}
+          tone="indigo"
         />
 
         <SummaryCard
           icon={Wallet}
           label="Paid"
           value={money(totals.paidAmount)}
-          accent="green"
+          tone="emerald"
         />
 
         <SummaryCard
           icon={AlertCircle}
-          label="Invoice Balance"
+          label="Balance Due"
           value={money(totals.balance)}
-          accent="amber"
+          tone="amber"
         />
       </div>
 
-      {/* View selector */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
+      {/* View Switcher */}
+      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E6E3DC] bg-white p-1.5 shadow-2xs">
         <button
           type="button"
           onClick={() => setActiveView("invoices")}
-          className={`flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 text-[11px] font-bold transition sm:min-h-11 sm:gap-2 sm:px-3 sm:text-xs ${
+          className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition touch-manipulation sm:px-3 ${
             activeView === "invoices"
-              ? "bg-white text-cyan-700 shadow-sm"
-              : "text-slate-500"
+              ? "bg-[#4F46E5] text-white shadow-xs"
+              : "text-slate-600 hover:bg-[#FAF9F5] hover:text-[#20223A]"
           }`}
         >
-          <ReceiptText size={16} />
-          Individual Invoices
+          <ReceiptText size={15} />
+          <span>Individual Invoices</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveView("statement")}
-          className={`flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 text-[11px] font-bold transition sm:min-h-11 sm:gap-2 sm:px-3 sm:text-xs ${
+          className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-bold transition touch-manipulation sm:px-3 ${
             activeView === "statement"
-              ? "bg-white text-cyan-700 shadow-sm"
-              : "text-slate-500"
+              ? "bg-[#4F46E5] text-white shadow-xs"
+              : "text-slate-600 hover:bg-[#FAF9F5] hover:text-[#20223A]"
           }`}
         >
-          <ClipboardList size={16} />
-          Event Statement
+          <ClipboardList size={15} />
+          <span>Event Statement</span>
         </button>
       </div>
 
@@ -1472,16 +1449,16 @@ export default function EventInvoiceTab({ event, customer }) {
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2 px-1">
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A]">
                 Invoice Records
               </h3>
-              <p className="mt-0.5 text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500">
                 Invoices linked to this event's delivery items
               </p>
             </div>
 
-            <span className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-700">
-              {activeInvoices.length} Records
+            <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-[#4F46E5] ring-1 ring-indigo-200/70">
+              {activeInvoices.length} Record{activeInvoices.length === 1 ? "" : "s"}
             </span>
           </div>
 
@@ -1502,13 +1479,13 @@ export default function EventInvoiceTab({ event, customer }) {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
               <EmptyState
                 title="No invoices found"
                 description={
                   deliveries.length
-                    ? "Event deliveries are available, but no invoice is linked to their delivery items yet."
-                    : "Invoices linked to this event will appear here when available."
+                    ? "Event deliveries are recorded, but no invoice has been generated for them yet."
+                    : "Invoices linked to this event will appear here once generated."
                 }
               />
             </div>
@@ -1518,11 +1495,11 @@ export default function EventInvoiceTab({ event, customer }) {
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2 px-1">
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A]">
                 Complete Event Statement
               </h3>
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                Delivery-wise consolidated summary
+              <p className="text-[11px] text-slate-500">
+                Delivery-wise consolidated billing summary
               </p>
             </div>
 
@@ -1531,56 +1508,57 @@ export default function EventInvoiceTab({ event, customer }) {
                 type="button"
                 onClick={() => handlePrintStatement("pdf")}
                 disabled={!deliveries.length}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cyan-600 px-2.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-cyan-700 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 sm:rounded-xl sm:px-3 sm:text-xs"
+                className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-45 touch-manipulation"
                 title="Print or save statement as PDF"
               >
-                <FileText size={14} />
-                PDF
+                <FileText size={13} />
+                <span>A4 PDF</span>
               </button>
+
               <button
                 type="button"
                 onClick={() => handlePrintStatement("thermal")}
                 disabled={!deliveries.length}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 px-2.5 text-[11px] font-bold text-cyan-800 transition hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-10 sm:rounded-xl sm:px-3 sm:text-xs"
+                className="inline-flex min-h-9 items-center gap-1 rounded-xl bg-[#20223A] px-2.5 text-xs font-bold text-white transition hover:bg-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-45 touch-manipulation"
                 title="Print statement on 80mm thermal printer"
               >
-                <Printer size={14} />
-                80mm
+                <Printer size={13} />
+                <span>80mm</span>
               </button>
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-3 sm:rounded-2xl sm:p-4 sm:shadow-sm">
+          <div className="rounded-2xl border border-[#E6E3DC] bg-white p-3.5 shadow-2xs sm:p-5">
             <div className="flex items-center gap-2">
-              <CalendarDays size={17} className="text-cyan-600" />
-              <p className="text-xs font-bold text-slate-800">
+              <CalendarDays size={16} className="text-[#4F46E5]" />
+              <p className="text-xs font-bold text-[#20223A]">
                 {formatDate(event?.startOn)} – {formatDate(event?.endOn)}
               </p>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:gap-3">
-              <div className="rounded-xl bg-slate-50 p-3">
-                <p className="text-[10px] font-semibold text-slate-400">
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <div className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Total Deliveries
                 </p>
-                <p className="mt-1 text-lg font-extrabold text-slate-900">
+                <p className="mt-1 text-lg font-extrabold tabular-nums text-[#20223A]">
                   {deliveries.length}
                 </p>
               </div>
 
-              <div className="rounded-xl bg-slate-50 p-3">
-                <p className="text-[10px] font-semibold text-slate-400">
+              <div className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Total Jars
                 </p>
-                <p className="mt-1 text-lg font-extrabold text-slate-900">
+                <p className="mt-1 text-lg font-extrabold tabular-nums text-[#4F46E5]">
                   {totals.deliveredJars}
                 </p>
               </div>
             </div>
 
-            <div className="mt-3 overflow-hidden rounded-lg border border-slate-100 sm:mt-4 sm:rounded-xl">
-              <div className="grid grid-cols-[1fr_0.65fr_0.75fr] gap-1.5 bg-slate-50 px-2.5 py-2.5 text-[9px] font-bold uppercase tracking-wide text-slate-500 sm:grid-cols-[1fr_0.7fr_0.7fr] sm:gap-2 sm:px-3 sm:py-3 sm:text-[10px]">
-                <span>Date</span>
+            <div className="mt-3.5 overflow-hidden rounded-xl border border-[#E6E3DC]">
+              <div className="grid grid-cols-[1fr_0.65fr_0.75fr] gap-2 bg-[#FAF9F5] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <span>Date & Shift</span>
                 <span className="text-center">Jars</span>
                 <span className="text-right">Amount</span>
               </div>
@@ -1589,27 +1567,27 @@ export default function EventInvoiceTab({ event, customer }) {
                 deliveries.map((delivery) => (
                   <div
                     key={delivery.id}
-                    className="grid grid-cols-[1fr_0.65fr_0.75fr] items-center gap-1.5 border-t border-slate-100 px-2.5 py-2.5 sm:grid-cols-[1fr_0.7fr_0.7fr] sm:gap-2 sm:px-3 sm:py-3"
+                    className="grid grid-cols-[1fr_0.65fr_0.75fr] items-center gap-2 border-t border-[#E6E3DC]/70 px-3 py-2.5"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-800">
+                      <p className="text-xs font-bold text-[#20223A]">
                         {formatDate(delivery.date)}
                       </p>
-                      <p className="mt-0.5 truncate text-[10px] text-slate-400">
+                      <p className="mt-0.5 truncate text-[10px] capitalize text-slate-500">
                         {delivery.shift || "Delivery"}
                       </p>
                     </div>
 
                     <div className="text-center">
-                      <p className="text-xs font-bold text-slate-700">
+                      <p className="text-xs font-extrabold tabular-nums text-[#20223A]">
                         {Number(delivery.quantity || 0)}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        Received: {Number(delivery.jarsReceived || 0)}
+                        Rec: {Number(delivery.jarsReceived || 0)}
                       </p>
                     </div>
 
-                    <p className="text-right text-xs font-bold text-slate-800">
+                    <p className="text-right text-xs font-extrabold tabular-nums text-[#20223A]">
                       {money(delivery.amount)}
                     </p>
                   </div>
@@ -1624,38 +1602,38 @@ export default function EventInvoiceTab({ event, customer }) {
               )}
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-2 rounded-lg bg-cyan-50 p-3 sm:mt-4 sm:rounded-xl sm:p-4">
+            <div className="mt-3.5 flex items-center justify-between gap-2 rounded-2xl bg-[#20223A] p-3.5 text-white sm:p-4">
               <div>
-                <p className="text-xs font-semibold text-cyan-800">
+                <p className="text-xs font-bold text-indigo-200">
                   Total Delivery Amount
                 </p>
-                <p className="mt-1 text-[10px] text-cyan-700">
+                <p className="mt-0.5 text-[11px] text-slate-300">
                   Based on event delivery records
                 </p>
               </div>
 
-              <p className="text-lg font-extrabold text-cyan-800">
+              <p className="text-lg font-extrabold tabular-nums text-emerald-400 sm:text-xl">
                 {money(totals.deliveryAmount)}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-2 rounded-lg border border-amber-100 bg-amber-50 p-2.5 sm:rounded-xl sm:p-3">
+          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
             <AlertCircle
-              size={16}
+              size={15}
               className="mt-0.5 shrink-0 text-amber-600"
             />
-            <p className="text-[10px] leading-4 text-amber-800 sm:text-[11px] sm:leading-5">
+            <p className="text-[11px] leading-4 text-amber-800">
               Statement only — no additional invoice or receivable is created.
             </p>
           </div>
         </section>
       )}
 
-      {/* Footer note */}
-      <div className="flex items-center justify-center gap-2 py-2 text-[10px] text-slate-400">
-        <CheckCircle2 size={13} />
-        Event records are scoped to this event
+      {/* Footer Note */}
+      <div className="flex items-center justify-center gap-1.5 py-2 text-[11px] font-medium text-slate-400">
+        <CheckCircle2 size={13} className="text-[#4F46E5]" />
+        <span>Billing records are scoped to this event</span>
       </div>
     </div>
   );

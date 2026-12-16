@@ -1,140 +1,140 @@
+import { useMemo } from "react";
 import {
   CalendarDays,
-  CircleDollarSign,
+  CheckCircle2,
   Clock3,
-  Wallet,
-  Plus,
-  Package,
-  CircleCheck,
-  TriangleAlert,
+  CreditCard,
 } from "lucide-react";
 
-const money = (value) =>
-  new Intl.NumberFormat("en-IN", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  }).format(Number(value) || 0);
-
-const cards = [
-  {
-    key: "count",
-    label: "Total Event",
-    icon: CalendarDays,
-    tone: "blue",
-  },
-  {
-    key: "invoice",
-    label: "Event Invoice",
-    icon: CircleDollarSign,
-    tone: "green",
-    money: true,
-  },
-  {
-    key: "due",
-    label: "Due amount",
-    icon: Clock3,
-    tone: "red",
-    money: true,
-  },
-  {
-    key: "advance",
-    label: "Advance amount",
-    icon: Wallet,
-    tone: "teal",
-    money: true,
-  },
-  {
-    key: "payment",
-    label: "Event Payment",
-    icon: Plus,
-    tone: "green",
-    money: true,
-  },
-  {
-    key: "delivered",
-    label: "Delivered",
-    icon: Package,
-    tone: "yellow",
-  },
-  {
-    key: "received",
-    label: "Received",
-    icon: CircleCheck,
-    tone: "green",
-  },
-  {
-    key: "unreceived",
-    label: "Unreceived",
-    icon: TriangleAlert,
-    tone: "orange",
-  },
-];
-
-const tones = {
-  blue: "bg-blue-100 text-blue-600",
-  green: "bg-green-100 text-green-600",
-  red: "bg-red-100 text-red-500",
-  teal: "bg-teal-100 text-teal-600",
-  yellow: "bg-yellow-100 text-yellow-600",
-  orange: "bg-orange-100 text-orange-600",
-};
+function parseLocalDate(value, endOfDay = false) {
+  if (!value) return null;
+  const date = new Date(`${value}T${endOfDay ? "23:59:59" : "00:00:00"}`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
 
 export default function EventSummary({ events = [] }) {
-  const total = events.reduce(
-    (acc, event) => ({
-      count: acc.count + 1,
-      invoice: acc.invoice + (Number(event.eventInvoice) || 0),
-      due: acc.due + (Number(event.dueAmount) || 0),
-      advance: acc.advance + (Number(event.advanceAmount) || 0),
-      payment: acc.payment + (Number(event.eventPayment) || 0),
-      delivered: acc.delivered + (Number(event.delivered) || 0),
-      received: acc.received + (Number(event.received) || 0),
-      unreceived: acc.unreceived + (Number(event.unreceived) || 0),
-    }),
+  const stats = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let todayCount = 0;
+    let upcomingCount = 0;
+    let confirmedCount = 0;
+    let paidCount = 0;
+
+    events.forEach((event) => {
+      const start = parseLocalDate(event.startOn);
+      const end = parseLocalDate(event.endOn || event.startOn, true);
+
+      if (start && end) {
+        if (start <= today && end >= today) todayCount += 1;
+        else if (start > today) upcomingCount += 1;
+      }
+
+      const status = String(event.status || "").toLowerCase();
+      if (
+        status.includes("approved") ||
+        status.includes("confirmed") ||
+        status.includes("complete")
+      ) {
+        confirmedCount += 1;
+      }
+
+      const payment = String(event.paymentStatus || "").toLowerCase();
+      if (payment === "paid") {
+        paidCount += 1;
+      }
+    });
+
+    return {
+      total: events.length,
+      todayCount,
+      upcomingCount,
+      confirmedCount,
+      paidCount,
+    };
+  }, [events]);
+
+  const cards = [
     {
-      count: 0,
-      invoice: 0,
-      due: 0,
-      advance: 0,
-      payment: 0,
-      delivered: 0,
-      received: 0,
-      unreceived: 0,
-    }
-  );
+      label: "Total Events",
+      value: stats.total,
+      sub: `${stats.todayCount} happening today`,
+      icon: CalendarDays,
+      accent: true,
+    },
+    {
+      label: "Upcoming",
+      value: stats.upcomingCount,
+      sub: "Scheduled ahead",
+      icon: Clock3,
+      iconBg: "bg-indigo-50 text-[#4F46E5]",
+    },
+    {
+      label: "Confirmed",
+      value: stats.confirmedCount,
+      sub: "Approved bookings",
+      icon: CheckCircle2,
+      iconBg: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      label: "Paid Events",
+      value: stats.paidCount,
+      sub: `${Math.max(0, stats.total - stats.paidCount)} pending/unpaid`,
+      icon: CreditCard,
+      iconBg: "bg-amber-50 text-amber-600",
+    },
+  ];
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-2xl sm:p-5">
-      <h2 className="mb-2.5 text-sm font-semibold text-slate-900 sm:mb-4 sm:text-base">
-        Event Summary
-      </h2>
-
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-5">
-        {cards.map(({ key, label, icon: Icon, tone, money: isMoney }) => (
-          <article
-            key={key}
-            className="flex min-h-[62px] min-w-0 items-center gap-2 rounded-xl border border-slate-200 px-2.5 py-2 sm:min-h-[78px] sm:gap-3 sm:rounded-2xl sm:px-4 sm:py-3"
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
+      {cards.map((card) => {
+        const Icon = card.icon;
+        return (
+          <div
+            key={card.label}
+            className={`min-w-0 rounded-2xl border p-3 transition sm:p-4 ${
+              card.accent
+                ? "border-[#20223A] bg-[#20223A] text-white shadow-sm"
+                : "border-[#E6E3DC] bg-white text-[#20223A] shadow-2xs"
+            }`}
           >
-            <span
-              className={`flex size-8 shrink-0 items-center justify-center rounded-lg sm:size-11 sm:rounded-xl ${tones[tone]}`}
-            >
-              <Icon size={16} className="sm:hidden" />
-              <Icon size={20} className="hidden sm:block" />
-            </span>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p
+                  className={`truncate text-[10px] font-bold uppercase tracking-wider sm:text-[11px] ${
+                    card.accent ? "text-indigo-200" : "text-slate-500"
+                  }`}
+                >
+                  {card.label}
+                </p>
+                <p
+                  className={`mt-1 text-xl font-extrabold tabular-nums tracking-tight sm:text-2xl ${
+                    card.accent ? "text-white" : "text-[#20223A]"
+                  }`}
+                >
+                  {card.value}
+                </p>
+                <p
+                  className={`mt-0.5 truncate text-[11px] ${
+                    card.accent ? "text-slate-300" : "text-slate-400"
+                  }`}
+                >
+                  {card.sub}
+                </p>
+              </div>
 
-            <div className="min-w-0">
-              <p className="truncate text-[11px] leading-4 text-slate-500 sm:text-sm">
-                {label}
-              </p>
-              <p className="mt-0.5 truncate text-base font-bold leading-tight text-slate-950 sm:text-xl">
-                {isMoney
-                  ? money(total[key])
-                  : total[key].toLocaleString("en-IN")}
-              </p>
+              <span
+                className={`flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-10 ${
+                  card.accent ? "bg-white/10 text-indigo-200" : card.iconBg
+                }`}
+              >
+                <Icon size={18} />
+              </span>
             </div>
-          </article>
-        ))}
-      </div>
-    </section>
+          </div>
+        );
+      })}
+    </div>
   );
 }

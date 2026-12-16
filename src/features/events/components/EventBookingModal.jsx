@@ -1,7 +1,13 @@
-
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { X, ArrowLeft, Package } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Package,
+  Phone,
+  UserRound,
+  X,
+} from "lucide-react";
 
 import EventBookingForm from "./EventBookingForm";
 
@@ -10,11 +16,13 @@ export default function EventBookingModal({
   event,
   customers = [],
   employees = [],
+  initialData = null,
+  submitLabel,
   onClose,
   onSubmit,
 }) {
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -35,8 +43,9 @@ export default function EventBookingModal({
 
   if (!open || !event) return null;
 
-  const customerId =
-    event.customerId || event.customer_id || "";
+  const isEditing = Boolean(initialData?.id);
+
+  const customerId = event.customerId || event.customer_id || "";
 
   const selectedCustomer = customers.find(
     (customer) => String(customer.id) === String(customerId)
@@ -54,6 +63,8 @@ export default function EventBookingModal({
     event.customer_phone ||
     "";
 
+  const eventName = event.eventName || event.event_name || "Event";
+
   const handleSubmit = async (payload) => {
     await onSubmit({
       ...payload,
@@ -64,7 +75,7 @@ export default function EventBookingModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/55 sm:items-center sm:p-5"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#20223A]/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) {
           onClose?.();
@@ -75,81 +86,92 @@ export default function EventBookingModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="event-booking-title"
-        className="flex h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[24px] bg-white shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl"
+        className="flex h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-[#E6E3DC] bg-white shadow-2xl sm:h-auto sm:max-h-[90dvh] sm:rounded-2xl"
       >
-        {/* Header */}
-        <header className="flex shrink-0 items-center gap-3 bg-[#079FCB] px-4 py-3 text-white sm:px-6 sm:py-4">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close booking form"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/70 transition hover:bg-white/10"
-          >
-            <ArrowLeft size={22} />
-          </button>
-
-          <div className="min-w-0 flex-1">
-            <h2
-              id="event-booking-title"
-              className="text-lg font-bold sm:text-xl"
+        {/* Executive Header */}
+        <header className="flex shrink-0 items-center justify-between gap-3 bg-[#20223A] px-3.5 py-3 text-white sm:px-5 sm:py-3.5">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Back to event"
+              className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/15 touch-manipulation sm:hidden"
             >
-              Create Order Booking
-            </h2>
+              <ArrowLeft size={18} />
+            </button>
 
-            <p className="truncate text-xs text-white/85">
-              {event.eventName || event.event_name}
-            </p>
+            <div className="hidden size-9.5 shrink-0 items-center justify-center rounded-xl bg-[#4F46E5] text-white sm:flex">
+              <Package size={18} />
+            </div>
+
+            <div className="min-w-0">
+              <h2
+                id="event-booking-title"
+                className="truncate text-base font-extrabold tracking-tight sm:text-lg"
+              >
+                {isEditing ? "Edit Order Booking" : "Create Order Booking"}
+              </h2>
+
+              <p className="flex items-center gap-1.5 truncate text-[11px] text-indigo-200 sm:text-xs">
+                <CalendarDays size={12} className="shrink-0" />
+                <span className="truncate">{eventName}</span>
+              </p>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="hidden rounded-full p-2 transition hover:bg-white/10 sm:block"
+            aria-label="Close modal"
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white touch-manipulation"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </header>
 
-        {/* Customer Information */}
-        <div className="shrink-0 border-b border-slate-100 px-4 py-3 sm:px-6">
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                Customer
-              </p>
+        {/* Compact Customer Summary Strip */}
+        <div className="shrink-0 border-b border-[#E6E3DC] bg-[#FAF9F5] px-3.5 py-2.5 sm:px-5">
+          <div className="flex items-center justify-between gap-2.5 rounded-xl border border-[#E6E3DC] bg-white px-3 py-2">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex size-8.5 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-[#4F46E5]">
+                <UserRound size={16} />
+              </div>
 
-              <p className="mt-1 truncate text-sm font-bold text-slate-800">
-                {customerName}
-              </p>
-
-              {customerPhone && (
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {customerPhone}
+              <div className="min-w-0">
+                <p className="truncate text-xs font-extrabold text-[#20223A] sm:text-sm">
+                  {customerName}
                 </p>
-              )}
+
+                {customerPhone ? (
+                  <p className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
+                    <Phone size={11} className="text-emerald-600" />
+                    <span>{customerPhone}</span>
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-slate-400">Event customer</p>
+                )}
+              </div>
             </div>
 
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-[#079FCB]">
-              <Package size={22} />
-            </div>
+            <span className="shrink-0 rounded-lg bg-indigo-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#4F46E5] ring-1 ring-indigo-200/70">
+              {isEditing ? "Editing" : "New Order"}
+            </span>
           </div>
         </div>
 
         {/* Dedicated Event Booking Form */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <EventBookingForm
-            key={event.id}
+            key={`${event.id}-${initialData?.id || "new"}`}
             event={event}
             customers={customers}
             employees={employees}
+            initialData={initialData}
+            submitLabel={submitLabel}
             onCancel={onClose}
             onSubmit={handleSubmit}
           />
         </div>
-
-        {/* Safe Area */}
-        <div className="shrink-0 bg-white pb-[env(safe-area-inset-bottom)]" />
       </section>
     </div>,
     document.body

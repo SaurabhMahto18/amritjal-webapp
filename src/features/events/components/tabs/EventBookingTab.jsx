@@ -1,40 +1,34 @@
-
 import { useRef, useState } from "react";
 import {
-  Package,
+  AlertCircle,
+  CalendarDays,
+  CheckCircle2,
   Clock3,
-  ChevronRight,
+  LoaderCircle,
+  Package,
+  Pencil,
   Plus,
   Trash2,
-  Pencil,
-  CheckCircle2,
-  LoaderCircle,
-  AlertCircle,
+  UserRound,
 } from "lucide-react";
 
 const formatDate = (value) => {
   if (!value) return "Date not available";
-
-  const date = new Date(`${value}T00:00:00`);
-
+  const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
   if (Number.isNaN(date.getTime())) return value;
 
   return date.toLocaleDateString("en-IN", {
     day: "2-digit",
-    month: "long",
+    month: "short",
     year: "numeric",
   });
 };
 
 const getBookingTime = (booking) =>
-  booking?.bookingTime ||
-  booking?.booking_time ||
-  booking?.time ||
-  "";
+  booking?.bookingTime || booking?.booking_time || booking?.time || "";
 
 const formatTime = (value) => {
   if (!value) return "Time not set";
-
   const [hours, minutes] = String(value).split(":");
 
   if (
@@ -54,15 +48,17 @@ const formatTime = (value) => {
   });
 };
 
+const formatCurrency = (value) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(Number(value) || 0);
+
 const isConfirmed = (booking) =>
   String(booking?.status || "").toLowerCase() === "confirmed";
 
-function BookingCard({
-  booking,
-  onEdit,
-  onDelete,
-  onConfirm,
-}) {
+function BookingCard({ booking, onEdit, onDelete, onConfirm }) {
   const [offset, setOffset] = useState(0);
   const [deleting, setDeleting] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -79,6 +75,16 @@ function BookingCard({
     0
   );
 
+  const bookingTotal =
+    Number(booking.amount ?? booking.totalAmount ?? 0) ||
+    items.reduce(
+      (sum, item) =>
+        sum +
+        Number(item.quantity ?? item.quantity_delivered ?? 0) *
+          Number(item.unitPrice ?? item.unit_price ?? 0),
+      0
+    );
+
   const title =
     booking.bookingTitle ||
     booking.eventName ||
@@ -87,6 +93,7 @@ function BookingCard({
     "Event Jar Booking";
 
   const bookingTime = getBookingTime(booking);
+  const staffName = booking.deliveryPerson || booking.deliveredByName || "";
   const confirmed = isConfirmed(booking) || confirmedLocally;
 
   function handleTouchStart(e) {
@@ -95,9 +102,7 @@ function BookingCard({
 
   function handleTouchEnd(e) {
     if (touchStart.current === null) return;
-
-    const difference =
-      touchStart.current - e.changedTouches[0].clientX;
+    const difference = touchStart.current - e.changedTouches[0].clientX;
 
     if (difference > 55) setOffset(76);
     if (difference < -40) setOffset(0);
@@ -143,7 +148,6 @@ function BookingCard({
       }
 
       await onConfirm(booking);
-
       setConfirmedLocally(true);
     } catch (err) {
       setError(err?.message || "Unable to confirm booking.");
@@ -153,9 +157,9 @@ function BookingCard({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[28px]">
-      {/* Swipe delete background */}
-      <div className="absolute inset-y-0 right-0 flex w-[76px] items-center justify-center bg-red-500">
+    <div className="relative overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
+      {/* Mobile Swipe Delete Background */}
+      <div className="absolute inset-y-0 right-0 flex w-[76px] items-center justify-center bg-rose-600 sm:hidden">
         <button
           type="button"
           onClick={handleDelete}
@@ -164,18 +168,17 @@ function BookingCard({
           className="flex h-full w-full flex-col items-center justify-center gap-1 text-white disabled:opacity-60"
         >
           {deleting ? (
-            <LoaderCircle size={20} className="animate-spin" />
+            <LoaderCircle size={18} className="animate-spin" />
           ) : (
-            <Trash2 size={20} />
+            <Trash2 size={18} />
           )}
-
-          <span className="text-xs font-semibold">
-            {deleting ? "Deleting..." : "Delete"}
+          <span className="text-[11px] font-bold">
+            {deleting ? "Deleting" : "Delete"}
           </span>
         </button>
       </div>
 
-      {/* Booking card */}
+      {/* Main Card Surface */}
       <article
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
@@ -183,118 +186,160 @@ function BookingCard({
           transform: `translateX(-${offset}px)`,
           transition: "transform 180ms ease",
         }}
-        className="relative z-10 rounded-[25px] border border-slate-100 bg-white p-3 shadow-[0_7px_18px_rgba(0,0,0,0.15)]"
+        className="relative z-10 bg-white p-3.5 sm:p-4"
       >
-        <div className="flex min-h-[70px] items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onEdit?.(booking)}
-            disabled={confirming || deleting}
-            className="flex min-w-0 flex-1 items-center gap-3 text-left"
-            aria-label={`Edit ${title}`}
-          >
-            <div className="relative flex size-[50px] shrink-0 items-center justify-center rounded-2xl bg-[#E7F6FA] text-[#079FCB]">
-              <Package size={25} strokeWidth={1.3} />
-
-              <span className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full bg-[#079FCB] text-sm font-bold text-white shadow">
+        <div className="flex items-start justify-between gap-3">
+          {/* Left: Icon + Title + Badges */}
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <div className="relative flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] ring-1 ring-indigo-100">
+              <Package size={21} />
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#20223A] px-1 text-[10px] font-extrabold text-white">
                 {items.length || 1}
               </span>
             </div>
 
             <div className="min-w-0 flex-1">
-              <h3 className="truncate text-base font-extrabold text-[#242424]">
-                {title}
-              </h3>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h4 className="truncate text-sm font-extrabold text-[#20223A] sm:text-base">
+                  {title}
+                </h4>
 
-              <p className="mt-1 truncate text-xs text-slate-600">
-                Total Required Products - {productCount}
-              </p>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                    confirmed
+                      ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80"
+                      : "bg-amber-50 text-amber-700 ring-1 ring-amber-200/80"
+                  }`}
+                >
+                  {confirmed && <CheckCircle2 size={11} />}
+                  {confirmed ? "Confirmed" : "Pending"}
+                </span>
+              </div>
 
-              <span
-                className={`mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                  confirmed
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-amber-50 text-amber-700"
-                }`}
-              >
-                {confirmed && <CheckCircle2 size={12} />}
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1 font-semibold text-[#20223A]">
+                  <Clock3 size={12} className="text-[#4F46E5]" />
+                  {formatTime(bookingTime)}
+                </span>
 
-                {confirmed
-                  ? "CONFIRMED"
-                  : "PENDING CONFIRMATION"}
-              </span>
+                <span>•</span>
+
+                <span className="font-medium">
+                  {productCount} unit{productCount === 1 ? "" : "s"}
+                </span>
+
+                {staffName && (
+                  <>
+                    <span>•</span>
+                    <span className="inline-flex items-center gap-1 truncate">
+                      <UserRound size={12} className="text-slate-400" />
+                      {staffName}
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
-          </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => onEdit?.(booking)}
-            disabled={confirming || deleting}
-            className="flex shrink-0 items-center gap-1 self-start pt-1 text-slate-400"
-            aria-label="Edit booking time"
-          >
-            <Clock3 size={18} />
+          {/* Right: Amount + Action Buttons */}
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            {bookingTotal > 0 && (
+              <span className="text-sm font-extrabold tabular-nums text-emerald-700 sm:text-base">
+                {formatCurrency(bookingTotal)}
+              </span>
+            )}
 
-            <span className="whitespace-nowrap text-xs">
-              {formatTime(bookingTime)}
-            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => onEdit?.(booking)}
+                disabled={confirming || deleting}
+                aria-label={`Edit ${title}`}
+                className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-2.5 text-xs font-semibold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] disabled:opacity-50 touch-manipulation"
+              >
+                <Pencil size={13} />
+                <span>Edit</span>
+              </button>
 
-            <ChevronRight size={21} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onEdit?.(booking)}
-            disabled={confirming || deleting}
-            className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-white/90 text-slate-400 sm:hidden"
-            aria-label="Edit booking"
-          >
-            <Pencil size={13} />
-          </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={confirming || deleting}
+                aria-label={`Delete ${title}`}
+                className="hidden h-8.5 items-center gap-1 rounded-xl border border-rose-200 bg-rose-50/70 px-2.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50 sm:inline-flex"
+              >
+                {deleting ? (
+                  <LoaderCircle size={13} className="animate-spin" />
+                ) : (
+                  <Trash2 size={13} />
+                )}
+                <span>Delete</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Confirmation error */}
+        {/* Itemized Product Pills */}
+        {items.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#E6E3DC]/70 pt-2.5">
+            {items.map((item, idx) => {
+              const name =
+                item.productName || item.product_name || "Product";
+              const qty = Number(
+                item.quantity ?? item.quantity_delivered ?? 0
+              );
+              return (
+                <span
+                  key={item.id || `${name}-${idx}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E3DC] bg-[#FAF9F5] px-2.5 py-1 text-[11px] font-semibold text-[#20223A]"
+                >
+                  <span>{name}</span>
+                  <span className="rounded bg-indigo-100/80 px-1.5 py-0.2 text-[10px] font-extrabold text-[#4F46E5]">
+                    ×{qty}
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Confirmation Error */}
         {error && (
           <div
             role="alert"
-            className="mt-3 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-xs text-red-700"
+            className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-700"
           >
-            <AlertCircle size={16} className="mt-0.5 shrink-0" />
-
+            <AlertCircle size={15} className="mt-0.5 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Confirm button */}
-        {!confirmed && (
-          <div className="mt-3 border-t border-slate-100 pt-3">
+        {/* Confirm Action or Confirmed Footer */}
+        {!confirmed ? (
+          <div className="mt-3 border-t border-[#E6E3DC] pt-3">
             <button
               type="button"
               onClick={handleConfirmBooking}
               disabled={confirming || deleting}
-              className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 text-sm font-semibold text-white transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 touch-manipulation sm:text-sm"
             >
               {confirming ? (
-                <LoaderCircle
-                  size={18}
-                  className="animate-spin"
-                />
+                <LoaderCircle size={17} className="animate-spin" />
               ) : (
-                <CheckCircle2 size={19} />
+                <CheckCircle2 size={17} />
               )}
-
-              {confirming
-                ? "Confirming Booking..."
-                : "Confirm Booking"}
+              <span>
+                {confirming ? "Confirming Booking..." : "Confirm Booking"}
+              </span>
             </button>
           </div>
-        )}
-
-        {/* Confirmed information */}
-        {confirmed && (
-          <p className="mt-3 border-t border-slate-100 pt-3 text-center text-[11px] font-medium text-emerald-700">
-            Booking confirmed · Actual jar movement can be recorded in Delivery
-          </p>
+        ) : (
+          <div className="mt-3 flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200/70 bg-emerald-50/70 px-3 py-2 text-[11px] font-semibold text-emerald-800">
+            <CheckCircle2 size={13} className="shrink-0 text-emerald-600" />
+            <span>
+              Confirmed · Record actual jar movement in the Delivery tab
+            </span>
+          </div>
         )}
       </article>
     </div>
@@ -319,7 +364,6 @@ export default function EventBookingTab({
       "";
 
     if (!groups[date]) groups[date] = [];
-
     groups[date].push(booking);
 
     return groups;
@@ -328,58 +372,98 @@ export default function EventBookingTab({
   const dates = Object.keys(groupedBookings).sort();
 
   return (
-    <div className="min-h-[calc(100dvh-190px)] space-y-5 bg-white px-3 pb-8 pt-5 sm:rounded-2xl sm:bg-transparent sm:px-0">
-      
+    <div className="space-y-4">
+      {/* Compact Header Bar */}
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E3DC] bg-white px-3.5 py-3 shadow-2xs sm:px-5">
+        <div>
+          <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">
+            Order Bookings
+          </h2>
+          <p className="text-[11px] text-slate-500 sm:text-xs">
+            {bookings.length} scheduled booking
+            {bookings.length === 1 ? "" : "s"} for this event
+          </p>
+        </div>
 
-      {/* Booking list */}
+        <button
+          type="button"
+          onClick={onAddBooking}
+          className="hidden h-10 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-2xs transition hover:bg-[#4338CA] sm:inline-flex sm:text-sm"
+        >
+          <Plus size={16} />
+          <span>Add Booking</span>
+        </button>
+      </div>
+
+      {/* Booking List */}
       {loading ? (
-        <div className="flex justify-center py-12 text-sm text-slate-500">
-          Loading bookings...
+        <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#E6E3DC] bg-white py-14 text-xs font-semibold text-slate-500 sm:text-sm">
+          <LoaderCircle size={18} className="animate-spin text-[#4F46E5]" />
+          <span>Loading bookings...</span>
         </div>
       ) : dates.length ? (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {dates.map((date) => (
-            <section key={date} className="space-y-3">
-              <h3 className="px-2 text-sm font-semibold text-slate-600">
-                {formatDate(date)}
-              </h3>
+            <section key={date} className="space-y-2.5">
+              <div className="flex items-center gap-2 px-1">
+                <CalendarDays size={14} className="text-[#4F46E5]" />
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A]">
+                  {formatDate(date)}
+                </h3>
+                <span className="rounded-full bg-indigo-50 px-2 py-0.2 text-[10px] font-bold text-[#4F46E5]">
+                  {groupedBookings[date].length}
+                </span>
+              </div>
 
-              {groupedBookings[date].map((booking) => (
-                <BookingCard
-                  key={booking.id}
-                  booking={booking}
-                  onEdit={onEditBooking}
-                  onDelete={onDeleteBooking}
-                  onConfirm={onConfirmBooking}
-                />
-              ))}
+              <div className="space-y-3">
+                {groupedBookings[date].map((booking) => (
+                  <BookingCard
+                    key={booking.id}
+                    booking={booking}
+                    onEdit={onEditBooking}
+                    onDelete={onDeleteBooking}
+                    onConfirm={onConfirmBooking}
+                  />
+                ))}
+              </div>
             </section>
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 px-5 py-14 text-center">
-          <span className="flex size-16 items-center justify-center rounded-2xl bg-cyan-50 text-cyan-600">
-            <Package size={32} />
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6E3DC] bg-white px-5 py-14 text-center">
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5]">
+            <Package size={28} />
           </span>
 
-          <h3 className="mt-4 text-sm font-bold text-slate-800">
-            No bookings added
+          <h3 className="mt-3.5 text-sm font-extrabold text-[#20223A] sm:text-base">
+            No bookings added yet
           </h3>
 
           <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">
-            Tap the plus button to create the first order booking for this event.
+            Create the first order booking to schedule water jars and staff for
+            this event.
           </p>
+
+          <button
+            type="button"
+            onClick={onAddBooking}
+            className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA] sm:text-sm"
+          >
+            <Plus size={16} />
+            <span>Create Booking</span>
+          </button>
         </div>
       )}
 
-      {/* Add booking */}
+      {/* Mobile Floating Add Booking Button (Positioned above EventDetailsPage bottom nav) */}
       <button
         type="button"
         onClick={onAddBooking}
         aria-label="Add booking"
-        className="fixed bottom-[calc(91px+env(safe-area-inset-bottom))] right-5 z-30 flex size-[68px] items-center justify-center rounded-full bg-[#079FCB] text-white shadow-[0_8px_22px_rgba(0,0,0,0.22)] transition active:scale-95 sm:bottom-8 sm:right-8"
+        className="fixed bottom-[calc(82px+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-12 items-center gap-1.5 rounded-full bg-[#4F46E5] px-4.5 text-xs font-bold text-white shadow-lg shadow-indigo-950/25 transition hover:bg-[#4338CA] active:scale-95 touch-manipulation sm:hidden"
       >
-        <Plus size={34} strokeWidth={2.3} />
+        <Plus size={18} strokeWidth={2.5} />
+        <span>New Booking</span>
       </button>
     </div>
   );
