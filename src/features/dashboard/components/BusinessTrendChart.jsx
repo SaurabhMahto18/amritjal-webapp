@@ -10,13 +10,12 @@ const TABS = [
   { key: "due", label: "Due movement" },
 ];
 
-// Neutral shades keep the chart clear without introducing a colorful dashboard.
 const SERIES = {
-  earning: { label: "Earning", color: "#334155" },
-  payment: { label: "Payment", color: "#64748B" },
-  expense: { label: "Expense", color: "#94A3B8" },
-  profit: { label: "Operating surplus", color: "#475569" },
-  due: { label: "Net due movement", color: "#A1A1AA" },
+  earning: { label: "Earning", color: "#4F46E5" },
+  payment: { label: "Payment", color: "#10B981" },
+  expense: { label: "Expense", color: "#F43F5E" },
+  profit: { label: "Operating surplus", color: "#20223A" },
+  due: { label: "Net due movement", color: "#F59E0B" },
 };
 
 const currency = (value) =>
@@ -56,11 +55,11 @@ function TrendChart({ data, activeTab, selectedPeriod, onSelectPeriod }) {
 
   const series = getVisibleSeries(activeTab);
   const width = Math.max(760, data.length * 76 + 100);
-  const height = 300;
-  const left = 78;
+  const height = 290;
+  const left = 74;
   const right = 24;
   const top = 18;
-  const bottom = 48;
+  const bottom = 44;
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
   const values = data.flatMap((item) =>
@@ -76,20 +75,20 @@ function TrendChart({ data, activeTab, selectedPeriod, onSelectPeriod }) {
   const groupWidth = plotWidth / data.length;
   const gap = series.length > 1 ? 6 : 0;
   const barWidth = Math.min(
-    27,
-    Math.max(7, (groupWidth * 0.68 - gap * (series.length - 1)) / series.length)
+    26,
+    Math.max(7, (groupWidth * 0.66 - gap * (series.length - 1)) / series.length)
   );
   const groupBarsWidth = barWidth * series.length + gap * (series.length - 1);
   const grid = Array.from({ length: 5 }, (_, index) => max - (range * index) / 4);
 
   return (
-    <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="overflow-x-auto px-2 pb-2 pt-1">
+    <div className="mt-2.5 overflow-hidden rounded-2xl border border-[#ECEAE2] bg-white">
+      <div className="overflow-x-auto px-2 pb-2 pt-1.5 [scrollbar-width:thin]">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="img"
           aria-label={`${activeTab} business trend chart`}
-          className="block h-auto w-full min-w-[760px] select-none"
+          className="block h-auto w-full min-w-[720px] select-none"
         >
           {grid.map((value, index) => {
             const y = yFor(value);
@@ -100,15 +99,16 @@ function TrendChart({ data, activeTab, selectedPeriod, onSelectPeriod }) {
                   y1={y}
                   x2={width - right}
                   y2={y}
-                  stroke="#E8ECF0"
+                  stroke="#ECEAE2"
                   strokeDasharray="3 5"
                 />
                 <text
-                  x={left - 12}
+                  x={left - 10}
                   y={y + 4}
                   textAnchor="end"
                   fill="#94A3B8"
                   fontSize="11"
+                  fontWeight="500"
                 >
                   {compactCurrency(value)}
                 </text>
@@ -131,12 +131,12 @@ function TrendChart({ data, activeTab, selectedPeriod, onSelectPeriod }) {
               <g key={`${item.key}-${index}`}>
                 {selected && (
                   <rect
-                    x={x + 3}
+                    x={x + 4}
                     y={top}
-                    width={Math.max(0, groupWidth - 6)}
-                    height={plotHeight + 10}
-                    rx="8"
-                    fill="#F1F5F9"
+                    width={Math.max(0, groupWidth - 8)}
+                    height={plotHeight + 8}
+                    rx="10"
+                    fill="#EEF0FF"
                   />
                 )}
                 <rect
@@ -151,7 +151,7 @@ function TrendChart({ data, activeTab, selectedPeriod, onSelectPeriod }) {
                 {series.map((key, seriesIndex) => {
                   const value = getMetricValue(item, key);
                   const y = yFor(value);
-                  const barHeight = Math.max(2, Math.abs(zeroY - y));
+                  const barHeight = Math.max(3, Math.abs(zeroY - y));
                   const barX = start + seriesIndex * (barWidth + gap);
                   return (
                     <rect
@@ -160,9 +160,10 @@ function TrendChart({ data, activeTab, selectedPeriod, onSelectPeriod }) {
                       y={Math.min(y, zeroY)}
                       width={barWidth}
                       height={barHeight}
-                      rx="3"
+                      rx="4"
                       fill={SERIES[key].color}
                       opacity={selected ? 1 : 0.88}
+                      className="transition-opacity duration-200"
                       pointerEvents="none"
                     >
                       <title>{`${item.label} · ${SERIES[key].label}: ${currency(value)}`}</title>
@@ -171,11 +172,11 @@ function TrendChart({ data, activeTab, selectedPeriod, onSelectPeriod }) {
                 })}
                 <text
                   x={x + groupWidth / 2}
-                  y={height - 15}
+                  y={height - 14}
                   textAnchor="middle"
                   fontSize="11"
                   fontWeight={selected ? "700" : "500"}
-                  fill={selected ? "#334155" : "#94A3B8"}
+                  fill={selected ? "#20223A" : "#64748B"}
                   pointerEvents="none"
                 >
                   {item.label}
@@ -185,25 +186,6 @@ function TrendChart({ data, activeTab, selectedPeriod, onSelectPeriod }) {
           })}
         </svg>
       </div>
-    </div>
-  );
-}
-
-function MetricSummary({ metricKey, value, period, isLast }) {
-  const metric = SERIES[metricKey];
-  return (
-    <div
-      className={`min-w-0 px-3 py-3 sm:px-5 sm:py-3.5 ${
-        !isLast ? "border-b border-slate-100 sm:border-b-0 sm:border-r" : ""
-      }`}
-    >
-      <p className="text-xs font-medium text-slate-500">{metric.label}</p>
-      <p className="mt-1 text-xl font-semibold tracking-tight text-slate-900 tabular-nums sm:text-2xl">
-        {currency(value)}
-      </p>
-      <p className="mt-0.5 text-[10px] text-slate-400">
-        {period === "monthly" ? "Visible months total" : "Visible years total"}
-      </p>
     </div>
   );
 }
@@ -228,78 +210,78 @@ export default function BusinessTrendChart({ data }) {
     TABS.find((tab) => tab.key === activeTab)?.label || "Overview";
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="px-3 py-3 sm:px-4 sm:py-3.5">
+    <section className="overflow-hidden bg-transparent">
+      {/* Top Filter & Period Bar */}
+      <div className="px-3 py-3 sm:px-4 lg:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold tracking-tight text-slate-800">
-            Financial performance
-          </h2>
+          <div>
+            <h2 className="text-[13px] sm:text-[15px] font-bold tracking-tight text-[#20223A]">
+              Financial performance
+            </h2>
+            <p className="text-[10px] sm:text-[11px] text-slate-500">
+              Tap any bar group to inspect period details
+            </p>
+          </div>
+
+          {/* Monthly / Yearly Pill Toggle */}
+          <div className="inline-flex shrink-0 items-center rounded-xl border border-[#E6E4DD] bg-white p-0.5 shadow-2xs">
+            {["monthly", "yearly"].map((value) => {
+              const active = period === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setPeriod(value);
+                    setSelectedPeriod(null);
+                  }}
+                  className={`rounded-lg px-2.5 py-1 text-[10px] sm:text-[11px] font-bold capitalize transition-all ${
+                    active
+                      ? "bg-[#20223A] text-white shadow-2xs"
+                      : "text-slate-500 hover:text-[#20223A]"
+                  }`}
+                >
+                  {value}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* One continuous horizontal control row on mobile and desktop */}
+        {/* Metric Pill Tabs (Scrollable on Mobile) */}
         <div className="mt-3 -mx-3 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
-          <div className="flex w-max min-w-full items-center gap-3 whitespace-nowrap">
-            <div className="flex shrink-0 items-center gap-3 sm:gap-5">
-              {TABS.map((tab) => {
-                const active = activeTab === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setActiveTab(tab.key);
-                      setSelectedPeriod(null);
-                    }}
-                    className={`relative shrink-0 whitespace-nowrap pb-2 text-xs font-medium transition ${
-                      active
-                        ? "text-slate-900"
-                        : "text-slate-500 hover:text-slate-800"
-                    }`}
-                  >
-                    {tab.label}
-                    {active && (
-                      <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-slate-800" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <span className="h-5 w-px shrink-0 bg-slate-200" aria-hidden="true" />
-
-            <div className="inline-flex shrink-0 items-center rounded-md border border-slate-200 bg-slate-50 p-0.5">
-              {["monthly", "yearly"].map((value) => {
-                const active = period === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setPeriod(value);
-                      setSelectedPeriod(null);
-                    }}
-                    className={`rounded px-2.5 py-1.5 text-[11px] font-medium capitalize transition ${
-                      active
-                        ? "bg-white text-slate-900 shadow-sm"
-                        : "text-slate-500 hover:text-slate-800"
-                    }`}
-                  >
-                    {value}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="flex w-max items-center gap-1.5">
+            {TABS.map((tab) => {
+              const active = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setActiveTab(tab.key);
+                    setSelectedPeriod(null);
+                  }}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all active:scale-95 ${
+                    active
+                      ? "bg-indigo-600 text-white shadow-2xs"
+                      : "border border-[#E6E4DD] bg-white text-slate-600 hover:border-indigo-200 hover:text-[#20223A]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Chart with a compact totals panel beside it */}
-      <div className="grid grid-cols-1 gap-3 border-t border-slate-200 p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_190px]">
+      {/* Main Chart + Compact Totals Sidebar */}
+      <div className="grid grid-cols-1 gap-3 border-t border-[#F1EFEA] p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_210px] lg:p-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold text-slate-700">
+            <h3 className="text-[11px] sm:text-xs font-bold text-[#20223A]">
               {activeLabel} trend
             </h3>
 
@@ -307,10 +289,10 @@ export default function BusinessTrendChart({ data }) {
               {activeSeries.map((key) => (
                 <div key={key} className="flex items-center gap-1.5">
                   <span
-                    className="h-2 w-2 rounded-sm"
+                    className="size-2 rounded-full"
                     style={{ backgroundColor: SERIES[key].color }}
                   />
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] font-semibold text-slate-600">
                     {SERIES[key].label}
                   </span>
                 </div>
@@ -326,61 +308,78 @@ export default function BusinessTrendChart({ data }) {
               onSelectPeriod={setSelectedPeriod}
             />
           ) : (
-            <div className="flex min-h-[190px] flex-col items-center justify-center px-5 py-8 text-center">
-              <ChartNoAxesCombined size={21} className="text-slate-400" />
-              <h3 className="mt-2 text-sm font-semibold text-slate-700">
+            <div className="mt-2.5 flex min-h-[190px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6E4DD] bg-white px-5 py-8 text-center">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <ChartNoAxesCombined size={20} />
+              </span>
+              <h3 className="mt-2.5 text-xs sm:text-sm font-bold text-[#20223A]">
                 Nothing to chart yet
               </h3>
-              <p className="mt-1 max-w-sm text-xs text-slate-500">
+              <p className="mt-1 max-w-sm text-[11px] text-slate-500">
                 Financial records for this {period} view will appear here.
               </p>
             </div>
           )}
         </div>
 
-        <aside className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold text-slate-700">
-              Summary
-            </h3>
-            <span className="text-[10px] text-slate-400">
-              {chartData.length} {chartData.length === 1 ? "period" : "periods"}
-            </span>
+        {/* Summary Sidebar */}
+        <aside className="flex flex-col justify-between rounded-2xl border border-[#ECEAE2] bg-white p-3 sm:p-3.5 shadow-2xs">
+          <div>
+            <div className="flex items-center justify-between gap-2 border-b border-[#F1EFEA] pb-2">
+              <h3 className="text-[11px] sm:text-xs font-bold text-[#20223A]">
+                Period totals
+              </h3>
+              <span className="rounded-full bg-[#FAF9F5] px-2 py-0.5 text-[9px] font-semibold text-slate-500 border border-[#ECEAE2]">
+                {chartData.length} {chartData.length === 1 ? "period" : "periods"}
+              </span>
+            </div>
+
+            {chartData.length > 0 ? (
+              <div
+                className={`mt-2.5 grid gap-2 ${
+                  activeSeries.length > 1 ? "grid-cols-3 lg:grid-cols-1" : "grid-cols-1"
+                }`}
+              >
+                {activeSeries.map((key) => (
+                  <div
+                    key={key}
+                    className="rounded-xl border border-[#F1EFEA] bg-[#FAF9F5] p-2 sm:p-2.5"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className="size-1.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: SERIES[key].color }}
+                      />
+                      <p className="truncate text-[10px] font-semibold text-slate-500">
+                        {SERIES[key].label}
+                      </p>
+                    </div>
+                    <p className="mt-1 truncate text-[13px] sm:text-[15px] font-extrabold tracking-tight text-[#20223A] tabular-nums">
+                      {currency(totalFor(key))}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 text-xs text-slate-400">No summary available.</p>
+            )}
           </div>
 
-          {chartData.length > 0 ? (
-            <div className="mt-2 grid grid-cols-3 sm:grid-cols-1 divide-y divide-slate-200">
-              {activeSeries.map((key) => (
-                <div key={key} className="py-2 first:pt-1 last:pb-0">
-                  <p className="text-[10px] text-slate-500">
-                    {SERIES[key].label}
-                  </p>
-                  <p className="mt-0.5 text-base font-semibold tracking-tight text-slate-900 tabular-nums">
-                    {currency(totalFor(key))}
-                  </p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-2 text-xs text-slate-400">
-              No summary available.
-            </p>
-          )}
-
-          <p className="mt-2 border-t border-slate-200 pt-2 text-[10px] leading-relaxed text-slate-400">
-            Visible {period} totals
+          <p className="mt-3 border-t border-[#F1EFEA] pt-2 text-[10px] text-slate-400">
+            Combined {period} totals
           </p>
         </aside>
       </div>
 
+      {/* Selected Period Inspector Card */}
       {selectedItem && (
-        <div className="border-t border-slate-200 px-3 py-3 sm:px-4">
+        <div className="border-t border-[#F1EFEA] bg-white px-3 py-3 sm:px-4 lg:px-6">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+              <span className="inline-block rounded bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700">
                 Selected period
-              </p>
-              <h3 className="mt-0.5 text-sm font-semibold text-slate-800">
+              </span>
+              <h3 className="mt-1 text-sm font-extrabold text-[#20223A]">
                 {selectedItem.label}
               </h3>
             </div>
@@ -388,25 +387,36 @@ export default function BusinessTrendChart({ data }) {
               type="button"
               onClick={() => setSelectedPeriod(null)}
               aria-label="Clear selected period"
-              className="rounded-md border border-slate-200 p-1.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900"
+              className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-[#20223A] active:scale-95"
             >
               <X size={14} />
             </button>
           </div>
 
           <div
-            className={`mt-2 grid grid-cols-1 divide-y divide-slate-100 sm:divide-x sm:divide-y-0 ${
+            className={`mt-2.5 grid gap-2 ${
               activeSeries.length === 1
-                ? "sm:grid-cols-1"
+                ? "grid-cols-1"
                 : activeSeries.length === 2
-                  ? "sm:grid-cols-2"
-                  : "sm:grid-cols-3"
+                  ? "grid-cols-2"
+                  : "grid-cols-3"
             }`}
           >
             {activeSeries.map((key) => (
-              <div key={key} className="px-3 py-2.5 sm:px-4">
-                <p className="text-xs text-slate-500">{SERIES[key].label}</p>
-                <p className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
+              <div
+                key={key}
+                className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-2.5 sm:p-3"
+              >
+                <div className="flex items-center gap-1.5">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: SERIES[key].color }}
+                  />
+                  <p className="truncate text-[10px] sm:text-xs font-semibold text-slate-600">
+                    {SERIES[key].label}
+                  </p>
+                </div>
+                <p className="mt-1 text-[14px] sm:text-lg font-extrabold tabular-nums text-[#20223A]">
                   {currency(getMetricValue(selectedItem, key))}
                 </p>
               </div>
@@ -415,15 +425,16 @@ export default function BusinessTrendChart({ data }) {
         </div>
       )}
 
-      {activeTab === "profit" || activeTab === "due" ? (
-        <div className="border-t border-slate-200 px-3 py-2.5 sm:px-4">
+      {/* Footnote for Surplus / Due Movement */}
+      {(activeTab === "profit" || activeTab === "due") && (
+        <div className="border-t border-[#F1EFEA] bg-[#FAF9F5]/60 px-3 py-2.5 sm:px-4 lg:px-6">
           <p className="text-[10px] leading-relaxed text-slate-500">
             {activeTab === "profit"
               ? "Operating surplus = delivery earning − recorded expenses. This is an operational indicator, not final accounting profit."
               : "Net due movement = delivery earning − customer payments for each period. It is not the cumulative customer outstanding balance."}
           </p>
         </div>
-      ) : null}
+      )}
     </section>
   );
 }
