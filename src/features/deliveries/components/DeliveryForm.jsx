@@ -1,22 +1,21 @@
-
 import { useEffect, useMemo, useState } from "react";
-
 import {
-  Save,
-  X,
-  Plus,
-  Trash2,
-  RefreshCw,
-  Package,
   AlertCircle,
-  Info,
-  UserRound,
-  ReceiptText,
   CalendarDays,
-  Truck,
+  CheckCircle2,
   ClipboardList,
   IndianRupee,
-  CheckCircle2,
+  Info,
+  Minus,
+  Package,
+  Plus,
+  ReceiptText,
+  RefreshCw,
+  Save,
+  Trash2,
+  Truck,
+  UserRound,
+  X,
 } from "lucide-react";
 
 import deliveryService from "../services/deliveryService";
@@ -27,7 +26,6 @@ import deliveryService from "../services/deliveryService";
 
 const today = () => {
   const date = new Date();
-
   return [
     date.getFullYear(),
     String(date.getMonth() + 1).padStart(2, "0"),
@@ -36,32 +34,15 @@ const today = () => {
 };
 
 const getInitialForm = (initialData = {}) => ({
-  customer_id:
-    initialData.customer_id ||
-    initialData.customerId ||
-    "",
-
-  delivery_date:
-    initialData.delivery_date ||
-    initialData.date ||
-    today(),
-
-  delivery_shift:
-    initialData.delivery_shift ||
-    initialData.shift ||
-    "morning",
-
+  customer_id: initialData.customer_id || initialData.customerId || "",
+  delivery_date: initialData.delivery_date || initialData.date || today(),
+  delivery_shift: initialData.delivery_shift || initialData.shift || "morning",
   booking_time:
     initialData.booking_time ||
     initialData.bookingTime ||
     initialData.time ||
     "",
-
-  delivered_by:
-    initialData.delivered_by ||
-    initialData.deliveredBy ||
-    "",
-
+  delivered_by: initialData.delivered_by || initialData.deliveredBy || "",
   notes: initialData.notes || "",
 });
 
@@ -72,35 +53,23 @@ const currency = new Intl.NumberFormat("en-IN", {
 });
 
 const inputClass =
-  "w-full min-h-[40px] sm:min-h-[46px] rounded-lg sm:rounded-xl border border-slate-200 bg-white px-2.5 sm:px-3.5 py-2 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-teal-600 focus:ring-4 focus:ring-teal-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400";
+  "h-10 sm:h-11 w-full rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs sm:text-sm font-medium text-[#20223A] outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400";
 
 function createProductRow(plan, product, existingItem = null) {
   return {
-    rowId:
-      existingItem?.id ||
-      `${product.id}-${Date.now()}-${Math.random()}`,
-
+    rowId: existingItem?.id || `${product.id}-${Date.now()}-${Math.random()}`,
     productId: product.id,
     productName: product.name,
-
     unit: product.unit || "unit",
-
     isReturnableJar: Boolean(product.is_returnable_jar),
-
     quantity: String(
       existingItem?.quantity ??
         existingItem?.quantity_delivered ??
-        (Number(plan.default_quantity) > 0
-          ? plan.default_quantity
-          : 1)
+        (Number(plan.default_quantity) > 0 ? plan.default_quantity : 1)
     ),
-
     returned: String(
-      existingItem?.returned ??
-        existingItem?.quantity_returned ??
-        0
+      existingItem?.returned ?? existingItem?.quantity_returned ?? 0
     ),
-
     unitPrice: String(
       existingItem?.unitPrice ??
         existingItem?.unit_price ??
@@ -108,7 +77,6 @@ function createProductRow(plan, product, existingItem = null) {
         product.sale_price ??
         0
     ),
-
     notes: existingItem?.notes || "",
   };
 }
@@ -125,9 +93,7 @@ export default function DeliveryForm({
   onCancel,
   submitLabel = "Save Delivery",
 }) {
-  const [form, setForm] = useState(() =>
-    getInitialForm(initialData)
-  );
+  const [form, setForm] = useState(() => getInitialForm(initialData));
 
   const [assignedProducts, setAssignedProducts] = useState([]);
   const [productRows, setProductRows] = useState([]);
@@ -145,18 +111,12 @@ export default function DeliveryForm({
   --------------------------------- */
 
   const selectedCustomer = useMemo(
-    () =>
-      customers.find(
-        (customer) => customer.id === form.customer_id
-      ),
+    () => customers.find((customer) => customer.id === form.customer_id),
     [customers, form.customer_id]
   );
 
   const selectedEmployee = useMemo(
-    () =>
-      employees.find(
-        (employee) => employee.id === form.delivered_by
-      ),
+    () => employees.find((employee) => employee.id === form.delivered_by),
     [employees, form.delivered_by]
   );
 
@@ -167,19 +127,13 @@ export default function DeliveryForm({
 
   const availableProducts = useMemo(
     () =>
-      assignedProducts.filter(
-        (item) => !selectedProductIds.has(item.productId)
-      ),
+      assignedProducts.filter((item) => !selectedProductIds.has(item.productId)),
     [assignedProducts, selectedProductIds]
   );
 
   const validRows = useMemo(
     () =>
-      productRows.filter(
-        (row) =>
-          row.productId &&
-          Number(row.quantity) > 0
-      ),
+      productRows.filter((row) => row.productId && Number(row.quantity) > 0),
     [productRows]
   );
 
@@ -191,9 +145,7 @@ export default function DeliveryForm({
     () =>
       validRows.reduce(
         (sum, row) =>
-          sum +
-          Number(row.quantity || 0) *
-            Number(row.unitPrice || 0),
+          sum + Number(row.quantity || 0) * Number(row.unitPrice || 0),
         0
       ),
     [validRows]
@@ -203,10 +155,7 @@ export default function DeliveryForm({
     () =>
       validRows
         .filter((row) => row.isReturnableJar)
-        .reduce(
-          (sum, row) => sum + Number(row.quantity || 0),
-          0
-        ),
+        .reduce((sum, row) => sum + Number(row.quantity || 0), 0),
     [validRows]
   );
 
@@ -214,10 +163,7 @@ export default function DeliveryForm({
     () =>
       validRows
         .filter((row) => row.isReturnableJar)
-        .reduce(
-          (sum, row) => sum + Number(row.returned || 0),
-          0
-        ),
+        .reduce((sum, row) => sum + Number(row.returned || 0), 0),
     [validRows]
   );
 
@@ -245,23 +191,18 @@ export default function DeliveryForm({
             form.customer_id,
             form.delivery_date
           ),
-
           deliveryService.getProducts(),
         ]);
 
         if (!active) return;
 
         const productMap = new Map(
-          products.map((product) => [
-            product.id,
-            product,
-          ])
+          products.map((product) => [product.id, product])
         );
 
         const mapped = plans
           .map((plan) => {
             const product = productMap.get(plan.product_id);
-
             if (!product) return null;
 
             return {
@@ -270,48 +211,28 @@ export default function DeliveryForm({
               productName: product.name,
               sku: product.sku || "",
               unit: product.unit || "unit",
-
               salePrice: Number(product.sale_price || 0),
               unitPrice: Number(plan.unit_price || 0),
-
-              defaultQuantity: Number(
-                plan.default_quantity ?? 1
-              ),
-
-              isReturnableJar: Boolean(
-                product.is_returnable_jar
-              ),
+              defaultQuantity: Number(plan.default_quantity ?? 1),
+              isReturnableJar: Boolean(product.is_returnable_jar),
             };
           })
           .filter(Boolean);
 
         const mappedById = new Map(
-          mapped.map((product) => [
-            product.productId,
-            product,
-          ])
+          mapped.map((product) => [product.productId, product])
         );
 
-        /*
-         * When editing, preserve previously saved products.
-         * This also supports products whose customer rate plan
-         * has been removed after the original booking.
-         */
         const existingItems =
           isEditing && Array.isArray(initialData?.items)
             ? initialData.items
             : [];
 
         for (const item of existingItems) {
-          const productId =
-            item.productId || item.product_id;
-
-          if (!productId || mappedById.has(productId)) {
-            continue;
-          }
+          const productId = item.productId || item.product_id;
+          if (!productId || mappedById.has(productId)) continue;
 
           const product = productMap.get(productId);
-
           if (!product) continue;
 
           const fallbackProduct = {
@@ -320,29 +241,16 @@ export default function DeliveryForm({
             productName: product.name,
             sku: product.sku || "",
             unit: product.unit || "unit",
-
             salePrice: Number(product.sale_price || 0),
-
             unitPrice: Number(
-              item.unitPrice ??
-                item.unit_price ??
-                product.sale_price ??
-                0
+              item.unitPrice ?? item.unit_price ?? product.sale_price ?? 0
             ),
-
             defaultQuantity: 1,
-
-            isReturnableJar: Boolean(
-              product.is_returnable_jar
-            ),
+            isReturnableJar: Boolean(product.is_returnable_jar),
           };
 
           mapped.push(fallbackProduct);
-
-          mappedById.set(
-            productId,
-            fallbackProduct
-          );
+          mappedById.set(productId, fallbackProduct);
         }
 
         setAssignedProducts(mapped);
@@ -350,11 +258,8 @@ export default function DeliveryForm({
         if (isEditing) {
           const restoredRows = existingItems
             .map((item) => {
-              const productId =
-                item.productId || item.product_id;
-
+              const productId = item.productId || item.product_id;
               const product = mappedById.get(productId);
-
               if (!product) return null;
 
               return createProductRow(
@@ -366,8 +271,7 @@ export default function DeliveryForm({
                   id: product.productId,
                   name: product.productName,
                   unit: product.unit,
-                  is_returnable_jar:
-                    product.isReturnableJar,
+                  is_returnable_jar: product.isReturnableJar,
                 },
                 item
               );
@@ -376,27 +280,19 @@ export default function DeliveryForm({
 
           setProductRows(restoredRows);
         } else {
-          /*
-           * In create mode preserve manually selected rows
-           * when the date changes and rate plans reload.
-           */
           setProductRows((previous) => {
             if (!previous.length) return [];
 
             return previous
               .map((row) => {
-                const updated = mappedById.get(
-                  row.productId
-                );
-
+                const updated = mappedById.get(row.productId);
                 if (!updated) return null;
 
                 return {
                   ...row,
                   productName: updated.productName,
                   unit: updated.unit,
-                  isReturnableJar:
-                    updated.isReturnableJar,
+                  isReturnableJar: updated.isReturnableJar,
                 };
               })
               .filter(Boolean);
@@ -404,28 +300,18 @@ export default function DeliveryForm({
         }
       } catch (err) {
         if (active) {
-          setProductError(
-            err?.message ||
-              "Unable to load assigned products."
-          );
+          setProductError(err?.message || "Unable to load assigned products.");
         }
       } finally {
-        if (active) {
-          setLoadingProducts(false);
-        }
+        if (active) setLoadingProducts(false);
       }
     }
 
     void load();
-
     return () => {
       active = false;
     };
-  }, [
-    form.customer_id,
-    form.delivery_date,
-    initialData?.id,
-  ]);
+  }, [form.customer_id, form.delivery_date, initialData?.id]);
 
   /* ---------------------------------
      Reset when editing another delivery
@@ -433,10 +319,8 @@ export default function DeliveryForm({
 
   useEffect(() => {
     setForm(getInitialForm(initialData));
-
     setProductRows([]);
     setAssignedProducts([]);
-
     setError("");
     setProductError("");
   }, [
@@ -455,45 +339,29 @@ export default function DeliveryForm({
   ]);
 
   /* ---------------------------------
-     Form handlers
+     Form & Product Handlers
   --------------------------------- */
 
   function handleFormChange(event) {
     const { name, value } = event.target;
-
-    setForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+    setForm((previous) => ({ ...previous, [name]: value }));
   }
 
   function handleCustomerChange(event) {
     const customerId = event.target.value;
-
-    setForm((previous) => ({
-      ...previous,
-      customer_id: customerId,
-    }));
-
+    setForm((previous) => ({ ...previous, customer_id: customerId }));
     setProductRows([]);
     setAssignedProducts([]);
-
     setProductError("");
     setError("");
   }
-
-  /* ---------------------------------
-     Product handlers
-  --------------------------------- */
 
   function addProductRow() {
     if (availableProducts.length === 0) return;
 
     const product = availableProducts[0];
-
     setProductRows((previous) => [
       ...previous,
-
       createProductRow(
         {
           default_quantity: product.defaultQuantity,
@@ -512,13 +380,23 @@ export default function DeliveryForm({
   function updateProductRow(rowId, field, value) {
     setProductRows((previous) =>
       previous.map((row) =>
-        row.rowId === rowId
-          ? {
-              ...row,
-              [field]: value,
-            }
-          : row
+        row.rowId === rowId ? { ...row, [field]: value } : row
       )
+    );
+  }
+
+  function stepRowValue(rowId, field, delta, min = 0, max = Infinity) {
+    setProductRows((previous) =>
+      previous.map((row) => {
+        if (row.rowId !== rowId) return row;
+        const current = Math.floor(Number(row[field]) || 0);
+        const next = Math.min(max, Math.max(min, current + delta));
+        const updates = { [field]: String(next) };
+        if (field === "quantity" && Number(row.returned || 0) > next) {
+          updates.returned = String(next);
+        }
+        return { ...row, ...updates };
+      })
     );
   }
 
@@ -526,7 +404,6 @@ export default function DeliveryForm({
     const product = assignedProducts.find(
       (item) => item.productId === productId
     );
-
     if (!product) return;
 
     setProductRows((previous) =>
@@ -534,20 +411,13 @@ export default function DeliveryForm({
         row.rowId === rowId
           ? {
               ...row,
-
               productId: product.productId,
               productName: product.productName,
               unit: product.unit,
-
-              isReturnableJar:
-                product.isReturnableJar,
-
+              isReturnableJar: product.isReturnableJar,
               quantity: String(
-                product.defaultQuantity > 0
-                  ? product.defaultQuantity
-                  : 1
+                product.defaultQuantity > 0 ? product.defaultQuantity : 1
               ),
-
               returned: "0",
               unitPrice: String(product.unitPrice),
               notes: "",
@@ -558,13 +428,11 @@ export default function DeliveryForm({
   }
 
   function removeProductRow(rowId) {
-    setProductRows((previous) =>
-      previous.filter((row) => row.rowId !== rowId)
-    );
+    setProductRows((previous) => previous.filter((row) => row.rowId !== rowId));
   }
 
   /* ---------------------------------
-     Validation
+     Validation & Submit
   --------------------------------- */
 
   function validateRows() {
@@ -585,18 +453,11 @@ export default function DeliveryForm({
       const returned = Number(row.returned);
       const rate = Number(row.unitPrice);
 
-      if (
-        row.quantity === "" ||
-        !Number.isFinite(quantity) ||
-        quantity <= 0
-      ) {
+      if (row.quantity === "" || !Number.isFinite(quantity) || quantity <= 0) {
         return `Enter a valid delivered quantity for ${row.productName}.`;
       }
 
-      if (
-        product.isReturnableJar &&
-        !Number.isInteger(quantity)
-      ) {
+      if (product.isReturnableJar && !Number.isInteger(quantity)) {
         return `Jar quantity for ${row.productName} must be a whole number.`;
       }
 
@@ -609,18 +470,11 @@ export default function DeliveryForm({
         return `Returned quantity for ${row.productName} must be between 0 and delivered quantity.`;
       }
 
-      if (
-        product.isReturnableJar &&
-        !Number.isInteger(returned)
-      ) {
+      if (product.isReturnableJar && !Number.isInteger(returned)) {
         return `Returned jar quantity for ${row.productName} must be a whole number.`;
       }
 
-      if (
-        !Number.isFinite(rate) ||
-        rate < 0 ||
-        row.unitPrice === ""
-      ) {
+      if (!Number.isFinite(rate) || rate < 0 || row.unitPrice === "") {
         return `Enter a valid rate for ${row.productName}.`;
       }
     }
@@ -628,13 +482,8 @@ export default function DeliveryForm({
     return "";
   }
 
-  /* ---------------------------------
-     Submit
-  --------------------------------- */
-
   async function handleSubmit(event) {
     event.preventDefault();
-
     setError("");
 
     if (!form.customer_id) {
@@ -655,7 +504,6 @@ export default function DeliveryForm({
     }
 
     const validationError = validateRows();
-
     if (validationError) {
       setError(validationError);
       return;
@@ -674,40 +522,27 @@ export default function DeliveryForm({
     const items = productRows.map((row) => ({
       productId: row.productId,
       quantity: Number(row.quantity),
-
-      returned: row.isReturnableJar
-        ? Number(row.returned)
-        : 0,
-
+      returned: row.isReturnableJar ? Number(row.returned) : 0,
       unitPrice: Number(row.unitPrice),
-
       notes: row.notes || null,
     }));
 
     const employeeName =
-      selectedEmployee?.full_name ||
-      selectedEmployee?.name ||
-      "";
+      selectedEmployee?.full_name || selectedEmployee?.name || "";
 
     try {
       setSaving(true);
 
       await onSubmit({
         id: initialData?.id || null,
-
         customerId: form.customer_id,
         date: form.delivery_date,
         shift: form.delivery_shift,
-
         bookingTime: form.booking_time || null,
-
         deliveredBy: form.delivered_by || null,
         deliveryPerson: employeeName,
-
         notes: form.notes.trim(),
         items,
-
-        // Compatibility fields
         customer_id: form.customer_id,
         delivery_date: form.delivery_date,
         delivery_shift: form.delivery_shift,
@@ -715,13 +550,17 @@ export default function DeliveryForm({
         delivered_by: form.delivered_by || null,
       });
     } catch (err) {
-      setError(
-        err?.message || "Unable to save delivery."
-      );
+      setError(err?.message || "Unable to save delivery.");
     } finally {
       setSaving(false);
     }
   }
+
+  const submitDisabled =
+    saving ||
+    loadingProducts ||
+    customers.length === 0 ||
+    productRows.length === 0;
 
   /* ---------------------------------
      UI
@@ -730,40 +569,32 @@ export default function DeliveryForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-3 pb-20 sm:space-y-6 sm:pb-0"
+      className="space-y-3.5 pb-24 sm:space-y-5 sm:pb-0"
     >
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:rounded-2xl">
-
-        {/* Header */}
-        <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-teal-950 px-3.5 py-3.5 text-white sm:px-7 sm:py-6">
-          <div className="flex items-center justify-between gap-2 sm:flex-row sm:gap-4 sm:items-center sm:justify-between">
-            <div>
-              <div className="mb-1.5 hidden items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-teal-100 sm:inline-flex sm:mb-2">
-                <Truck size={14} />
-                DELIVERY MANAGEMENT
+      <div className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
+        {/* Compact Executive Header */}
+        <div className="bg-[#20223A] px-3.5 py-3.5 text-white sm:px-6 sm:py-5">
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="min-w-0">
+              <div className="mb-1.5 hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-indigo-200 sm:inline-flex">
+                <Truck size={13} />
+                DELIVERY ENTRY
               </div>
-
-              <h2 className="text-lg font-bold tracking-tight sm:text-3xl">
+              <h2 className="truncate text-base font-extrabold tracking-tight sm:text-2xl">
                 {isEditing ? "Edit Delivery" : "New Delivery"}
               </h2>
-
-              <p className="mt-0.5 hidden text-sm text-slate-300 sm:mt-1.5 sm:block">
-                Manage customer deliveries, products and returns.
+              <p className="mt-0.5 hidden text-xs text-slate-300 sm:block">
+                Select customer, shift, jar quantities, and returns.
               </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-2.5 py-2 sm:gap-3 sm:rounded-xl sm:px-4 sm:py-3">
-              <div className="rounded-md bg-teal-400/15 p-1.5 text-teal-300 sm:rounded-lg sm:p-2">
-                <CalendarDays size={16} className="sm:hidden" />
-                <CalendarDays size={20} className="hidden sm:block" />
+            <div className="flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5">
+              <div className="rounded-lg bg-[#4F46E5] p-1.5 text-white">
+                <CalendarDays size={15} />
               </div>
-
               <div>
-                <p className="text-[10px] text-slate-300 sm:text-xs">
-                  Delivery Date
-                </p>
-
-                <p className="text-xs font-semibold text-white sm:text-sm">
+                <p className="text-[10px] font-medium text-indigo-200">Date</p>
+                <p className="text-xs font-bold tabular-nums text-white sm:text-sm">
                   {form.delivery_date || today()}
                 </p>
               </div>
@@ -771,53 +602,44 @@ export default function DeliveryForm({
           </div>
         </div>
 
-        {/* Main Form */}
-        <div className="space-y-4 p-3 sm:space-y-7 sm:p-6 lg:p-7">
-
-          {/* Error */}
+        {/* Main Form Body */}
+        <div className="space-y-4 p-3 sm:space-y-6 sm:p-6">
+          {/* Error Alert */}
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 sm:gap-3 sm:p-4 sm:text-sm"
+              className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 sm:p-3.5 sm:text-sm"
             >
-              <AlertCircle size={19} className="mt-0.5 shrink-0" />
-
-              <div>
-                <p className="font-semibold">
-                  Unable to continue
-                </p>
-
+              <AlertCircle size={18} className="mt-0.5 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <p className="font-bold">Unable to continue</p>
                 <p className="mt-0.5">{error}</p>
               </div>
             </div>
           )}
 
-          {/* Delivery Details */}
-          <section>
-            <div className="mb-3 flex items-center gap-2 sm:mb-5 sm:gap-3">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 sm:size-10 sm:rounded-xl">
-                <ClipboardList size={17} className="sm:hidden" />
-                <ClipboardList size={20} className="hidden sm:block" />
+          {/* Section 1: Customer & Schedule */}
+          <section className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/60 p-3 sm:p-4">
+            <div className="mb-3 flex items-center gap-2.5 sm:mb-4">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] sm:size-9">
+                <ClipboardList size={17} />
               </div>
-
               <div>
-                <h3 className="text-sm font-bold text-slate-900 sm:text-base">
-                  Delivery Details
+                <h3 className="text-xs font-bold uppercase tracking-wide text-[#20223A] sm:text-sm">
+                  1. Customer & Delivery Schedule
                 </h3>
-
-                <p className="text-[11px] text-slate-500 sm:text-xs">
-                  Customer and delivery information
+                <p className="text-[11px] text-slate-500">
+                  Payer, date, shift, and assigned staff
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2">
-
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
               {/* Customer */}
-              <div className="col-span-2 md:col-span-2">
+              <div className="col-span-2">
                 <label
                   htmlFor="delivery-customer"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 sm:mb-2 sm:text-sm"
+                  className="mb-1 block text-xs font-bold text-[#20223A]"
                 >
                   Customer <span className="text-red-500">*</span>
                 </label>
@@ -831,7 +653,6 @@ export default function DeliveryForm({
                   className={inputClass}
                 >
                   <option value="">Choose a customer</option>
-
                   {customers.map((customer) => (
                     <option key={customer.id} value={customer.id}>
                       {customer.name}
@@ -841,15 +662,18 @@ export default function DeliveryForm({
                 </select>
 
                 {selectedCustomer && (
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 rounded-lg border border-teal-100 bg-teal-50 px-2.5 py-2 text-[11px] text-teal-800 sm:mt-2 sm:rounded-xl sm:px-3 sm:py-2.5 sm:text-xs">
-                    <CheckCircle2 size={15} />
-
-                    <span className="font-semibold">
-                      {selectedCustomer.name}
-                    </span>
-
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3 py-1.5 text-[11px] font-medium text-[#20223A] sm:text-xs">
+                    <CheckCircle2 size={14} className="text-[#4F46E5]" />
+                    <span className="font-bold">{selectedCustomer.name}</span>
                     {selectedCustomer.phone && (
-                      <span>· {selectedCustomer.phone}</span>
+                      <span className="text-slate-600">
+                        · {selectedCustomer.phone}
+                      </span>
+                    )}
+                    {selectedCustomer.area && (
+                      <span className="text-slate-500">
+                        · {selectedCustomer.area}
+                      </span>
                     )}
                   </div>
                 )}
@@ -859,11 +683,10 @@ export default function DeliveryForm({
               <div>
                 <label
                   htmlFor="delivery-date"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 sm:mb-2 sm:text-sm"
+                  className="mb-1 block text-xs font-bold text-[#20223A]"
                 >
                   Delivery Date <span className="text-red-500">*</span>
                 </label>
-
                 <input
                   id="delivery-date"
                   name="delivery_date"
@@ -875,34 +698,14 @@ export default function DeliveryForm({
                 />
               </div>
 
-              {/* Booking Time */}
-              <div>
-                <label
-                  htmlFor="delivery-booking-time"
-                  className="mb-1.5 block text-xs font-semibold text-slate-700 sm:mb-2 sm:text-sm"
-                >
-                  Booking Time
-                </label>
-
-                <input
-                  id="delivery-booking-time"
-                  name="booking_time"
-                  type="time"
-                  value={form.booking_time}
-                  onChange={handleFormChange}
-                  className={inputClass}
-                />
-              </div>
-
               {/* Shift */}
               <div>
                 <label
                   htmlFor="delivery-shift"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-1 block text-xs font-bold text-[#20223A]"
                 >
-                  Delivery Shift <span className="text-red-500">*</span>
+                  Shift <span className="text-red-500">*</span>
                 </label>
-
                 <select
                   id="delivery-shift"
                   name="delivery_shift"
@@ -917,18 +720,32 @@ export default function DeliveryForm({
                 </select>
               </div>
 
+              {/* Booking Time */}
+              <div>
+                <label
+                  htmlFor="delivery-booking-time"
+                  className="mb-1 block text-xs font-bold text-[#20223A]"
+                >
+                  Time <span className="font-normal text-slate-400">(Opt)</span>
+                </label>
+                <input
+                  id="delivery-booking-time"
+                  name="booking_time"
+                  type="time"
+                  value={form.booking_time}
+                  onChange={handleFormChange}
+                  className={inputClass}
+                />
+              </div>
+
               {/* Employee */}
               <div>
                 <label
                   htmlFor="delivery-employee"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
+                  className="mb-1 block text-xs font-bold text-[#20223A]"
                 >
-                  Delivery Person{" "}
-                  <span className="font-normal text-slate-400">
-                    (Optional)
-                  </span>
+                  Staff <span className="font-normal text-slate-400">(Opt)</span>
                 </label>
-
                 <select
                   id="delivery-employee"
                   name="delivered_by"
@@ -936,8 +753,7 @@ export default function DeliveryForm({
                   onChange={handleFormChange}
                   className={inputClass}
                 >
-                  <option value="">Assign delivery person</option>
-
+                  <option value="">Assign staff</option>
                   {employees
                     .filter(
                       (employee) =>
@@ -950,8 +766,8 @@ export default function DeliveryForm({
                         {employee.job_title
                           ? ` — ${employee.job_title}`
                           : employee.role
-                            ? ` — ${employee.role}`
-                            : ""}
+                          ? ` — ${employee.role}`
+                          : ""}
                       </option>
                     ))}
                 </select>
@@ -959,24 +775,19 @@ export default function DeliveryForm({
             </div>
           </section>
 
-          <div className="border-t border-slate-100" />
-
-          {/* Products */}
+          {/* Section 2: Delivery Products */}
           <section>
-            <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5 sm:flex-row sm:gap-3">
-              <div className="flex items-center gap-3">
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 sm:size-10 sm:rounded-xl">
-                  <Package size={17} className="sm:hidden" />
-                  <Package size={20} className="hidden sm:block" />
+            <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] sm:size-9">
+                  <Package size={17} />
                 </div>
-
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 sm:text-base">
-                    Delivery Products
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-[#20223A] sm:text-sm">
+                    2. Delivery Products
                   </h3>
-
-                  <p className="text-[11px] text-slate-500 sm:text-xs">
-                    Add products assigned to this customer
+                  <p className="text-[11px] text-slate-500">
+                    Assigned rate plans & jar returns
                   </p>
                 </div>
               </div>
@@ -984,462 +795,435 @@ export default function DeliveryForm({
               <button
                 type="button"
                 onClick={addProductRow}
-                disabled={
-                  loadingProducts ||
-                  availableProducts.length === 0
-                }
-                className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-11 sm:gap-2 sm:rounded-xl sm:px-5 sm:py-2.5 sm:text-sm"
+                disabled={loadingProducts || availableProducts.length === 0}
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#20223A] px-3 text-xs font-bold text-white shadow-2xs transition hover:bg-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:px-4 sm:text-sm"
               >
-                <Plus size={17} />
-                Add Product
+                <Plus size={15} />
+                <span>Add Product</span>
               </button>
             </div>
 
-            {/* Loading */}
             {loadingProducts && (
-              <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
-                <RefreshCw
-                  size={18}
-                  className="animate-spin text-teal-700"
-                />
+              <div className="flex items-center gap-2.5 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5] p-4 text-xs font-medium text-slate-600 sm:text-sm">
+                <RefreshCw size={16} className="animate-spin text-[#4F46E5]" />
                 Loading customer assigned products...
               </div>
             )}
 
-            {/* Product error */}
             {productError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              <div className="rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs font-medium text-red-700 sm:text-sm">
                 {productError}
               </div>
             )}
 
-            {/* No products */}
             {!loadingProducts &&
               form.customer_id &&
               assignedProducts.length === 0 &&
               !productError && (
-                <div className="rounded-2xl border border-dashed border-amber-300 bg-amber-50 p-6 text-center">
-                  <Package
-                    size={30}
-                    className="mx-auto mb-3 text-amber-600"
-                  />
-
-                  <p className="font-semibold text-amber-900">
+                <div className="rounded-2xl border border-dashed border-amber-300 bg-amber-50/70 p-5 text-center">
+                  <Package size={26} className="mx-auto mb-2 text-amber-600" />
+                  <p className="text-sm font-bold text-amber-900">
                     No products assigned
                   </p>
-
-                  <p className="mt-1 text-sm text-amber-700">
-                    Assign products from this customer's Products tab
-                    before creating a delivery.
+                  <p className="mt-1 text-xs text-amber-700">
+                    Assign products from this customer's profile before creating
+                    a delivery.
                   </p>
                 </div>
               )}
 
-            {/* Select customer */}
             {!form.customer_id && (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-7 text-center">
-                <UserRound
-                  size={30}
-                  className="mx-auto mb-3 text-slate-400"
-                />
-
-                <p className="font-semibold text-slate-700">
+              <div className="rounded-2xl border border-dashed border-[#E6E3DC] bg-[#FAF9F5]/80 p-6 text-center">
+                <UserRound size={26} className="mx-auto mb-2 text-slate-400" />
+                <p className="text-sm font-bold text-[#20223A]">
                   Select a customer first
                 </p>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  Assigned products and rates will appear here.
+                <p className="mt-1 text-xs text-slate-500">
+                  Assigned products and rates will load automatically.
                 </p>
               </div>
             )}
 
-            {/* Product rows */}
-            <div className="space-y-4">
-              {productRows.map((row, index) => (
-                <div
-                  key={row.rowId}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-teal-200"
-                >
-                  {/* Product header */}
-                  <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-3 sm:px-5">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-100 text-sm font-bold text-teal-800">
-                        {index + 1}
+            {/* Product Rows */}
+            <div className="space-y-3">
+              {productRows.map((row, index) => {
+                const rowAmount =
+                  Math.max(0, Number(row.quantity) || 0) *
+                  Math.max(0, Number(row.unitPrice) || 0);
+
+                return (
+                  <div
+                    key={row.rowId}
+                    className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs transition hover:border-indigo-200"
+                  >
+                    {/* Product Card Header */}
+                    <div className="flex items-center justify-between border-b border-[#E6E3DC] bg-[#FAF9F5] px-3 py-2.5 sm:px-4">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#4F46E5] text-xs font-extrabold text-white">
+                          {index + 1}
+                        </span>
+                        <span className="text-xs font-bold text-[#20223A] sm:text-sm">
+                          Item #{index + 1}
+                        </span>
+                        {row.isReturnableJar && (
+                          <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-[#4F46E5] ring-1 ring-indigo-200/70">
+                            Returnable Jar
+                          </span>
+                        )}
                       </div>
 
-                      <div>
-                        <p className="text-sm font-bold text-slate-800">
-                          Product {index + 1}
-                        </p>
-
-                        <p className="text-xs text-slate-500">
-                          Delivery item details
-                        </p>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeProductRow(row.rowId)}
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                      >
+                        <Trash2 size={14} />
+                        <span>Remove</span>
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => removeProductRow(row.rowId)}
-                      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50"
-                    >
-                      <Trash2 size={15} />
-                      Remove
-                    </button>
-                  </div>
-
-                  {/* Product content */}
-                  <div className="space-y-3 p-3 sm:space-y-5 sm:p-5">
-                    <div>
-                      <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-500">
-                        Select Product
-                      </label>
-
-                      <select
-                        value={row.productId}
-                        onChange={(event) =>
-                          changeProduct(
-                            row.rowId,
-                            event.target.value
-                          )
-                        }
-                        className={inputClass}
-                        required
-                      >
-                        {assignedProducts.map((product) => {
-                          const usedByAnotherRow =
-                            productRows.some(
+                    {/* Product Card Body */}
+                    <div className="space-y-3 p-3 sm:p-4">
+                      <div>
+                        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                          Product
+                        </label>
+                        <select
+                          value={row.productId}
+                          onChange={(event) =>
+                            changeProduct(row.rowId, event.target.value)
+                          }
+                          className={inputClass}
+                          required
+                        >
+                          {assignedProducts.map((product) => {
+                            const usedByAnotherRow = productRows.some(
                               (other) =>
                                 other.productId === product.productId &&
                                 other.rowId !== row.rowId
                             );
+                            return (
+                              <option
+                                key={product.productId}
+                                value={product.productId}
+                                disabled={usedByAnotherRow}
+                              >
+                                {product.productName}
+                                {product.sku ? ` (${product.sku})` : ""}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
 
-                          return (
-                            <option
-                              key={product.productId}
-                              value={product.productId}
-                              disabled={usedByAnotherRow}
+                      {/* Compact 2x2 Mobile / 4-col Desktop Inputs */}
+                      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
+                        {/* Delivered Qty with +/- Steppers */}
+                        <div>
+                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">
+                            Delivered Qty <span className="text-red-500">*</span>
+                          </label>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              aria-label="Decrease delivered quantity"
+                              onClick={() =>
+                                stepRowValue(row.rowId, "quantity", -1, 1)
+                              }
+                              className="flex h-10 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] active:scale-95 sm:h-11"
                             >
-                              {product.productName}
-                              {product.sku ? ` (${product.sku})` : ""}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-
-                    {/* Quantity and rate grid */}
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-
-                      {/* Delivered */}
-                      <div>
-                        <label className="mb-2 block text-xs font-semibold text-slate-600">
-                          Delivered Qty *
-                        </label>
-
-                        <input
-                          type="number"
-                          min="0"
-                          step="1"
-                          value={row.quantity}
-                          onChange={(event) =>
-                            updateProductRow(
-                              row.rowId,
-                              "quantity",
-                              event.target.value
-                            )
-                          }
-                          className={inputClass}
-                          required
-                        />
-                      </div>
-
-                      {/* Returned */}
-                      <div>
-                        <label className="mb-2 block text-xs font-semibold text-slate-600">
-                          Returned Qty
-                        </label>
-
-                        <input
-                          type="number"
-                          min="0"
-                          step="1"
-                          value={row.returned}
-                          onChange={(event) =>
-                            updateProductRow(
-                              row.rowId,
-                              "returned",
-                              event.target.value
-                            )
-                          }
-                          className={inputClass}
-                          disabled={!row.isReturnableJar}
-                        />
-
-                        {!row.isReturnableJar && (
-                          <p className="mt-1 text-xs text-slate-400">
-                            Returns not enabled
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Rate */}
-                      <div>
-                        <label className="mb-2 block text-xs font-semibold text-slate-600">
-                          Rate Per Unit (₹) *
-                        </label>
-
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={row.unitPrice}
-                          onChange={(event) =>
-                            updateProductRow(
-                              row.rowId,
-                              "unitPrice",
-                              event.target.value
-                            )
-                          }
-                          className={inputClass}
-                          required
-                        />
-                      </div>
-
-                      {/* Amount */}
-                      <div>
-                        <label className="mb-2 block text-xs font-semibold text-slate-600">
-                          Product Amount
-                        </label>
-
-                        <div className="flex min-h-10 items-center rounded-lg border border-teal-100 bg-teal-50 px-2.5 py-2 sm:min-h-[46px] sm:rounded-xl sm:px-3.5 sm:py-2.5">
-                          <span className="text-base font-bold text-teal-800">
-                            {currency.format(
-                              Math.max(
-                                0,
-                                Number(row.quantity) || 0
-                              ) *
-                                Math.max(
-                                  0,
-                                  Number(row.unitPrice) || 0
+                              <Minus size={14} />
+                            </button>
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              inputMode="numeric"
+                              value={row.quantity}
+                              onChange={(event) =>
+                                updateProductRow(
+                                  row.rowId,
+                                  "quantity",
+                                  event.target.value
                                 )
-                            )}
-                          </span>
+                              }
+                              className={`${inputClass} px-1 text-center font-extrabold tabular-nums`}
+                              required
+                            />
+                            <button
+                              type="button"
+                              aria-label="Increase delivered quantity"
+                              onClick={() =>
+                                stepRowValue(row.rowId, "quantity", 1, 1)
+                              }
+                              className="flex h-10 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] active:scale-95 sm:h-11"
+                            >
+                              <Plus size={14} />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Returned Qty with +/- Steppers */}
+                        <div>
+                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">
+                            Returned Jars
+                          </label>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={!row.isReturnableJar}
+                              aria-label="Decrease returned quantity"
+                              onClick={() =>
+                                stepRowValue(
+                                  row.rowId,
+                                  "returned",
+                                  -1,
+                                  0,
+                                  Math.max(0, Number(row.quantity) || 0)
+                                )
+                              }
+                              className="flex h-10 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] active:scale-95 disabled:opacity-40 sm:h-11"
+                            >
+                              <Minus size={14} />
+                            </button>
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              inputMode="numeric"
+                              value={row.returned}
+                              onChange={(event) =>
+                                updateProductRow(
+                                  row.rowId,
+                                  "returned",
+                                  event.target.value
+                                )
+                              }
+                              className={`${inputClass} px-1 text-center font-extrabold tabular-nums`}
+                              disabled={!row.isReturnableJar}
+                            />
+                            <button
+                              type="button"
+                              disabled={!row.isReturnableJar}
+                              aria-label="Increase returned quantity"
+                              onClick={() =>
+                                stepRowValue(
+                                  row.rowId,
+                                  "returned",
+                                  1,
+                                  0,
+                                  Math.max(0, Number(row.quantity) || 0)
+                                )
+                              }
+                              className="flex h-10 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] active:scale-95 disabled:opacity-40 sm:h-11"
+                            >
+                              <Plus size={14} />
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Rate */}
+                        <div>
+                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">
+                            Rate (₹) <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            inputMode="decimal"
+                            value={row.unitPrice}
+                            onChange={(event) =>
+                              updateProductRow(
+                                row.rowId,
+                                "unitPrice",
+                                event.target.value
+                              )
+                            }
+                            className={`${inputClass} font-bold tabular-nums`}
+                            required
+                          />
+                        </div>
+
+                        {/* Line Total */}
+                        <div>
+                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">
+                            Item Total
+                          </label>
+                          <div className="flex h-10 items-center rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3 sm:h-11">
+                            <span className="truncate text-sm font-extrabold tabular-nums text-emerald-700 sm:text-base">
+                              {currency.format(rowAmount)}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
-            {/* Add another product */}
-            {productRows.length > 0 && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs font-medium text-slate-500">
-                  {productRows.length} product
-                  {productRows.length === 1 ? "" : "s"} added
-                </p>
-
-                {availableProducts.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={addProductRow}
-                    className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-teal-700 transition hover:bg-teal-50"
-                  >
-                    <Plus size={16} />
-                    Add another product
-                  </button>
-                )}
+            {productRows.length > 0 && availableProducts.length > 0 && (
+              <div className="mt-3 flex items-center justify-between">
+                <span className="text-xs text-slate-500">
+                  {productRows.length} item{productRows.length === 1 ? "" : "s"} added
+                </span>
+                <button
+                  type="button"
+                  onClick={addProductRow}
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-50 sm:text-sm"
+                >
+                  <Plus size={15} />
+                  Add another product
+                </button>
               </div>
             )}
 
-            {/* First product button */}
             {assignedProducts.length > 0 &&
               productRows.length === 0 &&
               !loadingProducts && (
                 <button
                   type="button"
                   onClick={addProductRow}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-teal-400 bg-teal-50/50 px-4 py-4 text-sm font-semibold text-teal-800 transition hover:bg-teal-50"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[#4F46E5]/50 bg-indigo-50/50 px-4 py-3.5 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-50 sm:text-sm"
                 >
-                  <Plus size={18} />
+                  <Plus size={16} />
                   Add your first product
                 </button>
               )}
           </section>
 
-          <div className="border-t border-slate-100" />
-
-          {/* Delivery Summary */}
-          <section>
-            <div className="mb-3 flex items-center gap-2 sm:mb-5 sm:gap-3">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 sm:size-10 sm:rounded-xl">
-                <ReceiptText size={17} className="sm:hidden" />
-                <ReceiptText size={20} className="hidden sm:block" />
-              </div>
-
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Delivery Summary
-                </h3>
-
-                <p className="text-xs text-slate-500">
-                  Review quantities and total amount
-                </p>
-              </div>
-            </div>
-
+          {/* Section 3: Compact Summary */}
+          <section className="space-y-2.5">
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-2.5 sm:rounded-2xl sm:p-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-slate-500">
-                    Products Selected
-                  </p>
-
-                  <Package size={17} className="text-slate-400" />
-                </div>
-
-                <p className="mt-1.5 text-lg font-bold text-slate-900 sm:mt-3 sm:text-2xl">
+              <div className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] p-2.5 sm:rounded-2xl sm:p-3.5">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 sm:text-xs">
+                  Items
+                </p>
+                <p className="mt-0.5 text-base font-extrabold tabular-nums text-[#20223A] sm:mt-1.5 sm:text-xl">
                   {productRows.length}
                 </p>
               </div>
 
-              <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-2.5 sm:rounded-2xl sm:p-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-slate-500">
-                    Delivered Jars
-                  </p>
-
-                  <Truck size={17} className="text-teal-600" />
-                </div>
-
-                <p className="mt-1.5 text-lg font-bold text-slate-900 sm:mt-3 sm:text-2xl">
+              <div className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] p-2.5 sm:rounded-2xl sm:p-3.5">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 sm:text-xs">
+                  Del. Jars
+                </p>
+                <p className="mt-0.5 text-base font-extrabold tabular-nums text-[#4F46E5] sm:mt-1.5 sm:text-xl">
                   {totalDelivered}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-slate-500">
-                    Returned Jars
-                  </p>
-
-                  <RefreshCw size={17} className="text-amber-600" />
-                </div>
-
-                <p className="mt-1.5 text-lg font-bold text-amber-600 sm:mt-3 sm:text-2xl">
+              <div className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] p-2.5 sm:rounded-2xl sm:p-3.5">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 sm:text-xs">
+                  Rec. Jars
+                </p>
+                <p className="mt-0.5 text-base font-extrabold tabular-nums text-amber-600 sm:mt-1.5 sm:text-xl">
                   {totalReturned}
                 </p>
               </div>
             </div>
 
-            {/* Total amount */}
-            <div className="mt-3 overflow-hidden rounded-xl bg-gradient-to-r from-slate-950 to-teal-900 p-3 text-white shadow-sm sm:mt-4 sm:rounded-2xl sm:p-6 sm:shadow-lg">
-              <div className="flex items-center justify-between gap-3 sm:flex-row sm:gap-4 sm:items-center sm:justify-between">
-                <div>
-                  <div className="flex items-center gap-2 text-sm font-medium text-teal-100">
-                    <IndianRupee size={16} />
-                    Total Delivery Amount
-                  </div>
-
-                  <p className="mt-1 text-2xl font-bold tracking-tight sm:mt-2 sm:text-4xl">
-                    {currency.format(totalAmount)}
-                  </p>
-
-                  <p className="mt-1 hidden text-xs text-teal-100/80 sm:mt-2 sm:block">
-                    Delivered quantity × unit rate
-                  </p>
+            {/* Total Amount Card */}
+            <div className="flex items-center justify-between rounded-2xl bg-[#20223A] p-3.5 text-white shadow-sm sm:p-5">
+              <div>
+                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-200">
+                  <IndianRupee size={14} />
+                  <span>Total Delivery Amount</span>
                 </div>
+                <p className="mt-1 text-2xl font-extrabold tabular-nums tracking-tight text-emerald-400 sm:text-3xl">
+                  {currency.format(totalAmount)}
+                </p>
+              </div>
 
-                <div className="hidden h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-teal-200 sm:flex">
-                  <ReceiptText size={28} />
-                </div>
+              <div className="hidden h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-indigo-200 sm:flex">
+                <ReceiptText size={24} />
               </div>
             </div>
-
-            <p className="mt-2 text-[10px] leading-4 text-slate-500 sm:mt-3 sm:text-xs sm:leading-5">
-              Returned quantities are recorded separately.
-              Delivery amount is calculated using delivered
-              quantity and unit rate. Returns are not deducted
-              from this amount in the current form.
-            </p>
           </section>
 
           {/* Notes */}
           <section>
             <label
               htmlFor="delivery-notes"
-              className="mb-2 block text-sm font-semibold text-slate-700"
+              className="mb-1 block text-xs font-bold text-[#20223A]"
             >
               Delivery Notes{" "}
-              <span className="font-normal text-slate-400">
-                (Optional)
-              </span>
+              <span className="font-normal text-slate-400">(Optional)</span>
             </label>
-
             <textarea
               id="delivery-notes"
               name="notes"
-              rows={3}
+              rows={2}
               maxLength={1000}
               value={form.notes}
               onChange={handleFormChange}
-              className={`${inputClass} min-h-[76px] resize-y sm:min-h-[100px]`}
+              className="w-full resize-y rounded-xl border border-[#E6E3DC] bg-white px-3 py-2 text-xs text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 sm:text-sm"
               placeholder="Add special delivery instructions..."
             />
           </section>
 
-          {/* Information */}
-          <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50 p-3 sm:gap-3 sm:p-4">
-            <Info
-              size={18}
-              className="mt-0.5 shrink-0 text-blue-700"
-            />
-
-            <p className="text-xs leading-5 text-blue-800">
-              Product rates are loaded from the customer's
-              assigned rate plans. Changing a rate here
-              affects this delivery only and does not update
-              the saved customer rate plan.
+          {/* Helper Note */}
+          <div className="flex items-start gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-[11px] leading-relaxed text-slate-600 sm:text-xs">
+            <Info size={16} className="mt-0.5 shrink-0 text-[#4F46E5]" />
+            <p>
+              Rates are loaded from the customer's rate plan. Editing a rate
+              here applies only to this delivery.
             </p>
           </div>
 
-          {/* Footer Buttons */}
-          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-slate-200 bg-white/95 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur sm:static sm:justify-end sm:gap-3 sm:border-t sm:border-slate-100 sm:bg-transparent sm:px-0 sm:pt-5 sm:pb-0 sm:shadow-none sm:backdrop-blur-none">
+          {/* Desktop Footer Buttons */}
+          <div className="hidden items-center justify-end gap-3 border-t border-[#E6E3DC] pt-4 sm:flex">
             <button
               type="button"
               onClick={onCancel}
               disabled={saving}
-              className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:min-h-12 sm:flex-none sm:gap-2 sm:rounded-xl sm:px-6 sm:py-3 sm:text-sm"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#E6E3DC] bg-white px-5 text-sm font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50"
             >
-              <X size={17} />
+              <X size={16} />
               Cancel
             </button>
 
             <button
               type="submit"
-              disabled={
-                saving ||
-                loadingProducts ||
-                customers.length === 0 ||
-                productRows.length === 0
-              }
-              className="inline-flex min-h-10 flex-[1.4] items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-12 sm:flex-none sm:gap-2 sm:rounded-xl sm:px-7 sm:py-3 sm:text-sm sm:shadow-md sm:shadow-teal-900/10 sm:hover:shadow-lg"
+              disabled={submitDisabled}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-6 text-sm font-bold text-white shadow-sm transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? (
-                <RefreshCw
-                  size={17}
-                  className="animate-spin"
-                />
+                <RefreshCw size={16} className="animate-spin" />
               ) : (
-                <Save size={17} />
+                <Save size={16} />
               )}
-
               {saving ? "Saving Delivery..." : submitLabel}
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Fixed Mobile Bottom Action Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-[#E6E3DC] bg-white/95 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] shadow-[0_-6px_20px_rgba(32,34,58,0.08)] backdrop-blur-md sm:hidden">
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={saving}
+          className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50"
+        >
+          <X size={15} />
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          disabled={submitDisabled}
+          className="inline-flex h-11 flex-[1.6] items-center justify-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {saving ? (
+            <RefreshCw size={15} className="animate-spin" />
+          ) : (
+            <Save size={15} />
+          )}
+          <span>{saving ? "Saving..." : submitLabel}</span>
+        </button>
       </div>
     </form>
   );

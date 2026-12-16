@@ -1,17 +1,17 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
-  CheckCircle2,
   AlertCircle,
-  RefreshCw,
-  Droplets,
-  Package,
-  Plus,
-  Minus,
-  Save,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Droplets,
+  Minus,
+  Package,
+  Plus,
+  RefreshCw,
+  Save,
   Search,
+  Trash2,
 } from "lucide-react";
 
 const money = (value) =>
@@ -21,8 +21,7 @@ const money = (value) =>
     maximumFractionDigits: 2,
   }).format(Number(value || 0));
 
-const getProductId = (plan) =>
-  plan.product_id || plan.productId;
+const getProductId = (plan) => plan.product_id || plan.productId;
 
 const getPlanRate = (plan) =>
   Number(plan.unit_price ?? plan.unitPrice ?? 0);
@@ -68,10 +67,7 @@ export default function DeliveryBulkEntry({
         const results = await Promise.all(
           customers.map(async (customer) => {
             try {
-              const plans = await getCustomerRatePlans(
-                customer.id,
-                date
-              );
+              const plans = await getCustomerRatePlans(customer.id, date);
 
               const assignedItems = (plans || []).map((plan) => {
                 const productId = getProductId(plan);
@@ -82,9 +78,7 @@ export default function DeliveryBulkEntry({
                 return {
                   productId,
                   productName: product?.name || "Product",
-                  isReturnableJar: Boolean(
-                    product?.is_returnable_jar
-                  ),
+                  isReturnableJar: Boolean(product?.is_returnable_jar),
                   quantity: 0,
                   returned: 0,
                   unitPrice: getPlanRate(plan),
@@ -92,23 +86,16 @@ export default function DeliveryBulkEntry({
                 };
               });
 
-              // Include all active products, but do not add
-              // assigned products a second time.
               const assignedIds = new Set(
                 assignedItems.map((item) => String(item.productId))
               );
 
               const otherItems = products
-                .filter(
-                  (product) =>
-                    !assignedIds.has(String(product.id))
-                )
+                .filter((product) => !assignedIds.has(String(product.id)))
                 .map((product) => ({
                   productId: product.id,
                   productName: product.name || "Product",
-                  isReturnableJar: Boolean(
-                    product.is_returnable_jar
-                  ),
+                  isReturnableJar: Boolean(product?.is_returnable_jar),
                   quantity: 0,
                   returned: 0,
                   unitPrice: Number(product.sale_price || 0),
@@ -118,7 +105,6 @@ export default function DeliveryBulkEntry({
               return {
                 customerId: customer.id,
                 items: [...assignedItems, ...otherItems],
-                assignedIds: Array.from(assignedIds),
                 error: "",
               };
             } catch (err) {
@@ -127,18 +113,13 @@ export default function DeliveryBulkEntry({
                 items: products.map((product) => ({
                   productId: product.id,
                   productName: product.name || "Product",
-                  isReturnableJar: Boolean(
-                    product.is_returnable_jar
-                  ),
+                  isReturnableJar: Boolean(product?.is_returnable_jar),
                   quantity: 0,
                   returned: 0,
                   unitPrice: Number(product.sale_price || 0),
                   assigned: false,
                 })),
-                assignedIds: [],
-                error:
-                  err?.message ||
-                  "Unable to load assigned products.",
+                error: err?.message || "Unable to load assigned products.",
               };
             }
           })
@@ -151,7 +132,6 @@ export default function DeliveryBulkEntry({
 
         results.forEach((result) => {
           nextEntries[result.customerId] = result.items;
-
           if (result.error) {
             nextErrors[result.customerId] = result.error;
           }
@@ -161,9 +141,7 @@ export default function DeliveryBulkEntry({
         setPlanErrors(nextErrors);
       } catch (err) {
         if (!cancelled) {
-          setError(
-            err?.message || "Unable to load customer products."
-          );
+          setError(err?.message || "Unable to load customer products.");
         }
       } finally {
         if (!cancelled) {
@@ -313,10 +291,7 @@ export default function DeliveryBulkEntry({
 
     for (const customer of customers) {
       const items = entries[customer.id] || [];
-
-      const activeItems = items.filter(
-        (item) => Number(item.quantity) > 0
-      );
+      const activeItems = items.filter((item) => Number(item.quantity) > 0);
 
       if (!activeItems.length) continue;
 
@@ -380,9 +355,7 @@ export default function DeliveryBulkEntry({
       const result = await onSubmit(payload);
 
       const savedIds = new Set(
-        (result?.saved || []).map((item) =>
-          String(item.customerId)
-        )
+        (result?.saved || []).map((item) => String(item.customerId))
       );
 
       if (savedIds.size) {
@@ -390,13 +363,11 @@ export default function DeliveryBulkEntry({
           const next = { ...previous };
 
           savedIds.forEach((customerId) => {
-            next[customerId] = (next[customerId] || []).map(
-              (item) => ({
-                ...item,
-                quantity: 0,
-                returned: 0,
-              })
-            );
+            next[customerId] = (next[customerId] || []).map((item) => ({
+              ...item,
+              quantity: 0,
+              returned: 0,
+            }));
           });
 
           return next;
@@ -413,199 +384,190 @@ export default function DeliveryBulkEntry({
         );
       }
     } catch (err) {
-      setError(
-        err?.message || "Unable to submit group deliveries."
-      );
+      setError(err?.message || "Unable to submit group deliveries.");
     } finally {
       setSaving(false);
     }
   };
 
-  const renderProduct = (customer, item) => (
-    <div
-      key={item.productId}
-      className="rounded-xl border border-slate-200 p-3"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-slate-800">
-            {item.productName}
-          </p>
-          {!item.assigned && (
-            <span className="text-[10px] font-semibold text-amber-700">
-              Other Product
+  const renderProduct = (customer, item) => {
+    const lineAmount = Number(item.quantity || 0) * Number(item.unitPrice || 0);
+
+    return (
+      <div
+        key={item.productId}
+        className={`rounded-xl border p-2.5 transition sm:p-3 ${
+          item.quantity > 0
+            ? "border-indigo-200 bg-indigo-50/30"
+            : "border-[#E6E3DC] bg-[#FAF9F5]/60"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <p className="truncate text-xs font-bold text-[#20223A] sm:text-sm">
+              {item.productName}
+            </p>
+            {!item.assigned && (
+              <span className="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                Other
+              </span>
+            )}
+          </div>
+
+          {item.assigned ? (
+            <span className="shrink-0 rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-[#4F46E5]">
+              Assigned
             </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => removeOtherProduct(customer.id, item.productId)}
+              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50"
+            >
+              <Trash2 size={12} /> Remove
+            </button>
           )}
         </div>
 
-        {item.assigned ? (
-          <span className="shrink-0 text-xs text-slate-500">
-            Assigned
+        {/* Rate + Line Total Row */}
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+            <span>Rate ₹</span>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              value={item.unitPrice}
+              onChange={(event) =>
+                updateItem(
+                  customer.id,
+                  item.productId,
+                  "unitPrice",
+                  event.target.value
+                )
+              }
+              className="h-8 w-20 rounded-lg border border-[#E6E3DC] bg-white px-2 text-xs font-bold tabular-nums text-[#20223A] outline-none focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100"
+            />
+          </label>
+
+          <span className="text-xs font-extrabold tabular-nums text-emerald-700">
+            {money(lineAmount)}
           </span>
-        ) : (
-          <button
-            type="button"
-            onClick={() =>
-              removeOtherProduct(customer.id, item.productId)
+        </div>
+
+        {/* Delivered & Received Steppers */}
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <QuantityControl
+            label="Delivered"
+            value={item.quantity}
+            accent="indigo"
+            onDecrease={() =>
+              updateItem(
+                customer.id,
+                item.productId,
+                "quantity",
+                item.quantity - 1
+              )
             }
-            className="text-xs font-semibold text-rose-600"
-          >
-            Remove
-          </button>
-        )}
+            onIncrease={() =>
+              updateItem(
+                customer.id,
+                item.productId,
+                "quantity",
+                item.quantity + 1
+              )
+            }
+            onChange={(value) =>
+              updateItem(customer.id, item.productId, "quantity", value)
+            }
+          />
+
+          <QuantityControl
+            label="Received"
+            value={item.returned}
+            disabled={!item.isReturnableJar}
+            onDecrease={() =>
+              updateItem(
+                customer.id,
+                item.productId,
+                "returned",
+                item.returned - 1
+              )
+            }
+            onIncrease={() =>
+              updateItem(
+                customer.id,
+                item.productId,
+                "returned",
+                item.returned + 1
+              )
+            }
+            onChange={(value) =>
+              updateItem(customer.id, item.productId, "returned", value)
+            }
+          />
+        </div>
       </div>
+    );
+  };
 
-      <div className="mt-3">
-        <label className="mb-1 block text-xs font-semibold text-slate-500">
-          Rate per unit (₹)
-        </label>
-        <input
-          type="number"
-          min="0"
-          step="0.01"
-          value={item.unitPrice}
-          onChange={(event) =>
-            updateItem(
-              customer.id,
-              item.productId,
-              "unitPrice",
-              event.target.value
-            )
-          }
-          className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-        />
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <QuantityControl
-          label="Delivered"
-          value={item.quantity}
-          onDecrease={() =>
-            updateItem(
-              customer.id,
-              item.productId,
-              "quantity",
-              item.quantity - 1
-            )
-          }
-          onIncrease={() =>
-            updateItem(
-              customer.id,
-              item.productId,
-              "quantity",
-              item.quantity + 1
-            )
-          }
-          onChange={(value) =>
-            updateItem(
-              customer.id,
-              item.productId,
-              "quantity",
-              value
-            )
-          }
-        />
-
-        <QuantityControl
-          label="Received"
-          value={item.returned}
-          onDecrease={() =>
-            updateItem(
-              customer.id,
-              item.productId,
-              "returned",
-              item.returned - 1
-            )
-          }
-          onIncrease={() =>
-            updateItem(
-              customer.id,
-              item.productId,
-              "returned",
-              item.returned + 1
-            )
-          }
-          onChange={(value) =>
-            updateItem(
-              customer.id,
-              item.productId,
-              "returned",
-              value
-            )
-          }
-        />
-      </div>
-
-      <p className="mt-3 text-right text-sm font-bold text-[#102C46]">
-        Amount: {money(item.quantity * item.unitPrice)}
-      </p>
-    </div>
-  );
+  const submitDisabled =
+    saving ||
+    loadingPlans ||
+    !customers.length ||
+    totals.activeCustomers === 0;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 pb-36 sm:space-y-5 sm:pb-0">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold text-[#102C46]">
-            Group-wise Delivery Entry
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Assigned and other products are available for each customer.
-          </p>
-        </div>
-
-        <div className="rounded-xl bg-teal-50 px-4 py-2 text-sm font-bold text-teal-800">
-          {customers.length} Customers
-        </div>
-      </div>
-
+    <form onSubmit={handleSubmit} className="space-y-3 pb-4 sm:space-y-4">
+      {/* Alerts */}
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700 sm:text-sm"
         >
-          <AlertCircle size={18} className="shrink-0" />
-          {error}
+          <AlertCircle size={17} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
-          <CheckCircle2 size={18} />
-          {success}
+        <div
+          role="status"
+          className="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800 sm:text-sm"
+        >
+          <CheckCircle2 size={17} className="shrink-0 text-emerald-600" />
+          <span>{success}</span>
         </div>
       )}
 
+      {/* Content */}
       {loadingPlans ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+        <div className="rounded-2xl border border-[#E6E3DC] bg-white p-10 text-center shadow-2xs">
           <RefreshCw
-            size={25}
-            className="mx-auto animate-spin text-teal-700"
+            size={24}
+            className="mx-auto animate-spin text-[#4F46E5]"
           />
-          <p className="mt-3 text-sm font-semibold text-slate-600">
+          <p className="mt-2.5 text-xs font-semibold text-[#20223A] sm:text-sm">
             Loading customer products...
           </p>
         </div>
       ) : customers.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-dashed border-[#E6E3DC] bg-white p-10 text-center text-xs text-slate-500 sm:text-sm">
           No customers found in this group.
         </div>
       ) : (
-        <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
           {customers.map((customer) => {
             const items = entries[customer.id] || [];
-            const assignedItems = items.filter(
-              (item) => item.assigned
-            );
-            const otherItems = items.filter(
-              (item) => !item.assigned
-            );
+            const assignedItems = items.filter((item) => item.assigned);
+            const otherItems = items.filter((item) => !item.assigned);
             const selectedOtherItems = otherItems.filter(
               (item) => item.selected || item.quantity > 0
             );
-            const search = (
-              productSearch[customer.id] || ""
-            ).trim().toLowerCase();
+            const search = (productSearch[customer.id] || "")
+              .trim()
+              .toLowerCase();
 
             const availableOtherItems = otherItems.filter(
               (item) =>
@@ -615,102 +577,113 @@ export default function DeliveryBulkEntry({
 
             const customerTotal = items.reduce(
               (sum, item) =>
-                sum +
-                Number(item.quantity || 0) *
-                  Number(item.unitPrice || 0),
+                sum + Number(item.quantity || 0) * Number(item.unitPrice || 0),
               0
             );
+
+            const isActive = customerTotal > 0;
 
             return (
               <article
                 key={customer.id}
-                className="overflow-hidden rounded-2xl border border-slate-200 border-l-4 border-l-teal-600 bg-white shadow-sm"
+                className={`overflow-hidden rounded-2xl border bg-white shadow-2xs transition ${
+                  isActive
+                    ? "border-[#4F46E5] ring-2 ring-indigo-100"
+                    : "border-[#E6E3DC]"
+                }`}
               >
-                <div className="p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700">
-                        <Droplets size={23} />
+                <div className="p-3 sm:p-4">
+                  {/* Customer Header */}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <div
+                        className={`flex size-10 shrink-0 items-center justify-center rounded-xl transition ${
+                          isActive
+                            ? "bg-[#4F46E5] text-white"
+                            : "bg-indigo-50 text-[#4F46E5]"
+                        }`}
+                      >
+                        <Droplets size={19} />
                       </div>
 
                       <div className="min-w-0">
-                        <h3 className="truncate font-bold text-[#102C46]">
+                        <h3 className="truncate text-sm font-bold text-[#20223A] sm:text-base">
                           {customer.name}
                         </h3>
-                        <p className="mt-1 truncate text-xs text-slate-500">
-                          {customer.phone || customer.area || "Customer"}
+                        <p className="truncate text-[11px] text-slate-500">
+                          {customer.phone || customer.area || "Customer"} ·{" "}
+                          <span className="font-semibold text-[#20223A]">
+                            {date}
+                          </span>
                         </p>
                       </div>
                     </div>
 
-                    <span className="shrink-0 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-600">
+                    <span className="shrink-0 rounded-lg border border-rose-200/80 bg-rose-50 px-2 py-1 text-[11px] font-bold tabular-nums text-rose-700">
                       Due: {money(balances[customer.id] || 0)}
                     </span>
                   </div>
 
-                  <p className="mt-4 text-sm text-slate-600">
-                    Delivery for <strong>{date}</strong>
-                  </p>
-
                   {planErrors[customer.id] && (
-                    <p className="mt-3 rounded-lg bg-red-50 p-2 text-xs text-red-700">
+                    <p className="mt-2.5 rounded-xl border border-red-200 bg-red-50 p-2 text-xs text-red-700">
                       {planErrors[customer.id]}
                     </p>
                   )}
 
-                  <div className="mt-4 space-y-3">
+                  {/* Products List */}
+                  <div className="mt-3 space-y-2.5">
                     <div>
-                      <div className="mb-2 flex items-center justify-between">
-                        <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <h4 className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
                           Assigned Products
                         </h4>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-[11px] font-semibold text-slate-400">
                           {assignedItems.length}
                         </span>
                       </div>
 
                       {assignedItems.length ? (
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                           {assignedItems.map((item) =>
                             renderProduct(customer, item)
                           )}
                         </div>
                       ) : (
-                        <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
-                          No assigned products. Add products from Other Products below.
+                        <p className="rounded-xl border border-dashed border-[#E6E3DC] bg-[#FAF9F5] p-2.5 text-xs text-slate-500">
+                          No assigned products. Add from Other Products below.
                         </p>
                       )}
                     </div>
 
-                    <div className="overflow-hidden rounded-xl border border-amber-200">
+                    {/* Collapsible Other Products */}
+                    <div className="overflow-hidden rounded-xl border border-[#E6E3DC]">
                       <button
                         type="button"
-                        onClick={() =>
-                          toggleOtherProducts(customer.id)
-                        }
-                        className="flex w-full items-center justify-between gap-2 bg-amber-50 p-3 text-left"
+                        onClick={() => toggleOtherProducts(customer.id)}
+                        className="flex w-full items-center justify-between gap-2 bg-[#FAF9F5] px-3 py-2 text-left transition hover:bg-indigo-50/40"
                       >
-                        <span>
-                          <span className="block text-sm font-bold text-amber-900">
+                        <div className="flex items-center gap-2">
+                          <Package size={14} className="text-[#4F46E5]" />
+                          <span className="text-xs font-bold text-[#20223A]">
                             Other Products
                           </span>
-                          <span className="text-xs text-amber-700">
-                            {otherItems.length} available products
+                          <span className="rounded-full bg-white px-2 py-0.2 text-[10px] font-bold text-slate-500 ring-1 ring-[#E6E3DC]">
+                            {otherItems.length}
                           </span>
-                        </span>
+                        </div>
 
                         {expandedOther[customer.id] ? (
-                          <ChevronUp size={18} />
+                          <ChevronUp size={16} className="text-slate-500" />
                         ) : (
-                          <ChevronDown size={18} />
+                          <ChevronDown size={16} className="text-slate-500" />
                         )}
                       </button>
 
                       {expandedOther[customer.id] && (
-                        <div className="space-y-3 p-3">
+                        <div className="space-y-2.5 border-t border-[#E6E3DC] bg-white p-2.5">
                           {selectedOtherItems.length > 0 && (
-                            <div className="space-y-3">
-                              <p className="text-xs font-bold uppercase text-slate-500">
+                            <div className="space-y-2">
+                              <p className="text-[10px] font-bold uppercase tracking-wide text-[#4F46E5]">
                                 Added to this delivery
                               </p>
                               {selectedOtherItems.map((item) =>
@@ -721,8 +694,8 @@ export default function DeliveryBulkEntry({
 
                           <div className="relative">
                             <Search
-                              size={15}
-                              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                              size={14}
+                              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
                             />
                             <input
                               value={productSearch[customer.id] || ""}
@@ -732,24 +705,24 @@ export default function DeliveryBulkEntry({
                                   [customer.id]: event.target.value,
                                 }))
                               }
-                              placeholder="Search all other products..."
-                              className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm"
+                              placeholder="Search other products..."
+                              className="h-8.5 w-full rounded-lg border border-[#E6E3DC] bg-[#FAF9F5]/70 pl-8 pr-2.5 text-xs text-[#20223A] outline-none focus:border-[#4F46E5] focus:bg-white"
                             />
                           </div>
 
                           {availableOtherItems.length ? (
-                            <div className="space-y-2">
+                            <div className="max-h-40 space-y-1.5 overflow-y-auto">
                               {availableOtherItems.map((item) => (
                                 <div
                                   key={item.productId}
-                                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 p-3"
+                                  className="flex items-center justify-between gap-2 rounded-lg border border-[#E6E3DC] bg-[#FAF9F5]/50 px-2.5 py-2"
                                 >
                                   <div className="min-w-0">
-                                    <p className="truncate text-sm font-semibold text-slate-800">
+                                    <p className="truncate text-xs font-bold text-[#20223A]">
                                       {item.productName}
                                     </p>
-                                    <p className="text-xs text-slate-500">
-                                      Default rate: {money(item.unitPrice)}
+                                    <p className="text-[11px] text-slate-500">
+                                      Rate: {money(item.unitPrice)}
                                     </p>
                                   </div>
 
@@ -761,16 +734,16 @@ export default function DeliveryBulkEntry({
                                         item.productId
                                       )
                                     }
-                                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white hover:bg-teal-800"
+                                    className="inline-flex h-7.5 shrink-0 items-center gap-1 rounded-lg bg-[#20223A] px-2.5 text-[11px] font-bold text-white transition hover:bg-[#4F46E5]"
                                   >
-                                    <Plus size={14} />
+                                    <Plus size={13} />
                                     Add
                                   </button>
                                 </div>
                               ))}
                             </div>
                           ) : (
-                            <p className="text-center text-xs text-slate-500">
+                            <p className="py-1 text-center text-[11px] text-slate-400">
                               No more products available.
                             </p>
                           )}
@@ -779,11 +752,12 @@ export default function DeliveryBulkEntry({
                     </div>
                   </div>
 
-                  <div className="mt-4 flex justify-between border-t border-slate-100 pt-3">
-                    <span className="text-sm font-semibold text-slate-600">
+                  {/* Customer Footer Total */}
+                  <div className="mt-3 flex items-center justify-between border-t border-[#E6E3DC] pt-2.5">
+                    <span className="text-xs font-semibold text-slate-500">
                       Customer Total
                     </span>
-                    <span className="font-bold text-teal-800">
+                    <span className="text-sm font-extrabold tabular-nums text-emerald-700">
                       {money(customerTotal)}
                     </span>
                   </div>
@@ -794,43 +768,40 @@ export default function DeliveryBulkEntry({
         </div>
       )}
 
-      {/* Compact summary + action dock: fixed on phones, inline on larger screens */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2.5 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] shadow-[0_-6px_22px_rgba(15,23,42,0.10)] backdrop-blur sm:static sm:rounded-2xl sm:border sm:bg-white sm:p-4 sm:shadow-lg sm:backdrop-blur-none">
-        <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-5 md:items-stretch">
+      {/* STICKY BOTTOM SUMMARY & SUBMIT DOCK (Stays strictly inside main content area, never overlaps sidebar) */}
+      <div className="sticky bottom-0 z-30 -mx-2.5 mt-4 border-t border-[#E6E3DC] bg-white/95 px-2.5 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] shadow-[0_-6px_22px_rgba(32,34,58,0.08)] backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border sm:px-5 sm:py-3">
+        <div className="mx-auto grid max-w-[1600px] grid-cols-4 gap-1.5 sm:grid-cols-6 sm:items-center sm:gap-3">
           <Summary label="Customers" value={customers.length} />
           <Summary label="Entries" value={totals.activeCustomers} />
           <Summary label="Jars" value={totals.jars} />
-          <Summary label="Amount" value={money(totals.amount)} />
+          <Summary label="Amount" value={money(totals.amount)} highlight />
 
-          <div className="col-span-4 flex items-center gap-2 sm:col-span-2 sm:flex-col sm:items-stretch sm:justify-center md:col-span-1">
-            <button
-              type="submit"
-              disabled={
-                saving ||
-                loadingPlans ||
-                !customers.length ||
-                totals.activeCustomers === 0
-              }
-              className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[46px] sm:gap-2 sm:rounded-xl sm:px-4 sm:py-3 sm:text-sm"
-            >
-              {saving ? (
-                <RefreshCw size={15} className="animate-spin sm:size-[17px]" />
-              ) : (
-                <Save size={15} className="sm:size-[17px]" />
-              )}
-              {saving ? "Submitting..." : "SUBMIT ALL DELIVERIES"}
-            </button>
-
+          <div className="col-span-4 flex items-center gap-2 sm:col-span-2 sm:justify-end">
             {onCancel && (
               <button
                 type="button"
                 onClick={onCancel}
                 disabled={saving}
-                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50 sm:min-h-10 sm:rounded-xl sm:px-4 sm:text-sm"
+                className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white px-3.5 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50 sm:h-11 sm:px-4 sm:text-sm"
               >
                 Cancel
               </button>
             )}
+
+            <button
+              type="submit"
+              disabled={submitDisabled}
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-md shadow-indigo-950/15 transition hover:bg-[#4338CA] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:h-11 sm:flex-initial sm:px-6 sm:text-sm"
+            >
+              {saving ? (
+                <RefreshCw size={15} className="animate-spin" />
+              ) : (
+                <Save size={15} />
+              )}
+              <span>
+                {saving ? "Submitting..." : "Submit All Deliveries"}
+              </span>
+            </button>
           </div>
         </div>
       </div>
@@ -844,53 +815,83 @@ function QuantityControl({
   onDecrease,
   onIncrease,
   onChange,
+  disabled = false,
+  accent = "default",
 }) {
   return (
-    <div className="min-w-0 rounded-xl bg-slate-100 p-2">
-      <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+    <div
+      className={`min-w-0 rounded-xl border p-1.5 ${
+        disabled
+          ? "border-[#E6E3DC]/60 bg-slate-100/70 opacity-60"
+          : "border-[#E6E3DC] bg-white"
+      }`}
+    >
+      <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">
         {label}
       </p>
 
-      <div className="flex min-h-9 items-center overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <div className="flex h-8.5 items-center overflow-hidden rounded-lg border border-[#E6E3DC] bg-[#FAF9F5]/60">
         <button
           type="button"
+          disabled={disabled}
           onClick={onDecrease}
-          className="flex h-9 w-9 shrink-0 items-center justify-center text-slate-600 hover:bg-slate-100"
+          className="flex h-8.5 w-8 shrink-0 items-center justify-center text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] disabled:cursor-not-allowed"
           aria-label={`Decrease ${label}`}
         >
-          <Minus size={14} />
+          <Minus size={13} />
         </button>
 
         <input
           type="number"
           min="0"
           step="1"
+          inputMode="numeric"
+          disabled={disabled}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="h-9 w-full min-w-0 border-0 bg-transparent p-0 text-center text-sm font-bold text-slate-800 outline-none"
+          className={`h-8.5 w-full min-w-0 border-0 bg-transparent p-0 text-center text-xs font-extrabold tabular-nums outline-none sm:text-sm ${
+            accent === "indigo" && Number(value) > 0
+              ? "text-[#4F46E5]"
+              : "text-[#20223A]"
+          }`}
           aria-label={label}
         />
 
         <button
           type="button"
+          disabled={disabled}
           onClick={onIncrease}
-          className="flex h-9 w-9 shrink-0 items-center justify-center text-slate-600 hover:bg-slate-100"
+          className="flex h-8.5 w-8 shrink-0 items-center justify-center text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] disabled:cursor-not-allowed"
           aria-label={`Increase ${label}`}
         >
-          <Plus size={14} />
+          <Plus size={13} />
         </button>
       </div>
     </div>
   );
 }
 
-function Summary({ label, value }) {
+function Summary({ label, value, highlight = false }) {
   return (
-    <div className="min-w-0 rounded-lg bg-slate-50 px-1.5 py-1.5 sm:rounded-xl sm:p-3">
-      <p className="truncate text-[8px] font-bold uppercase leading-tight tracking-tight text-slate-500 sm:text-[11px] sm:tracking-normal">
+    <div
+      className={`min-w-0 rounded-xl border px-2 py-1.5 sm:px-3 sm:py-2 ${
+        highlight
+          ? "border-[#20223A] bg-[#20223A] text-white"
+          : "border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A]"
+      }`}
+    >
+      <p
+        className={`truncate text-[9px] font-bold uppercase leading-tight tracking-tight sm:text-[10px] ${
+          highlight ? "text-indigo-200" : "text-slate-500"
+        }`}
+      >
         {label}
       </p>
-      <p className="mt-0.5 truncate text-xs font-extrabold leading-tight text-[#102C46] sm:mt-1 sm:break-words sm:text-base">
+      <p
+        className={`mt-0.5 truncate text-xs font-extrabold tabular-nums leading-tight sm:text-sm ${
+          highlight ? "text-emerald-400" : "text-[#20223A]"
+        }`}
+      >
         {value}
       </p>
     </div>

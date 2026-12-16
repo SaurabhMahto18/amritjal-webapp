@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Droplets, LoaderCircle, RefreshCw } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Droplets,
+  LoaderCircle,
+  RefreshCw,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
 
 import deliveryService from "../services/deliveryService";
 import DeliveryForm from "../components/DeliveryForm";
@@ -19,7 +28,7 @@ export default function DeliveryCreatePage() {
 
     try {
       const result = await deliveryService.getCustomers();
-      setCustomers(result || []);
+      setCustomers(Array.isArray(result) ? result : []);
     } catch (err) {
       setError(err?.message || "Unable to load customers.");
     } finally {
@@ -83,103 +92,112 @@ export default function DeliveryCreatePage() {
   };
 
   return (
-    <main className="min-h-[100dvh] bg-slate-50 text-slate-800">
+    <main className="min-h-[100dvh] bg-[#FAF9F5] text-[#20223A]">
       <div className="mx-auto w-full max-w-3xl px-3 py-3 sm:px-6 sm:py-6 lg:px-8">
-        {/* Compact navigation and page heading */}
-        <div className="mb-3 flex items-center gap-2 sm:mb-6">
+        {/* Compact Top Navigation Bar */}
+        <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5">
           <button
             type="button"
             onClick={() => navigate("/deliveries")}
-            aria-label="Back to deliveries"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-cyan-800 sm:size-10"
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs font-semibold text-[#20223A] shadow-2xs transition hover:bg-[#FAF9F5] sm:h-10 sm:px-3.5 sm:text-sm"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={16} className="text-[#4F46E5]" />
+            <span>Back to Deliveries</span>
           </button>
 
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-cyan-800 sm:size-12 sm:rounded-2xl">
-              <Droplets size={22} className="sm:hidden" />
-              <Droplets size={26} className="hidden sm:block" />
-            </div>
-
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold tracking-tight text-slate-900 sm:text-2xl lg:text-3xl">
-                Create Delivery
-              </h1>
-              <p className="truncate text-xs text-slate-500 sm:mt-1 sm:text-sm">
-                Record a customer's water jar delivery
-              </p>
-            </div>
-          </div>
+          {!loadingCustomers && customers.length > 0 && (
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 sm:text-xs">
+              <Users size={13} className="text-[#4F46E5]" />
+              {customers.length} Active
+            </span>
+          )}
         </div>
 
+        {/* Error Alert */}
         {error && (
           <div
             role="alert"
-            className="mb-3 flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700 sm:mb-5 sm:px-4 sm:py-3 sm:text-sm"
+            className="mb-3 flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700 sm:mb-5 sm:p-4 sm:text-sm"
           >
-            <span>{error}</span>
+            <AlertCircle size={17} className="mt-0.5 shrink-0" />
+            <span className="min-w-0 flex-1 break-words">{error}</span>
             <button
               type="button"
               onClick={() => setError("")}
               aria-label="Dismiss error"
-              className="shrink-0 font-semibold text-red-800"
+              className="shrink-0 rounded-lg p-1 text-red-700 hover:bg-red-100"
             >
-              ×
+              <X size={15} />
             </button>
           </div>
         )}
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:rounded-2xl">
-          {/* Shorter card header on phones; expanded helper text on larger screens */}
-          <div className="flex items-center gap-2.5 border-b border-slate-100 bg-cyan-50/70 px-3 py-3 sm:px-6 sm:py-4">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-cyan-800 sm:hidden">
-              <Droplets size={17} />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-sm font-bold text-slate-900 sm:text-base">
-                Delivery Details
-              </h2>
-              <p className="hidden text-sm text-slate-500 sm:mt-1 sm:block">
-                Complete the required fields to record this delivery.
-              </p>
-              <p className="text-[11px] text-slate-500 sm:hidden">
-                Enter customer and delivery information
-              </p>
+        {/* Main Form Card */}
+        <section className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
+          {/* Executive Card Banner */}
+          <div className="flex items-center justify-between gap-3 bg-[#20223A] px-4 py-3.5 text-white sm:px-6 sm:py-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#4F46E5] text-white shadow-xs sm:size-10">
+                <Droplets size={19} />
+              </div>
+              <div className="min-w-0">
+                <h2 className="truncate text-sm font-bold tracking-tight text-white sm:text-base">
+                  Record New Delivery
+                </h2>
+                <p className="truncate text-[11px] text-indigo-200 sm:text-xs">
+                  Select customer, jar quantity, and per-jar rate
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="p-3 sm:p-6">
+          {/* Card Body */}
+          <div className="p-3.5 sm:p-6">
             {loadingCustomers ? (
               <div
                 role="status"
-                className="flex min-h-32 items-center justify-center gap-2.5 py-8 text-sm text-slate-500 sm:min-h-48"
+                className="flex min-h-36 flex-col items-center justify-center gap-2.5 py-10 text-xs font-medium text-slate-500 sm:min-h-48 sm:text-sm"
               >
                 <LoaderCircle
-                  size={20}
-                  className="animate-spin text-cyan-700"
+                  size={24}
+                  className="animate-spin text-[#4F46E5]"
                 />
-                Loading customers...
+                <span>Loading active customers...</span>
               </div>
             ) : customers.length === 0 ? (
-              <div className="space-y-3 py-2 sm:space-y-4">
-                <p className="text-xs leading-relaxed text-amber-700 sm:text-sm">
-                  No active customers are available. Add a customer before
-                  creating a delivery.
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6E3DC] bg-[#FAF9F5]/60 px-4 py-8 text-center sm:py-10">
+                <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5]">
+                  <Users size={24} />
+                </div>
+                <h3 className="text-sm font-bold text-[#20223A] sm:text-base">
+                  No active customers found
+                </h3>
+                <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500 sm:text-sm">
+                  Add a customer first before recording a water jar delivery.
                 </p>
 
-                <button
-                  type="button"
-                  onClick={loadCustomers}
-                  disabled={loadingCustomers}
-                  className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 sm:w-auto"
-                >
-                  <RefreshCw size={15} />
-                  Retry Loading Customers
-                </button>
+                <div className="mt-4 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/customers/new")}
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#4338CA] sm:text-sm"
+                  >
+                    <UserPlus size={15} />
+                    Add Customer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={loadCustomers}
+                    disabled={loadingCustomers}
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#E6E3DC] bg-white px-4 py-2 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-60 sm:text-sm"
+                  >
+                    <RefreshCw size={14} />
+                    Retry
+                  </button>
+                </div>
               </div>
             ) : (
-              <div className="delivery-form-responsive">
+              <div className="delivery-form-theme">
                 <DeliveryForm
                   customers={customers}
                   onSubmit={handleSubmit}
@@ -191,39 +209,54 @@ export default function DeliveryCreatePage() {
           </div>
         </section>
 
-        <p className="mt-3 px-1 text-center text-[10px] text-slate-400 sm:mt-4 sm:text-xs">
-          Please verify the delivery details before saving.
+        <p className="mt-3 px-1 text-center text-[11px] text-slate-400 sm:mt-4 sm:text-xs">
+          Customer jar balance and ledger will update automatically after saving.
         </p>
       </div>
 
-      {/* Scoped responsive refinements for common native controls rendered by DeliveryForm.
-          These do not change form state, validation, or submission behavior. */}
+      {/* Scoped responsive & Warm Ivory/Indigo theme polish for DeliveryForm */}
       <style>{`
-        .delivery-form-responsive {
+        .delivery-form-theme {
           min-width: 0;
         }
-        .delivery-form-responsive input,
-        .delivery-form-responsive select,
-        .delivery-form-responsive textarea {
+        .delivery-form-theme input,
+        .delivery-form-theme select,
+        .delivery-form-theme textarea {
           max-width: 100%;
+          border-color: #E6E3DC;
+          border-radius: 0.75rem;
+          color: #20223A;
         }
-        .delivery-form-responsive button {
+        .delivery-form-theme input:focus,
+        .delivery-form-theme select:focus,
+        .delivery-form-theme textarea:focus {
+          border-color: #4F46E5;
+          box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+        .delivery-form-theme button {
           touch-action: manipulation;
         }
+        .delivery-form-theme button[type="submit"] {
+          background-color: #4F46E5;
+          border-radius: 0.75rem;
+        }
+        .delivery-form-theme button[type="submit"]:hover:not(:disabled) {
+          background-color: #4338CA;
+        }
         @media (max-width: 639px) {
-          .delivery-form-responsive {
+          .delivery-form-theme {
             font-size: 13px;
           }
-          .delivery-form-responsive input,
-          .delivery-form-responsive select,
-          .delivery-form-responsive textarea {
+          .delivery-form-theme input,
+          .delivery-form-theme select,
+          .delivery-form-theme textarea {
             min-height: 40px;
             font-size: 14px;
           }
-          .delivery-form-responsive textarea {
+          .delivery-form-theme textarea {
             min-height: 76px;
           }
-          .delivery-form-responsive button {
+          .delivery-form-theme button {
             min-height: 40px;
           }
         }
