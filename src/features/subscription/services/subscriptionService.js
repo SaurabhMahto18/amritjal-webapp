@@ -348,3 +348,81 @@ export async function getProofUrl(storagePath) {
 
   return data?.signedUrl || null;
 }
+
+
+
+// ========================================
+// UPDATE PENDING PAYMENT
+// ========================================
+
+export async function updatePendingPayment(
+  paymentId,
+  { paymentMethod, referenceNo }
+) {
+  if (!paymentId) {
+    throw new Error("Payment ID is required.");
+  }
+
+  if (!["upi", "bank_transfer"].includes(paymentMethod)) {
+    throw new Error("Invalid payment method.");
+  }
+
+  if (!referenceNo?.trim()) {
+    throw new Error("Transaction reference is required.");
+  }
+
+  const business = await getActiveBusiness();
+
+  const { data, error } = await supabase
+    .from("business_subscription_payments")
+    .update({
+      payment_method: paymentMethod,
+      reference_no: referenceNo.trim(),
+    })
+    .eq("id", paymentId)
+    .eq("business_id", business.business_id)
+    .eq("payment_status", "pending")
+    .select()
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(
+      `Unable to update pending payment: ${error.message}`
+    );
+  }
+
+  if (!data) {
+    throw new Error(
+      "Pending payment not found or already verified."
+    );
+  }
+
+  return data;
+}
+
+// ========================================
+// DELETE PENDING PAYMENT
+// ========================================
+
+export async function deletePendingPayment(paymentId) {
+  if (!paymentId) {
+    throw new Error("Payment ID is required.");
+  }
+
+  const business = await getActiveBusiness();
+
+  const { error } = await supabase
+    .from("business_subscription_payments")
+    .delete()
+    .eq("id", paymentId)
+    .eq("business_id", business.business_id)
+    .eq("payment_status", "pending");
+
+  if (error) {
+    throw new Error(
+      `Unable to delete pending payment: ${error.message}`
+    );
+  }
+
+  return true;
+}

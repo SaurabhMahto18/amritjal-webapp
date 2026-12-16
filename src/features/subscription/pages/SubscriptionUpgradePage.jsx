@@ -1,57 +1,174 @@
-import { useEffect, useState } from "react";
-
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  Link,
-  useNavigate,
-} from "react-router-dom";
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Clock,
+  Crown,
+  Edit3,
+  Trash2,
+  AlertCircle,
+  CheckCircle2,
+  RefreshCw,
+  Receipt,
+  Sparkles,
+  X,
+  Loader2,
+  UploadCloud,
+} from "lucide-react";
 
 import {
   getActivePlans,
+  getMyPayments,
+  getMySubscription,
+  updatePendingPayment,
+  deletePendingPayment,
 } from "../services/subscriptionService";
-
-import {
-  money,
-  Notice,
-  PageShell,
-  Panel,
-} from "./subscriptionUi";
+import { dateText, money } from "./subscriptionUi";
 
 export default function SubscriptionUpgradePage() {
   const navigate = useNavigate();
 
   const [plans, setPlans] = useState([]);
+  const [subscription, setSubscription] = useState(null);
+  const [pendingPayments, setPendingPayments] = useState([]);
   const [cycle, setCycle] = useState("monthly");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  // Load active plans
-  useEffect(() => {
-    let active = true;
+  // Edit / Delete state for pending payments
+  const [editingPayment, setEditingPayment] = useState(null);
+  const [editRef, setEditRef] = useState("");
+  const [editMethod, setEditMethod] = useState("upi");
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
 
-    getActivePlans()
-      .then((rows) => {
-        if (active) {
-          setPlans(rows || []);
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          setError(err.message);
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
-        }
-      });
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError("");
 
-    return () => {
-      active = false;
-    };
+    try {
+      const [plansRes, subRes, paymentsRes] = await Promise.allSettled([
+        getActivePlans(),
+        getMySubscription(),
+        getMyPayments(),
+      ]);
+
+      if (plansRes.status === "fulfilled") {
+        setPlans(Array.isArray(plansRes.value) ? plansRes.value : []);
+      } else {
+        throw plansRes.reason || new Error("Unable to load plans.");
+      }
+
+      if (subRes.status === "fulfilled") {
+        const subData = subRes.value?.data ?? subRes.value ?? null;
+        setSubscription(Array.isArray(subData) ? subData[0] || null : subData);
+      }
+
+      if (paymentsRes.status === "fulfilled") {
+        const payList = paymentsRes.value?.data ?? paymentsRes.value ?? [];
+        const list = Array.isArray(payList) ? payList : [];
+        setPendingPayments(
+          list.filter(
+            (p) => String(p.payment_status || "").toLowerCase() === "pending"
+          )
+        );
+      }
+    } catch (err) {
+      setError(err?.message || "Unable to load subscription plans.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  // Choose plan
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  // Open Edit Modal for Pending Payment
+  const openEditModal = (payment) => {
+    setError("");
+    setSuccess("");
+    setEditingPayment(payment);
+    setEditRef(payment.reference_no || "");
+    setEditMethod(payment.payment_method || "upi");
+  };
+
+  // Save Edited Pending Payment via Service
+  const handleSaveEdit = async (event) => {
+    event.preventDefault();
+    if (!editingPayment || savingEdit) return;
+
+    if (!editRef.trim()) {
+      setError("Please enter a valid UTR / transaction reference.");
+      return;
+    }
+
+    setSavingEdit(true);
+    setError("");
+
+    try {
+      await updatePendingPayment(editingPayment.id, {
+        paymentMethod: editMethod,
+        referenceNo: editRef.trim(),
+      });
+
+      setPendingPayments((prev) =>
+        prev.map((item) =>
+          item.id === editingPayment.id
+            ? {
+                ...item,
+                reference_no: editRef.trim(),
+                payment_method: editMethod,
+                updated_at: new Date().toISOString(),
+              }
+            : item
+        )
+      );
+
+      setSuccess("Pending payment details updated successfully.");
+      setEditingPayment(null);
+    } catch (err) {
+      setError(
+        err?.message || "Unable to update pending payment details."
+      );
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  // Delete Pending Payment Request via Service
+  const handleDeletePending = async (payment) => {
+    if (deletingId) return;
+
+    const confirmed = window.confirm(
+      "Delete this pending payment request? You can submit a new plan request afterwards."
+    );
+    if (!confirmed) return;
+
+    setDeletingId(payment.id);
+    setError("");
+    setSuccess("");
+
+    try {
+      await deletePendingPayment(payment.id);
+
+      setPendingPayments((prev) =>
+        prev.filter((item) => item.id !== payment.id)
+      );
+      setSuccess("Pending payment request deleted.");
+    } catch (err) {
+      setError(
+        err?.message || "Unable to delete pending payment request."
+      );
+    } finally {
+      setDeletingId("");
+    }
+  };
+
   const handleChoosePlan = (plan) => {
     if (plan.is_custom) {
       navigate("/contact");
@@ -65,186 +182,512 @@ export default function SubscriptionUpgradePage() {
     );
   };
 
+  const sortedPlans = useMemo(
+    () =>
+      [...plans].sort((a, b) => {
+        if (a.is_custom) return 1;
+        if (b.is_custom) return -1;
+        return Number(a.price_monthly || 0) - Number(b.price_monthly || 0);
+      }),
+    [plans]
+  );
+
+  const currentPlanCode = subscription?.subscription_plans?.code || "";
+
   return (
-    <PageShell
-      title="Upgrade or renew"
-      subtitle="Compare available plans and choose the right subscription for your business."
-    >
-
-      {/* BILLING TOGGLE */}
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-
-        <div>
-          <h2 className="text-lg font-bold">
-            Available plans
-          </h2>
-
-          <p className="mt-1 text-sm text-[#686961]">
-            Select a billing period to compare pricing.
-          </p>
-        </div>
-
-        <div className="inline-flex rounded-xl border border-[#EDEAE0] bg-white p-1">
-          {["monthly", "yearly"].map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setCycle(value)}
-              aria-pressed={cycle === value}
-              className={`rounded-lg px-4 py-2 text-sm font-bold capitalize transition ${
-                cycle === value
-                  ? "bg-[#24262B] text-white"
-                  : "text-[#686961] hover:text-[#24262B]"
-              }`}
+    <main className="min-h-screen bg-[#faf8f5] text-slate-900">
+      <div className="mx-auto w-full max-w-6xl space-y-4 px-3 pb-16 pt-3.5 sm:space-y-5 sm:px-6 sm:pt-5">
+        {/* Compact Top Header */}
+        <header className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <Link
+              to="/subscription/my-plan"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-indigo-600 shadow-2xs transition hover:bg-indigo-50/50"
             >
-              {value}
+              <ArrowLeft size={14} />
+              <span>My Plan</span>
+            </Link>
+
+            <div>
+              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                Upgrade or Renew
+              </h1>
+              <p className="text-[11px] text-slate-500">
+                Compare plans or manage pending payment requests
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              to="/subscription/history"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
+            >
+              <Receipt size={14} />
+              <span>History</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={loadData}
+              disabled={loading}
+              aria-label="Refresh plans"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              <RefreshCw
+                size={14}
+                className={loading ? "animate-spin text-indigo-600" : ""}
+              />
             </button>
-          ))}
-        </div>
+          </div>
+        </header>
 
-      </div>
+        {/* Alerts */}
+        {error && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50/90 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <AlertCircle size={15} className="shrink-0 text-rose-600" />
+              <span>{error}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setError("")}
+              aria-label="Dismiss error"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
 
-      {/* ERROR */}
-      {error && (
-        <div className="mb-6">
-          <Notice type="error">
-            {error}
-          </Notice>
-        </div>
-      )}
+        {success && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2.5 text-xs font-medium text-emerald-800"
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
+              <span>{success}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSuccess("")}
+              aria-label="Dismiss message"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
 
-      {/* LOADING */}
-      {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="h-80 animate-pulse rounded-3xl border border-[#EDEAE0] bg-white"
-            />
-          ))}
-        </div>
-      ) : plans.length === 0 ? (
-        <Panel>
-          <div className="py-8 text-center">
-            <h2 className="text-xl font-bold">
+        {/* Dark Slate (#161822) Pending Payment Management Card */}
+        {pendingPayments.length > 0 && (
+          <section className="space-y-2.5 rounded-2xl bg-[#161822] p-4 text-white shadow-sm sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-400/15 text-amber-400">
+                  <Clock size={16} />
+                </span>
+                <div>
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                    Pending Payment Request ({pendingPayments.length})
+                  </h2>
+                  <p className="text-[11px] text-slate-400">
+                    Edit UTR/method, re-upload proof, or delete before starting a
+                    new request
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              {pendingPayments.map((payment) => (
+                <div
+                  key={payment.id}
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-3 sm:flex-row sm:items-center"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold text-white sm:text-sm">
+                        {payment.subscription_plans?.name ||
+                          payment.plan_name ||
+                          "Subscription Plan"}
+                      </span>
+                      <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                        {money(payment.amount)} ·{" "}
+                        {payment.billing_cycle || "monthly"}
+                      </span>
+                    </div>
+
+                    <p className="mt-1 truncate text-[11px] text-slate-400">
+                      UTR:{" "}
+                      <strong className="font-mono text-slate-200">
+                        {payment.reference_no || "—"}
+                      </strong>{" "}
+                      · Method:{" "}
+                      <span className="capitalize text-slate-300">
+                        {String(payment.payment_method || "—").replaceAll(
+                          "_",
+                          " "
+                        )}
+                      </span>{" "}
+                      · {dateText(payment.created_at)}
+                    </p>
+                  </div>
+
+                  {/* Edit / Upload Proof / Delete Controls */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Link
+                      to={`/subscription/payment-submission?paymentId=${encodeURIComponent(
+                        payment.id
+                      )}`}
+                      className="inline-flex h-8 items-center gap-1 rounded-lg bg-white/10 px-2.5 text-[11px] font-semibold text-indigo-300 transition hover:bg-white/20"
+                    >
+                      <UploadCloud size={12} />
+                      <span>Proof</span>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(payment)}
+                      className="inline-flex h-8 items-center gap-1 rounded-lg bg-indigo-600 px-2.5 text-[11px] font-semibold text-white transition hover:bg-indigo-500"
+                    >
+                      <Edit3 size={12} />
+                      <span>Edit</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={deletingId === payment.id}
+                      onClick={() => handleDeletePending(payment)}
+                      aria-label="Delete pending payment"
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-400/30 bg-rose-500/15 px-2.5 text-[11px] font-semibold text-rose-300 transition hover:bg-rose-500/25 disabled:opacity-50"
+                    >
+                      {deletingId === payment.id ? (
+                        <Loader2 size={12} className="animate-spin" />
+                      ) : (
+                        <Trash2 size={12} />
+                      )}
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Billing Cycle Toolbar */}
+        <section className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center sm:p-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <Crown size={16} />
+            </span>
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Available Subscription Plans
+              </h2>
+              <p className="text-[11px] text-slate-500">
+                Switch between monthly and yearly billing
+              </p>
+            </div>
+          </div>
+
+          <div className="inline-flex self-start rounded-xl border border-slate-200/80 bg-[#faf8f5] p-1 sm:self-center">
+            {["monthly", "yearly"].map((value) => {
+              const active = cycle === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setCycle(value)}
+                  aria-pressed={active}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold capitalize transition ${
+                    active
+                      ? "bg-indigo-600 text-white shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <span>{value}</span>
+                  {value === "yearly" && (
+                    <span
+                      className={`rounded px-1.5 py-0.2 text-[9px] font-bold ${
+                        active
+                          ? "bg-white/20 text-white"
+                          : "bg-emerald-50 text-emerald-700"
+                      }`}
+                    >
+                      2 Mo Free
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Plans Grid */}
+        {loading ? (
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="h-72 animate-pulse rounded-2xl border border-slate-200/80 bg-white"
+              />
+            ))}
+          </div>
+        ) : sortedPlans.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-2xs">
+            <h2 className="text-sm font-bold text-slate-900">
               No plans available
             </h2>
-
-            <p className="mt-2 text-sm text-[#686961]">
+            <p className="mt-1 text-xs text-slate-500">
               Please try again later.
             </p>
           </div>
-        </Panel>
-      ) : (
-        <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        ) : (
+          <div className="grid items-stretch gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {sortedPlans.map((plan) => {
+              const price =
+                cycle === "yearly" ? plan.price_yearly : plan.price_monthly;
+              const popular = plan.code === "growth";
+              const isCurrent =
+                currentPlanCode === plan.code &&
+                String(subscription?.status || "").toLowerCase() === "active";
 
-          {plans.map((plan) => {
-            const price =
-              cycle === "yearly"
-                ? plan.price_yearly
-                : plan.price_monthly;
-
-            const popular = plan.code === "growth";
-
-            return (
-              <Panel
-                key={plan.id}
-                className={`relative flex flex-col ${
-                  popular
-                    ? "border-[#E9CA43] ring-2 ring-[#E9CA43]/30"
-                    : ""
-                }`}
-              >
-
-                {popular && (
-                  <span className="absolute -top-3 left-5 rounded-full bg-[#E9CA43] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#24262B]">
-                    Popular choice
-                  </span>
-                )}
-
-                <div className="flex-1">
-
-                  <h3 className="text-xl font-extrabold">
-                    {plan.name}
-                  </h3>
-
-                  <p className="mt-2 min-h-10 text-sm leading-6 text-[#686961]">
-                    {plan.description ||
-                      "Choose the right capacity for your business."}
-                  </p>
-
-                  <div className="mt-6">
-                    {plan.is_custom ? (
-                      <p className="text-3xl font-extrabold">
-                        Custom
-                      </p>
-                    ) : (
-                      <>
-                        <p className="text-3xl font-extrabold">
-                          {money(price)}
-                        </p>
-
-                        <p className="mt-1 text-xs text-[#77766F]">
-                          per {cycle === "yearly" ? "year" : "month"}
-                        </p>
-                      </>
-                    )}
-                  </div>
-
-                  <div className="mt-6 border-t border-[#EDEAE0] pt-5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#85857D]">
-                      Customer capacity
-                    </p>
-
-                    <p className="mt-2 text-sm font-semibold">
-                      {plan.max_customers
-                        ? `Up to ${plan.max_customers} customers`
-                        : "Custom customer capacity"}
-                    </p>
-                  </div>
-
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleChoosePlan(plan)}
-                  className={`mt-7 w-full rounded-xl px-4 py-3 text-sm font-bold transition ${
+              return (
+                <article
+                  key={plan.id || plan.code}
+                  className={`relative flex flex-col overflow-hidden rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${
                     popular
-                      ? "bg-[#24262B] text-white hover:bg-[#3B3D42]"
-                      : "bg-[#F7F6F0] text-[#24262B] hover:bg-[#EDEAE0]"
+                      ? "border-indigo-500 bg-white ring-2 ring-indigo-500/15"
+                      : "border-slate-200/80 bg-white shadow-2xs"
                   }`}
                 >
-                  {plan.is_custom
-                    ? "Contact sales"
-                    : "Choose this plan"}
-                </button>
+                  {popular && (
+                    <span className="absolute right-0 top-0 rounded-bl-xl bg-indigo-600 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">
+                      Most Popular
+                    </span>
+                  )}
 
-              </Panel>
-            );
-          })}
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${
+                          popular
+                            ? "bg-indigo-600 text-white"
+                            : "bg-[#faf8f5] text-indigo-600 ring-1 ring-slate-200/80"
+                        }`}
+                      >
+                        {plan.name.charAt(0)}
+                      </span>
 
-        </div>
-      )}
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <h3 className="text-sm font-bold text-slate-900">
+                            {plan.name}
+                          </h3>
+                          {isCurrent && (
+                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                              Active
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-400">
+                          {plan.max_customers
+                            ? `Up to ${plan.max_customers} customers`
+                            : "Custom capacity"}
+                        </p>
+                      </div>
+                    </div>
 
-      {/* FOOTER ACTIONS */}
-      <div className="mt-8 flex flex-wrap gap-3">
+                    <p className="mt-2 min-h-[32px] text-[11px] leading-4 text-slate-500">
+                      {plan.description ||
+                        "Choose the right capacity for your business."}
+                    </p>
 
-        <Link
-          to="/subscription/my-plan"
-          className="rounded-xl border border-[#E5E2D8] bg-white px-5 py-3 text-sm font-bold hover:bg-[#F7F6F0]"
-        >
-          Back to my current plan
-        </Link>
+                    {/* Price Box */}
+                    <div className="mt-3 rounded-xl border border-slate-100 bg-[#faf8f5]/85 px-3 py-2.5">
+                      {plan.is_custom ? (
+                        <p className="text-xl font-extrabold text-slate-900">
+                          Custom
+                        </p>
+                      ) : (
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-2xl font-extrabold tabular-nums text-slate-900">
+                            {money(price)}
+                          </span>
+                          <span className="text-[11px] text-slate-400">
+                            /{cycle === "yearly" ? "year" : "month"}
+                          </span>
+                        </div>
+                      )}
 
-        <Link
-          to="/subscription/history"
-          className="rounded-xl border border-[#E5E2D8] bg-white px-5 py-3 text-sm font-bold hover:bg-[#F7F6F0]"
-        >
-          Payment history
-        </Link>
+                      <p className="mt-0.5 text-[10px] text-slate-400">
+                        {plan.is_custom
+                          ? "Tailored enterprise pricing"
+                          : cycle === "yearly" && Number(price) > 0
+                          ? "2 months free annually"
+                          : "Billed per cycle"}
+                      </p>
+                    </div>
 
+                    {/* Features */}
+                    <ul className="mt-3 space-y-1.5">
+                      {[
+                        plan.max_customers
+                          ? `Up to ${plan.max_customers} active customers`
+                          : "Unlimited / custom customer limit",
+                        "Deliveries, billing & staff ledger",
+                        "Monthly PDF & Excel reports",
+                      ].map((feat) => (
+                        <li
+                          key={feat}
+                          className="flex items-center gap-2 text-[11px] text-slate-600"
+                        >
+                          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                            <Check size={10} strokeWidth={2.5} />
+                          </span>
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleChoosePlan(plan)}
+                    className={`mt-4 flex h-9 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition ${
+                      popular
+                        ? "bg-indigo-600 text-white shadow-2xs hover:bg-indigo-700"
+                        : "border border-slate-200/90 bg-[#faf8f5] text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                    }`}
+                  >
+                    <span>
+                      {plan.is_custom
+                        ? "Contact sales"
+                        : isCurrent
+                        ? "Renew this plan"
+                        : "Choose this plan"}
+                    </span>
+                    <ArrowRight size={13} />
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-    </PageShell>
+      {/* Edit Pending Payment Modal */}
+      {editingPayment && (
+        <div
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-[#161822]/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !savingEdit) {
+              setEditingPayment(null);
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-pending-title"
+            className="w-full max-w-md overflow-hidden rounded-t-3xl border border-slate-200/80 bg-[#faf8f5] shadow-2xl sm:rounded-2xl"
+          >
+            <header className="flex items-center justify-between bg-[#161822] px-4 py-3 text-white sm:px-5">
+              <div className="flex items-center gap-2">
+                <Sparkles size={15} className="text-amber-400" />
+                <h3
+                  id="edit-pending-title"
+                  className="text-xs font-bold uppercase tracking-wider sm:text-sm"
+                >
+                  Edit Pending Payment
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                disabled={savingEdit}
+                onClick={() => setEditingPayment(null)}
+                aria-label="Close modal"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20"
+              >
+                <X size={15} />
+              </button>
+            </header>
+
+            <form onSubmit={handleSaveEdit} className="space-y-3.5 p-4">
+              <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
+                <div>
+                  <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Payment Method
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      ["upi", "UPI"],
+                      ["bank_transfer", "Bank Transfer"],
+                    ].map(([val, label]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => setEditMethod(val)}
+                        className={`h-9 rounded-xl border text-xs font-semibold transition ${
+                          editMethod === val
+                            ? "border-indigo-600 bg-indigo-600 text-white"
+                            : "border-slate-200 bg-[#faf8f5]/70 text-slate-700"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="edit-utr-input"
+                    className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    UTR / Transaction Reference
+                  </label>
+                  <input
+                    id="edit-utr-input"
+                    type="text"
+                    required
+                    maxLength={120}
+                    value={editRef}
+                    onChange={(e) => setEditRef(e.target.value)}
+                    placeholder="Enter updated UTR or transaction ID"
+                    className="h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 font-mono text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={savingEdit}
+                  onClick={() => setEditingPayment(null)}
+                  className="h-9 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={savingEdit || !editRef.trim()}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {savingEdit && <Loader2 size={13} className="animate-spin" />}
+                  <span>Save Changes</span>
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+    </main>
   );
 }

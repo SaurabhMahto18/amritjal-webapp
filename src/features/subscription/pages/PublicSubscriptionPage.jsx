@@ -1,20 +1,71 @@
-
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../../lib/supabase";
 
 import {
+  getActivePlans,
   getMyPayments,
   getMySubscription,
+  updatePendingPayment,
+  deletePendingPayment,
 } from "../services/subscriptionService";
 
 const FALLBACK_PLANS = [
-  { code: "free_start", name: "Free Start", description: "Everything you need to get started.", max_customers: 25, price_monthly: 0, price_yearly: 0 },
-  { code: "growth_starter", name: "Growth Starter", description: "For growing businesses getting organised.", max_customers: 50, price_monthly: 59, price_yearly: 590 },
-  { code: "growth", name: "Growth", description: "More room for your expanding business.", max_customers: 100, price_monthly: 109, price_yearly: 1090 },
-  { code: "growth_pro", name: "Growth Pro", description: "For established businesses with higher volume.", max_customers: 250, price_monthly: 349, price_yearly: 3490 },
-  { code: "growth_business", name: "Growth Business", description: "For large and growing operations.", max_customers: 500, price_monthly: 699, price_yearly: 6990 },
-  { code: "scale", name: "Scale", description: "A tailored plan for high-volume operations.", max_customers: null, is_custom: true, price_monthly: null, price_yearly: null },
+  {
+    code: "free_start",
+    name: "Free Start",
+    description: "Everything you need to get started.",
+    max_customers: 25,
+    price_monthly: 0,
+    price_yearly: 0,
+  },
+  {
+    code: "growth_starter",
+    name: "Growth Starter",
+    description: "For growing businesses getting organised.",
+    max_customers: 50,
+    price_monthly: 59,
+    price_yearly: 590,
+  },
+  {
+    code: "growth",
+    name: "Growth",
+    description: "More room for your expanding business.",
+    max_customers: 100,
+    price_monthly: 109,
+    price_yearly: 1090,
+  },
+  {
+    code: "growth_pro",
+    name: "Growth Pro",
+    description: "For established businesses with higher volume.",
+    max_customers: 250,
+    price_monthly: 349,
+    price_yearly: 3490,
+  },
+  {
+    code: "growth_business",
+    name: "Growth Business",
+    description: "For large and growing operations.",
+    max_customers: 500,
+    price_monthly: 699,
+    price_yearly: 6990,
+  },
+  {
+    code: "scale",
+    name: "Scale",
+    description: "A tailored plan for high-volume operations.",
+    max_customers: null,
+    is_custom: true,
+    price_monthly: null,
+    price_yearly: null,
+  },
+];
+
+const PLAN_TIERS = [
+  { id: "all", label: "All Plans" },
+  { id: "starter", label: "Up to 100 Customers" },
+  { id: "pro", label: "250+ & Enterprise" },
 ];
 
 const money = (value) =>
@@ -22,9 +73,8 @@ const money = (value) =>
     maximumFractionDigits: 0,
   }).format(Number(value ?? 0));
 
-const date = (value) => {
+const formatDate = (value) => {
   if (!value) return "—";
-
   const d = new Date(value);
 
   return Number.isNaN(d.getTime())
@@ -39,22 +89,25 @@ const date = (value) => {
 const statusStyle = (status) => {
   const s = String(status || "").toLowerCase();
 
-  if (["successful", "active", "approved", "paid"].includes(s))
-    return "bg-[#EAF4EC] text-[#477B55]";
+  if (["successful", "active", "approved", "paid"].includes(s)) {
+    return "border-emerald-200/80 bg-emerald-50 text-emerald-700";
+  }
 
-  if (["pending", "trial"].includes(s))
-    return "bg-[#FFF5D9] text-[#92701B]";
+  if (["pending", "trial", "trialing"].includes(s)) {
+    return "border-amber-200/80 bg-amber-50 text-amber-700";
+  }
 
-  if (["rejected", "failed", "expired", "cancelled"].includes(s))
-    return "bg-[#FCEBE8] text-[#B34E43]";
+  if (["rejected", "failed", "expired", "cancelled"].includes(s)) {
+    return "border-rose-200/80 bg-rose-50 text-rose-700";
+  }
 
-  return "bg-[#F0EFEA] text-[#686961]";
+  return "border-slate-200 bg-slate-100 text-slate-600";
 };
 
 function Status({ value }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold capitalize ${statusStyle(value)}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold capitalize sm:text-[11px] ${statusStyle(value)}`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
       {String(value || "Unknown").replaceAll("_", " ")}
@@ -62,7 +115,7 @@ function Status({ value }) {
   );
 }
 
-function Icon({ name, size = 20 }) {
+function Icon({ name, size = 16 }) {
   const paths = {
     overview: (
       <>
@@ -84,7 +137,7 @@ function Icon({ name, size = 20 }) {
         <path d="M2 10h20M7 15h3" />
       </>
     ),
-    arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
+    arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
     refresh: (
       <>
         <path d="M20 7v5h-5M4 17v-5h5" />
@@ -92,12 +145,6 @@ function Icon({ name, size = 20 }) {
       </>
     ),
     check: <path d="m5 12 4 4L19 6" />,
-    calendar: (
-      <>
-        <rect x="3" y="5" width="18" height="16" rx="2" />
-        <path d="M16 3v4M8 3v4M3 10h18" />
-      </>
-    ),
     users: (
       <>
         <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
@@ -105,6 +152,34 @@ function Icon({ name, size = 20 }) {
         <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
       </>
     ),
+    droplet: <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />,
+    edit: (
+      <>
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+      </>
+    ),
+    trash: (
+      <>
+        <path d="M3 6h18" />
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+      </>
+    ),
+    upload: (
+      <>
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </>
+    ),
+    clock: (
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </>
+    ),
+    close: <path d="M18 6 6 18M6 6l12 12" />,
   };
 
   return (
@@ -114,7 +189,7 @@ function Icon({ name, size = 20 }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.7"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -124,22 +199,18 @@ function Icon({ name, size = 20 }) {
   );
 }
 
-function SectionTitle({ eyebrow, title, description, action }) {
+function SectionHeader({ eyebrow, title, description, action }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
       <div>
-        <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#9A8535]">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
           {eyebrow}
         </p>
-
-        <h2 className="text-2xl font-extrabold tracking-tight text-[#24262B] sm:text-3xl">
+        <h2 className="mt-0.5 text-base font-bold tracking-tight text-slate-900 sm:text-lg">
           {title}
         </h2>
-
         {description && (
-          <p className="mt-2 text-sm text-[#85857D]">
-            {description}
-          </p>
+          <p className="text-[11px] text-slate-500">{description}</p>
         )}
       </div>
 
@@ -150,82 +221,90 @@ function SectionTitle({ eyebrow, title, description, action }) {
 
 function PlanCard({ plan, cycle, onChoose, busy, currentPlan }) {
   const custom = Boolean(plan.is_custom);
-  const price = cycle === "yearly"
-    ? plan.price_yearly
-    : plan.price_monthly;
-
+  const price = cycle === "yearly" ? plan.price_yearly : plan.price_monthly;
   const popular = plan.code === "growth";
+  const annualSavings =
+    !custom && Number(plan.price_monthly) > 0 && Number(plan.price_yearly) > 0
+      ? Number(plan.price_monthly) * 12 - Number(plan.price_yearly)
+      : 0;
 
   return (
     <article
-      className={`relative flex min-h-[340px] flex-col overflow-hidden rounded-[20px] border p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${
+      className={`relative flex flex-col overflow-hidden rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${
         popular
-          ? "border-[#E9CA43] bg-[#FFFDF4] shadow-md"
-          : "border-[#EDEAE0] bg-white"
+          ? "border-indigo-500 bg-white ring-2 ring-indigo-500/15"
+          : "border-slate-200/80 bg-white shadow-2xs"
       }`}
     >
       {popular && (
-        <div className="absolute right-0 top-0 rounded-bl-xl bg-[#E9CA43] px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider text-[#24262B]">
-          Most popular
+        <div className="absolute right-0 top-0 rounded-bl-xl bg-indigo-600 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">
+          Most Popular
         </div>
       )}
 
-      <div className="mb-4">
-        <div
-          className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${
-            popular ? "bg-[#E9CA43]" : "bg-[#F7F6F0]"
-          }`}
-        >
-          <span className="text-base font-black">
+      {/* Header */}
+      <div className="mb-3">
+        <div className="flex items-center gap-2.5">
+          <div
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${
+              popular
+                ? "bg-indigo-600 text-white"
+                : "bg-[#faf8f5] text-indigo-600 ring-1 ring-slate-200/80"
+            }`}
+          >
             {plan.name.charAt(0)}
-          </span>
+          </div>
+
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-bold text-slate-900">
+              {plan.name}
+            </h3>
+            <p className="text-[11px] text-slate-400">
+              {plan.max_customers
+                ? `${money(plan.max_customers)} customers`
+                : "Custom capacity"}
+            </p>
+          </div>
         </div>
 
-        <h3 className="text-base font-extrabold text-[#24262B]">
-          {plan.name} Plan
-        </h3>
-
-        <p className="mt-1 min-h-[32px] text-[11px] leading-4 text-[#85857D]">
+        <p className="mt-2 min-h-[32px] text-[11px] leading-4 text-slate-500">
           {plan.description}
         </p>
       </div>
 
-      <div className="mb-4">
+      {/* Pricing Box */}
+      <div className="mb-3 rounded-xl border border-slate-100 bg-[#faf8f5]/85 px-3 py-2.5">
         {custom ? (
-          <p className="text-2xl font-extrabold text-[#24262B]">
-            Custom
-          </p>
+          <p className="text-xl font-extrabold text-slate-900">Custom</p>
         ) : (
           <div className="flex items-baseline gap-1">
-            <span className="text-sm font-bold">₹</span>
-
-            <span className="text-3xl font-black tracking-tight text-[#24262B]">
+            <span className="text-xs font-bold text-slate-500">₹</span>
+            <span className="text-2xl font-extrabold tabular-nums tracking-tight text-slate-900">
               {money(price)}
             </span>
-
-            <span className="text-[10px] text-[#85857D]">
+            <span className="text-[11px] text-slate-400">
               /{cycle === "yearly" ? "year" : "month"}
             </span>
           </div>
         )}
 
-        {cycle === "yearly" && !custom && Number(price) > 0 && (
-          <p className="mt-1 text-[10px] font-semibold text-[#6F987B]">
-            2 months free annually
+        {cycle === "yearly" && !custom && annualSavings > 0 ? (
+          <p className="mt-0.5 text-[10px] font-semibold text-emerald-600">
+            Save ₹{money(annualSavings)} yearly (2 months free)
+          </p>
+        ) : (
+          <p className="mt-0.5 text-[10px] text-slate-400">
+            {custom ? "Tailored volume pricing" : "All core tools included"}
           </p>
         )}
       </div>
 
-      <div className="mb-4 h-px bg-[#EDEAE0]" />
-
-      <div className="mb-5 flex-1 space-y-2.5">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-[#85857D]">Customer capacity</span>
-
-          <span className="font-bold text-[#24262B]">
-            {plan.max_customers
-              ? money(plan.max_customers)
-              : "Custom"}
+      {/* Features */}
+      <div className="mb-4 flex-1 space-y-2">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-1.5 text-[11px]">
+          <span className="text-slate-500">Customer limit</span>
+          <span className="font-bold tabular-nums text-slate-900">
+            {plan.max_customers ? money(plan.max_customers) : "Custom"}
           </span>
         </div>
 
@@ -237,38 +316,40 @@ function PlanCard({ plan, cycle, onChoose, busy, currentPlan }) {
         ].map((feature) => (
           <div
             key={feature}
-            className="flex items-center gap-2 text-[11px] text-[#686961]"
+            className="flex items-center gap-2 text-[11px] text-slate-600"
           >
-            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#EDF4EC] text-[#6F987B]">
+            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
               <Icon name="check" size={10} />
             </span>
-
-            {feature}
+            <span>{feature}</span>
           </div>
         ))}
       </div>
 
+      {/* CTA Button */}
       <button
         type="button"
         disabled={busy || currentPlan}
         onClick={() => onChoose(plan)}
-        className={`flex w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-          popular
-            ? "bg-[#24262B] text-white hover:bg-[#42444A]"
-            : "bg-[#F2F0E8] text-[#24262B] hover:bg-[#E9CA43]"
+        className={`flex h-9 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+          currentPlan
+            ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+            : popular
+            ? "bg-indigo-600 text-white shadow-2xs hover:bg-indigo-700"
+            : "border border-slate-200/90 bg-[#faf8f5] text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
         }`}
       >
-        {busy
-          ? "Please wait..."
-          : currentPlan
+        <span>
+          {busy
+            ? "Please wait..."
+            : currentPlan
             ? "Current plan"
             : custom
-              ? "Contact sales"
-              : "Choose plan"}
+            ? "Contact sales"
+            : "Choose plan"}
+        </span>
 
-        {!busy && !currentPlan && (
-          <Icon name="arrow" size={14} />
-        )}
+        {!busy && !currentPlan && <Icon name="arrow" size={13} />}
       </button>
     </article>
   );
@@ -277,20 +358,20 @@ function PlanCard({ plan, cycle, onChoose, busy, currentPlan }) {
 function MyPlanSection({ subscription, onUpgrade }) {
   if (!subscription) {
     return (
-      <div className="rounded-[28px] border border-[#EDEAE0] bg-white p-10 text-center">
-        <h3 className="text-xl font-extrabold">
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-2xs">
+        <h3 className="text-sm font-bold text-slate-900 sm:text-base">
           No active subscription
         </h3>
-
-        <p className="mt-2 text-sm text-[#85857D]">
-          Choose a plan to get started.
+        <p className="mt-1 text-xs text-slate-500">
+          Choose a plan to get started with Amrit Jal.
         </p>
-
         <button
+          type="button"
           onClick={onUpgrade}
-          className="mt-5 rounded-xl bg-[#24262B] px-5 py-3 text-sm font-bold text-white"
+          className="mt-3.5 inline-flex h-8 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700"
         >
-          Explore plans
+          <span>Explore plans</span>
+          <Icon name="arrow" size={13} />
         </button>
       </div>
     );
@@ -299,145 +380,146 @@ function MyPlanSection({ subscription, onUpgrade }) {
   const plan = subscription.subscription_plans || {};
   const limit =
     subscription.custom_customer_limit ?? plan.max_customers ?? 0;
-
   const used = Number(subscription.active_customer_count || 0);
-
   const percentage =
     limit > 0 ? Math.min((used / limit) * 100, 100) : 0;
 
   return (
-    <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-[30px] bg-[#24262B] p-7 text-white sm:p-10">
-        <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/[0.04]" />
+    <div className="space-y-3">
+      {/* Compact Soft-Greyish Current Membership Card */}
+      <div className="rounded-2xl border border-slate-200/90 bg-slate-100/85 p-3.5 shadow-2xs sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+                Your Current Membership
+              </span>
+              <Status value={subscription.status} />
+            </div>
 
-        <div className="absolute -bottom-24 right-28 h-48 w-48 rounded-full bg-[#E9CA43]/10 blur-2xl" />
-
-        <div className="relative flex flex-wrap items-start justify-between gap-5">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E9CA43]">
-              Your current membership
-            </p>
-
-            <h3 className="mt-3 text-3xl font-black sm:text-4xl">
-              {plan.name || "Subscription"}
-            </h3>
-
-            <p className="mt-2 max-w-md text-sm text-white/55">
-              {plan.description || "Your business subscription"}
-            </p>
+            <div className="mt-1 flex flex-wrap items-baseline gap-2">
+              <h3 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+                {plan.name || "Subscription"}
+              </h3>
+              <span className="truncate text-xs text-slate-500">
+                · {plan.description || "Active business subscription"}
+              </span>
+            </div>
           </div>
 
-          <Status value={subscription.status} />
+          <button
+            type="button"
+            onClick={onUpgrade}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+          >
+            <span>Change subscription</span>
+            <Icon name="arrow" size={13} />
+          </button>
         </div>
 
-        <div className="relative mt-10 grid gap-6 border-t border-white/10 pt-7 sm:grid-cols-3">
+        {/* Compact Billing Dates Strip */}
+        <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 sm:gap-4 sm:px-4">
           <div>
-            <p className="text-xs text-white/45">Billing cycle</p>
-            <p className="mt-2 text-lg font-bold capitalize">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Billing Cycle
+            </p>
+            <p className="mt-0.5 text-xs font-bold capitalize text-slate-900 sm:text-sm">
               {subscription.billing_cycle || "—"}
             </p>
           </div>
 
-          <div>
-            <p className="text-xs text-white/45">Started on</p>
-            <p className="mt-2 text-lg font-bold">
-              {date(subscription.starts_at)}
+          <div className="border-l border-slate-100 pl-2.5 sm:pl-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Started On
+            </p>
+            <p className="mt-0.5 text-xs font-bold text-slate-900 sm:text-sm">
+              {formatDate(subscription.starts_at)}
             </p>
           </div>
 
-          <div>
-            <p className="text-xs text-white/45">Valid until</p>
-            <p className="mt-2 text-lg font-bold">
-              {date(
-                subscription.access_expires_at ||
-                subscription.ends_at
+          <div className="border-l border-slate-100 pl-2.5 sm:pl-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Valid Until
+            </p>
+            <p className="mt-0.5 text-xs font-bold text-indigo-600 sm:text-sm">
+              {formatDate(
+                subscription.access_expires_at || subscription.ends_at
               )}
             </p>
           </div>
         </div>
-
-        <button
-          onClick={onUpgrade}
-          className="relative mt-8 inline-flex items-center gap-2 rounded-xl bg-[#E9CA43] px-5 py-3 text-sm font-extrabold text-[#24262B] transition hover:bg-[#F5D95B]"
-        >
-          Change subscription
-          <Icon name="arrow" size={16} />
-        </button>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-[26px] border border-[#EDEAE0] bg-white p-6">
+      {/* Customer Capacity & Subscription Info Bento */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-bold">Customer capacity</p>
-              <p className="mt-1 text-xs text-[#85857D]">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                Customer Capacity
+              </p>
+              <p className="text-[11px] text-slate-400">
                 Active customers in your business
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#F7F6F0] p-3 text-[#6F987B]">
-              <Icon name="users" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <Icon name="users" size={16} />
             </div>
           </div>
 
-          <div className="mt-7 flex items-end gap-2">
-            <span className="text-4xl font-black">
+          <div className="mt-2.5 flex items-baseline gap-1.5">
+            <span className="text-xl font-extrabold tabular-nums text-slate-900 sm:text-2xl">
               {money(used)}
             </span>
-
-            <span className="pb-1 text-sm text-[#85857D]">
+            <span className="text-xs font-semibold text-slate-400">
               / {limit ? money(limit) : "Custom"}
             </span>
           </div>
 
           {limit > 0 && (
             <>
-              <div className="mt-5 h-3 overflow-hidden rounded-full bg-[#F0EFEA]">
+              <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#faf8f5] ring-1 ring-inset ring-slate-200/70">
                 <div
-                  className="h-full rounded-full bg-[#6F987B] transition-all"
+                  className="h-full rounded-full bg-indigo-600 transition-all"
                   style={{ width: `${percentage}%` }}
                 />
               </div>
-
-              <p className="mt-3 text-xs text-[#85857D]">
+              <p className="mt-1.5 text-[11px] text-slate-500">
                 {Math.round(percentage)}% of your customer limit used
               </p>
             </>
           )}
         </div>
 
-        <div className="rounded-[26px] border border-[#EDEAE0] bg-white p-6">
-          <p className="text-sm font-bold">
-            Subscription information
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            Subscription Information
           </p>
 
-          <div className="mt-5 space-y-4">
-            <div className="flex justify-between gap-3 text-sm">
-              <span className="text-[#85857D]">Plan type</span>
-              <span className="font-semibold">
-                {subscription.is_complimentary
-                  ? "Complimentary"
-                  : "Paid"}
+          <div className="mt-2.5 space-y-2 rounded-xl border border-slate-100 bg-[#faf8f5]/80 p-3 text-xs">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-slate-500">Plan type</span>
+              <span className="font-bold text-slate-800">
+                {subscription.is_complimentary ? "Complimentary" : "Paid"}
               </span>
             </div>
 
-            <div className="flex justify-between gap-3 text-sm">
-              <span className="text-[#85857D]">Status</span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-slate-500">Status</span>
               <Status value={subscription.status} />
             </div>
 
-            <div className="flex justify-between gap-3 text-sm">
-              <span className="text-[#85857D]">Access override</span>
-              <span className="font-semibold">
-                {subscription.full_access_override
-                  ? "Enabled"
-                  : "No"}
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-slate-500">Access override</span>
+              <span className="font-bold text-slate-800">
+                {subscription.full_access_override ? "Enabled" : "No"}
               </span>
             </div>
           </div>
 
           {subscription.grant_reason && (
-            <p className="mt-5 rounded-xl bg-[#F7F6F0] p-3 text-xs text-[#686961]">
+            <p className="mt-2 rounded-xl bg-indigo-50/70 px-3 py-2 text-[11px] text-indigo-800">
               {subscription.grant_reason}
             </p>
           )}
@@ -447,10 +529,19 @@ function MyPlanSection({ subscription, onUpgrade }) {
   );
 }
 
-function PaymentHistory({ payments, loading, error, onRetry }) {
+function PaymentHistory({
+  payments,
+  loading,
+  error,
+  onRetry,
+  onUploadProof,
+  onEditPending,
+  onDeletePending,
+  deletingId,
+}) {
   if (loading) {
     return (
-      <div className="rounded-2xl bg-white p-10 text-center text-sm text-[#85857D]">
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-10 text-center text-xs font-medium text-slate-500 shadow-2xs">
         Loading transactions...
       </div>
     );
@@ -458,12 +549,12 @@ function PaymentHistory({ payments, loading, error, onRetry }) {
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-white p-8 text-center">
-        <p className="text-sm text-red-700">{error}</p>
-
+      <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-6 text-center">
+        <p className="text-xs font-semibold text-rose-700">{error}</p>
         <button
+          type="button"
           onClick={onRetry}
-          className="mt-4 rounded-xl bg-[#24262B] px-5 py-2.5 text-sm font-bold text-white"
+          className="mt-3 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"
         >
           Retry
         </button>
@@ -473,16 +564,16 @@ function PaymentHistory({ payments, loading, error, onRetry }) {
 
   if (!payments.length) {
     return (
-      <div className="rounded-[26px] border border-[#EDEAE0] bg-white p-12 text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F7F6F0] text-[#9A8535]">
-          <Icon name="payments" size={26} />
+      <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center shadow-2xs">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#faf8f5] text-slate-400">
+          <Icon name="payments" size={20} />
         </div>
 
-        <h3 className="mt-5 text-lg font-extrabold">
+        <h3 className="mt-3 text-sm font-bold text-slate-900">
           No transactions yet
         </h3>
 
-        <p className="mt-2 text-sm text-[#85857D]">
+        <p className="mt-1 text-xs text-slate-500">
           Your payment records will appear here.
         </p>
       </div>
@@ -490,78 +581,198 @@ function PaymentHistory({ payments, loading, error, onRetry }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-[26px] border border-[#EDEAE0] bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDEAE0] p-6">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
         <div>
-          <h3 className="font-extrabold">All transactions</h3>
-          <p className="mt-1 text-xs text-[#85857D]">
+          <h3 className="text-sm font-bold text-slate-900">
+            All Transactions
+          </h3>
+          <p className="text-[11px] text-slate-500">
             {payments.length} payment record(s)
           </p>
         </div>
 
-        <span className="rounded-full bg-[#F7F6F0] px-3 py-2 text-xs font-semibold text-[#686961]">
+        <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-600">
           INR · India
         </span>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[820px] text-left text-sm">
-          <thead className="bg-[#FAF9F5] text-[10px] uppercase tracking-wider text-[#85857D]">
-            <tr>
-              <th className="px-6 py-4">Transaction</th>
-              <th className="px-6 py-4">Date</th>
-              <th className="px-6 py-4">Method / UTR</th>
-              <th className="px-6 py-4">Amount</th>
-              <th className="px-6 py-4">Status</th>
-              <th className="px-6 py-4">Remarks</th>
-            </tr>
-          </thead>
+      {/* Mobile Compact Cards */}
+      <div className="divide-y divide-slate-100 md:hidden">
+        {payments.map((payment) => {
+          const isPending =
+            String(payment.payment_status || "").toLowerCase() === "pending";
 
-          <tbody className="divide-y divide-[#F0EFEA]">
-            {payments.map((payment) => (
-              <tr
-                key={payment.id}
-                className="transition hover:bg-[#FCFBF8]"
-              >
-                <td className="px-6 py-5">
-                  <p className="font-bold text-[#24262B]">
+          return (
+            <article key={payment.id} className="space-y-2 px-3.5 py-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-900">
                     {payment.subscription_plans?.name ||
                       payment.plan_name ||
                       "Subscription"}
                   </p>
-
-                  <p className="mt-1 text-[10px] text-[#A09F97]">
-                    #{String(payment.id).slice(0, 8)}
+                  <p className="text-[10px] text-slate-400">
+                    {formatDate(payment.created_at)} ·{" "}
+                    {String(payment.payment_method || "—").replaceAll(
+                      "_",
+                      " "
+                    )}
                   </p>
-                </td>
+                </div>
 
-                <td className="whitespace-nowrap px-6 py-5 text-[#686961]">
-                  {date(payment.created_at)}
-                </td>
-
-                <td className="px-6 py-5">
-                  <p className="capitalize text-[#24262B]">
-                    {String(payment.payment_method || "—").replaceAll("_", " ")}
-                  </p>
-
-                  <p className="mt-1 text-xs text-[#85857D]">
-                    {payment.reference_no || "No reference"}
-                  </p>
-                </td>
-
-                <td className="whitespace-nowrap px-6 py-5 font-extrabold">
+                <span className="text-xs font-extrabold tabular-nums text-slate-900">
                   ₹{money(payment.amount)}
-                </td>
+                </span>
+              </div>
 
-                <td className="px-6 py-5">
-                  <Status value={payment.payment_status} />
-                </td>
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate font-mono text-[10px] text-slate-500">
+                  Ref: {payment.reference_no || "No reference"}
+                </span>
+                <Status value={payment.payment_status} />
+              </div>
 
-                <td className="max-w-[190px] px-6 py-5 text-xs text-[#85857D]">
-                  {payment.rejection_reason || payment.notes || "—"}
-                </td>
-              </tr>
-            ))}
+              {isPending && (
+                <div className="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => onUploadProof(payment)}
+                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-[#faf8f5] px-2.5 text-[11px] font-semibold text-slate-700"
+                  >
+                    <Icon name="upload" size={12} />
+                    <span>Proof</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onEditPending(payment)}
+                    className="inline-flex h-7 items-center gap-1 rounded-lg bg-indigo-50 px-2.5 text-[11px] font-semibold text-indigo-600"
+                  >
+                    <Icon name="edit" size={12} />
+                    <span>Edit</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={deletingId === payment.id}
+                    onClick={() => onDeletePending(payment)}
+                    className="inline-flex h-7 items-center gap-1 rounded-lg bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600 disabled:opacity-50"
+                  >
+                    <Icon name="trash" size={12} />
+                    <span>
+                      {deletingId === payment.id ? "Deleting..." : "Delete"}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[780px] text-left text-xs">
+          <thead className="border-b border-slate-100 bg-[#faf8f5]/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th className="px-4 py-3">Transaction</th>
+              <th className="px-4 py-3">Date</th>
+              <th className="px-4 py-3">Method / UTR</th>
+              <th className="px-4 py-3 text-right">Amount</th>
+              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">Remarks / Actions</th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-slate-100">
+            {payments.map((payment) => {
+              const isPending =
+                String(payment.payment_status || "").toLowerCase() ===
+                "pending";
+
+              return (
+                <tr
+                  key={payment.id}
+                  className="transition hover:bg-[#faf8f5]/60"
+                >
+                  <td className="px-4 py-3">
+                    <p className="font-bold text-slate-900">
+                      {payment.subscription_plans?.name ||
+                        payment.plan_name ||
+                        "Subscription"}
+                    </p>
+                    <p className="text-[10px] text-slate-400">
+                      #{String(payment.id).slice(0, 8)}
+                    </p>
+                  </td>
+
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                    {formatDate(payment.created_at)}
+                  </td>
+
+                  <td className="px-4 py-3">
+                    <p className="font-medium capitalize text-slate-800">
+                      {String(payment.payment_method || "—").replaceAll(
+                        "_",
+                        " "
+                      )}
+                    </p>
+                    <p className="font-mono text-[11px] text-slate-400">
+                      {payment.reference_no || "No reference"}
+                    </p>
+                  </td>
+
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-extrabold tabular-nums text-slate-900">
+                    ₹{money(payment.amount)}
+                  </td>
+
+                  <td className="px-4 py-3">
+                    <Status value={payment.payment_status} />
+                  </td>
+
+                  <td className="px-4 py-3">
+                    {isPending ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onUploadProof(payment)}
+                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50"
+                        >
+                          <Icon name="upload" size={12} />
+                          <span>Proof</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => onEditPending(payment)}
+                          className="inline-flex h-7 items-center gap-1 rounded-lg bg-indigo-50 px-2.5 text-[11px] font-semibold text-indigo-600 transition hover:bg-indigo-100"
+                        >
+                          <Icon name="edit" size={12} />
+                          <span>Edit</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={deletingId === payment.id}
+                          onClick={() => onDeletePending(payment)}
+                          className="inline-flex h-7 items-center gap-1 rounded-lg bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
+                        >
+                          <Icon name="trash" size={12} />
+                          <span>
+                            {deletingId === payment.id ? "..." : "Delete"}
+                          </span>
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="block max-w-[180px] truncate text-[11px] text-slate-500">
+                        {payment.rejection_reason || payment.notes || "—"}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -575,9 +786,11 @@ export default function PublicSubscriptionPage({
   contactPath = "/contact",
 }) {
   const navigate = useNavigate();
+  const initialTabSetRef = useRef(false);
 
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState("plans");
   const [cycle, setCycle] = useState("monthly");
+  const [planTier, setPlanTier] = useState("all");
   const [plans, setPlans] = useState([]);
   const [subscription, setSubscription] = useState(null);
   const [payments, setPayments] = useState([]);
@@ -590,26 +803,22 @@ export default function PublicSubscriptionPage({
   const [error, setError] = useState("");
   const [accountError, setAccountError] = useState("");
   const [paymentError, setPaymentError] = useState("");
+  const [toastSuccess, setToastSuccess] = useState("");
+
+  // Edit / Delete Pending Payment States
+  const [editingPayment, setEditingPayment] = useState(null);
+  const [editRef, setEditRef] = useState("");
+  const [editMethod, setEditMethod] = useState("upi");
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
 
   const loadPlans = useCallback(async () => {
     setLoadingPlans(true);
     setError("");
 
     try {
-      const { data, error: queryError } = await supabase
-        .from("subscription_plans")
-        .select(
-          "id, code, name, description, max_customers, is_custom, is_active, price_monthly, price_yearly"
-        )
-        .eq("is_active", true)
-        .order("price_monthly", {
-          ascending: true,
-          nullsFirst: false,
-        });
-
-      if (queryError) throw queryError;
-
-      setPlans((data || []).filter((p) => p.is_active));
+      const data = await getActivePlans();
+      setPlans(Array.isArray(data) && data.length ? data : FALLBACK_PLANS);
     } catch (e) {
       console.error(e);
       setPlans(FALLBACK_PLANS);
@@ -628,15 +837,10 @@ export default function PublicSubscriptionPage({
     try {
       const result = await getMySubscription();
       const data = result?.data ?? result ?? null;
-
-      setSubscription(
-        Array.isArray(data) ? data[0] || null : data
-      );
+      setSubscription(Array.isArray(data) ? data[0] || null : data);
     } catch (e) {
       console.error(e);
-      setAccountError(
-        e?.message || "Unable to load your subscription."
-      );
+      setAccountError(e?.message || "Unable to load your subscription.");
       setSubscription(null);
     } finally {
       setLoadingAccount(false);
@@ -650,13 +854,10 @@ export default function PublicSubscriptionPage({
     try {
       const result = await getMyPayments();
       const data = result?.data ?? result ?? [];
-
       setPayments(Array.isArray(data) ? data : []);
     } catch (e) {
       console.error(e);
-      setPaymentError(
-        e?.message || "Unable to load payment history."
-      );
+      setPaymentError(e?.message || "Unable to load payment history.");
       setPayments([]);
     } finally {
       setLoadingPayments(false);
@@ -664,8 +865,7 @@ export default function PublicSubscriptionPage({
   }, []);
 
   const loadDashboard = useCallback(async () => {
-    const { data, error: sessionError } =
-      await supabase.auth.getSession();
+    const { data, error: sessionError } = await supabase.auth.getSession();
 
     if (sessionError) {
       console.error(sessionError);
@@ -676,13 +876,15 @@ export default function PublicSubscriptionPage({
     setLoggedIn(logged);
 
     if (logged) {
-      await Promise.allSettled([
-        loadAccount(),
-        loadPayments(),
-      ]);
+      if (!initialTabSetRef.current) {
+        setTab("overview");
+        initialTabSetRef.current = true;
+      }
+      await Promise.allSettled([loadAccount(), loadPayments()]);
     } else {
       setSubscription(null);
       setPayments([]);
+      setTab("plans");
     }
   }, [loadAccount, loadPayments]);
 
@@ -692,113 +894,187 @@ export default function PublicSubscriptionPage({
   }, [loadPlans, loadDashboard]);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        const logged = Boolean(session);
-        setLoggedIn(logged);
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return;
 
-        if (logged) {
-          loadAccount();
-          loadPayments();
-        } else {
-          setSubscription(null);
-          setPayments([]);
-          setTab("overview");
-        }
+      const logged = Boolean(session);
+      setLoggedIn(logged);
+
+      if (logged) {
+        loadAccount();
+        loadPayments();
+      } else {
+        initialTabSetRef.current = false;
+        setSubscription(null);
+        setPayments([]);
+        setTab("plans");
       }
-    );
+    });
 
     return () => data.subscription.unsubscribe();
   }, [loadAccount, loadPayments]);
 
-  const visiblePlans = useMemo(
-    () =>
-      [...plans].sort((a, b) => {
-        if (a.is_custom) return 1;
-        if (b.is_custom) return -1;
+  const openEditModal = (payment) => {
+    setToastSuccess("");
+    setPaymentError("");
+    setEditingPayment(payment);
+    setEditRef(payment.reference_no || "");
+    setEditMethod(payment.payment_method || "upi");
+  };
 
-        return (
-          Number(a.price_monthly || 0) -
-          Number(b.price_monthly || 0)
-        );
-      }),
-    [plans]
+  const handleUploadProof = (payment) => {
+    navigate(
+      `/subscription/payment-submission?paymentId=${encodeURIComponent(
+        payment.id
+      )}`
+    );
+  };
+
+  const handleSaveEdit = async (event) => {
+    event.preventDefault();
+    if (!editingPayment || savingEdit || !editRef.trim()) return;
+
+    setSavingEdit(true);
+    setPaymentError("");
+
+    try {
+      await updatePendingPayment(editingPayment.id, {
+        paymentMethod: editMethod,
+        referenceNo: editRef.trim(),
+      });
+
+      setPayments((prev) =>
+        prev.map((item) =>
+          item.id === editingPayment.id
+            ? {
+                ...item,
+                reference_no: editRef.trim(),
+                payment_method: editMethod,
+                updated_at: new Date().toISOString(),
+              }
+            : item
+        )
+      );
+
+      setToastSuccess("Pending payment updated.");
+      setEditingPayment(null);
+    } catch (e) {
+      setPaymentError(e?.message || "Unable to update pending payment.");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleDeletePending = async (payment) => {
+    if (deletingId) return;
+
+    const confirmed = window.confirm(
+      "Delete this pending payment request?"
+    );
+    if (!confirmed) return;
+
+    setDeletingId(payment.id);
+    setToastSuccess("");
+    setPaymentError("");
+
+    try {
+      await deletePendingPayment(payment.id);
+
+      setPayments((prev) =>
+        prev.filter((item) => item.id !== payment.id)
+      );
+      setToastSuccess("Pending payment deleted.");
+    } catch (e) {
+      setPaymentError(e?.message || "Unable to delete pending payment.");
+    } finally {
+      setDeletingId("");
+    }
+  };
+
+  const pendingPayments = useMemo(
+    () =>
+      payments.filter(
+        (p) => String(p.payment_status || "").toLowerCase() === "pending"
+      ),
+    [payments]
   );
 
-  // ----------------------------------------------------
-  // BASIC SEO - NO HELMET / NO EXTRA DEPENDENCY
-  // ----------------------------------------------------
+  const visiblePlans = useMemo(() => {
+    const sorted = [...plans].sort((a, b) => {
+      if (a.is_custom) return 1;
+      if (b.is_custom) return -1;
+      return Number(a.price_monthly || 0) - Number(b.price_monthly || 0);
+    });
 
+    if (planTier === "starter") {
+      return sorted.filter(
+        (p) => !p.is_custom && Number(p.max_customers || 0) <= 100
+      );
+    }
+
+    if (planTier === "pro") {
+      return sorted.filter(
+        (p) => p.is_custom || Number(p.max_customers || 0) >= 250
+      );
+    }
+
+    return sorted;
+  }, [plans, planTier]);
+
+  // SEO + Structured Data
   useEffect(() => {
     const pageTitle =
       "Amrit Jal Subscription Plans | Water Jar Business Management Software";
-
     const pageDescription =
       "Explore Amrit Jal subscription plans for water jar businesses. Manage customers, deliveries, business records and reports with flexible monthly and yearly pricing.";
-
     const pageUrl = `${window.location.origin}/subscription`;
 
     document.title = pageTitle;
 
     const setMeta = (key, value, attribute = "name") => {
-      let element = document.head.querySelector(
-        `meta[${attribute}="${key}"]`
-      );
-
+      let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
       if (!element) {
         element = document.createElement("meta");
         element.setAttribute(attribute, key);
         document.head.appendChild(element);
       }
-
       element.setAttribute("content", value);
     };
 
     setMeta("description", pageDescription);
-
     setMeta(
       "keywords",
       "Amrit Jal, Amrit Jal pricing, water jar business software, water delivery management software, customer management software, business management software India"
     );
-
     setMeta("author", "Amrit Jal");
     setMeta("robots", "index, follow");
     setMeta("googlebot", "index, follow");
+    setMeta("theme-color", "#faf8f5");
 
-    setMeta("theme-color", "#F7F6F0");
-
-    // Open Graph metadata
     setMeta("og:type", "website", "property");
     setMeta("og:site_name", "Amrit Jal", "property");
     setMeta("og:title", pageTitle, "property");
     setMeta("og:description", pageDescription, "property");
     setMeta("og:url", pageUrl, "property");
 
-    // Twitter metadata
     setMeta("twitter:card", "summary");
     setMeta("twitter:title", pageTitle);
     setMeta("twitter:description", pageDescription);
 
-    // Canonical URL: only add on non-localhost domains
     const isLocalhost =
       window.location.hostname === "localhost" ||
       window.location.hostname === "127.0.0.1";
 
-    let canonical = document.head.querySelector(
-      'link[rel="canonical"]'
-    );
-
+    let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!isLocalhost) {
       if (!canonical) {
         canonical = document.createElement("link");
         canonical.rel = "canonical";
         document.head.appendChild(canonical);
       }
-
       canonical.href = pageUrl;
     }
 
-    // SoftwareApplication structured data
     const structuredData = {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
@@ -806,8 +1082,7 @@ export default function PublicSubscriptionPage({
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description: pageDescription,
-
-      offers: visiblePlans
+      offers: plans
         .filter((plan) => !plan.is_custom)
         .flatMap((plan) => [
           {
@@ -827,19 +1102,15 @@ export default function PublicSubscriptionPage({
         ]),
     };
 
-    let schemaScript = document.getElementById(
-      "amrit-jal-subscription-schema"
-    );
-
+    let schemaScript = document.getElementById("amrit-jal-subscription-schema");
     if (!schemaScript) {
       schemaScript = document.createElement("script");
       schemaScript.id = "amrit-jal-subscription-schema";
       schemaScript.type = "application/ld+json";
       document.head.appendChild(schemaScript);
     }
-
     schemaScript.textContent = JSON.stringify(structuredData);
-  }, [visiblePlans]);
+  }, [plans]);
 
   const choosePlan = async (plan) => {
     if (busyPlan) return;
@@ -852,9 +1123,7 @@ export default function PublicSubscriptionPage({
     setBusyPlan(plan.code);
 
     try {
-      const { data, error: sessionError } =
-        await supabase.auth.getSession();
-
+      const { data, error: sessionError } = await supabase.auth.getSession();
       if (sessionError) throw sessionError;
 
       const destination = `${checkoutPath}?${new URLSearchParams({
@@ -863,25 +1132,27 @@ export default function PublicSubscriptionPage({
       }).toString()}`;
 
       if (!data?.session) {
-        navigate(
-          `${loginPath}?redirect=${encodeURIComponent(destination)}`
-        );
+        navigate(`${loginPath}?redirect=${encodeURIComponent(destination)}`);
         return;
       }
 
       navigate(destination);
     } catch (e) {
       console.error(e);
-      setError(
-        "Unable to verify your login session. Please try again."
-      );
+      setError("Unable to verify your login session. Please try again.");
     } finally {
       setBusyPlan("");
     }
   };
 
+  const activeSubStatus = String(subscription?.status || "").toLowerCase();
+  const isActiveSubscription =
+    activeSubStatus === "active" || activeSubStatus === "trialing";
+
   const tabs = [
-    { id: "overview", label: "Overview", icon: "overview" },
+    ...(loggedIn
+      ? [{ id: "overview", label: "Overview", icon: "overview" }]
+      : []),
     { id: "plans", label: "Plans & Pricing", icon: "plans" },
     ...(loggedIn
       ? [{ id: "payments", label: "Payments", icon: "payments" }]
@@ -889,495 +1160,602 @@ export default function PublicSubscriptionPage({
   ];
 
   return (
-    <main className="min-h-screen bg-[#F7F6F0] text-[#24262B]">
-      <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-7 lg:px-10 lg:py-10">
-
-        {/* Top brand header */}
-        <header className="mb-9 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E9CA43] text-lg font-black">
-              A
-            </div>
+    <main className="min-h-screen bg-[#faf8f5] text-slate-900">
+      <div className="mx-auto w-full max-w-6xl space-y-4 px-3 pb-14 pt-3.5 sm:space-y-5 sm:px-6 sm:pt-5">
+        {/* Compact Brand Header */}
+        <header className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-2xs">
+              <Icon name="droplet" size={18} />
+            </span>
 
             <div>
-              <p className="text-sm font-black tracking-tight">
+              <p className="text-sm font-extrabold tracking-tight text-slate-900">
                 AMRIT JAL
               </p>
-
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#85857D]">
-                Subscription centre
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Subscription Centre
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-full border border-[#EDEAE0] bg-white px-4 py-2 text-xs font-semibold text-[#686961]">
-            <span className="h-2 w-2 rounded-full bg-[#6F987B]" />
-            {loggedIn ? "Business account" : "Public pricing"}
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-2xs">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span>{loggedIn ? "Business account" : "Public pricing"}</span>
           </div>
         </header>
 
-        {/* Hero */}
-        <section className="relative mb-8 overflow-hidden rounded-[28px] border border-[#E9CA43]/40 bg-white">
-          <div className="grid items-center lg:grid-cols-[1.2fr_0.8fr]">
+        {/* Compact Dark Slate (#161822) Hero + Workspace Tabs */}
+        <section className="relative overflow-hidden rounded-2xl bg-[#161822] p-5 text-white shadow-sm sm:p-6">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-indigo-500/20 blur-3xl" />
 
-            {/* Left Content */}
-            <div className="relative z-10 px-7 py-9 sm:px-10 sm:py-11">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E9CA43]/50 bg-[#FFF9DC] px-3 py-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#C5A72D]" />
+          <div className="relative flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div className="max-w-xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                Amrit Jal · Subscription Centre
+              </span>
 
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#76621B]">
-                  Amrit Jal · Subscription Centre
-                </span>
-              </div>
-
-              <h1 className="max-w-xl text-3xl font-black leading-[1.12] tracking-tight text-[#24262B] sm:text-4xl lg:text-[48px]">
-                Water Jar Business
-                <span className="block text-[#A68A1D]">
-                  Management Plans
-                </span>
+              <h1 className="mt-2 text-xl font-extrabold tracking-tight text-white sm:text-3xl">
+                Water Jar Business{" "}
+                <span className="text-amber-400">Management Plans</span>
               </h1>
 
-              <p className="mt-4 max-w-lg text-sm leading-6 text-[#77766F] sm:text-base">
-                Choose an Amrit Jal subscription plan to manage
-                customers, track water jar deliveries, organise
-                business records and monitor your operations —
-                all from one place.
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-400 sm:text-sm">
+                Manage customers, track water jar deliveries, organise records,
+                and monitor operations from one platform.
               </p>
+            </div>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setTab("plans")}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#24262B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#41434A]"
-                >
-                  Explore plans
-                  <Icon name="arrow" size={16} />
-                </button>
-
-                {loggedIn && (
+            <div className="flex flex-wrap items-center gap-2">
+              {!loggedIn ? (
+                <>
                   <button
                     type="button"
-                    onClick={() => setTab("overview")}
-                    className="rounded-xl border border-[#EDEAE0] bg-white px-5 py-3 text-sm font-bold text-[#24262B] transition hover:bg-[#F7F6F0]"
+                    onClick={() => navigate(loginPath)}
+                    className="h-9 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-500"
                   >
-                    My subscription
+                    Sign in
                   </button>
-                )}
-              </div>
-            </div>
-
-            {/* Right Visual */}
-            <div className="relative flex min-h-[220px] items-center justify-center overflow-hidden bg-[#F7F6F0] px-6 py-8 sm:min-h-[260px]">
-              <div className="absolute right-[-50px] top-[-80px] h-64 w-64 rounded-full border border-[#E9CA43]/40" />
-
-              <div className="absolute bottom-[-100px] left-[-50px] h-64 w-64 rounded-full border border-[#E9CA43]/40" />
-
-              <div className="relative w-full max-w-[290px] rounded-[24px] border border-[#EDEAE0] bg-white p-5 shadow-[0_15px_45px_rgba(36,38,43,0.07)]">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#99988F]">
-                      Business membership
-                    </p>
-
-                    <p className="mt-1 text-lg font-black text-[#24262B]">
-                      Grow with Amrit Jal
-                    </p>
-                  </div>
-
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9CA43] text-lg font-black text-[#24262B]">
-                    A
-                  </div>
-                </div>
-
-                <div className="mt-6 rounded-2xl bg-[#F7F6F0] p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#77766F]">
-                      Business growth
-                    </span>
-
-                    <Icon name="arrow" size={16} />
-                  </div>
-
-                  <div className="mt-4 flex items-end gap-1">
-                    <span className="text-3xl font-black text-[#24262B]">
-                      ∞
-                    </span>
-
-                    <span className="pb-1 text-xs text-[#77766F]">
-                      Possibilities
-                    </span>
-                  </div>
-
-                  <div className="mt-4 flex h-2 gap-1 overflow-hidden rounded-full bg-[#EDEAE0]">
-                    <div className="w-[65%] rounded-full bg-[#E9CA43]" />
-                    <div className="flex-1 rounded-full bg-[#6F987B]/50" />
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] text-[#99988F]">
-                      One platform
-                    </p>
-
-                    <p className="mt-1 text-xs font-bold text-[#24262B]">
-                      Plans · Payments · Growth
-                    </p>
-                  </div>
-
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EDF4EC] text-[#6F987B]">
-                    <Icon name="check" size={17} />
-                  </div>
-                </div>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate(contactPath)}
+                    className="h-9 rounded-xl border border-white/15 bg-white/5 px-4 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
+                  >
+                    Contact sales
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => navigate(contactPath)}
+                  className="h-9 rounded-xl border border-white/15 bg-white/5 px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
+                >
+                  Need help? Contact support ↗
+                </button>
+              )}
             </div>
           </div>
-        </section>
 
-
-        {/* Main layout */}
-        <div className="grid items-start gap-7 lg:grid-cols-[230px_minmax(0,1fr)]">
-
-          {/* Sidebar navigation */}
-          <aside className="lg:sticky lg:top-6">
-            <div className="rounded-[24px] border border-[#EDEAE0] bg-white p-3">
-              <p className="px-3 pb-3 pt-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#A09F97]">
-                Workspace
-              </p>
-
-              <nav className="flex gap-1 overflow-x-auto lg:flex-col">
-                {tabs.map((item) => (
+          {tabs.length > 1 && (
+            <nav
+              aria-label="Subscription workspace"
+              className="relative mt-4 flex flex-wrap gap-1.5 border-t border-white/10 pt-3.5"
+            >
+              {tabs.map((item) => {
+                const active = tab === item.id;
+                return (
                   <button
                     key={item.id}
+                    type="button"
                     onClick={() => setTab(item.id)}
-                    className={`flex min-w-max items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${
-                      tab === item.id
-                        ? "bg-[#F7F6F0] text-[#24262B]"
-                        : "text-[#85857D] hover:bg-[#FAF9F5] hover:text-[#24262B]"
+                    className={`inline-flex h-8 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition ${
+                      active
+                        ? "bg-white text-slate-900 shadow-2xs"
+                        : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
                     }`}
                   >
-                    <span
-                      className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                        tab === item.id
-                          ? "bg-[#E9CA43]"
-                          : "bg-[#F7F6F0]"
-                      }`}
-                    >
-                      <Icon name={item.icon} size={17} />
-                    </span>
-
-                    {item.label}
-
-                    {tab === item.id && (
-                      <span className="ml-auto hidden text-[#9A8535] lg:block">
-                        ●
+                    <Icon name={item.icon} size={14} />
+                    <span>{item.label}</span>
+                    {item.id === "payments" && pendingPayments.length > 0 && (
+                      <span className="rounded-full bg-amber-400 px-1.5 py-0.2 text-[9px] font-extrabold text-slate-900">
+                        {pendingPayments.length}
                       </span>
                     )}
                   </button>
-                ))}
-              </nav>
+                );
+              })}
+            </nav>
+          )}
+        </section>
 
-              <div className="mt-5 hidden rounded-2xl bg-[#F7F6F0] p-4 lg:block">
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#E9CA43]">
-                  <Icon name="calendar" size={17} />
-                </div>
+        {/* Success Toast */}
+        {toastSuccess && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2.5 text-xs font-medium text-emerald-800"
+          >
+            <span>{toastSuccess}</span>
+            <button
+              type="button"
+              onClick={() => setToastSuccess("")}
+              aria-label="Dismiss"
+            >
+              <Icon name="close" size={14} />
+            </button>
+          </div>
+        )}
 
-                <p className="text-xs font-bold">
-                  Need assistance?
-                </p>
-
-                <p className="mt-1 text-[11px] leading-5 text-[#85857D]">
-                  Our team can help you choose the right subscription.
-                </p>
-
+        {/* OVERVIEW TAB */}
+        {tab === "overview" && loggedIn && (
+          <section className="space-y-3.5">
+            <SectionHeader
+              eyebrow="Account Overview"
+              title="My Subscription"
+              description="Your active plan, customer capacity, and membership schedule."
+              action={
                 <button
-                  onClick={() => navigate(contactPath)}
-                  className="mt-3 text-xs font-extrabold text-[#8A751E]"
+                  type="button"
+                  onClick={loadDashboard}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
                 >
-                  Contact support ↗
+                  <Icon name="refresh" size={13} />
+                  <span>Refresh</span>
                 </button>
-              </div>
-            </div>
-          </aside>
+              }
+            />
 
-          {/* Content */}
-          <div className="min-w-0">
-
-            {/* OVERVIEW */}
-            {tab === "overview" && (
-              <section>
-                <SectionTitle
-                  eyebrow="Account overview"
-                  title="My subscription"
-                  description="Your plan, usage and membership details."
-                  action={
-                    <button
-                      onClick={loadDashboard}
-                      className="flex items-center gap-2 rounded-xl border border-[#EDEAE0] bg-white px-4 py-2.5 text-xs font-bold hover:bg-[#FAF9F5]"
-                    >
-                      <Icon name="refresh" size={15} />
-                      Refresh
-                    </button>
-                  }
-                />
-
-                {!loggedIn ? (
-                  <div className="rounded-[26px] border border-[#EDEAE0] bg-white p-8 sm:p-12">
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#9A8535]">
-                      Welcome to Amrit Jal
+            {/* Pending Payment Quick Action Strip */}
+            {pendingPayments.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200/90 bg-amber-50/85 px-4 py-3 text-xs">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                    <Icon name="clock" size={16} />
+                  </span>
+                  <div>
+                    <p className="font-bold text-amber-950">
+                      {pendingPayments.length} pending payment request awaiting
+                      review
                     </p>
-
-                    <h3 className="mt-3 text-3xl font-black">
-                      Your subscription starts here.
-                    </h3>
-
-                    <p className="mt-3 max-w-lg text-sm leading-6 text-[#85857D]">
-                      Sign in to see your current plan and payment
-                      history, or explore the available plans.
+                    <p className="text-[11px] text-amber-800">
+                      UTR: {pendingPayments[0].reference_no || "—"} · ₹
+                      {money(pendingPayments[0].amount)}
                     </p>
-
-                    <div className="mt-7 flex flex-wrap gap-3">
-                      <button
-                        onClick={() => navigate(loginPath)}
-                        className="rounded-xl bg-[#24262B] px-5 py-3 text-sm font-bold text-white"
-                      >
-                        Sign in
-                      </button>
-
-                      <button
-                        onClick={() => setTab("plans")}
-                        className="rounded-xl border border-[#EDEAE0] px-5 py-3 text-sm font-bold"
-                      >
-                        View plans
-                      </button>
-                    </div>
-                  </div>
-                ) : loadingAccount ? (
-                  <div className="h-72 animate-pulse rounded-[26px] bg-white" />
-                ) : accountError ? (
-                  <div className="rounded-2xl border border-red-200 bg-white p-6 text-sm text-red-700">
-                    {accountError}
-                  </div>
-                ) : (
-                  <MyPlanSection
-                    subscription={subscription}
-                    onUpgrade={() => setTab("plans")}
-                  />
-                )}
-
-                {loggedIn && (
-                  <div className="mt-7 rounded-[26px] border border-[#EDEAE0] bg-white p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h3 className="font-extrabold">
-                          Recent payments
-                        </h3>
-
-                        <p className="mt-1 text-xs text-[#85857D]">
-                          Your latest subscription transactions.
-                        </p>
-                      </div>
-
-                      <button
-                        onClick={() => setTab("payments")}
-                        className="text-xs font-extrabold text-[#8A751E]"
-                      >
-                        View all payments ↗
-                      </button>
-                    </div>
-
-                    {loadingPayments ? (
-                      <p className="mt-6 text-sm text-[#85857D]">
-                        Loading recent payments...
-                      </p>
-                    ) : payments.length === 0 ? (
-                      <p className="mt-6 text-sm text-[#85857D]">
-                        No payment records found.
-                      </p>
-                    ) : (
-                      <div className="mt-5 divide-y divide-[#F0EFEA]">
-                        {payments.slice(0, 3).map((payment) => (
-                          <div
-                            key={payment.id}
-                            className="flex flex-wrap items-center justify-between gap-3 py-4"
-                          >
-                            <div>
-                              <p className="text-sm font-bold">
-                                {payment.subscription_plans?.name ||
-                                  payment.plan_name ||
-                                  "Subscription"}
-                              </p>
-
-                              <p className="mt-1 text-xs text-[#85857D]">
-                                {date(payment.created_at)}
-                              </p>
-                            </div>
-
-                            <div className="flex items-center gap-4">
-                              <span className="font-extrabold">
-                                ₹{money(payment.amount)}
-                              </span>
-
-                              <Status value={payment.payment_status} />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </section>
-            )}
-
-            {/* PLANS */}
-            {tab === "plans" && (
-              <section>
-                <SectionTitle
-                  eyebrow="Find your next level"
-                  title="Choose the Right Amrit Jal Subscription Plan"
-                  description="Compare monthly and yearly pricing and choose the customer capacity that matches your business."
-                />
-
-                <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#EDEAE0] bg-white p-3">
-                  <div className="px-2">
-                    <p className="text-sm font-bold">
-                      Choose billing cycle
-                    </p>
-
-                    <p className="mt-1 text-xs text-[#85857D]">
-                      Save more with annual billing.
-                    </p>
-                  </div>
-
-                  <div className="flex rounded-xl bg-[#F7F6F0] p-1">
-                    {["monthly", "yearly"].map((value) => (
-                      <button
-                        key={value}
-                        onClick={() => setCycle(value)}
-                        className={`rounded-lg px-4 py-2.5 text-xs font-bold capitalize ${
-                          cycle === value
-                            ? "bg-[#24262B] text-white shadow-sm"
-                            : "text-[#686961]"
-                        }`}
-                      >
-                        {value}
-
-                        {value === "yearly" && (
-                          <span className="ml-1 text-[#E9CA43]">
-                            · Save 2 months
-                          </span>
-                        )}
-                      </button>
-                    ))}
                   </div>
                 </div>
 
-                {error && (
-                  <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
-                    {error}
-                  </div>
-                )}
-
-                {loadingPlans ? (
-                  <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                    {[1, 2, 3].map((n) => (
-                      <div
-                        key={n}
-                        className="h-[420px] animate-pulse rounded-[26px] bg-white"
-                      />
-                    ))}
-                  </div>
-                ) : visiblePlans.length === 0 ? (
-                  <div className="rounded-2xl bg-white p-8 text-center">
-                    <p className="font-bold">
-                      No plans available right now.
-                    </p>
-
-                    <button
-                      onClick={loadPlans}
-                      className="mt-4 text-sm font-bold text-[#8A751E]"
-                    >
-                      Try again
-                    </button>
-                  </div>
-                ) : (
-                  <div className="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                    {visiblePlans.map((plan) => (
-                      <PlanCard
-                        key={plan.id || plan.code}
-                        plan={plan}
-                        cycle={cycle}
-                        onChoose={choosePlan}
-                        busy={busyPlan === plan.code}
-                        currentPlan={
-                          subscription?.subscription_plans?.code ===
-                          plan.code
-                        }
-                      />
-                    ))}
-                  </div>
-                )}
-
-                <div className="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#E9CA43]/50 bg-[#FFFBE9] p-6">
-                  <div>
-                    <p className="font-extrabold">
-                      Need something bigger?
-                    </p>
-
-                    <p className="mt-1 text-xs text-[#77766F]">
-                      Talk to our team about a custom Scale plan.
-                    </p>
-                  </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleUploadProof(pendingPayments[0])}
+                    className="inline-flex h-8 items-center gap-1 rounded-xl border border-amber-300 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-amber-50"
+                  >
+                    <Icon name="upload" size={12} />
+                    <span>Proof</span>
+                  </button>
 
                   <button
-                    onClick={() => navigate(contactPath)}
-                    className="rounded-xl bg-[#24262B] px-5 py-3 text-xs font-bold text-white"
+                    type="button"
+                    onClick={() => openEditModal(pendingPayments[0])}
+                    className="inline-flex h-8 items-center gap-1 rounded-xl bg-indigo-600 px-3 text-[11px] font-semibold text-white hover:bg-indigo-700"
                   >
-                    Contact sales ↗
+                    <Icon name="edit" size={12} />
+                    <span>Edit</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={deletingId === pendingPayments[0].id}
+                    onClick={() => handleDeletePending(pendingPayments[0])}
+                    className="inline-flex h-8 items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                  >
+                    <Icon name="trash" size={12} />
+                    <span>Delete</span>
                   </button>
                 </div>
-              </section>
+              </div>
             )}
 
-            {/* PAYMENTS */}
-            {tab === "payments" && (
-              <section>
-                <SectionTitle
-                  eyebrow="Billing activity"
-                  title="Payment history."
-                  description="A complete record of your subscription payments."
-                  action={
+            {loadingAccount ? (
+              <div className="h-44 animate-pulse rounded-2xl border border-slate-200/80 bg-white" />
+            ) : accountError ? (
+              <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-xs font-medium text-rose-700">
+                {accountError}
+              </div>
+            ) : (
+              <MyPlanSection
+                subscription={subscription}
+                onUpgrade={() => setTab("plans")}
+              />
+            )}
+
+            {/* Recent Payments Preview */}
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Recent Payments
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Your latest subscription transactions
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setTab("payments")}
+                  className="text-xs font-semibold text-indigo-600 hover:underline"
+                >
+                  View all ↗
+                </button>
+              </div>
+
+              {loadingPayments ? (
+                <p className="mt-3 text-xs text-slate-500">
+                  Loading recent payments...
+                </p>
+              ) : payments.length === 0 ? (
+                <p className="mt-3 text-xs text-slate-500">
+                  No payment records found.
+                </p>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {payments.slice(0, 3).map((payment) => {
+                    const isPending =
+                      String(payment.payment_status || "").toLowerCase() ===
+                      "pending";
+
+                    return (
+                      <div
+                        key={payment.id}
+                        className="flex flex-wrap items-center justify-between gap-3 py-2.5"
+                      >
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">
+                            {payment.subscription_plans?.name ||
+                              payment.plan_name ||
+                              "Subscription"}
+                          </p>
+                          <p className="text-[11px] text-slate-400">
+                            {formatDate(payment.created_at)}
+                            {payment.reference_no
+                              ? ` · UTR: ${payment.reference_no}`
+                              : ""}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-extrabold tabular-nums text-slate-900">
+                            ₹{money(payment.amount)}
+                          </span>
+                          <Status value={payment.payment_status} />
+
+                          {isPending && (
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => handleUploadProof(payment)}
+                                title="Upload or replace payment proof"
+                                className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-[#faf8f5] px-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                              >
+                                <Icon name="upload" size={11} />
+                                <span>Proof</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(payment)}
+                                title="Edit pending payment"
+                                className="inline-flex h-7 items-center gap-1 rounded-lg bg-indigo-50 px-2 text-[11px] font-semibold text-indigo-600 hover:bg-indigo-100"
+                              >
+                                <Icon name="edit" size={11} />
+                                <span>Edit</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={deletingId === payment.id}
+                                onClick={() => handleDeletePending(payment)}
+                                title="Delete pending payment"
+                                className="inline-flex h-7 items-center gap-1 rounded-lg bg-rose-50 px-2 text-[11px] font-semibold text-rose-600 hover:bg-rose-100 disabled:opacity-50"
+                              >
+                                <Icon name="trash" size={11} />
+                                <span>Delete</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* PLANS & PRICING TAB */}
+        {tab === "plans" && (
+          <section className="space-y-3.5">
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+                    Plans & Pricing
+                  </p>
+                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                    Choose the right customer capacity
+                  </h2>
+                </div>
+
+                {/* Monthly / Yearly Switch */}
+                <div className="inline-flex rounded-xl border border-slate-200/80 bg-[#faf8f5] p-1">
+                  {["monthly", "yearly"].map((value) => (
                     <button
-                      onClick={loadPayments}
-                      className="flex items-center gap-2 rounded-xl border border-[#EDEAE0] bg-white px-4 py-2.5 text-xs font-bold"
+                      key={value}
+                      type="button"
+                      onClick={() => setCycle(value)}
+                      className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
+                        cycle === value
+                          ? "bg-indigo-600 text-white shadow-2xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
                     >
-                      <Icon name="refresh" size={15} />
-                      Refresh
+                      {value}
+                      {value === "yearly" && (
+                        <span
+                          className={`ml-1.5 rounded px-1.5 py-0.2 text-[9px] font-bold ${
+                            cycle === "yearly"
+                              ? "bg-white/20 text-white"
+                              : "bg-emerald-50 text-emerald-700"
+                          }`}
+                        >
+                          2 Mo Free
+                        </span>
+                      )}
                     </button>
-                  }
-                />
+                  ))}
+                </div>
+              </div>
 
-                <PaymentHistory
-                  payments={payments}
-                  loading={loadingPayments}
-                  error={paymentError}
-                  onRetry={loadPayments}
-                />
-              </section>
+              {/* Customer Tier Quick-Filter Pills */}
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
+                <span className="mr-1 text-[11px] font-semibold text-slate-400">
+                  Filter capacity:
+                </span>
+                {PLAN_TIERS.map((tier) => {
+                  const active = planTier === tier.id;
+                  return (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      onClick={() => setPlanTier(tier.id)}
+                      className={`h-7 rounded-lg px-2.5 text-[11px] font-semibold transition ${
+                        active
+                          ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200"
+                          : "bg-[#faf8f5] text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      {tier.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {error && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2.5 text-xs font-medium text-amber-800">
+                {error}
+              </div>
             )}
-          </div>
-        </div>
 
-        <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E2D8] pt-6 text-[10px] text-[#99988F]">
-          <p>
-            © {new Date().getFullYear()} Amrit Jal · Subscription Centre
-          </p>
+            {loadingPlans ? (
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                {[1, 2, 3].map((n) => (
+                  <div
+                    key={n}
+                    className="h-80 animate-pulse rounded-2xl border border-slate-200/80 bg-white"
+                  />
+                ))}
+              </div>
+            ) : visiblePlans.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-2xs">
+                <p className="text-sm font-bold text-slate-900">
+                  No plans match this filter.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPlanTier("all")}
+                  className="mt-3 text-xs font-bold text-indigo-600 hover:underline"
+                >
+                  Show all plans
+                </button>
+              </div>
+            ) : (
+              <div className="grid items-stretch gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                {visiblePlans.map((plan) => (
+                  <PlanCard
+                    key={plan.id || plan.code}
+                    plan={plan}
+                    cycle={cycle}
+                    onChoose={choosePlan}
+                    busy={busyPlan === plan.code}
+                    currentPlan={
+                      isActiveSubscription &&
+                      subscription?.subscription_plans?.code === plan.code
+                    }
+                  />
+                ))}
+              </div>
+            )}
 
-          <p>
-            All prices in INR · Manual payments subject to verification
-          </p>
+            {/* Custom Scale Banner */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
+              <div>
+                <p className="text-xs font-bold text-slate-900 sm:text-sm">
+                  Need higher customer capacity?
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-600">
+                  Talk to our team about a tailored Scale plan for large water
+                  plants.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigate(contactPath)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
+              >
+                <span>Contact sales</span>
+                <Icon name="arrow" size={13} />
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* PAYMENTS TAB */}
+        {tab === "payments" && loggedIn && (
+          <section>
+            <SectionHeader
+              eyebrow="Billing Activity"
+              title="Payment History"
+              description="A complete record of your subscription transactions."
+              action={
+                <button
+                  type="button"
+                  onClick={loadPayments}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
+                >
+                  <Icon name="refresh" size={13} />
+                  <span>Refresh</span>
+                </button>
+              }
+            />
+
+            <PaymentHistory
+              payments={payments}
+              loading={loadingPayments}
+              error={paymentError}
+              onRetry={loadPayments}
+              onUploadProof={handleUploadProof}
+              onEditPending={openEditModal}
+              onDeletePending={handleDeletePending}
+              deletingId={deletingId}
+            />
+          </section>
+        )}
+
+        {/* Compact Footer */}
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-4 text-[11px] text-slate-400">
+          <p>© {new Date().getFullYear()} Amrit Jal · Subscription Centre</p>
+          <p>All prices in INR · Manual payments subject to verification</p>
         </footer>
       </div>
+
+      {/* Edit Pending Payment Modal */}
+      {editingPayment && (
+        <div
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-[#161822]/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !savingEdit) {
+              setEditingPayment(null);
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="public-edit-pending-title"
+            className="w-full max-w-md overflow-hidden rounded-t-3xl border border-slate-200/80 bg-[#faf8f5] shadow-2xl sm:rounded-2xl"
+          >
+            <header className="flex items-center justify-between bg-[#161822] px-4 py-3 text-white sm:px-5">
+              <h3
+                id="public-edit-pending-title"
+                className="text-xs font-bold uppercase tracking-wider sm:text-sm"
+              >
+                Edit Pending Payment
+              </h3>
+
+              <button
+                type="button"
+                disabled={savingEdit}
+                onClick={() => setEditingPayment(null)}
+                aria-label="Close modal"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20"
+              >
+                <Icon name="close" size={15} />
+              </button>
+            </header>
+
+            <form onSubmit={handleSaveEdit} className="space-y-3.5 p-4">
+              <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
+                <div>
+                  <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Payment Method
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      ["upi", "UPI"],
+                      ["bank_transfer", "Bank Transfer"],
+                    ].map(([val, label]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => setEditMethod(val)}
+                        className={`h-9 rounded-xl border text-xs font-semibold transition ${
+                          editMethod === val
+                            ? "border-indigo-600 bg-indigo-600 text-white"
+                            : "border-slate-200 bg-[#faf8f5]/70 text-slate-700"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="public-edit-utr"
+                    className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500"
+                  >
+                    UTR / Transaction Reference
+                  </label>
+                  <input
+                    id="public-edit-utr"
+                    type="text"
+                    required
+                    maxLength={120}
+                    value={editRef}
+                    onChange={(e) => setEditRef(e.target.value)}
+                    placeholder="Enter updated UTR or transaction ID"
+                    className="h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 font-mono text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={savingEdit}
+                  onClick={() => setEditingPayment(null)}
+                  className="h-9 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={savingEdit || !editRef.trim()}
+                  className="h-9 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {savingEdit ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
