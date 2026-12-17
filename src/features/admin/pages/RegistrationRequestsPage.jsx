@@ -1,9 +1,6 @@
-
-import { useCallback, useEffect, useMemo, useState } from "react";
-
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
-  RefreshCw,
   Users,
   Clock3,
   CheckCircle2,
@@ -16,11 +13,9 @@ import {
   X,
   AlertCircle,
   ClipboardList,
-  Filter,
   Loader2,
   ShieldCheck,
-  ChevronLeft,
-  ChevronRight,
+  RefreshCw,
 } from "lucide-react";
 
 import {
@@ -35,12 +30,20 @@ import {
 
 const formatDate = (date) => {
   if (!date) return "Not available";
-
   const parsedDate = new Date(date);
+  if (Number.isNaN(parsedDate.getTime())) return "Not available";
 
-  if (Number.isNaN(parsedDate.getTime())) {
-    return "Not available";
-  }
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(parsedDate);
+};
+
+const formatDateTime = (date) => {
+  if (!date) return "Not available";
+  const parsedDate = new Date(date);
+  if (Number.isNaN(parsedDate.getTime())) return "Not available";
 
   return new Intl.DateTimeFormat("en-IN", {
     day: "2-digit",
@@ -52,30 +55,65 @@ const formatDate = (date) => {
 };
 
 const getInitials = (email = "") => {
-  return email
-    .split("@")[0]
-    .split(/[._\s-]/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "U";
+  return (
+    email
+      .split("@")[0]
+      .split(/[._\s-]/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "HQ"
+  );
 };
+
+function useAnimatedNumber(target, duration = 450) {
+  const [display, setDisplay] = useState(0);
+  const prevRef = useRef(0);
+
+  useEffect(() => {
+    const end = Number(target) || 0;
+    const start = prevRef.current;
+    if (start === end) {
+      setDisplay(end);
+      return;
+    }
+
+    let frameId;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(start + (end - start) * eased));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(step);
+      } else {
+        prevRef.current = end;
+      }
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
+  }, [target, duration]);
+
+  return display;
+}
 
 const statusConfig = {
   pending: {
     label: "Pending",
-    className: "bg-amber-50 text-amber-700 border-amber-200",
+    className: "bg-amber-50 text-amber-700 ring-amber-200/80",
     dot: "bg-amber-500",
   },
   approved: {
     label: "Approved",
-    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    className: "bg-emerald-50 text-emerald-700 ring-emerald-200/80",
     dot: "bg-emerald-500",
   },
   rejected: {
     label: "Rejected",
-    className: "bg-red-50 text-red-700 border-red-200",
-    dot: "bg-red-500",
+    className: "bg-rose-50 text-rose-700 ring-rose-200/80",
+    dot: "bg-rose-500",
   },
 };
 
@@ -84,7 +122,7 @@ function StatusBadge({ status }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${config.className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${config.className}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${config.dot}`} />
       {config.label}
@@ -93,39 +131,102 @@ function StatusBadge({ status }) {
 }
 
 // ======================================
-// STAT CARD
+// STAT CARD (Matches screenshot: 1st card Obsidian hero, rest crisp white with emerald selection ring)
 // ======================================
 
-function StatCard({ title, value, icon: Icon, color, description }) {
-  const colors = {
-    blue: "bg-blue-50 text-blue-600",
-    amber: "bg-amber-50 text-amber-600",
-    green: "bg-emerald-50 text-emerald-600",
-    red: "bg-red-50 text-red-600",
+function StatCard({
+  title,
+  value,
+  icon: Icon,
+  tone = "emerald",
+  description,
+  heroDark = false,
+  active = false,
+  onClick,
+  delay = 0,
+}) {
+  const animatedVal = useAnimatedNumber(value);
+
+  const tones = {
+    emerald: "bg-emerald-50 text-emerald-600 ring-emerald-200/70",
+    amber: "bg-amber-50 text-amber-600 ring-amber-200/70",
+    slate: "bg-slate-100 text-slate-600 ring-slate-200/80",
+    rose: "bg-rose-50 text-rose-600 ring-rose-200/70",
   };
 
+  if (heroDark) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        style={{ animationDelay: `${delay}ms` }}
+        aria-pressed={active}
+        className={`hq-fade-up group relative overflow-hidden rounded-2xl border bg-[#090D16] p-4 text-left text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 sm:p-5 ${
+          active
+            ? "border-emerald-400 ring-2 ring-emerald-500/35"
+            : "border-slate-800 hover:border-slate-700"
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-emerald-500/20 blur-2xl"
+        />
+
+        <div className="relative flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-slate-300">
+              {title}
+            </p>
+            <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-white sm:text-3xl">
+              {animatedVal.toLocaleString("en-IN")}
+            </p>
+            <p className="mt-2 truncate text-[11px] text-slate-400">
+              {description}
+            </p>
+          </div>
+
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/35 transition-transform group-hover:scale-105">
+            <Icon size={17} />
+          </span>
+        </div>
+      </button>
+    );
+  }
+
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <button
+      type="button"
+      onClick={onClick}
+      style={{ animationDelay: `${delay}ms` }}
+      aria-pressed={active}
+      className={`hq-fade-up group relative overflow-hidden rounded-2xl border bg-white p-4 text-left transition-all duration-200 hover:-translate-y-0.5 sm:p-5 ${
+        active
+          ? "border-emerald-500 ring-2 ring-emerald-500/25 shadow-sm"
+          : "border-slate-200/90 hover:border-slate-300 hover:shadow-sm"
+      }`}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-500">
+          <p className="truncate text-xs font-medium text-slate-500">
             {title}
           </p>
-
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {value}
+          <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-900 sm:text-3xl">
+            {animatedVal.toLocaleString("en-IN")}
           </p>
-
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-2 truncate text-[11px] text-slate-400">
             {description}
           </p>
         </div>
 
-        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${colors[color]}`}>
-          <Icon size={21} />
-        </div>
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform group-hover:scale-105 ${
+            tones[tone] || tones.emerald
+          }`}
+        >
+          <Icon size={17} />
+        </span>
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -155,115 +256,125 @@ function ActionModal({
         }
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="hq-sheet-up max-h-[92dvh] w-full max-w-md overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl"
+      >
+        <div className="bg-[#090D16] px-5 py-4 text-white sm:px-6 sm:py-5">
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
 
-        <div className="mb-5 flex items-start justify-between">
-          <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
-            isApprove
-              ? "bg-emerald-50 text-emerald-600"
-              : "bg-red-50 text-red-600"
-          }`}>
-            {isApprove ? (
-              <CheckCircle2 size={25} />
-            ) : (
-              <XCircle size={25} />
-            )}
-          </div>
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${
+                  isApprove
+                    ? "bg-emerald-500/20 text-emerald-400 ring-emerald-500/35"
+                    : "bg-rose-500/20 text-rose-400 ring-rose-500/35"
+                }`}
+              >
+                {isApprove ? <CheckCircle2 size={20} /> : <XCircle size={20} />}
+              </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={processing}
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 disabled:opacity-50"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <h2 className="text-xl font-bold text-slate-900">
-          {isApprove ? "Approve registration?" : "Reject registration?"}
-        </h2>
-
-        <p className="mt-2 text-sm leading-6 text-slate-500">
-          {isApprove
-            ? "Approving this application will create a new business and assign the applicant as its owner."
-            : "Please provide a reason so the applicant understands why the registration was rejected."}
-        </p>
-
-        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-            Business
-          </p>
-
-          <p className="mt-1 font-semibold text-slate-900">
-            {request.business_name}
-          </p>
-
-          <p className="mt-1 break-all text-sm text-slate-500">
-            {request.user_email}
-          </p>
-        </div>
-
-        {!isApprove && (
-          <div className="mt-5">
-            <label
-              htmlFor="rejection-reason"
-              className="mb-2 block text-sm font-semibold text-slate-700"
-            >
-              Rejection reason <span className="text-red-500">*</span>
-            </label>
-
-            <textarea
-              id="rejection-reason"
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-              placeholder="Explain why this registration is being rejected..."
-              maxLength={500}
-              rows={4}
-              className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10"
-            />
-
-            <div className="mt-1 text-right text-xs text-slate-400">
-              {reason.length}/500
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  HQ Verification
+                </p>
+                <h2 className="text-base font-bold text-white sm:text-lg">
+                  {isApprove ? "Approve Registration?" : "Reject Registration?"}
+                </h2>
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={processing}
+              aria-label="Close modal"
+              className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:bg-white/15 hover:text-white disabled:opacity-50"
+            >
+              <X size={17} />
+            </button>
           </div>
-        )}
+        </div>
 
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button
-            type="button"
-            disabled={processing}
-            onClick={onClose}
-            className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
-          >
-            Cancel
-          </button>
+        <div className="max-h-[72dvh] overflow-y-auto p-5 sm:p-6">
+          <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+            {isApprove
+              ? "Approving this application provisions a new business workspace and assigns the applicant as owner."
+              : "Provide a clear reason so the applicant understands why their registration was declined."}
+          </p>
 
-          <button
-            type="button"
-            disabled={
-              processing ||
-              (!isApprove && !reason.trim())
-            }
-            onClick={onConfirm}
-            className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${
-              isApprove
-                ? "bg-emerald-600 hover:bg-emerald-700"
-                : "bg-red-600 hover:bg-red-700"
-            }`}
-          >
-            {processing ? (
-              <Loader2 size={17} className="animate-spin" />
-            ) : (
-              <Check size={17} />
-            )}
+          <div className="mt-4 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Business Application
+            </p>
+            <p className="mt-1 text-sm font-bold text-slate-900">
+              {request.business_name}
+            </p>
+            <p className="mt-0.5 break-all text-xs text-slate-500">
+              {request.user_email}
+            </p>
+          </div>
 
-            {processing
-              ? "Processing..."
-              : isApprove
+          {!isApprove && (
+            <div className="mt-4">
+              <label
+                htmlFor="rejection-reason"
+                className="mb-1.5 block text-xs font-bold text-slate-700"
+              >
+                Rejection Reason <span className="text-rose-500">*</span>
+              </label>
+
+              <textarea
+                id="rejection-reason"
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                placeholder="Explain why this registration is being rejected…"
+                maxLength={500}
+                rows={3}
+                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
+              />
+
+              <div className="mt-1 text-right font-mono text-[11px] text-slate-400">
+                {reason.length}/500
+              </div>
+            </div>
+          )}
+
+          <div className="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              disabled={processing}
+              onClick={onClose}
+              className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              disabled={processing || (!isApprove && !reason.trim())}
+              onClick={onConfirm}
+              className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm ${
+                isApprove
+                  ? "bg-[#090D16] text-white hover:bg-slate-800"
+                  : "bg-rose-600 text-white hover:bg-rose-700"
+              }`}
+            >
+              {processing ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Check size={16} />
+              )}
+
+              {processing
+                ? "Processing…"
+                : isApprove
                 ? "Confirm Approval"
                 : "Confirm Rejection"}
-          </button>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -284,291 +395,144 @@ function RequestDetailsModal({ request, onClose }) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-7">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="hq-sheet-up max-h-[92dvh] w-full max-w-lg overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl"
+      >
+        <div className="bg-[#090D16] px-5 py-4 text-white sm:px-6 sm:py-5">
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
 
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-cyan-700">
-              Registration details
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                Registration Dossier
+              </p>
+              <h2 className="mt-0.5 text-lg font-bold text-white sm:text-xl">
+                Application Overview
+              </h2>
+            </div>
 
-            <h2 className="mt-1 text-xl font-bold text-slate-900">
-              Application overview
-            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close details"
+              className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:bg-white/15 hover:text-white"
+            >
+              <X size={17} />
+            </button>
+          </div>
+        </div>
+
+        <div className="max-h-[75dvh] overflow-y-auto p-5 sm:p-6">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 sm:p-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#090D16] font-mono text-base font-extrabold text-emerald-400">
+              {getInitials(request.user_email)}
+            </div>
+
+            <div className="min-w-0">
+              <p className="break-all text-sm font-bold text-slate-900">
+                {request.user_email}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500">Applicant Account</p>
+            </div>
+          </div>
+
+          <div className="mt-4 space-y-2.5">
+            <DetailRow
+              icon={Building2}
+              label="Business Name"
+              value={request.business_name}
+            />
+
+            <DetailRow
+              icon={Mail}
+              label="Registered Email"
+              value={request.user_email}
+            />
+
+            <DetailRow
+              icon={CalendarDays}
+              label="Application Submitted"
+              value={formatDateTime(request.created_at)}
+            />
+
+            <DetailRow
+              icon={ShieldCheck}
+              label="Request ID"
+              value={request.request_id}
+              mono
+              breakAll
+            />
+
+            <DetailRow
+              icon={ClipboardList}
+              label="Status"
+              value={<StatusBadge status={request.request_status} />}
+            />
+
+            {request.reviewed_at && (
+              <DetailRow
+                icon={Clock3}
+                label="Reviewed At"
+                value={formatDateTime(request.reviewed_at)}
+              />
+            )}
+
+            {request.business_id && (
+              <DetailRow
+                icon={Building2}
+                label="Created Business ID"
+                value={request.business_id}
+                mono
+                breakAll
+              />
+            )}
+
+            {request.rejection_reason && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-rose-700">
+                  Rejection Reason
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-rose-800 sm:text-sm">
+                  {request.rejection_reason}
+                </p>
+              </div>
+            )}
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+            className="mt-5 min-h-10 w-full rounded-xl bg-[#090D16] py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 sm:text-sm"
           >
-            <X size={20} />
+            Close Details
           </button>
         </div>
-
-        <div className="mt-6 flex items-center gap-4 rounded-2xl bg-slate-50 p-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-cyan-100 text-lg font-bold text-cyan-700">
-            {getInitials(request.user_email)}
-          </div>
-
-          <div className="min-w-0">
-            <p className="break-all font-semibold text-slate-900">
-              {request.user_email}
-            </p>
-
-            <p className="mt-1 text-xs text-slate-500">
-              Applicant account
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-5 space-y-4">
-
-          <DetailRow
-            icon={Building2}
-            label="Business name"
-            value={request.business_name}
-          />
-
-          <DetailRow
-            icon={Mail}
-            label="Registered email"
-            value={request.user_email}
-          />
-
-          <DetailRow
-            icon={CalendarDays}
-            label="Application submitted"
-            value={formatDate(request.created_at)}
-          />
-
-          <DetailRow
-            icon={ShieldCheck}
-            label="Request ID"
-            value={request.request_id}
-            breakAll
-          />
-
-          <DetailRow
-            icon={ClipboardList}
-            label="Status"
-            value={<StatusBadge status={request.request_status} />}
-          />
-
-          {request.reviewed_at && (
-            <DetailRow
-              icon={Clock3}
-              label="Reviewed at"
-              value={formatDate(request.reviewed_at)}
-            />
-          )}
-
-          {request.business_id && (
-            <DetailRow
-              icon={Building2}
-              label="Created business ID"
-              value={request.business_id}
-              breakAll
-            />
-          )}
-
-          {request.rejection_reason && (
-            <div className="rounded-xl border border-red-100 bg-red-50 p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-red-600">
-                Rejection reason
-              </p>
-
-              <p className="mt-2 text-sm leading-6 text-red-800">
-                {request.rejection_reason}
-              </p>
-            </div>
-          )}
-
-        </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="mt-7 w-full rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          Close details
-        </button>
-
       </div>
     </div>
   );
 }
 
-function DetailRow({ icon: Icon, label, value, breakAll }) {
+function DetailRow({ icon: Icon, label, value, breakAll, mono = false }) {
   return (
-    <div className="flex items-start gap-3">
-      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
-        <Icon size={17} />
+    <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 sm:p-3">
+      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#090D16] text-emerald-400">
+        <Icon size={15} />
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-slate-400">{label}</p>
-
-        <div className={`mt-1 text-sm font-medium text-slate-800 ${
-          breakAll ? "break-all" : "break-words"
-        }`}>
+        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          {label}
+        </p>
+        <div
+          className={`mt-0.5 text-xs font-semibold text-slate-900 sm:text-sm ${
+            breakAll ? "break-all" : "break-words"
+          } ${mono ? "font-mono text-xs text-slate-700" : ""}`}
+        >
           {value}
         </div>
       </div>
-    </div>
-  );
-}
-
-// ======================================
-// REQUEST CARD
-// ======================================
-
-function RequestCard({
-  request,
-  onView,
-  onApprove,
-  onReject,
-  processing,
-}) {
-  const isPending = request.request_status === "pending";
-
-  return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md sm:p-5">
-
-      <div className="flex items-start justify-between gap-3">
-
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-50 font-bold text-cyan-700">
-            {getInitials(request.user_email)}
-          </div>
-
-          <div className="min-w-0">
-            <p className="break-all text-sm font-semibold text-slate-900">
-              {request.user_email}
-            </p>
-
-            <p className="mt-0.5 text-xs text-slate-400">
-              Applicant
-            </p>
-          </div>
-        </div>
-
-        <StatusBadge status={request.request_status} />
-
-      </div>
-
-      <div className="mt-5 rounded-xl bg-slate-50 p-3.5">
-        <div className="flex items-start gap-2">
-          <Building2
-            size={17}
-            className="mt-0.5 shrink-0 text-slate-400"
-          />
-
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Business name
-            </p>
-
-            <p className="mt-1 break-words text-sm font-semibold text-slate-800">
-              {request.business_name}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <span className="inline-flex items-center gap-1.5">
-          <CalendarDays size={14} />
-          {formatDate(request.created_at)}
-        </span>
-
-        <button
-          type="button"
-          onClick={() => onView(request)}
-          className="inline-flex items-center gap-1 font-semibold text-cyan-700 hover:text-cyan-800"
-        >
-          <Eye size={15} />
-          View details
-        </button>
-      </div>
-
-      {isPending && (
-        <div className="mt-5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4">
-
-          <button
-            type="button"
-            disabled={processing}
-            onClick={() => onReject(request)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-          >
-            <X size={16} />
-            Reject
-          </button>
-
-          <button
-            type="button"
-            disabled={processing}
-            onClick={() => onApprove(request)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
-          >
-            <Check size={16} />
-            Approve
-          </button>
-
-        </div>
-      )}
-
-      {!isPending && request.rejection_reason && (
-        <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3">
-          <p className="text-xs font-semibold text-red-700">
-            Rejection reason
-          </p>
-
-          <p className="mt-1 text-sm text-red-600">
-            {request.rejection_reason}
-          </p>
-        </div>
-      )}
-
-    </article>
-  );
-}
-
-// ======================================
-// EMPTY STATE
-// ======================================
-
-function EmptyState({ status, search }) {
-  const isPending = status === "pending";
-
-  return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-14 text-center">
-
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-        {search ? (
-          <Search size={28} />
-        ) : isPending ? (
-          <CheckCircle2 size={30} />
-        ) : (
-          <ClipboardList size={30} />
-        )}
-      </div>
-
-      <h3 className="mt-5 text-lg font-bold text-slate-800">
-        {search
-          ? "No matching applications"
-          : isPending
-            ? "All caught up!"
-            : `No ${status} requests`}
-      </h3>
-
-      <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
-        {search
-          ? "Try another search term or change the status filter."
-          : isPending
-            ? "There are currently no registration applications waiting for your approval."
-            : `No registration requests with ${status} status were found.`}
-      </p>
-
     </div>
   );
 }
@@ -581,13 +545,13 @@ export default function RegistrationRequestsPage() {
   const [requests, setRequests] = useState([]);
 
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState("pending");
+  const [activeFilter, setActiveFilter] = useState("all");
 
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [detailsRequest, setDetailsRequest] = useState(null);
@@ -596,69 +560,107 @@ export default function RegistrationRequestsPage() {
   const [rejectionReason, setRejectionReason] = useState("");
   const [processing, setProcessing] = useState(false);
 
-  // ======================================
-  // LOAD REGISTRATION REQUESTS
-  // ======================================
+  // SEO Protection: Prevent search engine indexing of internal admin routes
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Registration Requests | Amrit Jal HQ";
 
-  const loadRequests = useCallback(async (showRefresh = false) => {
+    let metaRobots = document.querySelector('meta[name="robots"]');
+    const createdMeta = !metaRobots;
+    const prevContent = metaRobots?.getAttribute("content") || "";
+
+    if (!metaRobots) {
+      metaRobots = document.createElement("meta");
+      metaRobots.setAttribute("name", "robots");
+      document.head.appendChild(metaRobots);
+    }
+    metaRobots.setAttribute("content", "noindex, nofollow, noarchive");
+
+    return () => {
+      document.title = prevTitle;
+      if (createdMeta && metaRobots) {
+        metaRobots.remove();
+      } else if (metaRobots) {
+        metaRobots.setAttribute("content", prevContent);
+      }
+    };
+  }, []);
+
+  // Load registration requests (supports silent background auto-sync)
+  const loadRequests = useCallback(async ({ silent = false } = {}) => {
     try {
-      if (showRefresh) {
-        setRefreshing(true);
+      if (silent) {
+        setSyncing(true);
       } else {
         setLoading(true);
+        setError("");
       }
 
-      setError("");
-
       const data = await getRegistrationRequests();
-
       setRequests(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Registration requests error:", err);
-
-      setError(
-        err?.message || "Unable to load registration requests."
-      );
+      if (!silent) {
+        setError(err?.message || "Unable to load registration requests.");
+      }
     } finally {
       setLoading(false);
-      setRefreshing(false);
+      setSyncing(false);
     }
   }, []);
 
+  // Initial load + 60s silent background auto-sync (replaces top refresh button)
   useEffect(() => {
     loadRequests();
-  }, [loadRequests]);
+    const interval = setInterval(() => {
+      if (
+        document.visibilityState === "visible" &&
+        !selectedRequest &&
+        !detailsRequest
+      ) {
+        loadRequests({ silent: true });
+      }
+    }, 60000);
 
-  // ======================================
-  // PAGE STATISTICS
-  // ======================================
+    return () => clearInterval(interval);
+  }, [loadRequests, selectedRequest, detailsRequest]);
+
+  // Escape key & background scroll lock for active modals
+  useEffect(() => {
+    if (!selectedRequest && !detailsRequest) return;
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        if (selectedRequest && !processing) closeActionModal();
+        else if (detailsRequest) setDetailsRequest(null);
+      }
+    };
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [selectedRequest, detailsRequest, processing]);
 
   const stats = useMemo(() => {
     return {
       total: requests.length,
-      pending: requests.filter(
-        (r) => r.request_status === "pending"
-      ).length,
-      approved: requests.filter(
-        (r) => r.request_status === "approved"
-      ).length,
-      rejected: requests.filter(
-        (r) => r.request_status === "rejected"
-      ).length,
+      pending: requests.filter((r) => r.request_status === "pending").length,
+      approved: requests.filter((r) => r.request_status === "approved").length,
+      rejected: requests.filter((r) => r.request_status === "rejected").length,
     };
   }, [requests]);
-
-  // ======================================
-  // FILTER REQUESTS
-  // ======================================
 
   const filteredRequests = useMemo(() => {
     const term = search.trim().toLowerCase();
 
     return requests.filter((request) => {
       const matchesStatus =
-        activeFilter === "all" ||
-        request.request_status === activeFilter;
+        activeFilter === "all" || request.request_status === activeFilter;
 
       const matchesSearch =
         !term ||
@@ -670,10 +672,6 @@ export default function RegistrationRequestsPage() {
     });
   }, [requests, activeFilter, search]);
 
-  // ======================================
-  // OPEN ACTION MODAL
-  // ======================================
-
   function openActionModal(request, selectedAction) {
     setSelectedRequest(request);
     setAction(selectedAction);
@@ -684,15 +682,10 @@ export default function RegistrationRequestsPage() {
 
   function closeActionModal() {
     if (processing) return;
-
     setSelectedRequest(null);
     setAction(null);
     setRejectionReason("");
   }
-
-  // ======================================
-  // APPROVE / REJECT
-  // ======================================
 
   async function handleConfirmAction() {
     if (!selectedRequest || processing) return;
@@ -703,344 +696,451 @@ export default function RegistrationRequestsPage() {
       setSuccess("");
 
       if (action === "approve") {
-        await approveBusinessRegistration(
-          selectedRequest.request_id
-        );
-
-        setSuccess(
-          `${selectedRequest.business_name} has been approved.`
-        );
+        await approveBusinessRegistration(selectedRequest.request_id);
+        setSuccess(`${selectedRequest.business_name} has been approved.`);
       } else {
         await rejectBusinessRegistration(
           selectedRequest.request_id,
           rejectionReason
         );
-
-        setSuccess(
-          `${selectedRequest.business_name} has been rejected.`
-        );
+        setSuccess(`${selectedRequest.business_name} has been rejected.`);
       }
 
       setSelectedRequest(null);
       setAction(null);
       setRejectionReason("");
 
-      await loadRequests(true);
+      await loadRequests({ silent: true });
     } catch (err) {
       console.error("Registration action failed:", err);
-
-      setError(
-        err?.message || "Unable to process registration request."
-      );
+      setError(err?.message || "Unable to process registration request.");
     } finally {
       setProcessing(false);
     }
   }
 
-  // ======================================
-  // FILTER TABS
-  // ======================================
-
-  const filters = [
-    {
-      label: "All requests",
-      value: "all",
-      count: stats.total,
-    },
-    {
-      label: "Pending",
-      value: "pending",
-      count: stats.pending,
-    },
-    {
-      label: "Approved",
-      value: "approved",
-      count: stats.approved,
-    },
-    {
-      label: "Rejected",
-      value: "rejected",
-      count: stats.rejected,
-    },
-  ];
-
-  // ======================================
-  // RENDER
-  // ======================================
+  const hasActiveFilter = search.trim() !== "" || activeFilter !== "all";
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] space-y-6">
+    <section
+      aria-label="Business registration requests"
+      className="w-full min-w-0 space-y-4 sm:space-y-5"
+    >
+      {/* Keyframe animations */}
+      <style>{`
+        @keyframes hqFadeUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes hqSheetUp {
+          from { opacity: 0; transform: translateY(20px) scale(0.985); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .hq-fade-up {
+          animation: hqFadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .hq-sheet-up {
+          animation: hqSheetUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+      `}</style>
 
-      {/* PAGE TITLE */}
-
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-700">
-            <ShieldCheck size={15} />
-            Platform Management
-          </div>
-
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Registration Requests
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Review applications and manage new business registrations.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => loadRequests(true)}
-          disabled={refreshing || loading}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50 sm:self-auto"
-        >
-          <RefreshCw
-            size={16}
-            className={refreshing ? "animate-spin" : ""}
-          />
-
-          {refreshing ? "Refreshing..." : "Refresh"}
-        </button>
-
-      </div>
-
-      {/* SUCCESS MESSAGE */}
-
+      {/* FEEDBACK BANNERS */}
       {success && (
-        <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-          <CheckCircle2
-            size={20}
-            className="mt-0.5 shrink-0 text-emerald-600"
-          />
-
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-emerald-800">
-              Action completed successfully
-            </p>
-
-            <p className="mt-1 text-sm text-emerald-700">
-              {success}
-            </p>
-          </div>
-
+        <div
+          role="alert"
+          className="hq-fade-up flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 sm:text-sm"
+        >
+          <CheckCircle2 size={17} className="shrink-0 text-emerald-600" />
+          <span className="flex-1">{success}</span>
           <button
             type="button"
             onClick={() => setSuccess("")}
-            className="text-emerald-600 hover:text-emerald-800"
+            aria-label="Dismiss message"
+            className="rounded-lg p-1 text-emerald-700/70 hover:bg-emerald-100"
           >
-            <X size={18} />
+            <X size={15} />
           </button>
         </div>
       )}
 
-      {/* ERROR MESSAGE */}
-
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
-          <AlertCircle
-            size={20}
-            className="mt-0.5 shrink-0 text-red-600"
-          />
-
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-red-800">
-              Something went wrong
-            </p>
-
-            <p className="mt-1 break-words text-sm text-red-700">
-              {error}
-            </p>
-          </div>
-
+        <div
+          role="alert"
+          className="hq-fade-up flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 sm:text-sm"
+        >
+          <AlertCircle size={17} className="shrink-0 text-rose-600" />
+          <span className="flex-1 break-words">{error}</span>
           <button
             type="button"
             onClick={() => setError("")}
-            className="text-red-600 hover:text-red-800"
+            aria-label="Dismiss error"
+            className="rounded-lg p-1 text-rose-700/70 hover:bg-rose-100"
           >
-            <X size={18} />
+            <X size={15} />
           </button>
         </div>
       )}
 
-      {/* STATISTICS */}
-
+      {/* KPI ROW (1st card Obsidian hero, next 3 crisp white with emerald ring when active) */}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-
         <StatCard
-          title="Total requests"
+          title="Loaded Applications"
           value={stats.total}
           icon={Users}
-          color="blue"
-          description="All applications"
+          description="All registration requests"
+          heroDark
+          active={activeFilter === "all"}
+          onClick={() => setActiveFilter("all")}
+          delay={0}
         />
 
         <StatCard
-          title="Pending review"
+          title="Pending Review"
           value={stats.pending}
           icon={Clock3}
-          color="amber"
-          description="Awaiting admin action"
+          tone="amber"
+          description="Awaiting HQ approval"
+          active={activeFilter === "pending"}
+          onClick={() =>
+            setActiveFilter((prev) => (prev === "pending" ? "all" : "pending"))
+          }
+          delay={45}
         />
 
         <StatCard
           title="Approved"
           value={stats.approved}
           icon={CheckCircle2}
-          color="green"
-          description="Businesses approved"
+          tone="emerald"
+          description="Active business workspaces"
+          active={activeFilter === "approved"}
+          onClick={() =>
+            setActiveFilter((prev) =>
+              prev === "approved" ? "all" : "approved"
+            )
+          }
+          delay={90}
         />
 
         <StatCard
           title="Rejected"
           value={stats.rejected}
           icon={XCircle}
-          color="red"
-          description="Applications rejected"
+          tone="rose"
+          description="Declined by HQ admin"
+          active={activeFilter === "rejected"}
+          onClick={() =>
+            setActiveFilter((prev) =>
+              prev === "rejected" ? "all" : "rejected"
+            )
+          }
+          delay={135}
         />
-
       </div>
 
-      {/* REQUEST MANAGEMENT */}
-
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-
-        {/* SECTION HEADER */}
-
-        <div className="border-b border-slate-100 p-4 sm:p-5">
-
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                Business applications
-              </h2>
-
-              <p className="mt-1 text-xs text-slate-500">
-                Review and manage registration applications.
-              </p>
-            </div>
-
-            {/* SEARCH */}
-
-            <div className="relative w-full xl:max-w-sm">
-              <Search
-                size={18}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search email, business or ID..."
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:bg-white focus:ring-4 focus:ring-cyan-500/10"
-              />
-            </div>
-
-          </div>
-
-          {/* FILTER TABS */}
-
-          <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
-
-            {filters.map((filter) => {
-              const isActive = activeFilter === filter.value;
-
-              return (
-                <button
-                  key={filter.value}
-                  type="button"
-                  onClick={() => setActiveFilter(filter.value)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition ${
-                    isActive
-                      ? "bg-[#0B192B] text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
-                >
-                  {filter.label}
-
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] ${
-                    isActive
-                      ? "bg-white/15 text-white"
-                      : "bg-white text-slate-500"
-                  }`}>
-                    {filter.count}
-                  </span>
-                </button>
-              );
-            })}
-
-          </div>
-
-        </div>
-
-        {/* REQUEST CONTENT */}
-
-        <div className="p-4 sm:p-5">
-
-          {loading ? (
-            <div className="flex min-h-[280px] flex-col items-center justify-center">
-              <Loader2 size={30} className="animate-spin text-cyan-600" />
-
-              <p className="mt-4 text-sm font-medium text-slate-500">
-                Loading registration requests...
-              </p>
-            </div>
-          ) : filteredRequests.length === 0 ? (
-            <EmptyState
-              status={activeFilter}
-              search={search}
+      {/* SEARCH & STATUS DROPDOWN BAR (Matches screenshot layout) */}
+      <div
+        style={{ animationDelay: "160ms" }}
+        className="hq-fade-up rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs sm:p-4"
+      >
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+          <div className="relative md:col-span-8">
+            <Search
+              size={15}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
             />
-          ) : (
-            <>
-              {/* RESULT COUNT */}
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search business name, applicant email, or request ID..."
+              aria-label="Search registration requests"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
+            />
+          </div>
 
-              <div className="mb-4 flex items-center justify-between">
-                <p className="text-xs font-medium text-slate-500">
-                  Showing {filteredRequests.length} application
-                  {filteredRequests.length !== 1 ? "s" : ""}
-                </p>
-
-                <div className="flex items-center gap-1 text-xs text-slate-400">
-                  <Filter size={13} />
-                  {activeFilter === "all"
-                    ? "All statuses"
-                    : statusConfig[activeFilter]?.label}
-                </div>
-              </div>
-
-              {/* MOBILE / TABLET CARDS */}
-
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-                {filteredRequests.map((request) => (
-                  <RequestCard
-                    key={request.request_id}
-                    request={request}
-                    onView={setDetailsRequest}
-                    onApprove={(item) =>
-                      openActionModal(item, "approve")
-                    }
-                    onReject={(item) =>
-                      openActionModal(item, "reject")
-                    }
-                    processing={
-                      processing &&
-                      selectedRequest?.request_id === request.request_id
-                    }
-                  />
-                ))}
-              </div>
-            </>
-          )}
-
+          <div className="md:col-span-4">
+            <select
+              value={activeFilter}
+              onChange={(event) => setActiveFilter(event.target.value)}
+              aria-label="Filter by request status"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
+            >
+              <option value="all">All Application Statuses</option>
+              <option value="pending">Pending Review Only</option>
+              <option value="approved">Approved Only</option>
+              <option value="rejected">Rejected Only</option>
+            </select>
+          </div>
         </div>
 
+        <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
+          <p>
+            Showing{" "}
+            <strong className="font-bold text-slate-900">
+              {filteredRequests.length}
+            </strong>{" "}
+            matching application(s)
+          </p>
+
+          {hasActiveFilter && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setActiveFilter("all");
+              }}
+              className="font-bold text-emerald-700 transition hover:text-emerald-800"
+            >
+              Reset filters
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* DIRECTORY CARD (Matches screenshot: • REGISTRATION DIRECTORY [count] + Auto-sync on right) */}
+      <section
+        style={{ animationDelay: "200ms" }}
+        className="hq-fade-up overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs"
+      >
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
+              Registration Directory
+            </h2>
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-600">
+              {filteredRequests.length}
+            </span>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+            <RefreshCw
+              size={12}
+              className={syncing ? "animate-spin text-emerald-600" : ""}
+            />
+            <span>{syncing ? "Syncing…" : "Auto-sync"}</span>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="flex min-h-[240px] flex-col items-center justify-center p-6">
+            <Loader2 size={26} className="animate-spin text-emerald-600" />
+            <p className="mt-3 text-xs font-medium text-slate-500">
+              Loading registration requests…
+            </p>
+          </div>
+        ) : filteredRequests.length === 0 ? (
+          <div className="flex flex-col items-center justify-center px-5 py-12 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#090D16] text-emerald-400">
+              <ClipboardList size={22} />
+            </div>
+            <h3 className="mt-3.5 text-sm font-bold text-slate-900">
+              No matching applications
+            </h3>
+            <p className="mt-1 max-w-xs text-xs text-slate-500">
+              Try adjusting your search query or status filter.
+            </p>
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setActiveFilter("all");
+                }}
+                className="mt-3.5 rounded-xl bg-[#090D16] px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* MOBILE COMPACT CARDS (< lg) */}
+            <div className="divide-y divide-slate-100 lg:hidden">
+              {filteredRequests.map((request) => {
+                const isPending = request.request_status === "pending";
+                const isBusy =
+                  processing &&
+                  selectedRequest?.request_id === request.request_id;
+
+                return (
+                  <article key={request.request_id} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#090D16] font-mono text-xs font-bold text-emerald-400">
+                          {getInitials(request.user_email)}
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="truncate text-sm font-bold text-slate-900">
+                            {request.business_name}
+                          </h3>
+                          <p className="truncate text-xs text-slate-500">
+                            {request.user_email}
+                          </p>
+                        </div>
+                      </div>
+                      <StatusBadge status={request.request_status} />
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] text-slate-400">
+                      <span>Submitted {formatDate(request.created_at)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setDetailsRequest(request)}
+                        className="inline-flex items-center gap-1 font-bold text-slate-700 hover:text-emerald-700"
+                      >
+                        <Eye size={13} />
+                        Details
+                      </button>
+                    </div>
+
+                    {isPending && (
+                      <div className="grid grid-cols-2 gap-2 pt-1">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => openActionModal(request, "reject")}
+                          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-50"
+                        >
+                          <X size={14} />
+                          Reject
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => openActionModal(request, "approve")}
+                          className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl bg-[#090D16] px-3 py-2 text-xs font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                        >
+                          <Check size={14} className="text-emerald-400" />
+                          Approve
+                        </button>
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* DESKTOP TABLE (Matches screenshot columns & dark pill action buttons) */}
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <tr>
+                    <th className="px-5 py-3.5">Business</th>
+                    <th className="px-4 py-3.5">Applicant</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-4 py-3.5">Submitted</th>
+                    <th className="px-5 py-3.5 text-right">Action</th>
+                  </tr>
+                </thead>
+
+                <tbody className="divide-y divide-slate-100">
+                  {filteredRequests.map((request) => {
+                    const isPending = request.request_status === "pending";
+                    const isBusy =
+                      processing &&
+                      selectedRequest?.request_id === request.request_id;
+
+                    return (
+                      <tr
+                        key={request.request_id}
+                        className="transition-colors hover:bg-slate-50/80"
+                      >
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#090D16] font-mono text-xs font-bold text-emerald-400">
+                              {getInitials(request.business_name)}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="max-w-[230px] truncate font-bold text-slate-900">
+                                {request.business_name}
+                              </p>
+                              <p className="font-mono text-[11px] text-slate-400">
+                                {request.request_id?.slice(0, 8)}…
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="px-4 py-3.5">
+                          <p className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                            <Mail size={13} className="text-slate-400" />
+                            {request.user_email}
+                          </p>
+                        </td>
+
+                        <td className="px-4 py-3.5">
+                          <StatusBadge status={request.request_status} />
+                        </td>
+
+                        <td className="whitespace-nowrap px-4 py-3.5 text-xs text-slate-500">
+                          {formatDate(request.created_at)}
+                        </td>
+
+                        <td className="px-5 py-3.5 text-right">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setDetailsRequest(request)}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                            >
+                              <Eye size={13} />
+                              Details
+                            </button>
+
+                            {isPending && (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() =>
+                                    openActionModal(request, "reject")
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-50"
+                                >
+                                  <X size={13} />
+                                  Reject
+                                </button>
+
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() =>
+                                    openActionModal(request, "approve")
+                                  }
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#090D16] px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-slate-800 disabled:opacity-50"
+                                >
+                                  <ShieldCheck
+                                    size={13}
+                                    className="text-emerald-400"
+                                  />
+                                  Approve
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400 sm:px-5">
+              Showing{" "}
+              <strong className="font-semibold text-slate-700">
+                {filteredRequests.length}
+              </strong>{" "}
+              of {requests.length} registration requests
+            </div>
+          </>
+        )}
       </section>
 
       {/* MODALS */}
-
       <ActionModal
         request={selectedRequest}
         action={action}
@@ -1055,7 +1155,6 @@ export default function RegistrationRequestsPage() {
         request={detailsRequest}
         onClose={() => setDetailsRequest(null)}
       />
-
-    </div>
+    </section>
   );
 }

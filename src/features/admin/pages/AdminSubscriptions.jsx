@@ -1,20 +1,18 @@
-
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 import { adminSubscriptionService } from "../services/adminSubscriptionService";
 
-// Local SVG icons - no external icon package required
-
-function Icon({ children, className = "", size = 18, ...props }) {
+// Local SVG icons - zero external dependencies
+function Icon({ children, className = "", size = 16, ...props }) {
   return (
     <svg
-      xmlns="http://www.w3.org/2000/svg"
+      xmlns="http://w3.org"
       width={size}
       height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -30,13 +28,6 @@ const FiSearch = (props) => (
   <Icon {...props}>
     <circle cx="11" cy="11" r="7" />
     <path d="m20 20-4-4" />
-  </Icon>
-);
-
-const FiRefreshCw = (props) => (
-  <Icon {...props}>
-    <path d="M20 7v5h-5M4 17v-5h5" />
-    <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2" />
   </Icon>
 );
 
@@ -142,6 +133,19 @@ const FiChevronRight = (props) => (
   </Icon>
 );
 
+const FiExternalLink = (props) => (
+  <Icon {...props}>
+    <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+  </Icon>
+);
+
+const FiRefreshCw = (props) => (
+  <Icon {...props}>
+    <path d="M20 7v5h-5M4 17v-5h5" />
+    <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2" />
+  </Icon>
+);
+
 const initialForm = {
   plan_id: "",
   status: "active",
@@ -162,14 +166,50 @@ const STATUSES = [
   "suspended",
 ];
 
+// Smooth count-up hook for KPI numbers
+function useAnimatedNumber(target, duration = 450) {
+  const [display, setDisplay] = useState(0);
+  const prevRef = useRef(0);
+
+  useEffect(() => {
+    const end = Number(target) || 0;
+    const start = prevRef.current;
+    if (start === end) {
+      setDisplay(end);
+      return;
+    }
+
+    let frameId;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(start + (end - start) * eased));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(step);
+      } else {
+        prevRef.current = end;
+      }
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
+  }, [target, duration]);
+
+  return display;
+}
+
 export default function AdminSubscriptions() {
   const [subscriptions, setSubscriptions] = useState([]);
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [selected, setSelected] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("error");
   const [activeTab, setActiveTab] = useState("subscriptions");
@@ -180,10 +220,40 @@ export default function AdminSubscriptions() {
   const [reviewingPayment, setReviewingPayment] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
 
-  // Load subscriptions and plans through service.
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setMessage("");
+  // SEO Protection: Prevent search engine indexing of internal admin routes
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Subscriptions & Billing | Amrit Jal HQ";
+
+    let metaRobots = document.querySelector('meta[name="robots"]');
+    const createdMeta = !metaRobots;
+    const prevContent = metaRobots?.getAttribute("content") || "";
+
+    if (!metaRobots) {
+      metaRobots = document.createElement("meta");
+      metaRobots.setAttribute("name", "robots");
+      document.head.appendChild(metaRobots);
+    }
+    metaRobots.setAttribute("content", "noindex, nofollow, noarchive");
+
+    return () => {
+      document.title = prevTitle;
+      if (createdMeta && metaRobots) {
+        metaRobots.remove();
+      } else if (metaRobots) {
+        metaRobots.setAttribute("content", prevContent);
+      }
+    };
+  }, []);
+
+  // Load subscriptions and payments (supports silent background sync)
+  const loadData = useCallback(async ({ silent = false } = {}) => {
+    if (silent) {
+      setSyncing(true);
+    } else {
+      setLoading(true);
+      setMessage("");
+    }
 
     try {
       const [result, paymentRows] = await Promise.all([
@@ -196,84 +266,84 @@ export default function AdminSubscriptions() {
       setPayments(paymentRows || []);
     } catch (error) {
       console.error("Subscription loading error:", error);
-      setMessage(
-        error.message || "Unable to load subscription data."
-      );
-      setMessageType("error");
+      if (!silent) {
+        setMessage(error.message || "Unable to load subscription data.");
+        setMessageType("error");
+      }
     } finally {
       setLoading(false);
+      setSyncing(false);
     }
   }, []);
 
+  // Initial load + 60s silent background auto-sync (replaces top refresh button)
   useEffect(() => {
     loadData();
-  }, [loadData]);
+    const interval = setInterval(() => {
+      if (
+        document.visibilityState === "visible" &&
+        !selected &&
+        !selectedPayment
+      ) {
+        loadData({ silent: true });
+      }
+    }, 60000);
 
-  // Lock background scrolling and support Escape key.
+    return () => clearInterval(interval);
+  }, [loadData, selected, selectedPayment]);
+
+  // Lock background scroll & support Escape key for active modals
   useEffect(() => {
-    if (!selected) return;
+    if (!selected && !selectedPayment) return;
 
     const handleEscape = (event) => {
-      if (event.key === "Escape" && !saving) {
-        closeEditor();
+      if (event.key === "Escape") {
+        if (selected && !saving) closeEditor();
+        if (selectedPayment && !reviewingPayment) closePaymentReview();
       }
     };
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
     window.addEventListener("keydown", handleEscape);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleEscape);
     };
-  }, [selected, saving]);
+  }, [selected, selectedPayment, saving, reviewingPayment]);
 
   const openEditor = (subscription) => {
     setSelected(subscription);
-
     setForm({
       plan_id: subscription.plan_id || "",
       status: subscription.status || "active",
       billing_cycle: subscription.billing_cycle || "monthly",
-      custom_customer_limit:
-        subscription.custom_customer_limit ?? "",
+      custom_customer_limit: subscription.custom_customer_limit ?? "",
       is_complimentary: Boolean(subscription.is_complimentary),
-      full_access_override: Boolean(
-        subscription.full_access_override
-      ),
+      full_access_override: Boolean(subscription.full_access_override),
       grant_reason: subscription.grant_reason || "",
       access_expires_at: subscription.access_expires_at
-        ? new Date(subscription.access_expires_at)
-            .toISOString()
-            .slice(0, 16)
+        ? new Date(subscription.access_expires_at).toISOString().slice(0, 16)
         : "",
     });
-
     setMessage("");
     setMessageType("error");
   };
 
   const closeEditor = () => {
     if (saving) return;
-
     setSelected(null);
     setForm(initialForm);
     setMessage("");
   };
 
   const updateField = (key, value) => {
-    setForm((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
+    setForm((previous) => ({ ...previous, [key]: value }));
   };
 
-  // Save subscription using adminSubscriptionService.
   const saveSubscription = async (event) => {
     event.preventDefault();
-
     if (!selected || saving) return;
 
     const customLimit =
@@ -285,20 +355,13 @@ export default function AdminSubscriptions() {
       customLimit !== null &&
       (!Number.isInteger(customLimit) || customLimit < 0)
     ) {
-      setMessage(
-        "Custom customer limit must be a non-negative integer."
-      );
+      setMessage("Custom customer limit must be a non-negative integer.");
       setMessageType("error");
       return;
     }
 
-    if (
-      form.full_access_override &&
-      !form.grant_reason.trim()
-    ) {
-      setMessage(
-        "Please provide a reason for full-access override."
-      );
+    if (form.full_access_override && !form.grant_reason.trim()) {
+      setMessage("Please provide a reason for full-access override.");
       setMessageType("error");
       return;
     }
@@ -336,22 +399,17 @@ export default function AdminSubscriptions() {
           : null,
       };
 
-      await adminSubscriptionService.updateSubscription(
-        selected.id,
-        payload
-      );
+      await adminSubscriptionService.updateSubscription(selected.id, payload);
 
       setSelected(null);
       setForm(initialForm);
       setMessage("Subscription updated successfully.");
       setMessageType("success");
 
-      await loadData();
+      await loadData({ silent: true });
     } catch (error) {
       console.error("Subscription update error:", error);
-      setMessage(
-        error.message || "Unable to update subscription."
-      );
+      setMessage(error.message || "Unable to update subscription.");
       setMessageType("error");
     } finally {
       setSaving(false);
@@ -390,7 +448,12 @@ export default function AdminSubscriptions() {
 
   const approveSelectedPayment = async () => {
     if (!selectedPayment || reviewingPayment) return;
-    if (!window.confirm("Approve this payment and activate or schedule the subscription?")) return;
+    if (
+      !window.confirm(
+        "Approve this payment and activate or schedule the subscription?"
+      )
+    )
+      return;
 
     setReviewingPayment(true);
     setMessage("");
@@ -401,9 +464,11 @@ export default function AdminSubscriptions() {
       );
       setSelectedPayment(null);
       setProofUrl("");
-      setMessage("Payment approved successfully. Subscription workflow processed.");
+      setMessage(
+        "Payment approved successfully. Subscription workflow processed."
+      );
       setMessageType("success");
-      await loadData();
+      await loadData({ silent: true });
     } catch (error) {
       setMessage(error.message || "Unable to approve payment.");
       setMessageType("error");
@@ -432,7 +497,7 @@ export default function AdminSubscriptions() {
       setRejectionReason("");
       setMessage("Payment rejected successfully.");
       setMessageType("success");
-      await loadData();
+      await loadData({ silent: true });
     } catch (error) {
       setMessage(error.message || "Unable to reject payment.");
       setMessageType("error");
@@ -441,28 +506,76 @@ export default function AdminSubscriptions() {
     }
   };
 
-  const pendingPayments = payments.filter(
-    (payment) => payment.payment_status === "pending"
+  // Derived metrics
+  const pendingPayments = useMemo(
+    () => payments.filter((p) => p.payment_status === "pending"),
+    [payments]
   );
-  const successfulPayments = payments.filter(
-    (payment) => payment.payment_status === "successful"
+  const successfulPayments = useMemo(
+    () => payments.filter((p) => p.payment_status === "successful"),
+    [payments]
   );
-  const totalSubscriptionRevenue = successfulPayments.reduce(
-    (total, payment) => total + Number(payment.amount || 0),
-    0
+  const totalSubscriptionRevenue = useMemo(
+    () =>
+      successfulPayments.reduce((sum, p) => sum + Number(p.amount || 0), 0),
+    [successfulPayments]
   );
 
-  const filteredSubscriptions = subscriptions.filter((item) => {
-    const businessName = item.businesses?.name || "";
-    const businessEmail = item.businesses?.email || "";
-    const businessPhone = item.businesses?.phone || "";
-    const planName = item.subscription_plans?.name || "";
+  const metrics = useMemo(() => {
+    let active = 0;
+    let complimentary = 0;
+    let expired = 0;
+    let trialing = 0;
+    let customers = 0;
+
+    for (const item of subscriptions) {
+      if (item.status === "active") active++;
+      if (item.status === "expired") expired++;
+      if (item.status === "trialing") trialing++;
+      if (item.is_complimentary) complimentary++;
+      customers += Number(item.active_customer_count) || 0;
+    }
+
+    return {
+      total: subscriptions.length,
+      active,
+      complimentary,
+      expired,
+      trialing,
+      customers,
+    };
+  }, [subscriptions]);
+
+  const animatedTotalCustomers = useAnimatedNumber(metrics.customers);
+
+  const filteredSubscriptions = useMemo(() => {
     const query = search.toLowerCase().trim();
+    return subscriptions.filter((item) => {
+      if (statusFilter === "complimentary" && !item.is_complimentary)
+        return false;
+      if (
+        statusFilter !== "all" &&
+        statusFilter !== "complimentary" &&
+        item.status !== statusFilter
+      ) {
+        return false;
+      }
 
-    return `${businessName} ${businessEmail} ${businessPhone} ${planName}`
-      .toLowerCase()
-      .includes(query);
-  });
+      if (!query) return true;
+      const haystack = [
+        item.businesses?.name,
+        item.businesses?.email,
+        item.businesses?.phone,
+        item.subscription_plans?.name,
+        item.status,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return haystack.includes(query);
+    });
+  }, [subscriptions, search, statusFilter]);
 
   const getLimit = (item) =>
     item.custom_customer_limit ??
@@ -471,360 +584,498 @@ export default function AdminSubscriptions() {
 
   const isOverrideActive = (item) =>
     item.full_access_override &&
-    (!item.access_expires_at ||
-      new Date(item.access_expires_at) > new Date());
-
-  const activeCount = subscriptions.filter(
-    (item) => item.status === "active"
-  ).length;
-
-  const complimentaryCount = subscriptions.filter(
-    (item) => item.is_complimentary
-  ).length;
-
-  const expiredCount = subscriptions.filter(
-    (item) => item.status === "expired"
-  ).length;
-
-  const trialCount = subscriptions.filter(
-    (item) => item.status === "trialing"
-  ).length;
-
-  const totalCustomers = subscriptions.reduce(
-    (total, item) =>
-      total + (Number(item.active_customer_count) || 0),
-    0
-  );
+    (!item.access_expires_at || new Date(item.access_expires_at) > new Date());
 
   return (
-    <div className="w-full min-w-0 space-y-6 transition-opacity duration-200">
-      {/* PAGE HEADER */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="mb-2 flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8F2D8] text-[#927719]">
-              <FiCreditCard className="text-lg" />
-            </span>
-            <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#927719]">
-              Platform Administration
-            </span>
-          </div>
+    <section
+      aria-label="Subscription and payment management"
+      className="w-full min-w-0 space-y-4 sm:space-y-5"
+    >
+      {/* Keyframe animations */}
+      <style>{`
+        @keyframes hqFadeUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes hqSheetUp {
+          from { opacity: 0; transform: translateY(20px) scale(0.985); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .hq-fade-up {
+          animation: hqFadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .hq-sheet-up {
+          animation: hqSheetUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+      `}</style>
 
-          <h1 className="text-2xl font-bold tracking-tight text-[#24262B] sm:text-3xl">
-            Subscription Management
-          </h1>
-
-          <p className="mt-1 text-sm text-gray-500">
-            Manage business plans, customer limits and access privileges.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={loadData}
-          disabled={loading}
-          className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl border border-[#E1DDD1] bg-white px-5 py-3 text-[13px] font-semibold text-[#24262B] transition hover:border-[#D2CDBF] hover:bg-[#F8F7F2] disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
-        >
-          <FiRefreshCw className={loading ? "animate-spin" : ""} />
-          Refresh Data
-        </button>
-      </div>
-
-      {/* SUBSCRIPTION / PAYMENT TABS */}
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-[#EDEAE0] bg-white p-2 shadow-sm">
-        <button
-          type="button"
-          onClick={() => setActiveTab("subscriptions")}
-          className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-            activeTab === "subscriptions" ? "bg-[#24262B] text-white" : "text-gray-600 hover:bg-[#F8F7F2]"
-          }`}
-        >
-          Subscription Management
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("payments")}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-            activeTab === "payments" ? "bg-[#24262B] text-white" : "text-gray-600 hover:bg-[#F8F7F2]"
-          }`}
-        >
-          Payment Verification
-          {pendingPayments.length > 0 && (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
-              {pendingPayments.length}
-            </span>
-          )}
-        </button>
-      </div>
-
-      {/* PAGE MESSAGE */}
-      {message && !selected && (
+      {/* GLOBAL FEEDBACK BANNER */}
+      {message && !selected && !selectedPayment && (
         <div
           role="alert"
-          className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${
+          className={`hq-fade-up flex items-center gap-3 rounded-2xl border px-4 py-3 text-xs font-medium sm:text-sm ${
             messageType === "success"
-              ? "border-green-200 bg-green-50 text-green-700"
-              : "border-red-200 bg-red-50 text-red-700"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-rose-200 bg-rose-50 text-rose-800"
           }`}
         >
           {messageType === "success" ? (
-            <FiCheckCircle className="mt-0.5 shrink-0 text-lg" />
+            <FiCheckCircle className="shrink-0 text-emerald-600" size={17} />
           ) : (
-            <FiAlertCircle className="mt-0.5 shrink-0 text-lg" />
+            <FiAlertCircle className="shrink-0 text-rose-600" size={17} />
           )}
-
-          <span>{message}</span>
-
+          <span className="flex-1">{message}</span>
           <button
             type="button"
             onClick={() => setMessage("")}
-            className="ml-auto"
+            className="rounded-lg p-1 text-current/70 transition hover:bg-black/5"
             aria-label="Dismiss message"
           >
-            <FiX />
+            <FiX size={15} />
           </button>
         </div>
       )}
 
+      {/* VIEW SWITCHER & PASSIVE SYNC BAR (No top page header or refresh button) */}
+      <div className="hq-fade-up flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-3.5">
+        <div
+          role="tablist"
+          aria-label="Subscription views"
+          className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "subscriptions"}
+            onClick={() => setActiveTab("subscriptions")}
+            className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+              activeTab === "subscriptions"
+                ? "bg-[#090D16] text-white shadow-sm"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
+            }`}
+          >
+            <FiCreditCard size={15} />
+            <span>Subscriptions</span>
+            <span
+              className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                activeTab === "subscriptions"
+                  ? "bg-emerald-500/20 text-emerald-300"
+                  : "bg-white text-slate-600"
+              }`}
+            >
+              {subscriptions.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "payments"}
+            onClick={() => setActiveTab("payments")}
+            className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+              activeTab === "payments"
+                ? "bg-[#090D16] text-white shadow-sm"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
+            }`}
+          >
+            <FiShield size={15} />
+            <span>Verifications</span>
+            {pendingPayments.length > 0 && (
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                  activeTab === "payments"
+                    ? "bg-amber-500/25 text-amber-300"
+                    : "bg-amber-100 text-amber-800"
+                }`}
+              >
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+                {pendingPayments.length}
+              </span>
+            )}
+          </button>
+        </div>
+
+        <div className="hidden items-center gap-1.5 px-2 text-[11px] font-medium text-slate-400 sm:flex">
+          <FiRefreshCw
+            size={12}
+            className={syncing ? "animate-spin text-emerald-600" : ""}
+          />
+          <span>{syncing ? "Syncing…" : "Auto-sync"}</span>
+        </div>
+      </div>
+
       {activeTab === "subscriptions" ? (
         <>
-      {/* STATISTICS */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard
-          label="Total Subscriptions"
-          value={subscriptions.length}
-          description="All business accounts"
-          icon={<FiCreditCard />}
-          accent="default"
-        />
-
-        <StatCard
-          label="Active"
-          value={activeCount}
-          description="Currently active"
-          icon={<FiCheckCircle />}
-          accent="green"
-        />
-
-        <StatCard
-          label="Trial Accounts"
-          value={trialCount}
-          description="Currently in trial"
-          icon={<FiClock />}
-          accent="blue"
-        />
-
-        <StatCard
-          label="Complimentary"
-          value={complimentaryCount}
-          description="Admin granted access"
-          icon={<FiGift />}
-          accent="gold"
-        />
-
-        <StatCard
-          label="Expired"
-          value={expiredCount}
-          description="Access has expired"
-          icon={<FiAlertCircle />}
-          accent="red"
-        />
-      </div>
-
-      {/* CUSTOMER COUNT OVERVIEW */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#EDEAE0] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F8F2D8] text-[#927719]">
-            <FiUsers className="text-xl" />
-          </div>
-
-          <div>
-            <p className="text-sm font-semibold text-[#24262B]">
-              Customers across subscribed businesses
-            </p>
-            <p className="mt-0.5 text-xs text-gray-500">
-              Combined active customer count
-            </p>
-          </div>
-        </div>
-
-        <p className="text-2xl font-bold tabular-nums text-[#24262B]">
-          {totalCustomers.toLocaleString("en-IN")}
-          <span className="ml-2 text-xs font-medium text-gray-400">
-            customers
-          </span>
-        </p>
-      </div>
-
-      {/* SEARCH AND TABLE */}
-      <div className="overflow-hidden rounded-2xl border border-[#EDEAE0] bg-white shadow-sm">
-        <div className="flex flex-col gap-4 border-b border-[#EDEAE0] px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-bold text-[#24262B]">
-              All Subscriptions
-            </h2>
-            <p className="mt-1 text-xs text-gray-500">
-              {filteredSubscriptions.length} of {subscriptions.length} records
-            </p>
-          </div>
-
-          <div className="relative w-full sm:max-w-sm">
-            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-gray-400">
-              <FiSearch />
-            </span>
-
-            <input
-              type="search"
-              className="h-[46px] w-full rounded-xl border border-[#E1DDD1] bg-white py-0 pl-11 pr-4 text-sm text-[#24262B] outline-none transition placeholder:text-gray-400 focus:border-[#C6A82D] focus:ring-[3px] focus:ring-[#E9CA43]/15"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search business, email, phone or plan..."
-              aria-label="Search subscriptions"
+          {/* KPI ROW (1st Card Obsidian Hero + 4 Crisp White Contrast Cards) */}
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-5">
+            <StatCard
+              label="Total Plans"
+              value={metrics.total}
+              description="All accounts"
+              icon={<FiCreditCard />}
+              heroDark
+              active={statusFilter === "all"}
+              onClick={() => setStatusFilter("all")}
+              delay={0}
+            />
+            <StatCard
+              label="Active"
+              value={metrics.active}
+              description="Live billing"
+              icon={<FiCheckCircle />}
+              accent="emerald"
+              active={statusFilter === "active"}
+              onClick={() =>
+                setStatusFilter((prev) => (prev === "active" ? "all" : "active"))
+              }
+              delay={40}
+            />
+            <StatCard
+              label="Trialing"
+              value={metrics.trialing}
+              description="Evaluation"
+              icon={<FiClock />}
+              accent="indigo"
+              active={statusFilter === "trialing"}
+              onClick={() =>
+                setStatusFilter((prev) =>
+                  prev === "trialing" ? "all" : "trialing"
+                )
+              }
+              delay={80}
+            />
+            <StatCard
+              label="Complimentary"
+              value={metrics.complimentary}
+              description="Admin granted"
+              icon={<FiGift />}
+              accent="amber"
+              active={statusFilter === "complimentary"}
+              onClick={() =>
+                setStatusFilter((prev) =>
+                  prev === "complimentary" ? "all" : "complimentary"
+                )
+              }
+              delay={120}
+            />
+            <StatCard
+              label="Expired"
+              value={metrics.expired}
+              description="Needs renewal"
+              icon={<FiAlertCircle />}
+              accent="rose"
+              active={statusFilter === "expired"}
+              onClick={() =>
+                setStatusFilter((prev) =>
+                  prev === "expired" ? "all" : "expired"
+                )
+              }
+              className="col-span-2 sm:col-span-1"
+              delay={160}
             />
           </div>
-        </div>
 
-        {loading ? (
-          <div className="space-y-4 p-5">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <div
-                key={index}
-                className="flex items-center gap-4"
-              >
-                <div className="h-10 w-10 animate-pulse rounded-xl bg-[#EEEBE2]" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-3 w-1/3 animate-pulse rounded bg-[#EEEBE2]" />
-                  <div className="h-3 w-1/4 animate-pulse rounded bg-[#EEEBE2]" />
-                </div>
-                <div className="h-8 w-20 animate-pulse rounded-lg bg-[#EEEBE2]" />
+          {/* COMPACT ACTIVE CUSTOMER REACH STRIP */}
+          <div
+            style={{ animationDelay: "180ms" }}
+            className="hq-fade-up flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs sm:px-5"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#090D16] text-emerald-400">
+                <FiUsers size={17} />
               </div>
-            ))}
-          </div>
-        ) : filteredSubscriptions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center px-5 py-14 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F8F7F2] text-2xl text-gray-400">
-              <FiSearch />
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-slate-900 sm:text-sm">
+                  Subscribed Network Reach
+                </p>
+                <p className="truncate text-[11px] text-slate-500">
+                  Combined active customers across businesses
+                </p>
+              </div>
             </div>
 
-            <h3 className="mt-4 font-semibold text-[#24262B]">
-              No subscriptions found
-            </h3>
-
-            <p className="mt-1 text-sm text-gray-500">
-              Try another search term or refresh the data.
-            </p>
-
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                className="mt-4 text-sm font-semibold text-[#927719] hover:underline"
-              >
-                Clear search
-              </button>
-            )}
+            <div className="shrink-0 text-right">
+              <p className="text-lg font-extrabold tabular-nums tracking-tight text-emerald-700 sm:text-2xl">
+                {animatedTotalCustomers.toLocaleString("en-IN")}
+              </p>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                customers
+              </p>
+            </div>
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="admin-table min-w-[1150px] text-left text-sm">
-              <thead>
-                <tr>
-                  <th className="px-5 py-4">Business</th>
-                  <th className="px-5 py-4">Plan</th>
-                  <th className="px-5 py-4">Customers</th>
-                  <th className="px-5 py-4">Limit</th>
-                  <th className="px-5 py-4">Status</th>
-                  <th className="px-5 py-4">Access</th>
-                  <th className="px-5 py-4 text-right">Action</th>
-                </tr>
-              </thead>
 
-              <tbody>
-                {filteredSubscriptions.map((item) => (
-                  <tr key={item.id}>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F8F2D8] text-[#927719]">
-                          <FiDroplet className="text-lg" />
+          {/* BUSINESS SUBSCRIPTIONS DIRECTORY */}
+          <div
+            style={{ animationDelay: "220ms" }}
+            className="hq-fade-up overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs"
+          >
+            {/* Directory Header Bar */}
+            <div className="flex flex-col gap-3 border-b border-slate-100 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                  Subscription Directory
+                </h2>
+                <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
+                  {filteredSubscriptions.length}
+                </span>
+                {statusFilter !== "all" && (
+                  <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold capitalize text-indigo-700">
+                    {statusFilter.replace("_", " ")}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1 sm:w-72">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                    <FiSearch size={15} />
+                  </span>
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search business, email, phone, plan…"
+                    aria-label="Search subscriptions"
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
+                  />
+                </div>
+
+                {statusFilter !== "all" && (
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter("all")}
+                    className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-emerald-700 transition hover:bg-slate-50"
+                  >
+                    <FiX size={13} />
+                    Reset
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {loading ? (
+              <div className="space-y-3 p-4">
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="h-14 animate-pulse rounded-xl bg-slate-100"
+                  />
+                ))}
+              </div>
+            ) : filteredSubscriptions.length === 0 ? (
+              <div className="flex flex-col items-center justify-center px-5 py-12 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#090D16] text-emerald-400">
+                  <FiSearch size={20} />
+                </div>
+                <h3 className="mt-3.5 text-sm font-bold text-slate-900">
+                  No matching subscriptions
+                </h3>
+                <p className="mt-1 max-w-xs text-xs text-slate-500">
+                  Adjust your search query or clear active status filters.
+                </p>
+                {(search || statusFilter !== "all") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch("");
+                      setStatusFilter("all");
+                    }}
+                    className="mt-3.5 rounded-xl bg-[#090D16] px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+                  >
+                    Reset all filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <>
+                {/* MOBILE COMPACT CARD LIST (< lg) */}
+                <div className="divide-y divide-slate-100 lg:hidden">
+                  {filteredSubscriptions.map((item) => (
+                    <article key={item.id} className="space-y-3 p-4">
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#090D16] text-emerald-400">
+                            <FiDroplet size={16} />
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="truncate text-sm font-bold text-slate-900">
+                              {item.businesses?.name || "Unknown business"}
+                            </h3>
+                            <p className="truncate text-xs text-slate-500">
+                              {item.businesses?.email || "No email on file"}
+                            </p>
+                          </div>
                         </div>
+                        <StatusBadge status={item.status} />
+                      </div>
 
-                        <div className="min-w-0">
-                          <p className="max-w-[220px] truncate font-semibold text-[#24262B]">
-                            {item.businesses?.name || "Unknown business"}
+                      <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200/70 bg-slate-50/80 p-2 text-center">
+                        <div>
+                          <p className="font-mono text-[10px] font-bold uppercase text-slate-400">
+                            Plan
                           </p>
-
-                          <p className="mt-1 flex items-center gap-1 truncate text-xs text-gray-500">
-                            <FiMail className="shrink-0" />
-                            {item.businesses?.email || "No email"}
+                          <p className="mt-0.5 truncate text-xs font-bold text-indigo-700">
+                            {item.subscription_plans?.name || "Unknown"}
+                          </p>
+                        </div>
+                        <div className="border-x border-slate-200/70">
+                          <p className="font-mono text-[10px] font-bold uppercase text-slate-400">
+                            Usage
+                          </p>
+                          <p className="mt-0.5 text-xs font-extrabold tabular-nums text-emerald-700">
+                            {Number(
+                              item.active_customer_count || 0
+                            ).toLocaleString("en-IN")}{" "}
+                            <span className="font-normal text-slate-400">
+                              / {isOverrideActive(item) ? "∞" : getLimit(item)}
+                            </span>
+                          </p>
+                        </div>
+                        <div>
+                          <p className="font-mono text-[10px] font-bold uppercase text-slate-400">
+                            Access
+                          </p>
+                          <p className="mt-0.5 truncate text-xs font-semibold text-slate-700">
+                            {isOverrideActive(item)
+                              ? "Full Override"
+                              : item.is_complimentary
+                              ? "Complimentary"
+                              : "Standard"}
                           </p>
                         </div>
                       </div>
-                    </td>
 
-                    <td className="px-5 py-4">
-                      <p className="font-semibold text-[#34363B]">
-                        {item.subscription_plans?.name || "Unknown"}
-                      </p>
-                      <p className="mt-1 text-xs capitalize text-gray-400">
-                        {item.billing_cycle || "monthly"} billing
-                      </p>
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span className="font-semibold tabular-nums text-[#34363B]">
-                        {Number(
-                          item.active_customer_count || 0
-                        ).toLocaleString("en-IN")}
-                      </span>
-                    </td>
-
-                    <td className="px-5 py-4 font-medium text-[#34363B]">
-                      {isOverrideActive(item)
-                        ? "Unlimited"
-                        : getLimit(item)}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <StatusBadge status={item.status} />
-                    </td>
-
-                    <td className="px-5 py-4">
-                      {isOverrideActive(item) ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700">
-                          <FiShield />
-                          Full Access
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] capitalize text-slate-500">
+                          Cycle:{" "}
+                          <strong className="font-semibold text-slate-700">
+                            {item.billing_cycle || "monthly"}
+                          </strong>
                         </span>
-                      ) : item.is_complimentary ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700">
-                          <FiGift />
-                          Complimentary
-                        </span>
-                      ) : (
-                        <span className="text-xs font-medium text-gray-500">
-                          Standard
-                        </span>
-                      )}
-                    </td>
 
-                    <td className="px-5 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => openEditor(item)}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#24262B] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-black hover:shadow-md"
-                      >
-                        <FiEdit3 />
-                        Manage
-                        <FiChevronRight />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                        <button
+                          type="button"
+                          onClick={() => openEditor(item)}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#090D16] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+                        >
+                          <FiEdit3 size={13} className="text-emerald-400" />
+                          Manage Plan
+                          <FiChevronRight size={13} />
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                {/* DESKTOP COMPACT TABLE (lg+) */}
+                <div className="hidden overflow-x-auto lg:block">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <tr>
+                        <th className="px-5 py-3.5">Business</th>
+                        <th className="px-4 py-3.5">Plan</th>
+                        <th className="px-4 py-3.5">Customers</th>
+                        <th className="px-4 py-3.5">Limit</th>
+                        <th className="px-4 py-3.5">Status</th>
+                        <th className="px-4 py-3.5">Access</th>
+                        <th className="px-5 py-3.5 text-right">Action</th>
+                      </tr>
+                    </thead>
+
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredSubscriptions.map((item) => (
+                        <tr
+                          key={item.id}
+                          className="transition-colors hover:bg-slate-50/80"
+                        >
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#090D16] text-emerald-400">
+                                <FiDroplet size={16} />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="max-w-[230px] truncate font-bold text-slate-900">
+                                  {item.businesses?.name || "Unknown business"}
+                                </p>
+                                <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-slate-500">
+                                  <FiMail
+                                    size={12}
+                                    className="shrink-0 text-slate-400"
+                                  />
+                                  {item.businesses?.email || "No email"}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="px-4 py-3.5">
+                            <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                              {item.subscription_plans?.name || "Unknown"}
+                            </span>
+                            <p className="mt-1 text-[11px] capitalize text-slate-400">
+                              {item.billing_cycle || "monthly"} billing
+                            </p>
+                          </td>
+
+                          <td className="px-4 py-3.5 font-extrabold tabular-nums text-emerald-700">
+                            {Number(
+                              item.active_customer_count || 0
+                            ).toLocaleString("en-IN")}
+                          </td>
+
+                          <td className="px-4 py-3.5 font-semibold tabular-nums text-slate-700">
+                            {isOverrideActive(item) ? "Unlimited" : getLimit(item)}
+                          </td>
+
+                          <td className="px-4 py-3.5">
+                            <StatusBadge status={item.status} />
+                          </td>
+
+                          <td className="px-4 py-3.5">
+                            {isOverrideActive(item) ? (
+                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                                <FiShield size={13} />
+                                Full Access
+                              </span>
+                            ) : item.is_complimentary ? (
+                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700">
+                                <FiGift size={13} />
+                                Complimentary
+                              </span>
+                            ) : (
+                              <span className="text-xs text-slate-400">
+                                Standard
+                              </span>
+                            )}
+                          </td>
+
+                          <td className="px-5 py-3.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => openEditor(item)}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#090D16] px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-slate-800"
+                            >
+                              <FiEdit3 size={13} className="text-emerald-400" />
+                              Manage Plan
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+
+            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400 sm:px-5">
+              Showing{" "}
+              <strong className="font-semibold text-slate-700">
+                {filteredSubscriptions.length}
+              </strong>{" "}
+              of {subscriptions.length} subscriptions
+            </div>
           </div>
-        )}
-      </div>
-
         </>
       ) : (
         <PaymentManagementPanel
@@ -836,390 +1087,422 @@ export default function AdminSubscriptions() {
         />
       )}
 
-      {/* PAYMENT REVIEW MODAL */}
+      {/* ================================================================= */}
+      {/* PAYMENT VERIFICATION MODAL (PART 2 OF 2 - PASTE BELOW PART 1)      */}
+      {/* ================================================================= */}
       {selectedPayment && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#17191D]/60 p-4 backdrop-blur-sm">
-          <div role="dialog" aria-modal="true" aria-labelledby="payment-review-title"
-            className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-[#EDEAE0] px-6 py-5">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#927719]">Manual payment verification</p>
-                <h2 id="payment-review-title" className="mt-1 text-xl font-bold text-[#24262B]">Review payment</h2>
-                <p className="mt-1 text-xs text-gray-500">
-                  {selectedPayment.businesses?.name || "Business"} · {selectedPayment.id}
-                </p>
-              </div>
-              <button type="button" onClick={closePaymentReview} disabled={reviewingPayment}
-                aria-label="Close payment review"
-                className="rounded-xl border border-[#EDEAE0] p-2 text-gray-500 hover:bg-[#F8F7F2] disabled:opacity-50">
-                <FiX />
-              </button>
-            </div>
+        <div
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closePaymentReview();
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-review-title"
+            className="hq-sheet-up flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl"
+          >
+            {/* Obsidian Modal Header */}
+            <header className="shrink-0 bg-[#090D16] px-5 py-4 text-white sm:px-6 sm:py-5">
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
 
-            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                    Payment Verification
+                  </p>
+                  <h2
+                    id="payment-review-title"
+                    className="mt-0.5 truncate text-lg font-bold text-white sm:text-xl"
+                  >
+                    {selectedPayment.businesses?.name || "Business payment"}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    {selectedPayment.subscription_plans?.name || "Plan"} •{" "}
+                    <span className="capitalize">
+                      {selectedPayment.billing_cycle}
+                    </span>
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={closePaymentReview}
+                  disabled={reviewingPayment}
+                  aria-label="Close payment review"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/15 hover:text-white disabled:opacity-50"
+                >
+                  <FiX size={17} />
+                </button>
+              </div>
+            </header>
+
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 sm:p-6">
               {message && (
-                <div role="alert" className={`rounded-xl border px-4 py-3 text-sm ${
-                  messageType === "success" ? "border-green-200 bg-green-50 text-green-700" : "border-red-200 bg-red-50 text-red-700"
-                }`}>{message}</div>
+                <div
+                  role="alert"
+                  className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-xs font-medium sm:text-sm ${
+                    messageType === "success"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : "border-rose-200 bg-rose-50 text-rose-800"
+                  }`}
+                >
+                  <FiAlertCircle className="mt-0.5 shrink-0" size={16} />
+                  <span>{message}</span>
+                </div>
               )}
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <PaymentDetail label="Plan" value={selectedPayment.subscription_plans?.name || "Unknown"} />
-                <PaymentDetail label="Amount" value={`${selectedPayment.currency || "INR"} ${Number(selectedPayment.amount || 0).toLocaleString("en-IN")}`} />
-                <PaymentDetail label="Billing cycle" value={selectedPayment.billing_cycle || "—"} />
-                <PaymentDetail label="Payment method" value={selectedPayment.payment_method || "—"} />
-                <PaymentDetail label="Transaction reference" value={selectedPayment.reference_no || "—"} />
-                <PaymentDetail label="Submitted" value={selectedPayment.created_at ? new Date(selectedPayment.created_at).toLocaleString("en-IN") : "—"} />
-                <PaymentDetail label="Business email" value={selectedPayment.businesses?.email || "—"} />
-                <PaymentDetail label="Status" value={selectedPayment.payment_status || "pending"} />
+              {/* Payment Summary Strip */}
+              <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 text-xs sm:grid-cols-3 sm:p-4 sm:text-sm">
+                <div>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Amount
+                  </p>
+                  <p className="mt-1 text-base font-extrabold tabular-nums text-emerald-700 sm:text-lg">
+                    ₹
+                    {Number(selectedPayment.amount || 0).toLocaleString("en-IN")}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    UTR / Reference
+                  </p>
+                  <p className="mt-1 break-all font-mono text-xs font-bold text-slate-900">
+                    {selectedPayment.reference_no || "—"}
+                  </p>
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Status
+                  </p>
+                  <div className="mt-1">
+                    <StatusBadge status={selectedPayment.payment_status} />
+                  </div>
+                </div>
               </div>
 
-              <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-[#24262B]">Payment screenshot</h3>
-                  <span className="text-xs text-gray-400">Private storage</span>
-                </div>
-                <div className="flex min-h-48 items-center justify-center overflow-hidden rounded-2xl border border-[#EDEAE0] bg-[#F8F7F2] p-3">
-                  {proofLoading ? (
-                    <p className="text-sm text-gray-500">Loading screenshot…</p>
-                  ) : proofUrl ? (
-                    <a href={proofUrl} target="_blank" rel="noreferrer" className="block max-h-[420px]">
-                      <img src={proofUrl} alt="Customer payment proof"
-                        className="mx-auto max-h-[420px] max-w-full rounded-lg object-contain" />
+              {/* Payment Screenshot Preview */}
+              <div className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-3.5 sm:p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Uploaded Payment Screenshot
+                  </p>
+                  {proofUrl && (
+                    <a
+                      href={proofUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-emerald-700 ring-1 ring-slate-200 transition hover:border-emerald-300"
+                    >
+                      Open full image <FiExternalLink size={12} />
                     </a>
-                  ) : (
-                    <p className="text-sm text-red-600">Screenshot unavailable. Check storage path and bucket permissions.</p>
                   )}
                 </div>
+
+                {proofLoading ? (
+                  <div className="mt-3 h-52 animate-pulse rounded-xl bg-slate-200/70" />
+                ) : proofUrl ? (
+                  <img
+                    src={proofUrl}
+                    alt="Subscription payment proof"
+                    className="mt-3 max-h-80 w-full rounded-xl border border-slate-200 bg-white object-contain"
+                  />
+                ) : (
+                  <p className="mt-3 text-xs text-slate-400">
+                    Screenshot preview unavailable.
+                  </p>
+                )}
               </div>
 
               {selectedPayment.payment_status === "pending" && (
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-[#34363B]">
-                    Rejection reason (required only when rejecting)
+                  <label
+                    htmlFor="payment-rejection-reason"
+                    className="mb-1.5 block text-xs font-bold text-slate-700"
+                  >
+                    Rejection Reason (required if rejecting)
                   </label>
-                  <textarea value={rejectionReason}
-                    onChange={(event) => setRejectionReason(event.target.value)}
-                    rows={3} maxLength={1000}
-                    placeholder="Explain why this payment cannot be verified..."
-                    className="w-full rounded-xl border border-[#E1DDD1] px-4 py-3 text-sm outline-none focus:border-[#C6A82D] focus:ring-2 focus:ring-[#E9CA43]/20" />
+                  <input
+                    id="payment-rejection-reason"
+                    type="text"
+                    value={rejectionReason}
+                    onChange={(e) => setRejectionReason(e.target.value)}
+                    placeholder="e.g., UTR not matched or amount mismatch"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-rose-400 focus:bg-white focus:ring-3 focus:ring-rose-500/15 sm:text-sm"
+                  />
                 </div>
               )}
             </div>
 
-            <div className="flex flex-col-reverse gap-3 border-t border-[#EDEAE0] bg-white px-6 py-4 sm:flex-row sm:justify-end">
-              <button type="button" onClick={closePaymentReview} disabled={reviewingPayment}
-                className="rounded-xl border border-[#E1DDD1] px-5 py-3 text-sm font-semibold text-[#24262B] hover:bg-[#F8F7F2] disabled:opacity-50">
+            <footer className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+              <button
+                type="button"
+                onClick={closePaymentReview}
+                disabled={reviewingPayment}
+                className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm"
+              >
                 Close
               </button>
+
               {selectedPayment.payment_status === "pending" && (
                 <>
-                  <button type="button" onClick={rejectSelectedPayment}
+                  <button
+                    type="button"
+                    onClick={rejectSelectedPayment}
                     disabled={reviewingPayment || !rejectionReason.trim()}
-                    className="rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50">
-                    {reviewingPayment ? "Processing…" : "Reject payment"}
+                    className="min-h-10 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
+                  >
+                    {reviewingPayment ? "Processing…" : "Reject Payment"}
                   </button>
-                  <button type="button" onClick={approveSelectedPayment}
-                    disabled={reviewingPayment || proofLoading || !proofUrl}
-                    className="rounded-xl bg-[#24262B] px-5 py-3 text-sm font-semibold text-white hover:bg-black disabled:opacity-50">
-                    {reviewingPayment ? "Processing…" : "Approve & activate"}
+
+                  <button
+                    type="button"
+                    onClick={approveSelectedPayment}
+                    disabled={reviewingPayment}
+                    className="min-h-10 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 disabled:opacity-50 sm:text-sm"
+                  >
+                    {reviewingPayment
+                      ? "Processing…"
+                      : "Approve & Activate Plan"}
                   </button>
                 </>
               )}
-            </div>
-          </div>
+            </footer>
+          </section>
         </div>
       )}
 
-      {/* MANAGE SUBSCRIPTION MODAL */}
+      {/* ================================================================= */}
+      {/* MANAGE SUBSCRIPTION MODAL                                         */}
+      {/* ================================================================= */}
       {selected && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17191D]/55 p-4 backdrop-blur-[5px] transition-opacity duration-200 max-sm:items-end max-sm:p-0"
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-sm sm:items-center sm:p-5"
           onMouseDown={(event) => {
-            if (
-              event.target === event.currentTarget &&
-              !saving
-            ) {
-              closeEditor();
-            }
+            if (event.target === event.currentTarget) closeEditor();
           }}
         >
-          <div
+          <form
+            onSubmit={saveSubscription}
             role="dialog"
             aria-modal="true"
-            aria-labelledby="manage-subscription-title"
-            className="flex max-h-[94vh] w-full max-w-[900px] flex-col overflow-hidden rounded-3xl border border-[#EDEAE0] bg-white shadow-[0_20px_55px_rgba(36,38,43,0.12)] transition-all duration-200 max-sm:max-h-[94dvh] max-sm:rounded-b-none max-sm:rounded-t-3xl"
+            aria-labelledby="subscription-modal-title"
+            className="hq-sheet-up flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl"
           >
-            {/* MODAL HEADER */}
-            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#EDEAE0] px-7 py-6">
-              <div className="min-w-0">
-                <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#F8F2D8] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#806A16]">
-                  <FiSettings />
-                  Admin Controls
-                </div>
+            {/* Obsidian Modal Header */}
+            <header className="shrink-0 bg-[#090D16] px-5 py-4 text-white sm:px-6 sm:py-5">
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
 
-                <h2
-                  id="manage-subscription-title"
-                  className="text-xl font-bold tracking-tight text-[#24262B] sm:text-2xl"
-                >
-                  Manage Subscription
-                </h2>
-
-                <p className="mt-1 truncate text-sm text-gray-500">
-                  {selected.businesses?.name || "Unknown Business"}
-                </p>
-
-                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-500">
-                  <span className="inline-flex items-center gap-1.5">
-                    <FiUsers />
-                    Active customers:
-                    <strong className="font-semibold text-[#24262B]">
-                      {selected.active_customer_count ?? 0}
-                    </strong>
-                  </span>
-
-                  <span className="inline-flex items-center gap-1.5">
-                    <FiCalendar />
-                    Current expiry:
-                    <strong className="font-semibold text-[#24262B]">
-                      {selected.ends_at
-                        ? new Date(
-                            selected.ends_at
-                          ).toLocaleDateString("en-IN")
-                        : "—"}
-                    </strong>
-                  </span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={closeEditor}
-                disabled={saving}
-                aria-label="Close modal"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EDEAE0] bg-white text-gray-500 transition hover:bg-[#F8F7F2] hover:text-[#24262B] disabled:opacity-50"
-              >
-                <FiX className="text-xl" />
-              </button>
-            </div>
-
-            {/* MODAL FORM */}
-            <form
-              onSubmit={saveSubscription}
-              className="flex min-h-0 flex-1 flex-col"
-            >
-              <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-7 py-6">
-                {message && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                    Subscription Controls
+                  </p>
+                  <h2
+                    id="subscription-modal-title"
+                    className="mt-0.5 truncate text-lg font-bold text-white sm:text-xl"
                   >
-                    <FiAlertCircle className="mt-0.5 shrink-0 text-lg" />
-                    <span>{message}</span>
-                  </div>
-                )}
-
-                {/* SUBSCRIPTION DETAILS */}
-                <div>
-                  <div className="mb-4 flex items-center gap-2">
-                    <FiCreditCard className="text-lg text-[#927719]" />
-                    <h3 className="text-sm font-bold text-[#24262B]">
-                      Subscription Details
-                    </h3>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
-                    <Field label="Subscription Plan">
-                      <select
-                        required
-                        value={form.plan_id}
-                        onChange={(e) =>
-                          updateField("plan_id", e.target.value)
-                        }
-                        className="h-[46px] w-full min-w-0 rounded-xl border border-[#E1DDD1] bg-white px-3 text-sm text-[#24262B] outline-none transition placeholder:text-gray-400 hover:border-[#D2CDBF] focus:border-[#C6A82D] focus:ring-[3px] focus:ring-[#E9CA43]/15"
-                      >
-                        {plans.map((plan) => (
-                          <option key={plan.id} value={plan.id}>
-                            {plan.name}
-                            {plan.max_customers != null
-                              ? ` (${plan.max_customers} customers)`
-                              : " (Custom limit required)"}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-
-                    <Field label="Subscription Status">
-                      <select
-                        value={form.status}
-                        onChange={(e) =>
-                          updateField("status", e.target.value)
-                        }
-                        className="h-[46px] w-full min-w-0 rounded-xl border border-[#E1DDD1] bg-white px-3 text-sm text-[#24262B] outline-none transition placeholder:text-gray-400 hover:border-[#D2CDBF] focus:border-[#C6A82D] focus:ring-[3px] focus:ring-[#E9CA43]/15"
-                      >
-                        {STATUSES.map((status) => (
-                          <option key={status} value={status}>
-                            {status.replace("_", " ")}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-
-                    <Field label="Billing Cycle">
-                      <select
-                        value={form.billing_cycle}
-                        onChange={(e) =>
-                          updateField("billing_cycle", e.target.value)
-                        }
-                        className="h-[46px] w-full min-w-0 rounded-xl border border-[#E1DDD1] bg-white px-3 text-sm text-[#24262B] outline-none transition placeholder:text-gray-400 hover:border-[#D2CDBF] focus:border-[#C6A82D] focus:ring-[3px] focus:ring-[#E9CA43]/15"
-                      >
-                        <option value="monthly">Monthly</option>
-                        <option value="yearly">Yearly</option>
-                        <option value="custom">Custom</option>
-                      </select>
-                    </Field>
-
-                    <Field label="Custom Customer Limit">
-                      <input
-                        type="number"
-                        min="0"
-                        step="1"
-                        value={form.custom_customer_limit}
-                        onChange={(e) =>
-                          updateField(
-                            "custom_customer_limit",
-                            e.target.value
-                          )
-                        }
-                        placeholder="Leave blank to use plan limit"
-                        className="h-[46px] w-full min-w-0 rounded-xl border border-[#E1DDD1] bg-white px-3 text-sm text-[#24262B] outline-none transition placeholder:text-gray-400 hover:border-[#D2CDBF] focus:border-[#C6A82D] focus:ring-[3px] focus:ring-[#E9CA43]/15"
-                      />
-                    </Field>
-
-                    <Field label="Access Expiry (optional)">
-                      <input
-                        type="datetime-local"
-                        value={form.access_expires_at}
-                        onChange={(e) =>
-                          updateField(
-                            "access_expires_at",
-                            e.target.value
-                          )
-                        }
-                        className="h-[46px] w-full min-w-0 rounded-xl border border-[#E1DDD1] bg-white px-3 text-sm text-[#24262B] outline-none transition placeholder:text-gray-400 hover:border-[#D2CDBF] focus:border-[#C6A82D] focus:ring-[3px] focus:ring-[#E9CA43]/15"
-                      />
-                    </Field>
-
-                    <Field label="Grant Reason">
-                      <input
-                        value={form.grant_reason}
-                        onChange={(e) =>
-                          updateField("grant_reason", e.target.value)
-                        }
-                        placeholder="Reason for admin access or adjustment"
-                        className="h-[46px] w-full min-w-0 rounded-xl border border-[#E1DDD1] bg-white px-3 text-sm text-[#24262B] outline-none transition placeholder:text-gray-400 hover:border-[#D2CDBF] focus:border-[#C6A82D] focus:ring-[3px] focus:ring-[#E9CA43]/15"
-                      />
-                    </Field>
-                  </div>
+                    {selected.businesses?.name || "Business subscription"}
+                  </h2>
+                  <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-slate-400">
+                    <FiUsers size={12} className="shrink-0 text-emerald-400" />
+                    <span>
+                      Current usage:{" "}
+                      <strong className="font-semibold text-white">
+                        {Number(
+                          selected.active_customer_count || 0
+                        ).toLocaleString("en-IN")}
+                      </strong>{" "}
+                      active customers
+                    </span>
+                  </p>
                 </div>
 
-                {/* ACCESS PERMISSIONS */}
-                <div className="rounded-2xl border border-[#EDEAE0] bg-[#F8F7F2] p-5">
-                  <div className="mb-4 flex items-center gap-2">
-                    <FiShield className="text-lg text-[#927719]" />
-
-                    <div>
-                      <h3 className="text-sm font-bold text-[#24262B]">
-                        Access Permissions
-                      </h3>
-                      <p className="mt-1 text-xs text-gray-500">
-                        Configure special access privileges.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <PermissionOption
-                      icon={<FiGift />}
-                      title="Complimentary Subscription"
-                      description="Mark this subscription as complimentary."
-                      checked={form.is_complimentary}
-                      onChange={(value) =>
-                        updateField("is_complimentary", value)
-                      }
-                    />
-
-                    <div className="border-t border-[#E9E5D9]" />
-
-                    <PermissionOption
-                      icon={<FiShield />}
-                      title="Grant Full Access Override"
-                      description="Bypass the subscription plan's customer limit."
-                      checked={form.full_access_override}
-                      onChange={(value) =>
-                        updateField("full_access_override", value)
-                      }
-                    />
-                  </div>
-
-                  <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#EDEAE0] bg-white px-4 py-3">
-                    <FiAlertCircle className="mt-0.5 shrink-0 text-[#927719]" />
-                    <p className="text-xs leading-5 text-gray-500">
-                      Full access bypasses the customer limit. Set an expiry
-                      date when the override should be temporary. Without an
-                      expiry, the override remains active until revoked.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* MODAL FOOTER */}
-              <div className="flex shrink-0 items-center justify-end gap-3 border-t border-[#EDEAE0] bg-white px-7 py-4 max-sm:flex-col-reverse max-sm:items-stretch max-sm:px-5">
                 <button
                   type="button"
                   onClick={closeEditor}
                   disabled={saving}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#E1DDD1] bg-white px-5 py-3 text-[13px] font-semibold text-[#24262B] transition hover:border-[#D2CDBF] hover:bg-[#F8F7F2] disabled:cursor-not-allowed disabled:opacity-50 max-sm:w-full"
+                  aria-label="Close subscription editor"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/15 hover:text-white disabled:opacity-50"
                 >
-                  <FiX />
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#24262B] bg-[#24262B] px-5 py-3 text-[13px] font-semibold text-white shadow-sm transition hover:bg-black hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 max-sm:w-full"
-                >
-                  {saving ? (
-                    <>
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                      Saving Changes...
-                    </>
-                  ) : (
-                    <>
-                      <FiSave />
-                      Save Changes
-                    </>
-                  )}
+                  <FiX size={17} />
                 </button>
               </div>
-            </form>
-          </div>
+            </header>
+
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
+              {message && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-medium text-rose-800 sm:text-sm"
+                >
+                  <FiAlertCircle className="mt-0.5 shrink-0" size={16} />
+                  <span>{message}</span>
+                </div>
+              )}
+
+              {/* Plan & Status Fields */}
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <Field label="Subscription Plan" required>
+                  <select
+                    required
+                    value={form.plan_id}
+                    onChange={(e) => updateField("plan_id", e.target.value)}
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
+                  >
+                    <option value="">Select plan</option>
+                    {plans.map((plan) => (
+                      <option key={plan.id} value={plan.id}>
+                        {plan.name} (
+                        {plan.max_customers === null
+                          ? "Unlimited"
+                          : `${Number(plan.max_customers).toLocaleString(
+                              "en-IN"
+                            )} customers`}
+                        )
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field label="Status">
+                  <select
+                    value={form.status}
+                    onChange={(e) => updateField("status", e.target.value)}
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold capitalize text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
+                  >
+                    {STATUSES.map((status) => (
+                      <option key={status} value={status}>
+                        {status.replace("_", " ")}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field label="Billing Cycle">
+                  <select
+                    value={form.billing_cycle}
+                    onChange={(e) =>
+                      updateField("billing_cycle", e.target.value)
+                    }
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
+                  >
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly">Yearly</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </Field>
+
+                <Field label="Custom Customer Limit">
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={form.custom_customer_limit}
+                    onChange={(e) =>
+                      updateField("custom_customer_limit", e.target.value)
+                    }
+                    placeholder="Use default plan limit"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
+                  />
+                </Field>
+              </div>
+
+              {/* Access Toggles */}
+              <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Access Overrides
+                </p>
+
+                <ToggleRow
+                  icon={<FiGift size={17} />}
+                  title="Complimentary Access"
+                  description="Mark subscription as free or admin-sponsored."
+                  checked={form.is_complimentary}
+                  onChange={(checked) =>
+                    updateField("is_complimentary", checked)
+                  }
+                />
+
+                <div className="h-px bg-slate-200/80" />
+
+                <ToggleRow
+                  icon={<FiShield size={17} />}
+                  title="Full-Access Override"
+                  description="Bypass plan customer limits for this business."
+                  checked={form.full_access_override}
+                  onChange={(checked) =>
+                    updateField("full_access_override", checked)
+                  }
+                />
+              </div>
+
+              {/* Audit & Expiration */}
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <Field
+                  label="Access Reason"
+                  required={form.full_access_override}
+                >
+                  <input
+                    type="text"
+                    required={form.full_access_override}
+                    value={form.grant_reason}
+                    onChange={(e) =>
+                      updateField("grant_reason", e.target.value)
+                    }
+                    placeholder="Reason for complimentary or override access"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
+                  />
+                </Field>
+
+                <Field label="Override Expiration">
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                      <FiCalendar size={14} />
+                    </span>
+                    <input
+                      type="datetime-local"
+                      value={form.access_expires_at}
+                      onChange={(e) =>
+                        updateField("access_expires_at", e.target.value)
+                      }
+                      className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-xs text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
+                    />
+                  </div>
+                </Field>
+              </div>
+            </div>
+
+            <footer className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+              <button
+                type="button"
+                onClick={closeEditor}
+                disabled={saving}
+                className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 disabled:opacity-50 sm:text-sm"
+              >
+                <FiSave size={15} />
+                {saving ? "Saving Changes…" : "Save Changes"}
+              </button>
+            </footer>
+          </form>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
-function PaymentDetail({ label, value }) {
-  return (
-    <div className="rounded-xl border border-[#EDEAE0] bg-[#FCFBF8] p-3">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">{label}</p>
-      <p className="mt-1 break-all text-sm font-semibold capitalize text-[#24262B]">{value}</p>
-    </div>
-  );
-}
-
+// =====================================================================
+// PAYMENT VERIFICATIONS PANEL
+// =====================================================================
 function PaymentManagementPanel({
   payments,
   pendingPayments,
@@ -1227,239 +1510,358 @@ function PaymentManagementPanel({
   totalRevenue,
   onReview,
 }) {
-  const [filter, setFilter] = useState("all");
-  const [query, setQuery] = useState("");
-
-  const filteredPayments = payments.filter((payment) => {
-    const matchesStatus = filter === "all" || payment.payment_status === filter;
-    const searchText = [
-      payment.businesses?.name,
-      payment.businesses?.email,
-      payment.reference_no,
-      payment.subscription_plans?.name,
-      payment.id,
-    ].filter(Boolean).join(" ").toLowerCase();
-    return matchesStatus && searchText.includes(query.toLowerCase().trim());
-  });
-
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Pending verification" value={pendingPayments.length}
-          description="Awaiting admin review" icon={<FiClock />} accent="gold" />
-        <StatCard label="Successful payments" value={successfulPayments.length}
-          description="Verified payments" icon={<FiCheckCircle />} accent="green" />
-        <StatCard label="Subscription revenue"
-          value={`₹${Number(totalRevenue || 0).toLocaleString("en-IN")}`}
-          description="Successful payments only" icon={<FiCreditCard />} accent="default" />
+    <div className="space-y-4 sm:space-y-5">
+      {/* KPI Row: 1st Card Obsidian Hero + 2 Crisp White Contrast Cards */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <StatCard
+          label="Verified Revenue"
+          value={totalRevenue}
+          isCurrency
+          description={`${successfulPayments.length} approved payments`}
+          icon={<FiCheckCircle />}
+          heroDark
+          delay={0}
+        />
+        <StatCard
+          label="Pending Approval"
+          value={pendingPayments.length}
+          description="Awaiting proof check"
+          icon={<FiClock />}
+          accent="amber"
+          delay={45}
+        />
+        <StatCard
+          label="Total Submissions"
+          value={payments.length}
+          description="All payment attempts"
+          icon={<FiCreditCard />}
+          accent="indigo"
+          delay={90}
+        />
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[#EDEAE0] bg-white shadow-sm">
-        <div className="flex flex-col gap-4 border-b border-[#EDEAE0] p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h2 className="font-bold text-[#24262B]">Subscription payments</h2>
-            <p className="mt-1 text-xs text-gray-500">
-              {filteredPayments.length} payment records · {pendingPayments.length} pending
-            </p>
+      {/* Verification Ledger Card */}
+      <div
+        style={{ animationDelay: "140ms" }}
+        className="hq-fade-up overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs"
+      >
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5">
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
+              Payment Verifications
+            </h2>
+            <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
+              {payments.length}
+            </span>
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search business, UTR or plan..."
-              className="h-11 min-w-0 rounded-xl border border-[#E1DDD1] px-4 text-sm outline-none focus:border-[#C6A82D] sm:w-64" />
-            <select value={filter} onChange={(event) => setFilter(event.target.value)}
-              className="h-11 rounded-xl border border-[#E1DDD1] bg-white px-3 text-sm outline-none focus:border-[#C6A82D]">
-              <option value="all">All statuses</option>
-              <option value="pending">Pending</option>
-              <option value="successful">Successful</option>
-              <option value="rejected">Rejected</option>
-              <option value="failed">Failed</option>
-              <option value="refunded">Refunded</option>
-            </select>
-          </div>
+          <span className="text-[11px] text-slate-400">
+            Verify screenshots & UTRs
+          </span>
         </div>
 
-        {filteredPayments.length === 0 ? (
-          <div className="px-5 py-14 text-center">
-            <FiCreditCard className="mx-auto text-3xl text-gray-300" />
-            <p className="mt-3 font-semibold text-[#24262B]">No payment records found</p>
-            <p className="mt-1 text-sm text-gray-500">Payments will appear here after business checkout submissions.</p>
+        {payments.length === 0 ? (
+          <div className="px-5 py-12 text-center text-xs text-slate-500 sm:text-sm">
+            No subscription payment submissions found yet.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-[1050px] w-full text-left text-sm">
-              <thead className="bg-[#F8F7F2] text-xs uppercase tracking-wide text-gray-500">
-                <tr>
-                  <th className="px-5 py-4">Business</th>
-                  <th className="px-5 py-4">Plan</th>
-                  <th className="px-5 py-4">Amount</th>
-                  <th className="px-5 py-4">Reference</th>
-                  <th className="px-5 py-4">Submitted</th>
-                  <th className="px-5 py-4">Status</th>
-                  <th className="px-5 py-4 text-right">Review</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredPayments.map((payment) => (
-                  <tr key={payment.id} className="border-t border-[#F0EEE7]">
-                    <td className="px-5 py-4">
-                      <p className="font-semibold text-[#24262B]">{payment.businesses?.name || "Unknown business"}</p>
-                      <p className="mt-1 text-xs text-gray-500">{payment.businesses?.email || "—"}</p>
-                    </td>
-                    <td className="px-5 py-4">
-                      <p className="font-medium text-[#24262B]">{payment.subscription_plans?.name || "Unknown plan"}</p>
-                      <p className="mt-1 text-xs capitalize text-gray-400">{payment.billing_cycle || "—"}</p>
-                    </td>
-                    <td className="px-5 py-4 font-semibold tabular-nums text-[#24262B]">
-                      {payment.currency || "INR"} {Number(payment.amount || 0).toLocaleString("en-IN")}
-                    </td>
-                    <td className="px-5 py-4 text-xs text-gray-600">{payment.reference_no || "—"}</td>
-                    <td className="px-5 py-4 text-xs text-gray-600">
-                      {payment.created_at ? new Date(payment.created_at).toLocaleDateString("en-IN") : "—"}
-                    </td>
-                    <td className="px-5 py-4"><StatusBadge status={payment.payment_status} /></td>
-                    <td className="px-5 py-4 text-right">
-                      <button type="button" onClick={() => onReview(payment)}
-                        className="rounded-lg border border-[#E1DDD1] px-3 py-2 text-xs font-semibold text-[#24262B] hover:border-[#C6A82D] hover:bg-[#F8F7F2]">
-                        {payment.payment_status === "pending" ? "Review payment" : "View details"}
-                      </button>
-                    </td>
+          <>
+            {/* Mobile Payment Cards (< lg) */}
+            <div className="divide-y divide-slate-100 lg:hidden">
+              {payments.map((payment) => (
+                <article key={payment.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-bold text-slate-900">
+                        {payment.businesses?.name || "Unknown business"}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {payment.subscription_plans?.name || "—"} •{" "}
+                        <span className="capitalize">
+                          {payment.billing_cycle}
+                        </span>
+                      </p>
+                    </div>
+                    <StatusBadge status={payment.payment_status} />
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-2 text-xs">
+                    <span className="font-extrabold tabular-nums text-emerald-700">
+                      ₹{Number(payment.amount || 0).toLocaleString("en-IN")}
+                    </span>
+                    <span className="truncate font-mono text-[11px] text-slate-600">
+                      UTR: {payment.reference_no || "—"}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onReview(payment)}
+                    className={`w-full rounded-xl py-2.5 text-xs font-bold transition ${
+                      payment.payment_status === "pending"
+                        ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                        : "bg-[#090D16] text-white hover:bg-slate-800"
+                    }`}
+                  >
+                    {payment.payment_status === "pending"
+                      ? "Review & Approve Proof"
+                      : "View Payment Proof"}
+                  </button>
+                </article>
+              ))}
+            </div>
+
+            {/* Desktop Payment Table (lg+) */}
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <tr>
+                    <th className="px-5 py-3.5">Business</th>
+                    <th className="px-4 py-3.5">Plan</th>
+                    <th className="px-4 py-3.5">Amount</th>
+                    <th className="px-4 py-3.5">UTR / Ref</th>
+                    <th className="px-4 py-3.5">Submitted</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-5 py-3.5 text-right">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {payments.map((payment) => (
+                    <tr
+                      key={payment.id}
+                      className="transition-colors hover:bg-slate-50/80"
+                    >
+                      <td className="px-5 py-3.5 font-bold text-slate-900">
+                        {payment.businesses?.name || "Unknown business"}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                          {payment.subscription_plans?.name || "—"}
+                        </span>{" "}
+                        <span className="text-xs capitalize text-slate-400">
+                          ({payment.billing_cycle})
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 font-extrabold tabular-nums text-emerald-700">
+                        ₹{Number(payment.amount || 0).toLocaleString("en-IN")}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-xs text-slate-600">
+                        {payment.reference_no || "—"}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-slate-500">
+                        {new Date(payment.created_at).toLocaleDateString(
+                          "en-IN",
+                          {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          }
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <StatusBadge status={payment.payment_status} />
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => onReview(payment)}
+                          className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                            payment.payment_status === "pending"
+                              ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                              : "bg-[#090D16] text-white hover:bg-slate-800"
+                          }`}
+                        >
+                          {payment.payment_status === "pending"
+                            ? "Review Proof"
+                            : "View Proof"}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>
   );
 }
 
-/* =========================================
-   STAT CARD
-========================================= */
-
+// =====================================================================
+// SHARED HELPER COMPONENTS (Screenshot Hybrid Contrast Theme)
+// =====================================================================
 function StatCard({
   label,
   value,
   description,
   icon,
-  accent = "default",
+  accent = "emerald",
+  heroDark = false,
+  active = false,
+  onClick,
+  isCurrency = false,
+  className = "",
+  delay = 0,
 }) {
+  const animatedVal = useAnimatedNumber(value);
+
   const accents = {
-    default: "bg-[#F7F6F0] text-[#24262B]",
-    green: "bg-green-50 text-green-700",
-    blue: "bg-blue-50 text-blue-700",
-    gold: "bg-[#F8F2D8] text-[#927719]",
-    red: "bg-red-50 text-red-700",
+    emerald: "bg-emerald-50 text-emerald-600 ring-emerald-200/80",
+    indigo: "bg-indigo-50 text-indigo-600 ring-indigo-200/80",
+    amber: "bg-amber-50 text-amber-600 ring-amber-200/80",
+    rose: "bg-rose-50 text-rose-600 ring-rose-200/80",
   };
 
+  const formattedValue = isCurrency
+    ? `₹${animatedVal.toLocaleString("en-IN")}`
+    : animatedVal.toLocaleString("en-IN");
+
+  const Wrapper = onClick ? "button" : "div";
+
+  if (heroDark) {
+    return (
+      <Wrapper
+        {...(onClick ? { type: "button", onClick, "aria-pressed": active } : {})}
+        style={{ animationDelay: `${delay}ms` }}
+        className={`hq-fade-up group relative overflow-hidden rounded-2xl border bg-[#090D16] p-4 text-left text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 sm:p-5 ${
+          active
+            ? "border-emerald-400 ring-2 ring-emerald-500/35"
+            : "border-slate-800 hover:border-slate-700"
+        } ${className}`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-emerald-500/25 blur-2xl"
+        />
+
+        <div className="relative flex items-start justify-between gap-2.5">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-slate-300">
+              {label}
+            </p>
+            <p className="mt-2 truncate text-2xl font-bold tabular-nums tracking-tight text-white sm:text-3xl">
+              {formattedValue}
+            </p>
+            {description && (
+              <p className="mt-2 truncate text-[11px] text-emerald-400/90">
+                {description}
+              </p>
+            )}
+          </div>
+
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/35 transition-transform group-hover:scale-105">
+            {icon}
+          </span>
+        </div>
+      </Wrapper>
+    );
+  }
+
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
+    <Wrapper
+      {...(onClick ? { type: "button", onClick, "aria-pressed": active } : {})}
+      style={{ animationDelay: `${delay}ms` }}
+      className={`hq-fade-up group relative overflow-hidden rounded-2xl border bg-white p-4 text-left transition-all duration-200 hover:-translate-y-0.5 sm:p-5 ${
+        active
+          ? "border-emerald-500 ring-2 ring-emerald-500/25 shadow-sm"
+          : "border-slate-200/90 hover:border-slate-300 hover:shadow-sm"
+      } ${className}`}
+    >
+      <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-gray-500">
+          <p className="truncate text-xs font-medium text-slate-500">
             {label}
           </p>
-
-          <p className="mt-2 text-3xl font-bold tracking-tight text-[#24262B]">
-            {Number(value || 0).toLocaleString("en-IN")}
+          <p className="mt-2 truncate text-2xl font-bold tabular-nums tracking-tight text-slate-900 sm:text-3xl">
+            {formattedValue}
           </p>
-
-          <p className="mt-1 text-xs text-gray-400">
-            {description}
-          </p>
+          {description && (
+            <p className="mt-2 truncate text-[11px] text-slate-400">
+              {description}
+            </p>
+          )}
         </div>
 
-        <div
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${accents[accent]}`}
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform group-hover:scale-105 ${
+            accents[accent] || accents.emerald
+          }`}
         >
           {icon}
-        </div>
+        </span>
       </div>
-    </div>
+    </Wrapper>
   );
 }
 
-/* =========================================
-   FIELD
-========================================= */
+function StatusBadge({ status }) {
+  const styles = {
+    active: "bg-emerald-50 text-emerald-700 ring-emerald-200/80",
+    successful: "bg-emerald-50 text-emerald-700 ring-emerald-200/80",
+    trialing: "bg-indigo-50 text-indigo-700 ring-indigo-200/80",
+    pending: "bg-amber-50 text-amber-700 ring-amber-200/80",
+    past_due: "bg-amber-50 text-amber-700 ring-amber-200/80",
+    cancelled: "bg-rose-50 text-rose-700 ring-rose-200/80",
+    expired: "bg-rose-50 text-rose-700 ring-rose-200/80",
+    rejected: "bg-rose-50 text-rose-700 ring-rose-200/80",
+    suspended: "bg-rose-50 text-rose-700 ring-rose-200/80",
+  };
 
-function Field({ label, children }) {
+  const label = String(status || "unknown").replaceAll("_", " ");
+
   return (
-    <div className="min-w-0 space-y-2">
-      <label className="block text-sm font-semibold text-[#34363B]">
-        {label}
-      </label>
-      {children}
-    </div>
+    <span
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ring-1 ${
+        styles[status] || "bg-slate-100 text-slate-600 ring-slate-200"
+      }`}
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      {label}
+    </span>
   );
 }
 
-/* =========================================
-   PERMISSION OPTION
-========================================= */
-
-function PermissionOption({
-  icon,
-  title,
-  description,
-  checked,
-  onChange,
-}) {
+function ToggleRow({ icon, title, description, checked, onChange }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-        className="mt-1 h-4 w-4 shrink-0 accent-[#B89A22]"
-      />
-
-      <span className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#927719] shadow-sm">
+    <label className="flex cursor-pointer items-center justify-between gap-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#090D16] text-emerald-400">
           {icon}
         </span>
-
-        <span className="min-w-0">
-          <span className="block text-sm font-semibold text-[#24262B]">
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-slate-900 sm:text-sm">
             {title}
-          </span>
-          <span className="mt-0.5 block text-xs text-gray-500">
+          </p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
             {description}
-          </span>
-        </span>
+          </p>
+        </div>
+      </div>
+
+      <span className="relative inline-flex shrink-0 items-center">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="peer sr-only"
+        />
+        <span className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-emerald-600" />
+        <span className="pointer-events-none absolute left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5" />
       </span>
     </label>
   );
 }
 
-/* =========================================
-   STATUS BADGE
-========================================= */
-
-function StatusBadge({ status }) {
-  const styles = {
-    active: "bg-green-50 text-green-700",
-    trialing: "bg-blue-50 text-blue-700",
-    past_due: "bg-amber-50 text-amber-700",
-    cancelled: "bg-gray-100 text-gray-600",
-    expired: "bg-red-50 text-red-700",
-    suspended: "bg-red-50 text-red-700",
-    pending: "bg-amber-50 text-amber-700",
-    successful: "bg-green-50 text-green-700",
-    rejected: "bg-red-50 text-red-700",
-    failed: "bg-red-50 text-red-700",
-    refunded: "bg-purple-50 text-purple-700",
-  };
-
+function Field({ label, required = false, children }) {
   return (
-    <span
-      className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold capitalize ${
-        styles[status] || "bg-gray-100 text-gray-600"
-      }`}
-    >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />
-      {status?.replace("_", " ") || "Unknown"}
-    </span>
+    <label className="block min-w-0 space-y-1.5">
+      <span className="block text-xs font-bold text-slate-700">
+        {label}
+        {required && <span className="ml-1 text-rose-500">*</span>}
+      </span>
+      {children}
+    </label>
   );
 }

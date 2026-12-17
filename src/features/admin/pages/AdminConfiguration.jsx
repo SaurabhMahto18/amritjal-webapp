@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -18,13 +17,14 @@ import {
   Link2,
   IndianRupee,
   Clock3,
-  CalendarDays,
   Wrench,
   UserPlus,
   ChevronRight,
-  LoaderCircle,
   Info,
-  AlertTriangle,
+  RotateCcw,
+  Sparkles,
+  FileText,
+  Percent,
 } from "lucide-react";
 
 import {
@@ -36,31 +36,36 @@ const SECTIONS = [
   {
     id: "general",
     label: "General",
-    description: "Platform identity and contact",
+    shortLabel: "General",
+    description: "Platform identity, brand & contact details",
     icon: Building2,
   },
   {
     id: "billing",
     label: "Billing & Tax",
-    description: "Currency, GST and invoices",
+    shortLabel: "Billing",
+    description: "Currency, GST rate & invoice defaults",
     icon: Receipt,
   },
   {
     id: "subscriptions",
     label: "Subscriptions",
-    description: "Trials and renewal defaults",
+    shortLabel: "Plans & Trials",
+    description: "Trial window, billing cycle & reminders",
     icon: CalendarClock,
   },
   {
     id: "notifications",
     label: "Notifications",
-    description: "Platform alert preferences",
+    shortLabel: "Alerts",
+    description: "Platform event alert preferences",
     icon: Bell,
   },
   {
     id: "platform",
     label: "Platform Controls",
-    description: "Maintenance and registration",
+    shortLabel: "Controls",
+    description: "Maintenance mode & business signups",
     icon: ShieldCheck,
   },
 ];
@@ -101,15 +106,20 @@ const DEFAULTS = {
   },
 };
 
-function Field({ label, hint, children }) {
+// ======================================
+// REUSABLE COMPACT FORM PRIMITIVES
+// ======================================
+
+function Field({ label, hint, icon: Icon, children }) {
   return (
-    <div className="space-y-2">
-      <label className="block text-sm font-semibold text-slate-700">
-        {label}
+    <div className="space-y-1.5">
+      <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+        {Icon && <Icon size={13} className="text-indigo-600" />}
+        <span>{label}</span>
       </label>
       {children}
       {hint && (
-        <p className="text-xs leading-5 text-slate-400">{hint}</p>
+        <p className="text-[11px] leading-relaxed text-slate-400">{hint}</p>
       )}
     </div>
   );
@@ -122,7 +132,7 @@ function TextInput({ value, onChange, placeholder, type = "text" }) {
       value={value ?? ""}
       onChange={(event) => onChange(event.target.value)}
       placeholder={placeholder}
-      className="w-full rounded-xl border border-stone-200 bg-[#FCFCFA] px-4 py-3 text-sm text-[#24262B] outline-none transition placeholder:text-slate-400 focus:border-[#D9BB3C] focus:ring-2 focus:ring-[#E9CA43]/20"
+      className="w-full rounded-xl border border-slate-200/90 bg-[#faf8f5] px-3.5 py-2.5 text-xs font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-600 focus:bg-white focus:ring-3 focus:ring-indigo-600/15 sm:text-sm"
     />
   );
 }
@@ -132,14 +142,14 @@ function SelectInput({ value, onChange, children }) {
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-xl border border-stone-200 bg-[#FCFCFA] px-4 py-3 text-sm text-[#24262B] outline-none transition focus:border-[#D9BB3C] focus:ring-2 focus:ring-[#E9CA43]/20"
+      className="w-full rounded-xl border border-slate-200/90 bg-[#faf8f5] px-3.5 py-2.5 text-xs font-medium text-slate-900 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-3 focus:ring-indigo-600/15 sm:text-sm"
     >
       {children}
     </select>
   );
 }
 
-function Toggle({ checked, onChange, disabled = false }) {
+function Toggle({ checked, onChange, disabled = false, danger = false }) {
   return (
     <button
       type="button"
@@ -147,39 +157,82 @@ function Toggle({ checked, onChange, disabled = false }) {
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-        checked ? "bg-[#6F987B]" : "bg-stone-300"
+      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 focus:outline-none focus:ring-3 focus:ring-indigo-600/20 ${
+        checked
+          ? danger
+            ? "bg-rose-600"
+            : "bg-indigo-600"
+          : "bg-slate-300"
       } disabled:cursor-not-allowed disabled:opacity-50`}
     >
       <span
-        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition ${
-          checked ? "left-[22px]" : "left-0.5"
+        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out ${
+          checked ? "translate-x-[22px]" : "translate-x-0.5"
         }`}
       />
     </button>
   );
 }
 
-function ToggleRow({ title, description, checked, onChange }) {
+function ToggleRow({
+  icon: Icon,
+  title,
+  description,
+  checked,
+  onChange,
+  danger = false,
+}) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-stone-100 bg-[#FCFCFA] p-4">
-      <div>
-        <p className="text-sm font-semibold text-[#24262B]">{title}</p>
-        <p className="mt-1 text-xs leading-5 text-slate-500">
-          {description}
-        </p>
+    <div
+      className={`flex items-center justify-between gap-3 rounded-xl border p-3 transition-colors sm:p-3.5 ${
+        checked
+          ? danger
+            ? "border-rose-200 bg-rose-50/50"
+            : "border-indigo-200/80 bg-indigo-50/40"
+          : "border-slate-200/75 bg-[#faf8f5]"
+      }`}
+    >
+      <div className="flex min-w-0 items-start gap-2.5">
+        {Icon && (
+          <div
+            className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+              checked
+                ? danger
+                  ? "bg-rose-600 text-white"
+                  : "bg-indigo-600 text-white"
+                : "bg-white text-slate-500 ring-1 ring-slate-200/80"
+            }`}
+          >
+            <Icon size={15} />
+          </div>
+        )}
+
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-slate-900 sm:text-sm">{title}</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 sm:text-xs">
+            {description}
+          </p>
+        </div>
       </div>
-      <Toggle checked={checked} onChange={onChange} />
+
+      <Toggle checked={checked} onChange={onChange} danger={danger} />
     </div>
   );
 }
 
-function SectionCard({ title, description, children }) {
+function SectionCard({ title, description, badge, children }) {
   return (
-    <div className="rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm sm:p-6">
-      <div className="mb-6 border-b border-stone-100 pb-4">
-        <h3 className="font-bold text-[#24262B]">{title}</h3>
-        <p className="mt-1 text-xs text-slate-500">{description}</p>
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-5">
+      <div className="mb-4 flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h3 className="text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+            {title}
+          </h3>
+          <p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">
+            {description}
+          </p>
+        </div>
+        {badge}
       </div>
       {children}
     </div>
@@ -207,19 +260,23 @@ function ReminderDays({ value, onChange }) {
             key={day}
             type="button"
             onClick={() => toggleDay(day)}
-            className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
+            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 active:scale-95 ${
               active
-                ? "border-[#D9BB3C] bg-[#FBF5D9] text-[#806B19]"
-                : "border-stone-200 bg-white text-slate-500 hover:bg-stone-50"
+                ? "border-indigo-600 bg-indigo-600 text-white shadow-xs shadow-indigo-600/25"
+                : "border-slate-200/90 bg-[#faf8f5] text-slate-600 hover:border-indigo-200 hover:bg-white hover:text-indigo-600"
             }`}
           >
-            {day} days
+            {day} {day === 1 ? "day" : "days"}
           </button>
         );
       })}
     </div>
   );
 }
+
+// ======================================
+// MAIN PLATFORM CONFIGURATION PAGE
+// ======================================
 
 export default function AdminConfiguration() {
   const [settings, setSettings] = useState(DEFAULTS);
@@ -243,7 +300,6 @@ export default function AdminConfiguration() {
 
     try {
       const data = await getPlatformConfiguration();
-
       const merged = {};
 
       Object.keys(DEFAULTS).forEach((key) => {
@@ -269,8 +325,11 @@ export default function AdminConfiguration() {
   }, [loadSettings]);
 
   const hasChanges = useMemo(() => {
-    return JSON.stringify(settings) !== JSON.stringify(original);
-  }, [settings, original]);
+    return (
+      JSON.stringify(settings[activeSection]) !==
+      JSON.stringify(original[activeSection])
+    );
+  }, [settings, original, activeSection]);
 
   const updateField = (section, field, value) => {
     setSettings((previous) => ({
@@ -299,10 +358,7 @@ export default function AdminConfiguration() {
         return "Enter a valid support email address.";
       }
 
-      if (
-        data.website_url &&
-        !/^https?:\/\/.+/i.test(data.website_url)
-      ) {
+      if (data.website_url && !/^https?:\/\/.+/i.test(data.website_url)) {
         return "Website URL must start with http:// or https://.";
       }
     }
@@ -368,18 +424,13 @@ export default function AdminConfiguration() {
       }
 
       if (activeSection === "subscriptions") {
-        dataToSave.default_trial_days = Number(
-          dataToSave.default_trial_days
-        );
+        dataToSave.default_trial_days = Number(dataToSave.default_trial_days);
         dataToSave.expiry_reminder_days = [
           ...dataToSave.expiry_reminder_days,
         ].sort((a, b) => b - a);
       }
 
-      const saved = await savePlatformSetting(
-        activeSection,
-        dataToSave
-      );
+      const saved = await savePlatformSetting(activeSection, dataToSave);
 
       const next = {
         ...settings,
@@ -415,6 +466,8 @@ export default function AdminConfiguration() {
   }
 
   function changeSection(nextSection) {
+    if (nextSection === activeSection) return;
+
     if (hasChanges) {
       const confirmed = window.confirm(
         "You have unsaved changes. Discard them and switch section?"
@@ -438,58 +491,101 @@ export default function AdminConfiguration() {
   );
 
   const CurrentIcon = currentSection?.icon || Settings2;
-
   const data = settings[activeSection];
 
   if (loading) {
     return (
-      <div className="flex min-h-[55vh] items-center justify-center bg-[#F7F6F0]">
-        <LoaderCircle size={30} className="animate-spin text-[#B69A27]" />
+      <div className="space-y-4">
+        <div className="h-24 animate-pulse rounded-2xl bg-[#161822]/90" />
+        <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
+          <div className="hidden h-72 animate-pulse rounded-2xl bg-white lg:block" />
+          <div className="h-80 animate-pulse rounded-2xl bg-white" />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen space-y-6 bg-[#F7F6F0] p-4 sm:p-6 lg:p-8">
+    <div className="space-y-4 pb-20 sm:space-y-5 sm:pb-6">
+      {/* DARK SLATE (#161822) LIVE SYSTEM TELEMETRY STRIP */}
+      <section className="relative overflow-hidden rounded-2xl border border-slate-800 bg-[#161822] p-3.5 text-white shadow-sm sm:p-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-indigo-600/25 blur-2xl"
+        />
 
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.15em] text-[#9A8540]">
-            <Settings2 size={15} />
-            Platform administration
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
+          {/* LIVE CONFIG SUMMARY CHIPS */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                settings.platform.maintenance_mode
+                  ? "bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/30"
+                  : "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  settings.platform.maintenance_mode
+                    ? "animate-ping bg-rose-400"
+                    : "bg-emerald-400"
+                }`}
+              />
+              {settings.platform.maintenance_mode
+                ? "Maintenance Active"
+                : "Platform Live"}
+            </span>
+
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-slate-300">
+              <IndianRupee size={11} className="text-indigo-300" />
+              {settings.billing.currency} ·{" "}
+              {settings.billing.gst_enabled
+                ? `GST ${settings.billing.gst_rate}%`
+                : "GST Off"}
+            </span>
+
+            <span className="hidden items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-slate-300 sm:inline-flex">
+              <Clock3 size={11} className="text-indigo-300" />
+              {settings.subscriptions.default_trial_days}d Trial
+            </span>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-[#24262B] sm:text-3xl">
-            Platform Configuration
-          </h1>
+          {/* RIGHT: LAST REFRESHED + REFRESH CTA */}
+          <div className="flex items-center gap-2.5">
+            {lastUpdated && (
+              <span className="hidden font-mono text-[11px] text-slate-400 md:inline">
+                Synced {lastUpdated.toLocaleTimeString("en-IN")}
+              </span>
+            )}
 
-          <p className="mt-1 text-sm text-slate-500">
-            Manage global settings for your Amrit Jal platform.
-          </p>
+            <button
+              type="button"
+              onClick={() => loadSettings(true)}
+              disabled={refreshing || saving}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs shadow-indigo-600/30 transition hover:bg-indigo-500 active:scale-95 disabled:opacity-50"
+            >
+              <RefreshCw
+                size={13}
+                className={refreshing ? "animate-spin" : ""}
+              />
+              <span>Refresh</span>
+            </button>
+          </div>
         </div>
+      </section>
 
-        <button
-          onClick={() => loadSettings(true)}
-          disabled={refreshing || saving}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5E1D6] bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-stone-50 disabled:opacity-50"
-        >
-          <RefreshCw
-            size={16}
-            className={refreshing ? "animate-spin" : ""}
-          />
-          Refresh
-        </button>
-      </div>
-
-      {/* Alerts */}
+      {/* ALERTS */}
       {error && (
-        <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} />
-          <span>{error}</span>
+        <div
+          role="alert"
+          className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+        >
+          <AlertCircle size={16} className="shrink-0" />
+          <span className="flex-1">{error}</span>
           <button
+            type="button"
             onClick={() => setError("")}
-            className="ml-auto font-bold"
+            className="rounded-md px-1.5 py-0.5 font-bold hover:bg-rose-100"
           >
             ×
           </button>
@@ -497,29 +593,45 @@ export default function AdminConfiguration() {
       )}
 
       {success && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
-          <CheckCircle2 size={18} />
-          {success}
+        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-700">
+          <CheckCircle2 size={16} className="shrink-0" />
+          <span>{success}</span>
         </div>
       )}
 
-      {/* Information */}
-      <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-        <Info size={18} className="mt-0.5 shrink-0" />
-        <p className="leading-6">
-          Changes are stored centrally. Some settings, such as maintenance
-          mode, GST and subscription defaults, require separate application
-          enforcement before they affect existing workflows.
-        </p>
-      </div>
+      {/* MOBILE HORIZONTAL SECTION PILLS (< lg) */}
+      <nav
+        aria-label="Configuration sections mobile"
+        className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] lg:hidden"
+      >
+        {SECTIONS.map((section) => {
+          const Icon = section.icon;
+          const active = activeSection === section.id;
 
-      {/* Main layout */}
-      <div className="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+          return (
+            <button
+              key={section.id}
+              type="button"
+              onClick={() => changeSection(section.id)}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-150 active:scale-95 ${
+                active
+                  ? "bg-indigo-600 text-white shadow-xs shadow-indigo-600/25"
+                  : "border border-slate-200/80 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-600"
+              }`}
+            >
+              <Icon size={14} />
+              <span>{section.shortLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
 
-        {/* Sidebar */}
-        <aside className="rounded-2xl border border-[#EDEAE0] bg-white p-3 shadow-sm">
-          <p className="px-3 pb-3 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-            Configuration sections
+      {/* MAIN TWO-COLUMN LAYOUT */}
+      <div className="grid items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-5">
+        {/* DESKTOP SECTION SIDEBAR (>= lg) */}
+        <aside className="sticky top-20 hidden rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-2xs lg:block">
+          <p className="px-3 pb-2 pt-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+            Settings Categories
           </p>
 
           <div className="space-y-1">
@@ -530,77 +642,94 @@ export default function AdminConfiguration() {
               return (
                 <button
                   key={section.id}
+                  type="button"
                   onClick={() => changeSection(section.id)}
-                  className={`flex w-full items-center gap-3 rounded-xl p-3 text-left transition ${
+                  className={`group flex w-full items-center gap-2.5 rounded-xl p-2.5 text-left transition-all duration-150 ${
                     active
-                      ? "bg-[#FBF5D9] text-[#806B19]"
-                      : "text-slate-600 hover:bg-stone-50"
+                      ? "bg-[#161822] text-white shadow-xs"
+                      : "text-slate-600 hover:bg-[#faf8f5] hover:text-slate-900"
                   }`}
                 >
                   <div
-                    className={`rounded-lg p-2 ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
                       active
-                        ? "bg-white text-[#9A7E17]"
-                        : "bg-stone-100 text-slate-500"
+                        ? "bg-indigo-600 text-white"
+                        : "bg-[#faf8f5] text-slate-500 ring-1 ring-slate-200/80 group-hover:text-indigo-600"
                     }`}
                   >
-                    <Icon size={18} />
+                    <Icon size={15} />
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold">{section.label}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-400">
+                    <p className="truncate text-xs font-bold">{section.label}</p>
+                    <p
+                      className={`truncate text-[10px] ${
+                        active ? "text-slate-400" : "text-slate-400"
+                      }`}
+                    >
                       {section.description}
                     </p>
                   </div>
 
                   <ChevronRight
-                    size={16}
-                    className={active ? "text-[#9A7E17]" : "text-slate-300"}
+                    size={14}
+                    className={`shrink-0 transition-transform ${
+                      active
+                        ? "translate-x-0.5 text-indigo-400"
+                        : "text-slate-300 group-hover:text-indigo-500"
+                    }`}
                   />
                 </button>
               );
             })}
           </div>
 
-          <div className="mt-4 rounded-xl border border-stone-100 bg-[#FCFCFA] p-3">
-            <p className="text-xs font-semibold text-[#24262B]">
-              Last refreshed
-            </p>
-            <p className="mt-1 text-[11px] text-slate-400">
-              {lastUpdated
-                ? lastUpdated.toLocaleTimeString("en-IN")
-                : "Not available"}
-            </p>
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-slate-200/70 bg-[#faf8f5] p-2.5 text-[11px] leading-relaxed text-slate-500">
+            <Info size={13} className="mt-0.5 shrink-0 text-indigo-600" />
+            <span>
+              Settings save per category and apply centrally across Amrit Jal.
+            </span>
           </div>
         </aside>
 
-        {/* Content */}
-        <main className="min-w-0 space-y-5">
+        {/* ACTIVE SECTION PANEL WITH SMOOTH ENTRANCE */}
+        <section
+          key={activeSection}
+          className="min-w-0 animate-[fadeIn_200ms_ease-out] space-y-4"
+        >
+          {/* COMPACT ACTIVE SECTION BANNER */}
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-2xs">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200/80">
+                <CurrentIcon size={18} />
+              </div>
 
-          {/* Section heading */}
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-white p-3 text-[#9A7E17] shadow-sm">
-              <CurrentIcon size={22} />
+              <div className="min-w-0">
+                <h2 className="truncate text-sm font-bold text-slate-900 sm:text-base">
+                  {currentSection?.label}
+                </h2>
+                <p className="truncate text-[11px] text-slate-500 sm:text-xs">
+                  {currentSection?.description}
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-xl font-bold text-[#24262B]">
-                {currentSection?.label}
-              </h2>
-              <p className="text-xs text-slate-500">
-                {currentSection?.description}
-              </p>
-            </div>
+
+            {hasChanges && (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200/80">
+                <Sparkles size={11} />
+                <span>Unsaved</span>
+              </span>
+            )}
           </div>
 
-          {/* GENERAL */}
+          {/* 1. GENERAL */}
           {activeSection === "general" && (
             <SectionCard
-              title="Platform identity"
-              description="Manage your platform name and official contact information."
+              title="Platform Identity & Contact"
+              description="Configure your public brand name, support desk and default timezone."
             >
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="Platform Name">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Platform Name" icon={Building2}>
                   <TextInput
                     value={data.platform_name}
                     onChange={(value) =>
@@ -610,40 +739,41 @@ export default function AdminConfiguration() {
                   />
                 </Field>
 
-                <Field label="Support Email">
+                <Field label="Support Email" icon={Mail}>
                   <TextInput
                     type="email"
                     value={data.support_email}
                     onChange={(value) =>
                       updateField("general", "support_email", value)
                     }
-                    placeholder="support@example.com"
+                    placeholder="support@amritjal.in"
                   />
                 </Field>
 
-                <Field label="Support Phone">
+                <Field label="Support Phone" icon={Phone}>
                   <TextInput
                     value={data.support_phone}
                     onChange={(value) =>
                       updateField("general", "support_phone", value)
                     }
-                    placeholder="+91 9876543210"
+                    placeholder="+91 98765 43210"
                   />
                 </Field>
 
-                <Field label="Website URL">
+                <Field label="Website URL" icon={Link2}>
                   <TextInput
                     value={data.website_url}
                     onChange={(value) =>
                       updateField("general", "website_url", value)
                     }
-                    placeholder="https://example.com"
+                    placeholder="https://amritjal.in"
                   />
                 </Field>
 
                 <Field
                   label="Platform Timezone"
-                  hint="Used as the configured timezone for platform settings."
+                  icon={Globe}
+                  hint="Default timezone used for platform reports and schedules."
                 >
                   <SelectInput
                     value={data.timezone}
@@ -652,7 +782,7 @@ export default function AdminConfiguration() {
                     }
                   >
                     <option value="Asia/Kolkata">
-                      India Standard Time (IST)
+                      India Standard Time (IST · Asia/Kolkata)
                     </option>
                     <option value="UTC">UTC</option>
                   </SelectInput>
@@ -661,86 +791,80 @@ export default function AdminConfiguration() {
             </SectionCard>
           )}
 
-          {/* BILLING */}
+          {/* 2. BILLING */}
           {activeSection === "billing" && (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <SectionCard
-                title="Currency configuration"
-                description="Set the platform currency and display symbol."
+                title="Currency & Tax Rules"
+                description="Set default currency display and GST percentage for billing."
               >
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <Field label="Currency">
-                    <SelectInput
-                      value={data.currency}
-                      onChange={(value) =>
-                        updateField("billing", "currency", value)
-                      }
-                    >
-                      <option value="INR">Indian Rupee (INR)</option>
-                    </SelectInput>
-                  </Field>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <Field label="Currency" icon={IndianRupee}>
+                      <SelectInput
+                        value={data.currency}
+                        onChange={(value) =>
+                          updateField("billing", "currency", value)
+                        }
+                      >
+                        <option value="INR">INR (Rupee)</option>
+                      </SelectInput>
+                    </Field>
 
-                  <Field label="Currency Symbol">
-                    <TextInput
-                      value={data.currency_symbol}
-                      onChange={(value) =>
-                        updateField("billing", "currency_symbol", value)
-                      }
-                      placeholder="₹"
-                    />
-                  </Field>
-                </div>
-              </SectionCard>
+                    <Field label="Symbol">
+                      <TextInput
+                        value={data.currency_symbol}
+                        onChange={(value) =>
+                          updateField("billing", "currency_symbol", value)
+                        }
+                        placeholder="₹"
+                      />
+                    </Field>
 
-              <SectionCard
-                title="GST configuration"
-                description="Configure the GST rate for applicable billing workflows."
-              >
-                <div className="space-y-5">
+                    <div className="col-span-2 sm:col-span-1">
+                      <Field label="GST Rate (%)" icon={Percent}>
+                        <TextInput
+                          type="number"
+                          value={data.gst_rate}
+                          onChange={(value) =>
+                            updateField("billing", "gst_rate", value)
+                          }
+                          placeholder="18"
+                        />
+                      </Field>
+                    </div>
+                  </div>
+
                   <ToggleRow
-                    title="Enable GST"
-                    description="Enable GST for future applicable billing calculations."
+                    icon={Receipt}
+                    title="Enable GST Calculation"
+                    description="Apply configured GST rate on future subscription invoices."
                     checked={data.gst_enabled}
                     onChange={(value) =>
                       updateField("billing", "gst_enabled", value)
                     }
                   />
-
-                  <div className="max-w-sm">
-                    <Field label="GST Rate (%)">
-                      <TextInput
-                        type="number"
-                        value={data.gst_rate}
-                        onChange={(value) =>
-                          updateField("billing", "gst_rate", value)
-                        }
-                        placeholder="18"
-                      />
-                    </Field>
-                  </div>
                 </div>
               </SectionCard>
 
               <SectionCard
-                title="Invoice configuration"
-                description="Set the default prefix and footer for invoices."
+                title="Invoice Formatting"
+                description="Customize default numbering prefix and invoice footer note."
               >
-                <div className="space-y-5">
-                  <div className="max-w-sm">
-                    <Field label="Invoice Prefix">
-                      <TextInput
-                        value={data.invoice_prefix}
-                        onChange={(value) =>
-                          updateField("billing", "invoice_prefix", value)
-                        }
-                        placeholder="AJ"
-                      />
-                    </Field>
-                  </div>
+                <div className="grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
+                  <Field label="Invoice Prefix" icon={FileText}>
+                    <TextInput
+                      value={data.invoice_prefix}
+                      onChange={(value) =>
+                        updateField("billing", "invoice_prefix", value)
+                      }
+                      placeholder="AJ"
+                    />
+                  </Field>
 
-                  <Field label="Invoice Footer">
+                  <Field label="Invoice Footer Note">
                     <textarea
-                      rows={3}
+                      rows={2}
                       value={data.invoice_footer}
                       onChange={(event) =>
                         updateField(
@@ -749,7 +873,7 @@ export default function AdminConfiguration() {
                           event.target.value
                         )
                       }
-                      className="w-full rounded-xl border border-stone-200 bg-[#FCFCFA] px-4 py-3 text-sm outline-none focus:border-[#D9BB3C]"
+                      className="w-full resize-none rounded-xl border border-slate-200/90 bg-[#faf8f5] px-3.5 py-2.5 text-xs font-medium text-slate-900 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-3 focus:ring-indigo-600/15 sm:text-sm"
                     />
                   </Field>
                 </div>
@@ -757,15 +881,15 @@ export default function AdminConfiguration() {
             </div>
           )}
 
-          {/* SUBSCRIPTIONS */}
+          {/* 3. SUBSCRIPTIONS */}
           {activeSection === "subscriptions" && (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <SectionCard
-                title="Default subscription settings"
-                description="Configure defaults used when creating new subscriptions."
+                title="Trial & Billing Defaults"
+                description="Defaults applied when onboarding or provisioning new subscriptions."
               >
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <Field label="Default Trial Duration (Days)">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <Field label="Default Trial (Days)" icon={Clock3}>
                     <TextInput
                       type="number"
                       value={data.default_trial_days}
@@ -780,7 +904,7 @@ export default function AdminConfiguration() {
                     />
                   </Field>
 
-                  <Field label="Default Billing Cycle">
+                  <Field label="Default Billing Cycle" icon={CalendarClock}>
                     <SelectInput
                       value={data.default_billing_cycle}
                       onChange={(value) =>
@@ -799,13 +923,14 @@ export default function AdminConfiguration() {
               </SectionCard>
 
               <SectionCard
-                title="Renewal preferences"
-                description="Configure renewal automation and expiry reminders."
+                title="Renewal & Reminder Schedule"
+                description="Configure auto-renewal default and pre-expiry alert intervals."
               >
-                <div className="space-y-5">
+                <div className="space-y-4">
                   <ToggleRow
-                    title="Automatic Renewal"
-                    description="Default preference for automatic subscription renewal."
+                    icon={RefreshCw}
+                    title="Automatic Renewal Default"
+                    description="Pre-enable auto-renewal preference for newly created subscriptions."
                     checked={data.auto_renewal_enabled}
                     onChange={(value) =>
                       updateField(
@@ -817,8 +942,8 @@ export default function AdminConfiguration() {
                   />
 
                   <Field
-                    label="Subscription Expiry Reminders"
-                    hint="Choose how many days before expiry reminders should be sent."
+                    label="Expiry Reminder Intervals"
+                    hint="Select how many days before expiration reminders are triggered."
                   >
                     <ReminderDays
                       value={data.expiry_reminder_days}
@@ -836,16 +961,17 @@ export default function AdminConfiguration() {
             </div>
           )}
 
-          {/* NOTIFICATIONS */}
+          {/* 4. NOTIFICATIONS */}
           {activeSection === "notifications" && (
             <SectionCard
-              title="Notification preferences"
-              description="Configure which platform notification categories are enabled."
+              title="Platform Alert Categories"
+              description="Choose which operational events trigger administrator notifications."
             >
-              <div className="space-y-3">
+              <div className="grid gap-2.5 sm:grid-cols-2">
                 <ToggleRow
-                  title="Payment Notifications"
-                  description="Notifications related to subscription payments."
+                  icon={IndianRupee}
+                  title="Payment Alerts"
+                  description="Subscription payment submissions & confirmations."
                   checked={data.payment_notifications}
                   onChange={(value) =>
                     updateField(
@@ -857,8 +983,9 @@ export default function AdminConfiguration() {
                 />
 
                 <ToggleRow
-                  title="Renewal Notifications"
-                  description="Notifications related to subscription renewals."
+                  icon={RefreshCw}
+                  title="Renewal Alerts"
+                  description="Plan renewals and cycle extensions."
                   checked={data.renewal_notifications}
                   onChange={(value) =>
                     updateField(
@@ -870,8 +997,9 @@ export default function AdminConfiguration() {
                 />
 
                 <ToggleRow
-                  title="Expiry Notifications"
-                  description="Notifications for upcoming and expired subscriptions."
+                  icon={CalendarClock}
+                  title="Expiry Alerts"
+                  description="Upcoming expirations and overdue accounts."
                   checked={data.expiry_notifications}
                   onChange={(value) =>
                     updateField(
@@ -883,8 +1011,9 @@ export default function AdminConfiguration() {
                 />
 
                 <ToggleRow
-                  title="Support Notifications"
-                  description="Notifications when support tickets are created or updated."
+                  icon={Bell}
+                  title="Support Ticket Alerts"
+                  description="New support tickets and business replies."
                   checked={data.support_notifications}
                   onChange={(value) =>
                     updateField(
@@ -898,45 +1027,28 @@ export default function AdminConfiguration() {
             </SectionCard>
           )}
 
-          {/* PLATFORM */}
+          {/* 5. PLATFORM CONTROLS */}
           {activeSection === "platform" && (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <SectionCard
-                title="Maintenance mode"
-                description="Control the maintenance state of the platform."
+                title="Maintenance Mode"
+                description="Temporarily restrict access during scheduled platform upgrades."
               >
-                <div className="space-y-5">
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-                    <div className="flex items-start gap-3">
-                      <Wrench
-                        size={19}
-                        className="mt-0.5 text-amber-700"
-                      />
-                      <div>
-                        <p className="text-sm font-bold text-amber-900">
-                          Use with caution
-                        </p>
-                        <p className="mt-1 text-xs leading-5 text-amber-800">
-                          Enabling this setting only stores the maintenance
-                          preference. Application-wide maintenance enforcement
-                          must be implemented separately.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
+                <div className="space-y-4">
                   <ToggleRow
+                    icon={Wrench}
                     title="Enable Maintenance Mode"
-                    description="Mark the platform as undergoing maintenance."
+                    description="Marks the platform as undergoing scheduled maintenance."
                     checked={data.maintenance_mode}
+                    danger
                     onChange={(value) =>
                       updateField("platform", "maintenance_mode", value)
                     }
                   />
 
-                  <Field label="Maintenance Message">
+                  <Field label="Public Maintenance Notice">
                     <textarea
-                      rows={4}
+                      rows={3}
                       value={data.maintenance_message}
                       onChange={(event) =>
                         updateField(
@@ -945,19 +1057,20 @@ export default function AdminConfiguration() {
                           event.target.value
                         )
                       }
-                      className="w-full rounded-xl border border-stone-200 bg-[#FCFCFA] px-4 py-3 text-sm outline-none focus:border-[#D9BB3C]"
+                      className="w-full resize-none rounded-xl border border-slate-200/90 bg-[#faf8f5] px-3.5 py-2.5 text-xs font-medium text-slate-900 outline-none transition focus:border-indigo-600 focus:bg-white focus:ring-3 focus:ring-indigo-600/15 sm:text-sm"
                     />
                   </Field>
                 </div>
               </SectionCard>
 
               <SectionCard
-                title="Business registration"
-                description="Control whether new businesses can register on the platform."
+                title="Onboarding Access"
+                description="Control public business registration availability."
               >
                 <ToggleRow
+                  icon={UserPlus}
                   title="Allow New Business Registration"
-                  description="Enable or disable new business registration at the platform level."
+                  description="Permits new water delivery businesses to submit registration requests."
                   checked={data.new_business_registration}
                   onChange={(value) =>
                     updateField(
@@ -971,41 +1084,56 @@ export default function AdminConfiguration() {
             </div>
           )}
 
-          {/* Save actions */}
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#EDEAE0] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:px-5">
-            <div>
-              <p className="text-sm font-bold text-[#24262B]">
-                {hasChanges ? "Unsaved changes" : "All changes saved"}
+          {/* INLINE SAVE BAR (DESKTOP) / SLIDE-UP DOCK WHEN UNSAVED */}
+          <div
+            className={`flex flex-col justify-between gap-3 rounded-2xl border p-3.5 transition-all duration-300 sm:flex-row sm:items-center sm:px-5 ${
+              hasChanges
+                ? "border-indigo-300 bg-[#161822] text-white shadow-lg shadow-slate-900/15"
+                : "border-slate-200/80 bg-white text-slate-900 shadow-2xs"
+            }`}
+          >
+            <div className="min-w-0">
+              <p className="text-xs font-bold sm:text-sm">
+                {hasChanges
+                  ? `Unsaved changes in ${currentSection?.label}`
+                  : "All changes saved"}
               </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Changes apply to the selected configuration section.
+              <p
+                className={`mt-0.5 text-[11px] ${
+                  hasChanges ? "text-slate-400" : "text-slate-400"
+                }`}
+              >
+                Applies to the active configuration category.
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
               <button
+                type="button"
                 onClick={discardChanges}
                 disabled={!hasChanges || saving}
-                className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
+                  hasChanges
+                    ? "border-white/15 bg-white/10 text-slate-200 hover:bg-white/15"
+                    : "border-slate-200 bg-[#faf8f5] text-slate-600 hover:bg-slate-100"
+                }`}
               >
-                Discard
+                <RotateCcw size={13} />
+                <span>Discard</span>
               </button>
 
               <button
+                type="button"
                 onClick={saveCurrentSection}
                 disabled={!hasChanges || saving}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E9CA43] px-5 py-2.5 text-sm font-bold text-[#24262B] transition hover:bg-[#dfbd2f] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm shadow-indigo-600/30 transition hover:bg-indigo-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
               >
-                {saving ? (
-                  <LoaderCircle size={16} className="animate-spin" />
-                ) : (
-                  <Save size={16} />
-                )}
-                {saving ? "Saving..." : "Save Changes"}
+                <Save size={14} />
+                <span>{saving ? "Saving..." : "Save Changes"}</span>
               </button>
             </div>
           </div>
-        </main>
+        </section>
       </div>
     </div>
   );

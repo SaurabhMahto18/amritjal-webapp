@@ -1,6 +1,6 @@
-
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { ShieldCheck, Lock } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import { verifyPlatformAdmin } from "../services/adminService";
 
@@ -55,13 +55,43 @@ export default function ProtectedAdminRoute() {
 
   if (status === "checking") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-slate-200 border-t-cyan-700" />
+      <div className="flex min-h-screen items-center justify-center bg-[#faf8f5] px-4">
+        <div className="relative w-full max-w-[300px] overflow-hidden rounded-2xl border border-slate-800 bg-[#161822] p-5 text-center text-white shadow-xl sm:max-w-xs sm:p-6">
+          {/* AMBIENT INDIGO GLOW */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-10 left-1/2 h-24 w-24 -translate-x-1/2 rounded-full bg-indigo-500/25 blur-2xl"
+          />
 
-          <p className="mt-4 text-sm text-slate-500">
-            Checking administrator permissions...
-          </p>
+          {/* ANIMATED DUAL-RING SHIELD */}
+          <div className="relative mx-auto flex h-14 w-14 items-center justify-center">
+            <span className="absolute inset-0 animate-ping rounded-2xl bg-indigo-500/20 [animation-duration:1.8s]" />
+            <span className="absolute inset-0 animate-spin rounded-2xl border-2 border-indigo-500/20 border-t-indigo-400 [animation-duration:1.4s]" />
+            <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-600/40">
+              <ShieldCheck size={22} strokeWidth={2.2} />
+            </div>
+          </div>
+
+          {/* BRAND & STATUS COPY */}
+          <div className="mt-4 space-y-1">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
+              <Lock size={10} />
+              <span>Amrit Jal Security</span>
+            </div>
+
+            <h1 className="pt-1 text-sm font-bold tracking-tight text-white sm:text-base">
+              Verifying Admin Access
+            </h1>
+
+            <p className="text-[11px] leading-relaxed text-slate-400 sm:text-xs">
+              Checking platform administrator permissions...
+            </p>
+          </div>
+
+          {/* COMPACT INDETERMINATE PROGRESS BAR */}
+          <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-r from-indigo-500 via-indigo-400 to-indigo-600" />
+          </div>
         </div>
       </div>
     );
@@ -80,5 +110,9 @@ export default function ProtectedAdminRoute() {
     );
   }
 
-  return <Outlet />;
+  return (
+    <div className="animate-[fadeIn_220ms_ease-out]">
+      <Outlet />
+    </div>
+  );
 }

@@ -1,24 +1,23 @@
-
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Users,
   UserPlus,
   ShieldCheck,
-  Shield,
   Search,
-  RefreshCw,
-  MoreHorizontal,
   Mail,
   CheckCircle2,
   XCircle,
-  Clock3,
-  ChevronDown,
   X,
   LockKeyhole,
   Wallet,
   Headset,
   Settings2,
   AlertCircle,
+  RefreshCw,
+  Edit3,
+  Power,
+  Check,
+  Copy,
 } from "lucide-react";
 
 import {
@@ -31,27 +30,31 @@ import {
 const ROLES = {
   super_admin: {
     label: "Super Admin",
-    description: "Complete platform access",
+    description: "Complete platform access & security controls",
     icon: ShieldCheck,
-    color: "bg-violet-50 text-violet-700 border-violet-200",
+    badge: "bg-indigo-50 text-indigo-700 ring-indigo-200/80",
+    dot: "bg-indigo-500",
   },
   finance_admin: {
     label: "Finance Admin",
-    description: "Revenue and payment management",
+    description: "Revenue, payouts & payment verification",
     icon: Wallet,
-    color: "bg-blue-50 text-blue-700 border-blue-200",
+    badge: "bg-sky-50 text-sky-700 ring-sky-200/80",
+    dot: "bg-sky-500",
   },
   support_admin: {
     label: "Support Admin",
-    description: "Business and support management",
+    description: "Business onboarding & support tickets",
     icon: Headset,
-    color: "bg-amber-50 text-amber-700 border-amber-200",
+    badge: "bg-amber-50 text-amber-700 ring-amber-200/80",
+    dot: "bg-amber-500",
   },
   operations_admin: {
     label: "Operations Admin",
-    description: "Subscriptions and renewals",
+    description: "Subscriptions, limits & renewal workflows",
     icon: Settings2,
-    color: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    badge: "bg-emerald-50 text-emerald-700 ring-emerald-200/80",
+    dot: "bg-emerald-500",
   },
 };
 
@@ -82,22 +85,60 @@ const PERMISSION_LABELS = {
 
 function formatDate(value) {
   if (!value) return "—";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
 
   return new Intl.DateTimeFormat("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
-  }).format(new Date(value));
+  }).format(d);
 }
 
 function getInitials(email = "") {
-  return email
-    .split("@")[0]
-    .split(/[._-]/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "AD";
+  return (
+    email
+      .split("@")[0]
+      .split(/[._-]/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "HQ"
+  );
+}
+
+// Smooth count-up hook for KPI numbers
+function useAnimatedNumber(target, duration = 450) {
+  const [display, setDisplay] = useState(0);
+  const prevRef = useRef(0);
+
+  useEffect(() => {
+    const end = Number(target) || 0;
+    const start = prevRef.current;
+    if (start === end) {
+      setDisplay(end);
+      return;
+    }
+
+    let frameId;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(start + (end - start) * eased));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(step);
+      } else {
+        prevRef.current = end;
+      }
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
+  }, [target, duration]);
+
+  return display;
 }
 
 function RoleBadge({ role }) {
@@ -106,58 +147,167 @@ function RoleBadge({ role }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${config.color}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${config.badge}`}
     >
-      <Icon size={13} />
+      <Icon size={12} />
       {config.label}
     </span>
   );
 }
 
-function Modal({ title, description, onClose, children, size = "max-w-lg" }) {
+function StatusBadge({ isActive }) {
+  return isActive ? (
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
+      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+      Active
+    </span>
+  ) : (
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200/80">
+      <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+      Inactive
+    </span>
+  );
+}
+
+// Bottom-Sheet Modal on mobile + Obsidian Header on desktop
+function Modal({ tag = "HQ Console", title, description, onClose, children, size = "max-w-lg" }) {
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[3px]"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className={`w-full ${size} overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl`}>
-        <div className="flex items-start justify-between border-b border-stone-100 px-6 py-5">
-          <div>
-            <h2 className="text-lg font-bold text-[#24262B]">{title}</h2>
-            {description && (
-              <p className="mt-1 text-sm text-slate-500">{description}</p>
-            )}
+      <div
+        role="dialog"
+        aria-modal="true"
+        className={`hq-sheet-up max-h-[92dvh] w-full ${size} flex flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl`}
+      >
+        <div className="shrink-0 bg-[#090D16] px-5 py-4 text-white sm:px-6 sm:py-5">
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
+
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                {tag}
+              </p>
+              <h2 className="mt-0.5 text-lg font-bold text-white sm:text-xl">
+                {title}
+              </h2>
+              {description && (
+                <p className="mt-0.5 text-xs text-slate-400">{description}</p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:bg-white/15 hover:text-white"
+              aria-label="Close modal"
+            >
+              <X size={17} />
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 hover:bg-stone-100 hover:text-slate-700"
-            aria-label="Close"
-          >
-            <X size={18} />
-          </button>
         </div>
-        <div className="p-6">{children}</div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">{children}</div>
       </div>
     </div>
   );
 }
 
-function StatCard({ title, value, subtitle, icon: Icon, iconClass }) {
-  return (
-    <div className="rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-500">{title}</p>
-        <div className={`rounded-xl p-2.5 ${iconClass}`}>
-          <Icon size={19} />
+// KPI Card: 1st card Obsidian hero, next 3 crisp white with contrast accents
+function StatCard({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  tone = "emerald",
+  heroDark = false,
+  active = false,
+  onClick,
+  delay = 0,
+}) {
+  const animatedVal = useAnimatedNumber(value);
+
+  const tones = {
+    emerald: "bg-emerald-50 text-emerald-600 ring-emerald-200/80",
+    rose: "bg-rose-50 text-rose-600 ring-rose-200/80",
+    indigo: "bg-indigo-50 text-indigo-600 ring-indigo-200/80",
+    amber: "bg-amber-50 text-amber-600 ring-amber-200/80",
+  };
+
+  if (heroDark) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        style={{ animationDelay: `${delay}ms` }}
+        aria-pressed={active}
+        className={`hq-fade-up group relative overflow-hidden rounded-2xl border bg-[#090D16] p-4 text-left text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 sm:p-5 ${
+          active
+            ? "border-emerald-400 ring-2 ring-emerald-500/35"
+            : "border-slate-800 hover:border-slate-700"
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-emerald-500/25 blur-2xl"
+        />
+
+        <div className="relative flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-slate-300">
+              {title}
+            </p>
+            <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-white sm:text-3xl">
+              {animatedVal.toLocaleString("en-IN")}
+            </p>
+            <p className="mt-2 truncate text-[11px] text-emerald-400/90">
+              {subtitle}
+            </p>
+          </div>
+
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/35 transition-transform group-hover:scale-105">
+            <Icon size={17} />
+          </span>
         </div>
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      style={{ animationDelay: `${delay}ms` }}
+      aria-pressed={active}
+      className={`hq-fade-up group relative overflow-hidden rounded-2xl border bg-white p-4 text-left transition-all duration-200 hover:-translate-y-0.5 sm:p-5 ${
+        active
+          ? "border-emerald-500 ring-2 ring-emerald-500/25 shadow-sm"
+          : "border-slate-200/90 hover:border-slate-300 hover:shadow-sm"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate text-xs font-medium text-slate-500">
+            {title}
+          </p>
+          <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-900 sm:text-3xl">
+            {animatedVal.toLocaleString("en-IN")}
+          </p>
+          <p className="mt-2 truncate text-[11px] text-slate-400">{subtitle}</p>
+        </div>
+
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform group-hover:scale-105 ${
+            tones[tone] || tones.emerald
+          }`}
+        >
+          <Icon size={17} />
+        </span>
       </div>
-      <p className="mt-4 text-3xl font-bold tracking-tight text-[#24262B]">
-        {value}
-      </p>
-      <p className="mt-1 text-xs text-slate-400">{subtitle}</p>
-    </div>
+    </button>
   );
 }
 
@@ -167,7 +317,7 @@ export default function AdminUsers() {
   const [currentUserId, setCurrentUserId] = useState(null);
 
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -182,13 +332,42 @@ export default function AdminUsers() {
   const [inviteRole, setInviteRole] = useState("support_admin");
 
   const [selectedAdmin, setSelectedAdmin] = useState(null);
-  const [menuUserId, setMenuUserId] = useState(null);
+  const [copiedId, setCopiedId] = useState(false);
 
-  const loadAdmins = useCallback(async (isRefresh = false) => {
-    if (isRefresh) setRefreshing(true);
-    else setLoading(true);
+  // SEO Protection: Prevent search engine indexing of internal admin routes
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Admin Users & Permissions | Amrit Jal HQ";
 
-    setError("");
+    let metaRobots = document.querySelector('meta[name="robots"]');
+    const createdMeta = !metaRobots;
+    const prevContent = metaRobots?.getAttribute("content") || "";
+
+    if (!metaRobots) {
+      metaRobots = document.createElement("meta");
+      metaRobots.setAttribute("name", "robots");
+      document.head.appendChild(metaRobots);
+    }
+    metaRobots.setAttribute("content", "noindex, nofollow, noarchive");
+
+    return () => {
+      document.title = prevTitle;
+      if (createdMeta && metaRobots) {
+        metaRobots.remove();
+      } else if (metaRobots) {
+        metaRobots.setAttribute("content", prevContent);
+      }
+    };
+  }, []);
+
+  // Load platform admins (supports silent background auto-sync)
+  const loadAdmins = useCallback(async ({ silent = false } = {}) => {
+    if (silent) {
+      setSyncing(true);
+    } else {
+      setLoading(true);
+      setError("");
+    }
 
     try {
       const result = await getAdminUsers();
@@ -196,25 +375,62 @@ export default function AdminUsers() {
       setPermissions(result.permissions || []);
       setCurrentUserId(result.currentUserId || null);
     } catch (err) {
-      setError(err.message || "Unable to load platform admins.");
+      if (!silent) {
+        setError(err.message || "Unable to load platform admins.");
+      }
     } finally {
       setLoading(false);
-      setRefreshing(false);
+      setSyncing(false);
     }
   }, []);
 
+  // Initial fetch + 60s silent background auto-sync (replaces top refresh button)
   useEffect(() => {
     loadAdmins();
-  }, [loadAdmins]);
+    const interval = setInterval(() => {
+      if (
+        document.visibilityState === "visible" &&
+        !showInvite &&
+        !selectedAdmin
+      ) {
+        loadAdmins({ silent: true });
+      }
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, [loadAdmins, showInvite, selectedAdmin]);
+
+  // Escape key & scroll lock for active modals
+  useEffect(() => {
+    if (!showInvite && !selectedAdmin) return;
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape" && !saving) {
+        setShowInvite(false);
+        setSelectedAdmin(null);
+      }
+    };
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [showInvite, selectedAdmin, saving]);
 
   const filteredAdmins = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
     return admins.filter((admin) => {
       const matchesSearch =
-        admin.email?.toLowerCase().includes(search.toLowerCase()) ||
-        admin.user_id?.toLowerCase().includes(search.toLowerCase());
+        !query ||
+        admin.email?.toLowerCase().includes(query) ||
+        admin.user_id?.toLowerCase().includes(query);
 
-      const matchesRole =
-        roleFilter === "all" || admin.role === roleFilter;
+      const matchesRole = roleFilter === "all" || admin.role === roleFilter;
 
       const matchesStatus =
         statusFilter === "all" ||
@@ -225,18 +441,20 @@ export default function AdminUsers() {
     });
   }, [admins, search, roleFilter, statusFilter]);
 
-  const stats = useMemo(() => ({
-    total: admins.length,
-    active: admins.filter((admin) => admin.is_active).length,
-    inactive: admins.filter((admin) => !admin.is_active).length,
-    superAdmins: admins.filter(
-      (admin) => admin.role === "super_admin" && admin.is_active
-    ).length,
-  }), [admins]);
+  const stats = useMemo(
+    () => ({
+      total: admins.length,
+      active: admins.filter((admin) => admin.is_active).length,
+      inactive: admins.filter((admin) => !admin.is_active).length,
+      superAdmins: admins.filter(
+        (admin) => admin.role === "super_admin" && admin.is_active
+      ).length,
+    }),
+    [admins]
+  );
 
   async function handleInvite(event) {
     event.preventDefault();
-
     if (!inviteEmail.trim()) return;
 
     setSaving(true);
@@ -253,7 +471,7 @@ export default function AdminUsers() {
       setShowInvite(false);
       setInviteEmail("");
       setInviteRole("support_admin");
-      await loadAdmins(true);
+      await loadAdmins({ silent: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -267,10 +485,10 @@ export default function AdminUsers() {
     if (
       admin.role === "super_admin" &&
       role !== "super_admin" &&
-      !window.confirm(
-        "Are you sure you want to downgrade this Super Admin?"
-      )
-    ) return;
+      !window.confirm("Are you sure you want to downgrade this Super Admin?")
+    ) {
+      return;
+    }
 
     setSaving(true);
     setError("");
@@ -284,7 +502,7 @@ export default function AdminUsers() {
 
       setNotice(result.message || "Role updated successfully.");
       setSelectedAdmin(null);
-      await loadAdmins(true);
+      await loadAdmins({ silent: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -312,8 +530,8 @@ export default function AdminUsers() {
       });
 
       setNotice(result.message || "Admin status updated.");
-      setMenuUserId(null);
-      await loadAdmins(true);
+      setSelectedAdmin(null);
+      await loadAdmins({ silent: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -323,350 +541,539 @@ export default function AdminUsers() {
 
   const groupedPermissions = useMemo(() => {
     const groups = {};
-
     permissions.forEach((item) => {
       if (!groups[item.role]) groups[item.role] = [];
       groups[item.role].push(item.permission);
     });
-
     return groups;
   }, [permissions]);
 
+  const hasActiveFilter =
+    search.trim() !== "" || roleFilter !== "all" || statusFilter !== "all";
+
   return (
-    <div className="min-h-screen space-y-6 bg-[#F7F6F0] p-4 sm:p-6 lg:p-8">
-      {/* Page heading */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#9A8A48]">
-            <Shield size={14} />
-            Platform administration
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#24262B] sm:text-3xl">
-            Admin Users & Permissions
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Manage platform administrators, roles and access permissions.
-          </p>
-        </div>
+    <section
+      aria-label="Admin users and permissions"
+      className="w-full min-w-0 space-y-4 sm:space-y-5"
+    >
+      {/* Keyframe animations */}
+      <style>{`
+        @keyframes hqFadeUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes hqSheetUp {
+          from { opacity: 0; transform: translateY(20px) scale(0.985); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .hq-fade-up {
+          animation: hqFadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .hq-sheet-up {
+          animation: hqSheetUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+      `}</style>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => loadAdmins(true)}
-            disabled={refreshing}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5E1D6] bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-stone-50 disabled:opacity-50"
-          >
-            <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
-            Refresh
-          </button>
-
-          <button
-            onClick={() => setShowInvite(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#E9CA43] px-4 py-2.5 text-sm font-bold text-[#24262B] shadow-sm transition hover:bg-[#dfbd2f]"
-          >
-            <UserPlus size={17} />
-            Invite Admin
-          </button>
-        </div>
-      </div>
-
-      {/* Feedback */}
+      {/* FEEDBACK BANNERS */}
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} className="mt-0.5 shrink-0" />
-          {error}
-          <button onClick={() => setError("")} className="ml-auto">
-            <X size={16} />
+        <div
+          role="alert"
+          className="hq-fade-up flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 sm:text-sm"
+        >
+          <AlertCircle size={17} className="shrink-0 text-rose-600" />
+          <span className="flex-1">{error}</span>
+          <button
+            type="button"
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+            className="rounded-lg p-1 text-rose-700/70 hover:bg-rose-100"
+          >
+            <X size={15} />
           </button>
         </div>
       )}
 
       {notice && (
-        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
-          <CheckCircle2 size={18} />
-          {notice}
-          <button onClick={() => setNotice("")} className="ml-auto">
-            <X size={16} />
+        <div
+          role="alert"
+          className="hq-fade-up flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 sm:text-sm"
+        >
+          <CheckCircle2 size={17} className="shrink-0 text-emerald-600" />
+          <span className="flex-1">{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+            aria-label="Dismiss message"
+            className="rounded-lg p-1 text-emerald-700/70 hover:bg-emerald-100"
+          >
+            <X size={15} />
           </button>
         </div>
       )}
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {/* TOP 4 KPI ROW (1st Card Obsidian Hero + 3 Crisp White Cards) */}
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
           title="Total Administrators"
           value={stats.total}
-          subtitle="Registered platform admins"
+          subtitle="Registered HQ operators"
           icon={Users}
-          iconClass="bg-amber-50 text-amber-700"
+          heroDark
+          active={
+            activeTab === "admins" &&
+            roleFilter === "all" &&
+            statusFilter === "all"
+          }
+          onClick={() => {
+            setActiveTab("admins");
+            setRoleFilter("all");
+            setStatusFilter("all");
+          }}
+          delay={0}
         />
+
         <StatCard
           title="Active Admins"
           value={stats.active}
           subtitle="Currently enabled accounts"
           icon={CheckCircle2}
-          iconClass="bg-emerald-50 text-emerald-700"
+          tone="emerald"
+          active={activeTab === "admins" && statusFilter === "active"}
+          onClick={() => {
+            setActiveTab("admins");
+            setStatusFilter((prev) =>
+              activeTab === "admins" && prev === "active" ? "all" : "active"
+            );
+          }}
+          delay={45}
         />
+
         <StatCard
           title="Inactive Admins"
           value={stats.inactive}
-          subtitle="Access currently disabled"
+          subtitle="Access disabled"
           icon={XCircle}
-          iconClass="bg-red-50 text-red-600"
+          tone="rose"
+          active={activeTab === "admins" && statusFilter === "inactive"}
+          onClick={() => {
+            setActiveTab("admins");
+            setStatusFilter((prev) =>
+              activeTab === "admins" && prev === "inactive" ? "all" : "inactive"
+            );
+          }}
+          delay={90}
         />
+
         <StatCard
           title="Super Admins"
           value={stats.superAdmins}
-          subtitle="Active full-access accounts"
+          subtitle="Full-clearance operators"
           icon={ShieldCheck}
-          iconClass="bg-violet-50 text-violet-700"
+          tone="indigo"
+          active={activeTab === "admins" && roleFilter === "super_admin"}
+          onClick={() => {
+            setActiveTab("admins");
+            setRoleFilter((prev) =>
+              activeTab === "admins" && prev === "super_admin"
+                ? "all"
+                : "super_admin"
+            );
+          }}
+          delay={135}
         />
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-2 border-b border-[#E6E2D8]">
-        <button
-          onClick={() => setActiveTab("admins")}
-          className={`border-b-2 px-4 py-3 text-sm font-semibold transition ${
-            activeTab === "admins"
-              ? "border-[#D7B52E] text-[#24262B]"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <span className="inline-flex items-center gap-2">
-            <Users size={16} /> Admin users
-          </span>
-        </button>
+      {/* VIEW SWITCHER, FILTERS & INVITE BAR (No duplicate page header or refresh button) */}
+      <div
+        style={{ animationDelay: "160ms" }}
+        className="hq-fade-up space-y-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs sm:p-4"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* Clean 2-Tab Switcher */}
+          <div
+            role="tablist"
+            aria-label="Admin user views"
+            className="grid grid-cols-2 gap-1.5 sm:flex"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "admins"}
+              onClick={() => setActiveTab("admins")}
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+                activeTab === "admins"
+                  ? "bg-[#090D16] text-white shadow-sm"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
+              }`}
+            >
+              <Users size={15} />
+              <span>Admin Directory</span>
+              <span
+                className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                  activeTab === "admins"
+                    ? "bg-emerald-500/20 text-emerald-300"
+                    : "bg-white text-slate-600"
+                }`}
+              >
+                {admins.length}
+              </span>
+            </button>
 
-        <button
-          onClick={() => setActiveTab("permissions")}
-          className={`border-b-2 px-4 py-3 text-sm font-semibold transition ${
-            activeTab === "permissions"
-              ? "border-[#D7B52E] text-[#24262B]"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
-        >
-          <span className="inline-flex items-center gap-2">
-            <LockKeyhole size={16} /> Permission matrix
-          </span>
-        </button>
-      </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "permissions"}
+              onClick={() => setActiveTab("permissions")}
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+                activeTab === "permissions"
+                  ? "bg-[#090D16] text-white shadow-sm"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
+              }`}
+            >
+              <LockKeyhole size={15} />
+              <span>Permission Matrix</span>
+            </button>
+          </div>
 
-      {/* Admin listing */}
-      {activeTab === "admins" && (
-        <section className="overflow-hidden rounded-2xl border border-[#EDEAE0] bg-white shadow-sm">
-          <div className="flex flex-col gap-4 border-b border-stone-100 p-5 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h2 className="font-bold text-[#24262B]">Platform administrators</h2>
-              <p className="mt-1 text-xs text-slate-500">
-                {filteredAdmins.length} administrators found
-              </p>
-            </div>
+          <button
+            type="button"
+            onClick={() => setShowInvite(true)}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 active:scale-[0.99] sm:text-sm"
+          >
+            <UserPlus size={15} />
+            <span>Invite Admin</span>
+          </button>
+        </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <div className="relative sm:col-span-1">
+        {/* Search & Dropdown Filters (Shown on Admin Directory tab) */}
+        {activeTab === "admins" && (
+          <>
+            <div className="grid grid-cols-1 gap-2.5 border-t border-slate-100 pt-3 sm:grid-cols-12">
+              <div className="relative sm:col-span-6">
                 <Search
-                  size={16}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={15}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                 />
                 <input
+                  type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search email or ID..."
-                  className="w-full rounded-xl border border-stone-200 bg-[#FCFCFA] py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-[#D9BB3C] focus:ring-2 focus:ring-[#E9CA43]/20"
+                  placeholder="Search administrator email or UUID…"
+                  aria-label="Search platform administrators"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
                 />
               </div>
 
-              <select
-                value={roleFilter}
-                onChange={(event) => setRoleFilter(event.target.value)}
-                className="rounded-xl border border-stone-200 bg-[#FCFCFA] px-3 py-2.5 text-sm outline-none focus:border-[#D9BB3C]"
-              >
-                <option value="all">All roles</option>
-                {ROLE_OPTIONS.map((role) => (
-                  <option key={role.value} value={role.value}>
-                    {role.label}
-                  </option>
-                ))}
-              </select>
+              <div className="sm:col-span-3">
+                <select
+                  value={roleFilter}
+                  onChange={(event) => setRoleFilter(event.target.value)}
+                  aria-label="Filter by role"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white sm:text-sm"
+                >
+                  <option value="all">All Roles</option>
+                  {ROLE_OPTIONS.map((role) => (
+                    <option key={role.value} value={role.value}>
+                      {role.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-              <select
-                value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
-                className="rounded-xl border border-stone-200 bg-[#FCFCFA] px-3 py-2.5 text-sm outline-none focus:border-[#D9BB3C]"
-              >
-                <option value="all">All statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
+              <div className="sm:col-span-3">
+                <select
+                  value={statusFilter}
+                  onChange={(event) => setStatusFilter(event.target.value)}
+                  aria-label="Filter by status"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white sm:text-sm"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="active">Active Only</option>
+                  <option value="inactive">Inactive Only</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <p>
+                Showing{" "}
+                <strong className="font-bold text-slate-900">
+                  {filteredAdmins.length}
+                </strong>{" "}
+                matching administrator(s)
+              </p>
+
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setRoleFilter("all");
+                    setStatusFilter("all");
+                  }}
+                  className="font-bold text-emerald-700 transition hover:text-emerald-800"
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* TAB 1: ADMIN DIRECTORY */}
+      {activeTab === "admins" && (
+        <section
+          style={{ animationDelay: "200ms" }}
+          className="hq-fade-up overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs"
+        >
+          {/* Directory Header Bar */}
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                Administrator Directory
+              </h2>
+              <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
+                {filteredAdmins.length}
+              </span>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+              <RefreshCw
+                size={12}
+                className={syncing ? "animate-spin text-emerald-600" : ""}
+              />
+              <span>{syncing ? "Syncing…" : "Auto-sync"}</span>
             </div>
           </div>
 
           {loading ? (
-            <div className="space-y-4 p-6">
+            <div className="space-y-3 p-4">
               {[1, 2, 3, 4].map((item) => (
                 <div
                   key={item}
-                  className="h-16 animate-pulse rounded-xl bg-stone-100"
+                  className="h-14 animate-pulse rounded-xl bg-slate-100"
                 />
               ))}
             </div>
           ) : filteredAdmins.length === 0 ? (
-            <div className="flex flex-col items-center px-6 py-16 text-center">
-              <div className="rounded-2xl bg-stone-100 p-4 text-slate-400">
-                <Users size={28} />
+            <div className="flex flex-col items-center justify-center px-5 py-12 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#090D16] text-emerald-400">
+                <Users size={22} />
               </div>
-              <h3 className="mt-4 font-semibold text-[#24262B]">
+              <h3 className="mt-3.5 text-sm font-bold text-slate-900">
                 No administrators found
               </h3>
-              <p className="mt-1 text-sm text-slate-500">
-                Try changing your search or filters.
+              <p className="mt-1 max-w-xs text-xs text-slate-500">
+                Adjust your search query or clear active role/status filters.
               </p>
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setRoleFilter("all");
+                    setStatusFilter("all");
+                  }}
+                  className="mt-3.5 rounded-xl bg-[#090D16] px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+                >
+                  Reset filters
+                </button>
+              )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[850px] text-left">
-                <thead className="bg-[#FAF9F5] text-xs uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th className="px-5 py-4 font-semibold">Administrator</th>
-                    <th className="px-5 py-4 font-semibold">Role</th>
-                    <th className="px-5 py-4 font-semibold">Status</th>
-                    <th className="px-5 py-4 font-semibold">Added on</th>
-                    <th className="px-5 py-4 text-right font-semibold">Actions</th>
-                  </tr>
-                </thead>
+            <>
+              {/* MOBILE COMPACT ADMIN CARDS (< lg) */}
+              <div className="divide-y divide-slate-100 lg:hidden">
+                {filteredAdmins.map((admin) => {
+                  const isSelf = admin.user_id === currentUserId;
 
-                <tbody className="divide-y divide-stone-100">
-                  {filteredAdmins.map((admin) => (
-                    <tr key={admin.user_id} className="transition hover:bg-[#FDFCF8]">
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F7EFC9] text-sm font-bold text-[#806B19]">
+                  return (
+                    <article key={admin.user_id} className="space-y-3 p-4">
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#090D16] font-mono text-xs font-extrabold text-emerald-400">
                             {getInitials(admin.email)}
                           </div>
+
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-[#24262B]">
-                              {admin.email}
-                            </p>
-                            <p className="mt-0.5 max-w-[230px] truncate font-mono text-[10px] text-slate-400">
+                            <div className="flex items-center gap-1.5">
+                              <h3 className="truncate text-sm font-bold text-slate-900">
+                                {admin.email}
+                              </h3>
+                              {isSelf && (
+                                <span className="shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-700 ring-1 ring-emerald-200">
+                                  You
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
                               {admin.user_id}
                             </p>
-                            {admin.user_id === currentUserId && (
-                              <span className="mt-1 inline-block text-[10px] font-bold uppercase tracking-wide text-[#A18720]">
-                                You
-                              </span>
-                            )}
                           </div>
                         </div>
-                      </td>
 
-                      <td className="px-5 py-4">
+                        <StatusBadge isActive={admin.is_active} />
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2">
                         <RoleBadge role={admin.role} />
-                      </td>
+                        <span className="text-[11px] text-slate-400">
+                          Added {formatDate(admin.created_at)}
+                        </span>
+                      </div>
 
-                      <td className="px-5 py-4">
-                        {admin.is_active ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                            Active
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">
-                            <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-                            Inactive
-                          </span>
-                        )}
-                      </td>
+                      <div className="pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedAdmin(admin)}
+                          className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[#090D16] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+                        >
+                          <Edit3 size={13} className="text-emerald-400" />
+                          Manage Access
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
 
-                      <td className="px-5 py-4 text-sm text-slate-500">
-                        {formatDate(admin.created_at)}
-                      </td>
-
-                      <td className="px-5 py-4">
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            onClick={() => setSelectedAdmin(admin)}
-                            className="rounded-lg border border-stone-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-stone-50"
-                          >
-                            Manage
-                          </button>
-
-                          <div className="relative">
-                            <button
-                              onClick={() =>
-                                setMenuUserId(
-                                  menuUserId === admin.user_id
-                                    ? null
-                                    : admin.user_id
-                                )
-                              }
-                              className="rounded-lg border border-stone-200 p-2 text-slate-500 hover:bg-stone-50"
-                              aria-label="More actions"
-                            >
-                              <MoreHorizontal size={17} />
-                            </button>
-
-                            {menuUserId === admin.user_id && (
-                              <div className="absolute right-0 top-10 z-20 w-44 rounded-xl border border-stone-200 bg-white p-1.5 shadow-xl">
-                                <button
-                                  disabled={admin.user_id === currentUserId}
-                                  onClick={() => handleStatusChange(admin)}
-                                  className="w-full rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40"
-                                >
-                                  {admin.is_active
-                                    ? "Deactivate admin"
-                                    : "Activate admin"}
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </td>
+              {/* DESKTOP TABLE (lg+) */}
+              <div className="hidden overflow-x-auto lg:block">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <tr>
+                      <th className="px-5 py-3.5">Administrator</th>
+                      <th className="px-4 py-3.5">Role</th>
+                      <th className="px-4 py-3.5">Status</th>
+                      <th className="px-4 py-3.5">Added On</th>
+                      <th className="px-5 py-3.5 text-right">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredAdmins.map((admin) => {
+                      const isSelf = admin.user_id === currentUserId;
+
+                      return (
+                        <tr
+                          key={admin.user_id}
+                          className="transition-colors hover:bg-slate-50/80"
+                        >
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#090D16] font-mono text-xs font-extrabold text-emerald-400">
+                                {getInitials(admin.email)}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <p className="truncate font-bold text-slate-900">
+                                    {admin.email}
+                                  </p>
+                                  {isSelf && (
+                                    <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-700 ring-1 ring-emerald-200">
+                                      You
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="mt-0.5 max-w-[240px] truncate font-mono text-[11px] text-slate-400">
+                                  {admin.user_id}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="px-4 py-3.5">
+                            <RoleBadge role={admin.role} />
+                          </td>
+
+                          <td className="px-4 py-3.5">
+                            <StatusBadge isActive={admin.is_active} />
+                          </td>
+
+                          <td className="whitespace-nowrap px-4 py-3.5 text-xs text-slate-500">
+                            {formatDate(admin.created_at)}
+                          </td>
+
+                          <td className="px-5 py-3.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedAdmin(admin)}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#090D16] px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-slate-800"
+                            >
+                              <ShieldCheck
+                                size={13}
+                                className="text-emerald-400"
+                              />
+                              Manage Access
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
 
-          <div className="flex flex-col justify-between gap-2 border-t border-stone-100 bg-[#FCFCFA] px-5 py-3 text-xs text-slate-400 sm:flex-row">
-            <span>Showing {filteredAdmins.length} of {admins.length} admins</span>
-            <span>Access is controlled by platform roles and permissions.</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/50 px-4 py-3 text-xs text-slate-400 sm:px-5">
+            <span>
+              Showing{" "}
+              <strong className="font-semibold text-slate-700">
+                {filteredAdmins.length}
+              </strong>{" "}
+              of {admins.length} administrators
+            </span>
+            <span>Access is enforced via role-based permissions.</span>
           </div>
         </section>
       )}
 
-      {/* Permission matrix */}
+      {/* TAB 2: PERMISSION MATRIX */}
       {activeTab === "permissions" && (
-        <section className="overflow-hidden rounded-2xl border border-[#EDEAE0] bg-white shadow-sm">
-          <div className="border-b border-stone-100 p-5">
-            <h2 className="font-bold text-[#24262B]">Role permission matrix</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Review the permissions assigned to each platform role.
-            </p>
+        <section
+          style={{ animationDelay: "180ms" }}
+          className="hq-fade-up overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs"
+        >
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-indigo-500" />
+              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                Role Permission Matrix
+              </h2>
+            </div>
+            <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-500">
+              Read-Only
+            </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left">
-              <thead className="bg-[#FAF9F5]">
+            <table className="w-full min-w-[780px] text-left">
+              <thead className="border-b border-slate-100 bg-slate-50/70">
                 <tr>
-                  <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Permission
+                  <th className="px-5 py-3.5 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Capability / Permission
                   </th>
                   {Object.entries(ROLES).map(([role, config]) => (
-                    <th key={role} className="px-4 py-4 text-center">
-                      <span className="text-xs font-bold text-[#24262B]">
-                        {config.label}
-                      </span>
+                    <th key={role} className="px-4 py-3.5 text-center">
+                      <RoleBadge role={role} />
                     </th>
                   ))}
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-slate-100">
                 {Object.entries(PERMISSION_LABELS).map(([permission, label]) => (
-                  <tr key={permission} className="hover:bg-[#FDFCF8]">
+                  <tr
+                    key={permission}
+                    className="transition-colors hover:bg-slate-50/80"
+                  >
                     <td className="px-5 py-3">
-                      <p className="text-sm font-medium text-[#24262B]">{label}</p>
+                      <p className="text-xs font-bold text-slate-900 sm:text-sm">
+                        {label}
+                      </p>
                       <p className="mt-0.5 font-mono text-[10px] text-slate-400">
                         {permission}
                       </p>
@@ -680,12 +1087,13 @@ export default function AdminUsers() {
                       return (
                         <td key={role} className="px-4 py-3 text-center">
                           {granted ? (
-                            <CheckCircle2
-                              size={19}
-                              className="mx-auto text-emerald-600"
-                            />
+                            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80">
+                              <Check size={13} strokeWidth={2.5} />
+                            </span>
                           ) : (
-                            <span className="text-slate-300">—</span>
+                            <span className="text-xs font-bold text-slate-300">
+                              —
+                            </span>
                           )}
                         </td>
                       );
@@ -696,122 +1104,175 @@ export default function AdminUsers() {
             </table>
           </div>
 
-          <div className="border-t border-stone-100 bg-[#FCFCFA] px-5 py-3 text-xs text-slate-500">
-            This matrix is currently read-only. Permission changes are managed through the database.
+          <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-3 text-xs text-slate-500">
+            Permission policies are enforced server-side across all HQ endpoints.
           </div>
         </section>
       )}
 
-      {/* Invite modal */}
+      {/* INVITE ADMIN MODAL */}
       {showInvite && (
         <Modal
-          title="Invite platform administrator"
-          description="An invitation email will be sent to the new administrator."
-          onClose={() => setShowInvite(false)}
+          tag="Team Provisioning"
+          title="Invite Platform Administrator"
+          description="Send a secure invitation link to onboard a new HQ operator."
+          onClose={() => !saving && setShowInvite(false)}
         >
-          <form onSubmit={handleInvite} className="space-y-5">
+          <form onSubmit={handleInvite} className="space-y-4">
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
-                Email address
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                Email Address <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <Mail
-                  size={17}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={15}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                 />
                 <input
                   type="email"
                   required
                   value={inviteEmail}
                   onChange={(event) => setInviteEmail(event.target.value)}
-                  placeholder="admin@example.com"
-                  className="w-full rounded-xl border border-stone-200 py-3 pl-10 pr-3 text-sm outline-none focus:border-[#D9BB3C] focus:ring-2 focus:ring-[#E9CA43]/20"
+                  placeholder="operator@amritjal.in"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3.5 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
-                Assign role
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                Assign Clearance Role
               </label>
-              <select
-                value={inviteRole}
-                onChange={(event) => setInviteRole(event.target.value)}
-                className="w-full rounded-xl border border-stone-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#D9BB3C]"
-              >
-                {ROLE_OPTIONS.map((role) => (
-                  <option key={role.value} value={role.value}>
-                    {role.label}
-                  </option>
-                ))}
-              </select>
-              <p className="mt-2 text-xs text-slate-400">
-                {ROLES[inviteRole].description}
-              </p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {Object.entries(ROLES).map(([roleKey, cfg]) => {
+                  const Icon = cfg.icon;
+                  const active = inviteRole === roleKey;
+
+                  return (
+                    <button
+                      key={roleKey}
+                      type="button"
+                      onClick={() => setInviteRole(roleKey)}
+                      className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition ${
+                        active
+                          ? "border-[#090D16] bg-[#090D16] text-white shadow-sm"
+                          : "border-slate-200 bg-slate-50/70 text-slate-800 hover:bg-white"
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                          active
+                            ? "bg-emerald-500/20 text-emerald-400"
+                            : "bg-white text-slate-600 ring-1 ring-slate-200"
+                        }`}
+                      >
+                        <Icon size={14} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold">{cfg.label}</p>
+                        <p
+                          className={`mt-0.5 text-[10px] leading-snug ${
+                            active ? "text-slate-400" : "text-slate-500"
+                          }`}
+                        >
+                          {cfg.description}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
-              The invited user must accept the email invitation before signing in.
-              Their platform access is controlled by the selected role.
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-900 sm:text-xs">
+              The invited operator must accept their email invitation before
+              signing into the HQ console.
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-stone-100 pt-4">
+            <div className="flex flex-col-reverse gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setShowInvite(false)}
-                className="rounded-xl border border-stone-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-stone-50"
+                disabled={saving}
+                className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:text-sm"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#E9CA43] px-5 py-2.5 text-sm font-bold text-[#24262B] hover:bg-[#dfbd2f] disabled:opacity-50"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 disabled:opacity-50 sm:text-sm"
               >
-                <Mail size={16} />
-                {saving ? "Sending..." : "Send invitation"}
+                <Mail size={15} />
+                {saving ? "Sending Invite…" : "Send Invitation"}
               </button>
             </div>
           </form>
         </Modal>
       )}
 
-      {/* Manage admin modal */}
+      {/* MANAGE ADMIN ACCESS MODAL */}
       {selectedAdmin && (
         <Modal
-          title="Manage administrator"
-          description="Review and update this administrator's access."
-          onClose={() => setSelectedAdmin(null)}
+          tag="Operator Controls"
+          title="Manage Administrator"
+          description="Update clearance role or toggle console access."
+          onClose={() => !saving && setSelectedAdmin(null)}
         >
-          <div className="space-y-5">
-            <div className="flex items-center gap-3 rounded-xl bg-[#FAF9F5] p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F7EFC9] font-bold text-[#806B19]">
-                {getInitials(selectedAdmin.email)}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#090D16] font-mono text-sm font-extrabold text-emerald-400">
+                  {getInitials(selectedAdmin.email)}
+                </div>
+                <div className="min-w-0">
+                  <p className="break-all text-xs font-bold text-slate-900 sm:text-sm">
+                    {selectedAdmin.email}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Added {formatDate(selectedAdmin.created_at)}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="break-all text-sm font-bold text-[#24262B]">
-                  {selectedAdmin.email}
-                </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  Added {formatDate(selectedAdmin.created_at)}
-                </p>
-              </div>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(selectedAdmin.user_id);
+                    setCopiedId(true);
+                    setTimeout(() => setCopiedId(false), 1500);
+                  } catch {
+                    // ignore
+                  }
+                }}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[10px] font-bold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700"
+              >
+                {copiedId ? (
+                  <>
+                    <Check size={12} className="text-emerald-600" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy size={12} />
+                    UUID
+                  </>
+                )}
+              </button>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-700">
-                Platform role
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                Platform Role
               </label>
               <select
                 value={selectedAdmin.role}
-                disabled={
-                  saving ||
-                  selectedAdmin.user_id === currentUserId
-                }
+                disabled={saving || selectedAdmin.user_id === currentUserId}
                 onChange={(event) =>
                   handleRoleChange(selectedAdmin, event.target.value)
                 }
-                className="w-full rounded-xl border border-stone-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#D9BB3C] disabled:bg-stone-100"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white disabled:opacity-50 sm:text-sm"
               >
                 {ROLE_OPTIONS.map((role) => (
                   <option key={role.value} value={role.value}>
@@ -820,46 +1281,54 @@ export default function AdminUsers() {
                 ))}
               </select>
               {selectedAdmin.user_id === currentUserId && (
-                <p className="mt-2 text-xs text-slate-400">
-                  You cannot change your own Super Admin role here.
+                <p className="mt-1.5 text-[11px] text-slate-400">
+                  You cannot modify your own Super Admin role from this dialog.
                 </p>
               )}
             </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-stone-200 p-4">
+            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:flex-row sm:items-center">
               <div>
-                <p className="text-sm font-semibold text-[#24262B]">
-                  Account status
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <div className="flex items-center gap-2">
+                  <p className="text-xs font-bold text-slate-900 sm:text-sm">
+                    Console Access Status
+                  </p>
+                  <StatusBadge isActive={selectedAdmin.is_active} />
+                </div>
+                <p className="mt-1 text-[11px] text-slate-500">
                   {selectedAdmin.is_active
-                    ? "This admin currently has access."
-                    : "This admin currently has no platform access."}
+                    ? "Operator can sign in and perform role actions."
+                    : "Operator is blocked from signing into HQ."}
                 </p>
               </div>
 
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-bold ${
+              <button
+                type="button"
+                disabled={saving || selectedAdmin.user_id === currentUserId}
+                onClick={() => handleStatusChange(selectedAdmin)}
+                className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                   selectedAdmin.is_active
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-red-50 text-red-700"
+                    ? "border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white"
+                    : "bg-emerald-600 text-white hover:bg-emerald-700"
                 }`}
               >
-                {selectedAdmin.is_active ? "Active" : "Inactive"}
-              </span>
+                <Power size={13} />
+                {selectedAdmin.is_active ? "Deactivate" : "Activate"}
+              </button>
             </div>
 
-            <div className="flex justify-end border-t border-stone-100 pt-4">
+            <div className="flex justify-end border-t border-slate-100 pt-4">
               <button
+                type="button"
                 onClick={() => setSelectedAdmin(null)}
-                className="rounded-xl border border-stone-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-stone-50"
+                className="min-h-10 rounded-xl bg-[#090D16] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 sm:text-sm"
               >
-                Close
+                Done
               </button>
             </div>
           </div>
         </Modal>
       )}
-    </div>
+    </section>
   );
 }

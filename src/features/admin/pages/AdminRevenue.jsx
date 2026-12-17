@@ -1,16 +1,158 @@
-
 import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
-
 import { useNavigate } from "react-router-dom";
 import { adminRevenueService } from "../services/adminRevenueService";
 
 // =====================================================
-// HELPERS
+// LOCAL SVG ICONS (Zero external package dependency)
+// =====================================================
+
+function Icon({ children, className = "", size = 16, ...props }) {
+  return (
+    <svg
+      xmlns="http://w3.org"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      {children}
+    </svg>
+  );
+}
+
+const FiSearch = (props) => (
+  <Icon {...props}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-4-4" />
+  </Icon>
+);
+
+const FiPlus = (props) => (
+  <Icon {...props}>
+    <path d="M12 5v14M5 12h14" />
+  </Icon>
+);
+
+const FiDownload = (props) => (
+  <Icon {...props}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+  </Icon>
+);
+
+const FiX = (props) => (
+  <Icon {...props}>
+    <path d="m18 6-12 12M6 6l12 12" />
+  </Icon>
+);
+
+const FiTrendingUp = (props) => (
+  <Icon {...props}>
+    <path d="m22 7-8.5 8.5-5-5L2 17" />
+    <path d="M16 7h6v6" />
+  </Icon>
+);
+
+const FiClock = (props) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 6v6l4 2" />
+  </Icon>
+);
+
+const FiRotateCcw = (props) => (
+  <Icon {...props}>
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+    <path d="M3 3v5h5" />
+  </Icon>
+);
+
+const FiAlertCircle = (props) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 8v4M12 16h.01" />
+  </Icon>
+);
+
+const FiCheckCircle = (props) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="m8 12 3 3 5-6" />
+  </Icon>
+);
+
+const FiEye = (props) => (
+  <Icon {...props}>
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+    <circle cx="12" cy="12" r="3" />
+  </Icon>
+);
+
+const FiEdit3 = (props) => (
+  <Icon {...props}>
+    <path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15v5Z" />
+  </Icon>
+);
+
+const FiTrash2 = (props) => (
+  <Icon {...props}>
+    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+  </Icon>
+);
+
+const FiCreditCard = (props) => (
+  <Icon {...props}>
+    <rect x="2" y="4" width="20" height="16" rx="2" />
+    <path d="M2 10h20M7 15h3" />
+  </Icon>
+);
+
+const FiBarChart = (props) => (
+  <Icon {...props}>
+    <path d="M12 20V10M18 20V4M6 20v-4" />
+  </Icon>
+);
+
+const FiList = (props) => (
+  <Icon {...props}>
+    <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+  </Icon>
+);
+
+const FiRefreshCw = (props) => (
+  <Icon {...props}>
+    <path d="M20 7v5h-5M4 17v-5h5" />
+    <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2" />
+  </Icon>
+);
+
+const FiPrinter = (props) => (
+  <Icon {...props}>
+    <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+    <rect x="6" y="14" width="12" height="8" rx="1" />
+  </Icon>
+);
+
+const FiCheck = (props) => (
+  <Icon {...props}>
+    <path d="m5 12 4 4L19 6" />
+  </Icon>
+);
+
+// =====================================================
+// HELPERS & PRINT RECEIPT GENERATOR
 // =====================================================
 
 const formatCurrency = (value) =>
@@ -22,9 +164,7 @@ const formatCurrency = (value) =>
 
 const formatDate = (value) => {
   if (!value) return "—";
-
   const date = new Date(value);
-
   if (Number.isNaN(date.getTime())) return "—";
 
   return date.toLocaleDateString("en-IN", {
@@ -36,9 +176,7 @@ const formatDate = (value) => {
 
 const formatDateTime = (value) => {
   if (!value) return "—";
-
   const date = new Date(value);
-
   if (Number.isNaN(date.getTime())) return "—";
 
   return date.toLocaleString("en-IN", {
@@ -54,7 +192,6 @@ const toLocalDateString = (date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
-
   return `${year}-${month}-${day}`;
 };
 
@@ -68,23 +205,47 @@ const getDateBefore = (days) => {
 
 const toDateTimeLocal = (value) => {
   if (!value) return "";
-
   const date = new Date(value);
-
   if (Number.isNaN(date.getTime())) return "";
-
   const offset = date.getTimezoneOffset() * 60000;
-
-  return new Date(date.getTime() - offset)
-    .toISOString()
-    .slice(0, 16);
+  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 };
 
-const statusStyles = {
-  successful: "bg-emerald-50 text-emerald-700",
-  pending: "bg-amber-50 text-amber-700",
-  failed: "bg-red-50 text-red-700",
-  refunded: "bg-purple-50 text-purple-700",
+const getMonthKeyFromDate = (value) => {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
+};
+
+const statusConfig = {
+  successful: {
+    label: "Successful",
+    badge: "bg-emerald-50 text-emerald-700 ring-emerald-200/80",
+    dot: "bg-emerald-500",
+  },
+  pending: {
+    label: "Pending",
+    badge: "bg-amber-50 text-amber-700 ring-amber-200/80",
+    dot: "bg-amber-500",
+  },
+  failed: {
+    label: "Failed",
+    badge: "bg-rose-50 text-rose-700 ring-rose-200/80",
+    dot: "bg-rose-500",
+  },
+  rejected: {
+    label: "Rejected",
+    badge: "bg-rose-50 text-rose-700 ring-rose-200/80",
+    dot: "bg-rose-500",
+  },
+  refunded: {
+    label: "Refunded",
+    badge: "bg-indigo-50 text-indigo-700 ring-indigo-200/80",
+    dot: "bg-indigo-500",
+  },
 };
 
 const paymentMethodLabel = (method) => {
@@ -94,7 +255,6 @@ const paymentMethodLabel = (method) => {
     bank_transfer: "Bank Transfer",
     other: "Other",
   };
-
   return labels[method] || method || "—";
 };
 
@@ -104,35 +264,230 @@ const getPaymentReference = (payment) =>
   payment.transaction_id ||
   "—";
 
-// =====================================================
-// COMMON COMPONENTS
-// =====================================================
+// Printable / Save-as-PDF Payment Receipt Generator
+function printPaymentReceipt(payment) {
+  if (!payment || typeof window === "undefined") return;
 
-function MetricCard({ title, value, subtitle, icon }) {
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-500">
-          {title}
-        </p>
+  const esc = (str) =>
+    String(str ?? "—")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
 
-        <span className="text-xl">{icon}</span>
+  const win = window.open("", "_blank", "width=760,height=860");
+  if (!win) {
+    alert("Please allow pop-ups in your browser to print or save the receipt.");
+    return;
+  }
+
+  const receiptHtml = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Payment Receipt - ${esc(payment.businesses?.name || payment.id)}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 32px; background: #f8fafc; }
+    .sheet { max-width: 640px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; }
+    .header { background: #090d16; color: #fff; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .badge { background: rgba(16,185,129,0.2); color: #34d399; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .body { padding: 28px; }
+    .amount-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .amount { font-size: 28px; font-weight: 800; color: #065f46; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .cell { border: 1px solid #f1f5f9; background: #f8fafc; padding: 12px 14px; border-radius: 10px; }
+    .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 700; }
+    .val { font-size: 13px; font-weight: 700; color: #0f172a; margin-top: 4px; word-break: break-all; }
+    .footer { border-top: 1px solid #e2e8f0; padding: 16px 28px; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; }
+    @media print { body { background: #fff; padding: 0; } .sheet { border: none; } }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="header">
+      <div>
+        <div class="brand">AMRIT JAL HQ</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Official Subscription Settlement Receipt</div>
       </div>
-
-      <h3 className="mt-3 text-2xl font-bold text-slate-900">
-        {value}
-      </h3>
-
-      {subtitle && (
-        <p className="mt-2 text-xs text-slate-500">
-          {subtitle}
-        </p>
-      )}
+      <span class="badge">${esc(payment.payment_status || "Recorded")}</span>
     </div>
+    <div class="body">
+      <div class="amount-box">
+        <div>
+          <div class="lbl">Amount Settled</div>
+          <div class="amount">${esc(formatCurrency(payment.amount))}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="lbl">Payment Date</div>
+          <div class="val">${esc(formatDateTime(payment.paid_at || payment.created_at))}</div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="cell"><div class="lbl">Business Name</div><div class="val">${esc(payment.businesses?.name)}</div></div>
+        <div class="cell"><div class="lbl">Subscription Plan</div><div class="val">${esc(payment.subscription_plans?.name)}</div></div>
+        <div class="cell"><div class="lbl">Payment Method</div><div class="val">${esc(paymentMethodLabel(payment.payment_method))}</div></div>
+        <div class="cell"><div class="lbl">Billing Cycle</div><div class="val">${esc(payment.billing_cycle || "Standard")}</div></div>
+        <div class="cell"><div class="lbl">Reference / UTR</div><div class="val">${esc(getPaymentReference(payment))}</div></div>
+        <div class="cell"><div class="lbl">Receipt / Payment ID</div><div class="val">${esc(payment.id)}</div></div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Generated by Amrit Jal HQ Console</span>
+      <span>${esc(formatDateTime(new Date().toISOString()))}</span>
+    </div>
+  </div>
+  <script>window.onload = function() { window.print(); };</script>
+</body>
+</html>`;
+
+  win.document.open();
+  win.document.write(receiptHtml);
+  win.document.close();
+}
+
+// Smooth count-up hook for currency & numbers
+function useAnimatedNumber(target, duration = 450) {
+  const [display, setDisplay] = useState(0);
+  const prevRef = useRef(0);
+
+  useEffect(() => {
+    const end = Number(target) || 0;
+    const start = prevRef.current;
+    if (start === end) {
+      setDisplay(end);
+      return;
+    }
+
+    let frameId;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(start + (end - start) * eased));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(step);
+      } else {
+        prevRef.current = end;
+      }
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
+  }, [target, duration]);
+
+  return display;
+}
+
+// =====================================================
+// COMMON UI COMPONENTS (Screenshot Hybrid Theme + Contrast Accents)
+// =====================================================
+
+function MetricCard({
+  title,
+  rawNumber,
+  formattedOverride,
+  subtitle,
+  icon,
+  tone = "emerald",
+  heroDark = false,
+  active = false,
+  onClick,
+  delay = 0,
+}) {
+  const animatedVal = useAnimatedNumber(rawNumber ?? 0);
+
+  const tones = {
+    emerald: "bg-emerald-50 text-emerald-600 ring-emerald-200/80",
+    indigo: "bg-indigo-50 text-indigo-600 ring-indigo-200/80",
+    amber: "bg-amber-50 text-amber-600 ring-amber-200/80",
+    rose: "bg-rose-50 text-rose-600 ring-rose-200/80",
+  };
+
+  const Wrapper = onClick ? "button" : "div";
+
+  if (heroDark) {
+    return (
+      <Wrapper
+        {...(onClick ? { type: "button", onClick, "aria-pressed": active } : {})}
+        style={{ animationDelay: `${delay}ms` }}
+        className={`hq-fade-up group relative overflow-hidden rounded-2xl border bg-[#090D16] p-4 text-left text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 sm:p-5 ${
+          active
+            ? "border-emerald-400 ring-2 ring-emerald-500/35"
+            : "border-slate-800 hover:border-slate-700"
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-emerald-500/25 blur-2xl"
+        />
+
+        <div className="relative flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-slate-300">
+              {title}
+            </p>
+            <p className="mt-2 truncate text-2xl font-bold tabular-nums tracking-tight text-white sm:text-3xl">
+              {formattedOverride !== undefined
+                ? formattedOverride
+                : formatCurrency(animatedVal)}
+            </p>
+            {subtitle && (
+              <p className="mt-2 truncate text-[11px] text-emerald-400/90">
+                {subtitle}
+              </p>
+            )}
+          </div>
+
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/35 transition-transform group-hover:scale-105">
+            {icon}
+          </span>
+        </div>
+      </Wrapper>
+    );
+  }
+
+  return (
+    <Wrapper
+      {...(onClick ? { type: "button", onClick, "aria-pressed": active } : {})}
+      style={{ animationDelay: `${delay}ms` }}
+      className={`hq-fade-up group relative overflow-hidden rounded-2xl border bg-white p-4 text-left transition-all duration-200 hover:-translate-y-0.5 sm:p-5 ${
+        active
+          ? "border-emerald-500 ring-2 ring-emerald-500/25 shadow-sm"
+          : "border-slate-200/90 hover:border-slate-300 hover:shadow-sm"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate text-xs font-medium text-slate-500">
+            {title}
+          </p>
+          <p className="mt-2 truncate text-2xl font-bold tabular-nums tracking-tight text-slate-900 sm:text-3xl">
+            {formattedOverride !== undefined
+              ? formattedOverride
+              : formatCurrency(animatedVal)}
+          </p>
+          {subtitle && (
+            <p className="mt-2 truncate text-[11px] text-slate-400">
+              {subtitle}
+            </p>
+          )}
+        </div>
+
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 transition-transform group-hover:scale-105 ${
+            tones[tone] || tones.emerald
+          }`}
+        >
+          {icon}
+        </span>
+      </div>
+    </Wrapper>
   );
 }
 
-function RevenueChart({ data = [] }) {
+// Interactive Monthly Revenue Bar Chart (Clicking a bar filters the ledger to that month)
+function RevenueChart({ data = [], selectedMonthKey = "", onSelectMonth }) {
   const maxValue = Math.max(
     ...data.map((item) => Number(item.revenue) || 0),
     1
@@ -140,66 +495,95 @@ function RevenueChart({ data = [] }) {
 
   if (!data.length) {
     return (
-      <div className="flex h-48 items-center justify-center text-sm text-slate-500">
-        No revenue chart data available.
+      <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 text-xs text-slate-500 sm:text-sm">
+        No revenue chart data available for this period.
       </div>
     );
   }
 
   return (
-    <div className="flex h-64 items-end gap-3 overflow-x-auto border-b border-slate-200 px-2 pt-5">
-      {data.map((item) => {
+    <div className="relative flex h-56 items-end gap-2.5 overflow-x-auto rounded-xl border border-slate-200/80 bg-gradient-to-b from-slate-50/60 to-emerald-50/25 px-3 pb-3 pt-7 sm:h-64 sm:gap-3.5 sm:px-4">
+      {data.map((item, idx) => {
         const revenue = Number(item.revenue) || 0;
-
         const height =
-          revenue > 0
-            ? Math.max((revenue / maxValue) * 85, 3)
-            : 0;
+          revenue > 0 ? Math.max((revenue / maxValue) * 86, 4) : 2;
+        const isSelected = selectedMonthKey === item.key;
 
         return (
-          <div
+          <button
+            type="button"
             key={item.key}
-            className="flex h-full min-w-9 flex-1 flex-col items-center justify-end gap-2"
+            onClick={() => onSelectMonth?.(item)}
+            className="group flex h-full min-w-[40px] flex-1 flex-col items-center justify-end gap-2 outline-none"
+            title={`Filter ledger to ${item.label}: ${formatCurrency(revenue)}`}
           >
-            <div className="flex h-full w-full items-end justify-center">
+            <div className="relative flex h-full w-full items-end justify-center">
+              <div className="pointer-events-none absolute -top-6 z-10 hidden whitespace-nowrap rounded-lg bg-[#090D16] px-2 py-0.5 text-[10px] font-bold text-emerald-400 shadow-md group-hover:block">
+                {formatCurrency(revenue)}
+              </div>
+
               <div
-                className="w-full max-w-12 rounded-t-md bg-emerald-500 transition-all"
-                style={{ height: `${height}%` }}
-                title={`${item.label}: ${formatCurrency(revenue)}`}
+                style={{
+                  height: `${height}%`,
+                  animationDelay: `${Math.min(idx * 35, 350)}ms`,
+                }}
+                className={`hq-bar-grow w-full max-w-11 rounded-t-lg transition-all duration-200 ${
+                  isSelected
+                    ? "bg-[#090D16] ring-2 ring-emerald-500"
+                    : revenue > 0
+                    ? "bg-gradient-to-t from-emerald-600 via-emerald-500 to-teal-400 group-hover:from-[#090D16] group-hover:to-emerald-500"
+                    : "bg-slate-200/80"
+                }`}
               />
             </div>
 
-            <span className="whitespace-nowrap text-[10px] text-slate-500">
+            <span
+              className={`whitespace-nowrap text-[10px] font-bold ${
+                isSelected
+                  ? "rounded bg-[#090D16] px-1.5 py-0.5 text-emerald-400"
+                  : "text-slate-500 group-hover:text-slate-900"
+              }`}
+            >
               {item.label}
             </span>
-          </div>
+          </button>
         );
       })}
     </div>
   );
 }
+// =====================================================
+// PART 2 OF 3 - PASTE DIRECTLY BELOW PART 1
+// =====================================================
 
 function StatusBadge({ status }) {
-  const style =
-    statusStyles[status] || "bg-slate-100 text-slate-600";
+  const cfg = statusConfig[status] || {
+    label: status || "Unknown",
+    badge: "bg-slate-100 text-slate-600 ring-slate-200",
+    dot: "bg-slate-400",
+  };
 
   return (
     <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${style}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ring-1 ${cfg.badge}`}
     >
-      {status || "Unknown"}
+      <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
+      {cfg.label}
     </span>
   );
 }
 
-function DetailItem({ label, value }) {
+function DetailItem({ label, value, highlight = false }) {
   return (
-    <div className="min-w-0">
-      <p className="text-xs font-medium text-slate-400">
+    <div className="min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+      <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
         {label}
       </p>
-
-      <p className="mt-1 break-all text-sm font-semibold text-slate-800">
+      <p
+        className={`mt-1 break-all text-xs font-bold sm:text-sm ${
+          highlight ? "text-emerald-700" : "text-slate-900"
+        }`}
+      >
         {value === null || value === undefined || value === ""
           ? "—"
           : String(value).replaceAll("_", " ")}
@@ -210,17 +594,15 @@ function DetailItem({ label, value }) {
 
 function Field({ label, children }) {
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold text-slate-600">
-        {label}
-      </span>
+    <label className="block min-w-0 space-y-1.5">
+      <span className="block text-xs font-bold text-slate-700">{label}</span>
       {children}
     </label>
   );
 }
 
 const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100";
+  "h-10 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm";
 
 // =====================================================
 // CSV EXPORT
@@ -255,8 +637,7 @@ function downloadCSV(transactions) {
     payment.provider_payment_id || "",
   ]);
 
-  const escapeCSV = (value) =>
-    `"${String(value ?? "").replace(/"/g, '""')}"`;
+  const escapeCSV = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
 
   const csv = [headers, ...rows]
     .map((row) => row.map(escapeCSV).join(","))
@@ -268,27 +649,19 @@ function downloadCSV(transactions) {
 
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-
   link.href = url;
   link.download = `platform-payments-${todayString()}.csv`;
-
   document.body.appendChild(link);
   link.click();
   link.remove();
-
   URL.revokeObjectURL(url);
 }
 
 // =====================================================
-// EDIT PAYMENT MODAL
+// EDIT PAYMENT MODAL (Obsidian Header + Light Form Body)
 // =====================================================
 
-function EditPaymentModal({
-  payment,
-  onClose,
-  onSave,
-  saving,
-}) {
+function EditPaymentModal({ payment, onClose, onSave, saving }) {
   const [form, setForm] = useState({
     amount: String(payment.amount ?? ""),
     currency: payment.currency || "INR",
@@ -305,19 +678,13 @@ function EditPaymentModal({
   const [confirmSuccessful, setConfirmSuccessful] = useState(false);
 
   const updateField = (key, value) => {
-    setForm((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
+    setForm((previous) => ({ ...previous, [key]: value }));
   };
 
   const submit = (event) => {
     event.preventDefault();
 
-    if (
-      Number(form.amount) < 0 ||
-      !Number.isFinite(Number(form.amount))
-    ) {
+    if (Number(form.amount) < 0 || !Number.isFinite(Number(form.amount))) {
       return;
     }
 
@@ -340,9 +707,7 @@ function EditPaymentModal({
       payment_provider: form.payment_provider || null,
       provider_payment_id: form.provider_payment_id || null,
       reference_no: form.reference_no || null,
-      paid_at: form.paid_at
-        ? new Date(form.paid_at).toISOString()
-        : null,
+      paid_at: form.paid_at ? new Date(form.paid_at).toISOString() : null,
       billing_cycle: form.billing_cycle || null,
       notes: form.notes || null,
     });
@@ -350,40 +715,44 @@ function EditPaymentModal({
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-5"
+      className="fixed inset-0 z-[120] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-sm sm:items-center sm:p-5"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && !saving) onClose();
       }}
     >
       <form
         onSubmit={submit}
-        className="max-h-[94dvh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className="hq-sheet-up flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl"
       >
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white p-5">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-              Payment management
-            </p>
+        <header className="shrink-0 bg-[#090D16] px-5 py-4 text-white sm:px-6 sm:py-5">
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
 
-            <h2 className="mt-1 text-xl font-bold text-slate-900">
-              Edit Payment
-            </h2>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                Payment Management
+              </p>
+              <h2 className="mt-0.5 text-lg font-bold text-white sm:text-xl">
+                Edit Payment Record
+              </h2>
+              <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
+                ID: {payment.id}
+              </p>
+            </div>
 
-            <p className="mt-1 text-xs text-slate-500">
-              ID: {payment.id}
-            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={saving}
+              aria-label="Close modal"
+              className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:bg-white/15 hover:text-white disabled:opacity-50"
+            >
+              <FiX size={17} />
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-sm"
-          >
-            ✕
-          </button>
         </header>
 
-        <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+        <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2 sm:p-6">
           <Field label="Amount (INR)">
             <input
               type="number"
@@ -391,9 +760,7 @@ function EditPaymentModal({
               step="0.01"
               required
               value={form.amount}
-              onChange={(e) =>
-                updateField("amount", e.target.value)
-              }
+              onChange={(e) => updateField("amount", e.target.value)}
               className={inputClass}
             />
           </Field>
@@ -401,9 +768,7 @@ function EditPaymentModal({
           <Field label="Currency">
             <select
               value={form.currency}
-              onChange={(e) =>
-                updateField("currency", e.target.value)
-              }
+              onChange={(e) => updateField("currency", e.target.value)}
               className={inputClass}
             >
               <option value="INR">INR</option>
@@ -413,9 +778,7 @@ function EditPaymentModal({
           <Field label="Payment Status">
             <select
               value={form.payment_status}
-              onChange={(e) =>
-                updateField("payment_status", e.target.value)
-              }
+              onChange={(e) => updateField("payment_status", e.target.value)}
               className={inputClass}
             >
               <option value="pending">Pending</option>
@@ -429,9 +792,7 @@ function EditPaymentModal({
           <Field label="Payment Method">
             <select
               value={form.payment_method}
-              onChange={(e) =>
-                updateField("payment_method", e.target.value)
-              }
+              onChange={(e) => updateField("payment_method", e.target.value)}
               className={inputClass}
             >
               <option value="upi">UPI</option>
@@ -444,10 +805,8 @@ function EditPaymentModal({
           <Field label="Payment Provider">
             <input
               value={form.payment_provider}
-              onChange={(e) =>
-                updateField("payment_provider", e.target.value)
-              }
-              placeholder="e.g. UPI / Bank"
+              onChange={(e) => updateField("payment_provider", e.target.value)}
+              placeholder="e.g. UPI / Razorpay / Bank"
               className={inputClass}
             />
           </Field>
@@ -465,9 +824,7 @@ function EditPaymentModal({
           <Field label="Reference / UTR Number">
             <input
               value={form.reference_no}
-              onChange={(e) =>
-                updateField("reference_no", e.target.value)
-              }
+              onChange={(e) => updateField("reference_no", e.target.value)}
               className={inputClass}
             />
           </Field>
@@ -476,9 +833,7 @@ function EditPaymentModal({
             <input
               type="datetime-local"
               value={form.paid_at}
-              onChange={(e) =>
-                updateField("paid_at", e.target.value)
-              }
+              onChange={(e) => updateField("paid_at", e.target.value)}
               className={inputClass}
             />
           </Field>
@@ -486,9 +841,7 @@ function EditPaymentModal({
           <Field label="Billing Cycle">
             <select
               value={form.billing_cycle}
-              onChange={(e) =>
-                updateField("billing_cycle", e.target.value)
-              }
+              onChange={(e) => updateField("billing_cycle", e.target.value)}
               className={inputClass}
             >
               <option value="">Not specified</option>
@@ -502,42 +855,36 @@ function EditPaymentModal({
               <textarea
                 rows={3}
                 value={form.notes}
-                onChange={(e) =>
-                  updateField("notes", e.target.value)
-                }
-                placeholder="Add payment notes..."
-                className={inputClass}
+                onChange={(e) => updateField("notes", e.target.value)}
+                placeholder="Add internal payment notes…"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
               />
             </Field>
           </div>
 
           {form.payment_status === "successful" &&
             payment.payment_status !== "successful" && (
-              <label className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm sm:col-span-2">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs sm:col-span-2 sm:text-sm">
                 <input
                   type="checkbox"
                   checked={confirmSuccessful}
-                  onChange={(e) =>
-                    setConfirmSuccessful(e.target.checked)
-                  }
-                  className="mt-1"
+                  onChange={(e) => setConfirmSuccessful(e.target.checked)}
+                  className="mt-1 h-4 w-4 shrink-0 accent-emerald-600"
                 />
-
-                <span className="text-amber-900">
-                  I confirm that the payment has been received and
-                  independently verified. I understand that changing
-                  this status affects revenue reporting.
+                <span className="leading-relaxed text-amber-900">
+                  I confirm that the payment has been received and independently
+                  verified. Changing this status updates revenue totals.
                 </span>
               </label>
             )}
         </div>
 
-        <footer className="sticky bottom-0 flex flex-wrap justify-end gap-3 border-t border-slate-200 bg-white p-5">
+        <footer className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold"
+            className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm"
           >
             Cancel
           </button>
@@ -545,9 +892,9 @@ function EditPaymentModal({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50"
+            className="min-h-10 rounded-xl bg-[#090D16] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 disabled:opacity-50 sm:text-sm"
           >
-            {saving ? "Saving..." : "Save Changes"}
+            {saving ? "Saving Changes…" : "Save Changes"}
           </button>
         </footer>
       </form>
@@ -559,107 +906,112 @@ function EditPaymentModal({
 // DELETE CONFIRMATION MODAL
 // =====================================================
 
-function DeletePaymentModal({
-  payment,
-  onClose,
-  onConfirm,
-  deleting,
-}) {
+function DeletePaymentModal({ payment, onClose, onConfirm, deleting }) {
   const [acknowledged, setAcknowledged] = useState(false);
-
-  const isSuccessful =
-    payment.payment_status === "successful";
+  const isSuccessful = payment.payment_status === "successful";
 
   return (
-    <div className="fixed inset-0 z-[130] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-[130] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !deleting) onClose();
+      }}
+    >
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-payment-title"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+        className="hq-sheet-up w-full max-w-md overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl"
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-xl text-red-600">
-          !
-        </div>
-
-        <h2
-          id="delete-payment-title"
-          className="mt-4 text-xl font-bold text-slate-900"
-        >
-          Delete Payment?
-        </h2>
-
-        <p className="mt-2 text-sm leading-6 text-slate-500">
-          You are about to delete the payment record for{" "}
-          <strong className="text-slate-800">
-            {payment.businesses?.name || "this business"}
-          </strong>
-          .
-        </p>
-
-        <div className="mt-4 rounded-xl bg-slate-50 p-4">
-          <div className="flex justify-between text-sm">
-            <span className="text-slate-500">Amount</span>
-            <strong>{formatCurrency(payment.amount)}</strong>
-          </div>
-
-          <div className="mt-2 flex justify-between text-sm">
-            <span className="text-slate-500">Status</span>
-            <StatusBadge status={payment.payment_status} />
-          </div>
-
-          <div className="mt-2 flex justify-between gap-3 text-sm">
-            <span className="text-slate-500">Reference</span>
-            <strong className="break-all text-right">
-              {getPaymentReference(payment)}
-            </strong>
-          </div>
-        </div>
-
-        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-800">
-          Deleting this record is permanent. It does not issue a
-          refund, reverse a bank transfer, or cancel a subscription.
-          Preserve your accounting records before proceeding.
-        </div>
-
-        {isSuccessful && (
-          <label className="mt-4 flex items-start gap-3 text-sm text-slate-700">
-            <input
-              type="checkbox"
-              checked={acknowledged}
-              onChange={(e) =>
-                setAcknowledged(e.target.checked)
-              }
-              className="mt-1"
-            />
-
-            <span>
-              I understand this is a successful payment and confirm
-              that I am authorised to remove this financial record.
+        <div className="bg-[#090D16] px-5 py-4 text-white sm:px-6">
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/20 text-rose-400 ring-1 ring-rose-500/35">
+              <FiAlertCircle size={19} />
             </span>
-          </label>
-        )}
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-rose-400">
+                Permanent Action
+              </p>
+              <h2
+                id="delete-payment-title"
+                className="text-base font-bold text-white sm:text-lg"
+              >
+                Delete Payment Record?
+              </h2>
+            </div>
+          </div>
+        </div>
 
-        <div className="mt-6 flex gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={deleting}
-            className="flex-1 rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold"
-          >
-            Cancel
-          </button>
+        <div className="p-5 sm:p-6">
+          <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+            You are about to permanently delete the payment entry for{" "}
+            <strong className="text-slate-900">
+              {payment.businesses?.name || "this business"}
+            </strong>
+            .
+          </p>
 
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={
-              deleting || (isSuccessful && !acknowledged)
-            }
-            className="flex-1 rounded-lg bg-red-600 px-4 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {deleting ? "Deleting..." : "Delete Payment"}
-          </button>
+          <div className="mt-4 space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 text-xs sm:text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Amount</span>
+              <strong className="font-bold text-slate-900">
+                {formatCurrency(payment.amount)}
+              </strong>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-slate-500">Status</span>
+              <StatusBadge status={payment.payment_status} />
+            </div>
+
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-slate-500">Reference</span>
+              <strong className="break-all text-right font-mono text-xs text-slate-700">
+                {getPaymentReference(payment)}
+              </strong>
+            </div>
+          </div>
+
+          <div className="mt-3.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[11px] leading-relaxed text-rose-800 sm:text-xs">
+            Deleting this record is irreversible. It does not issue a refund,
+            reverse a bank transfer, or cancel an active subscription.
+          </div>
+
+          {isSuccessful && (
+            <label className="mt-3.5 flex cursor-pointer items-start gap-2.5 text-xs text-slate-700">
+              <input
+                type="checkbox"
+                checked={acknowledged}
+                onChange={(e) => setAcknowledged(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-rose-600"
+              />
+              <span>
+                I understand this is a verified successful payment and confirm I
+                am authorized to remove this record.
+              </span>
+            </label>
+          )}
+
+          <div className="mt-5 flex flex-col-reverse gap-2.5 sm:flex-row">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={deleting}
+              className="min-h-10 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              onClick={onConfirm}
+              disabled={deleting || (isSuccessful && !acknowledged)}
+              className="min-h-10 flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
+            >
+              {deleting ? "Deleting…" : "Delete Payment"}
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -667,28 +1019,28 @@ function DeletePaymentModal({
 }
 
 // =====================================================
-// MAIN PAGE
+// MAIN COMPONENT STATE & HANDLERS
 // =====================================================
 
 export default function AdminRevenue() {
   const navigate = useNavigate();
 
   const [analytics, setAnalytics] = useState(null);
-
+  const [activeView, setActiveView] = useState("overview"); // "overview" | "ledger"
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  const [startDate, setStartDate] = useState(
-    getDateBefore(365)
-  );
-
+  const [startDate, setStartDate] = useState(getDateBefore(365));
   const [endDate, setEndDate] = useState(todayString());
+  const [activeQuickRange, setActiveQuickRange] = useState(365);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [methodFilter, setMethodFilter] = useState("all");
-
+  const [selectedMonth, setSelectedMonth] = useState(null); // { key, label }
+  const [sortBy, setSortBy] = useState("newest"); // "newest" | "amount_desc" | "amount_asc"
   const [page, setPage] = useState(1);
 
   const [selectedPayment, setSelectedPayment] = useState(null);
@@ -696,62 +1048,155 @@ export default function AdminRevenue() {
   const [deletingPayment, setDeletingPayment] = useState(null);
 
   const [savingPayment, setSavingPayment] = useState(false);
+  const [quickVerifyingId, setQuickVerifyingId] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
   const pageSize = 10;
 
-  // ===================================================
-  // LOAD ANALYTICS
-  // ===================================================
+  // SEO Protection: Prevent search engine indexing of internal admin routes
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Revenue & Payments | Amrit Jal HQ";
 
-  const loadAnalytics = useCallback(async () => {
-    if (startDate && endDate && startDate > endDate) {
-      setError("Start date cannot be after end date.");
-      return;
+    let metaRobots = document.querySelector('meta[name="robots"]');
+    const createdMeta = !metaRobots;
+    const prevContent = metaRobots?.getAttribute("content") || "";
+
+    if (!metaRobots) {
+      metaRobots = document.createElement("meta");
+      metaRobots.setAttribute("name", "robots");
+      document.head.appendChild(metaRobots);
     }
+    metaRobots.setAttribute("content", "noindex, nofollow, noarchive");
 
-    try {
-      setLoading(true);
-      setError("");
+    return () => {
+      document.title = prevTitle;
+      if (createdMeta && metaRobots) {
+        metaRobots.remove();
+      } else if (metaRobots) {
+        metaRobots.setAttribute("content", prevContent);
+      }
+    };
+  }, []);
 
-      const result =
-        await adminRevenueService.getRevenueAnalytics({
+  // Load revenue analytics (supports silent background auto-sync)
+  const loadAnalytics = useCallback(
+    async ({ silent = false } = {}) => {
+      if (startDate && endDate && startDate > endDate) {
+        setError("Start date cannot be after end date.");
+        return;
+      }
+
+      try {
+        if (silent) {
+          setSyncing(true);
+        } else {
+          setLoading(true);
+          setError("");
+        }
+
+        const result = await adminRevenueService.getRevenueAnalytics({
           startDate: startDate || undefined,
           endDate: endDate || undefined,
         });
 
-      setAnalytics(result);
-      setPage(1);
-    } catch (err) {
-      setError(
-        err.message || "Unable to load revenue analytics."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [startDate, endDate]);
+        setAnalytics(result);
+        if (!silent) setPage(1);
+      } catch (err) {
+        if (!silent) {
+          setError(err.message || "Unable to load revenue analytics.");
+        }
+      } finally {
+        setLoading(false);
+        setSyncing(false);
+      }
+    },
+    [startDate, endDate]
+  );
 
+  // Initial fetch + 60s silent background auto-sync (replaces top refresh button)
   useEffect(() => {
     loadAnalytics();
-  }, [loadAnalytics]);
+    const interval = setInterval(() => {
+      if (
+        document.visibilityState === "visible" &&
+        !selectedPayment &&
+        !editingPayment &&
+        !deletingPayment
+      ) {
+        loadAnalytics({ silent: true });
+      }
+    }, 60000);
 
-  // ===================================================
-  // FILTER TRANSACTIONS
-  // ===================================================
+    return () => clearInterval(interval);
+  }, [loadAnalytics, selectedPayment, editingPayment, deletingPayment]);
 
+  // Escape key + body scroll lock for active modals
+  useEffect(() => {
+    if (!selectedPayment && !editingPayment && !deletingPayment) return;
+
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        if (deletingPayment && !deleting) setDeletingPayment(null);
+        else if (editingPayment && !savingPayment) setEditingPayment(null);
+        else if (selectedPayment) setSelectedPayment(null);
+      }
+    };
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [
+    selectedPayment,
+    editingPayment,
+    deletingPayment,
+    savingPayment,
+    deleting,
+  ]);
+
+  // Payment channel mix breakdown (computed from verified successful transactions)
+  const channelMix = useMemo(() => {
+    if (!analytics?.recentTransactions) return [];
+    const totals = {};
+    let grand = 0;
+
+    for (const tx of analytics.recentTransactions) {
+      if (tx.payment_status !== "successful") continue;
+      const key = tx.payment_method || "other";
+      const amt = Number(tx.amount) || 0;
+      if (!totals[key]) totals[key] = { method: key, amount: 0, count: 0 };
+      totals[key].amount += amt;
+      totals[key].count += 1;
+      grand += amt;
+    }
+
+    return Object.values(totals)
+      .map((item) => ({
+        ...item,
+        share: grand > 0 ? Math.round((item.amount / grand) * 100) : 0,
+      }))
+      .sort((a, b) => b.amount - a.amount);
+  }, [analytics]);
+
+  // Filter & sort transactions
   const filteredTransactions = useMemo(() => {
     if (!analytics) return [];
-
     const searchValue = search.trim().toLowerCase();
 
-    return analytics.recentTransactions.filter((payment) => {
+    const filtered = analytics.recentTransactions.filter((payment) => {
       const matchesStatus =
-        statusFilter === "all" ||
-        payment.payment_status === statusFilter;
-
+        statusFilter === "all" || payment.payment_status === statusFilter;
       const matchesMethod =
-        methodFilter === "all" ||
-        payment.payment_method === methodFilter;
+        methodFilter === "all" || payment.payment_method === methodFilter;
+      const matchesMonth =
+        !selectedMonth ||
+        getMonthKeyFromDate(payment.paid_at || payment.created_at) ===
+          selectedMonth.key;
 
       const searchableText = [
         payment.businesses?.name,
@@ -769,9 +1214,21 @@ export default function AdminRevenue() {
       const matchesSearch =
         !searchValue || searchableText.includes(searchValue);
 
-      return matchesStatus && matchesMethod && matchesSearch;
+      return matchesStatus && matchesMethod && matchesMonth && matchesSearch;
     });
-  }, [analytics, search, statusFilter, methodFilter]);
+
+    if (sortBy === "amount_desc") {
+      return [...filtered].sort(
+        (a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0)
+      );
+    }
+    if (sortBy === "amount_asc") {
+      return [...filtered].sort(
+        (a, b) => (Number(a.amount) || 0) - (Number(b.amount) || 0)
+      );
+    }
+    return filtered;
+  }, [analytics, search, statusFilter, methodFilter, selectedMonth, sortBy]);
 
   const totalPages = Math.max(
     1,
@@ -783,381 +1240,479 @@ export default function AdminRevenue() {
     page * pageSize
   );
 
-  // ===================================================
-  // REVENUE COMPARISON
-  // ===================================================
-
   const change =
     analytics?.lastMonthRevenue > 0
-      ? ((analytics.thisMonthRevenue -
-          analytics.lastMonthRevenue) /
+      ? ((analytics.thisMonthRevenue - analytics.lastMonthRevenue) /
           analytics.lastMonthRevenue) *
         100
       : null;
 
   const maxPlanRevenue = Math.max(
-    ...(analytics?.planRevenue || []).map(
-      (plan) => Number(plan.revenue) || 0
-    ),
+    ...(analytics?.planRevenue || []).map((plan) => Number(plan.revenue) || 0),
     1
   );
 
-  // ===================================================
-  // FILTER ACTIONS
-  // ===================================================
-
   const setQuickRange = (days) => {
+    setActiveQuickRange(days);
+    setSelectedMonth(null);
     setStartDate(getDateBefore(days));
     setEndDate(todayString());
   };
 
   const resetFilters = () => {
+    setActiveQuickRange(365);
     setStartDate(getDateBefore(365));
     setEndDate(todayString());
     setSearch("");
     setStatusFilter("all");
     setMethodFilter("all");
+    setSelectedMonth(null);
+    setSortBy("newest");
     setPage(1);
   };
 
-  // ===================================================
-  // EDIT PAYMENT
-  // ===================================================
+  // One-tap Quick Verify for pending payments
+  const handleQuickVerify = async (payment) => {
+    if (!payment || quickVerifyingId) return;
+    if (
+      !window.confirm(
+        `Mark ${formatCurrency(payment.amount)} from ${
+          payment.businesses?.name || "this business"
+        } as verified & successful?`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      setQuickVerifyingId(payment.id);
+      setError("");
+      setSuccessMessage("");
+
+      await adminRevenueService.updatePayment(payment.id, {
+        payment_status: "successful",
+        paid_at: payment.paid_at || new Date().toISOString(),
+      });
+
+      setSuccessMessage(
+        `Payment of ${formatCurrency(payment.amount)} verified successfully.`
+      );
+      await loadAnalytics({ silent: true });
+    } catch (err) {
+      setError(err.message || "Unable to verify payment.");
+    } finally {
+      setQuickVerifyingId(null);
+    }
+  };
 
   const handleUpdatePayment = async (payload) => {
     if (!editingPayment) return;
-
     try {
       setSavingPayment(true);
       setError("");
       setSuccessMessage("");
 
-      await adminRevenueService.updatePayment(
-        editingPayment.id,
-        payload
-      );
-
+      await adminRevenueService.updatePayment(editingPayment.id, payload);
       setEditingPayment(null);
       setSelectedPayment(null);
-
       setSuccessMessage("Payment updated successfully.");
-
-      await loadAnalytics();
+      await loadAnalytics({ silent: true });
     } catch (err) {
       console.error("Update payment error:", err);
-      setError(
-        err.message || "Unable to update payment."
-      );
+      setError(err.message || "Unable to update payment.");
     } finally {
       setSavingPayment(false);
     }
   };
 
-  // ===================================================
-  // DELETE PAYMENT
-  // ===================================================
-
   const handleDeletePayment = async () => {
     if (!deletingPayment) return;
-
     try {
       setDeleting(true);
       setError("");
       setSuccessMessage("");
 
-      await adminRevenueService.deletePayment(
-        deletingPayment.id
-      );
-
+      await adminRevenueService.deletePayment(deletingPayment.id);
       setDeletingPayment(null);
       setSelectedPayment(null);
-
       setSuccessMessage("Payment record deleted successfully.");
-
-      await loadAnalytics();
+      await loadAnalytics({ silent: true });
     } catch (err) {
       console.error("Delete payment error:", err);
-      setError(
-        err.message || "Unable to delete payment."
-      );
+      setError(err.message || "Unable to delete payment.");
     } finally {
       setDeleting(false);
     }
   };
 
-  // ===================================================
-  // RENDER
-  // ===================================================
+  const hasActiveLedgerFilter =
+    search.trim() !== "" ||
+    statusFilter !== "all" ||
+    methodFilter !== "all" ||
+    Boolean(selectedMonth);
+
+      // =====================================================
+  // PART 3 OF 3 - PASTE DIRECTLY BELOW PART 2
+  // =====================================================
 
   return (
-    <div className="space-y-7">
+    <section
+      aria-label="Revenue and payment analytics"
+      className="w-full min-w-0 space-y-4 sm:space-y-5"
+    >
+      {/* Keyframe animations */}
+      <style>{`
+        @keyframes hqFadeUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes hqSheetUp {
+          from { opacity: 0; transform: translateY(20px) scale(0.985); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes hqBarGrow {
+          from { transform: scaleY(0); transform-origin: bottom; }
+          to { transform: scaleY(1); transform-origin: bottom; }
+        }
+        .hq-fade-up {
+          animation: hqFadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .hq-sheet-up {
+          animation: hqSheetUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .hq-bar-grow {
+          animation: hqBarGrow 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+      `}</style>
 
-      {/* PAGE HEADER */}
-
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Revenue & Payments
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Platform subscription revenue and payment performance.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={loadAnalytics}
-            disabled={loading}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-          >
-            {loading ? "Refreshing..." : "↻ Refresh"}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate("/admin/revenue/new")}
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
-          >
-            + Record Payment
-          </button>
-        </div>
-      </div>
-
-      {/* FEEDBACK */}
-
+      {/* FEEDBACK BANNERS */}
       {successMessage && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-          <span>{successMessage}</span>
-
+        <div
+          role="alert"
+          className="hq-fade-up flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 sm:text-sm"
+        >
+          <span className="flex items-center gap-2">
+            <FiCheckCircle className="shrink-0 text-emerald-600" size={16} />
+            {successMessage}
+          </span>
           <button
             type="button"
             onClick={() => setSuccessMessage("")}
             aria-label="Dismiss message"
+            className="rounded-lg p-1 text-emerald-700/70 hover:bg-emerald-100"
           >
-            ✕
+            <FiX size={15} />
           </button>
         </div>
       )}
 
       {error && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <span>{error}</span>
-
+        <div
+          role="alert"
+          className="hq-fade-up flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 sm:text-sm"
+        >
+          <span className="flex items-center gap-2">
+            <FiAlertCircle className="shrink-0 text-rose-600" size={16} />
+            {error}
+          </span>
           <button
             type="button"
-            onClick={loadAnalytics}
-            className="font-semibold underline"
+            onClick={() => loadAnalytics()}
+            className="rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-800 hover:bg-rose-200"
           >
             Retry
           </button>
         </div>
       )}
 
-      {/* DATE FILTERS */}
+      {/* TOP 4 KPI ROW (1st Card Obsidian Hero + 3 Crisp White Cards with Contrast Accents) */}
+      {loading && !analytics ? (
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div
+              key={n}
+              className="h-28 animate-pulse rounded-2xl border border-slate-200/80 bg-white"
+            />
+          ))}
+        </div>
+      ) : (
+        analytics && (
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <MetricCard
+              title="Total Revenue"
+              rawNumber={analytics.totalRevenue}
+              subtitle="Verified in selected range"
+              icon={<FiCreditCard size={17} />}
+              heroDark
+              active={activeView === "overview"}
+              onClick={() => setActiveView("overview")}
+              delay={0}
+            />
+            <MetricCard
+              title="This Month"
+              rawNumber={analytics.thisMonthRevenue}
+              subtitle={
+                change === null
+                  ? "Current calendar month"
+                  : `${change > 0 ? "+" : ""}${change.toFixed(1)}% vs last month`
+              }
+              icon={<FiTrendingUp size={17} />}
+              tone="indigo"
+              delay={45}
+            />
+            <MetricCard
+              title="Pending Verification"
+              rawNumber={analytics.pendingAmount}
+              subtitle={`${analytics.statusCounts.pending} awaiting review`}
+              icon={<FiClock size={17} />}
+              tone="amber"
+              active={activeView === "ledger" && statusFilter === "pending"}
+              onClick={() => {
+                setActiveView("ledger");
+                setStatusFilter((prev) =>
+                  activeView === "ledger" && prev === "pending"
+                    ? "all"
+                    : "pending"
+                );
+                setPage(1);
+              }}
+              delay={90}
+            />
+            <MetricCard
+              title="Refunded & Failed"
+              rawNumber={
+                (Number(analytics.refundedAmount) || 0) +
+                (Number(analytics.failedAmount) || 0)
+              }
+              subtitle={`${
+                (analytics.statusCounts.refunded || 0) +
+                (analytics.statusCounts.failed || 0)
+              } non-collected entries`}
+              icon={<FiRotateCcw size={17} />}
+              tone="rose"
+              delay={135}
+            />
+          </div>
+        )
+      )}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">
-              Start Date
-            </label>
+      {/* SIMPLE VIEW SWITCHER + DATE & ACTION TOOLBAR */}
+      <div
+        style={{ animationDelay: "160ms" }}
+        className="hq-fade-up space-y-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs sm:p-4"
+      >
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Clean 2-Tab Switcher */}
+          <div
+            role="tablist"
+            aria-label="Revenue views"
+            className="grid grid-cols-2 gap-1.5 sm:flex"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === "overview"}
+              onClick={() => setActiveView("overview")}
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+                activeView === "overview"
+                  ? "bg-[#090D16] text-white shadow-sm"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
+              }`}
+            >
+              <FiBarChart size={15} />
+              <span>Analytics Overview</span>
+            </button>
 
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === "ledger"}
+              onClick={() => setActiveView("ledger")}
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+                activeView === "ledger"
+                  ? "bg-[#090D16] text-white shadow-sm"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
+              }`}
+            >
+              <FiList size={15} />
+              <span>Payment Ledger</span>
+              {analytics && (
+                <span
+                  className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                    activeView === "ledger"
+                      ? "bg-emerald-500/20 text-emerald-300"
+                      : "bg-white text-slate-600"
+                  }`}
+                >
+                  {filteredTransactions.length}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Right Controls: Quick Range Pills + Record Payment */}
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+            <div className="flex items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-50 p-1">
+              {[
+                { label: "7D", days: 7 },
+                { label: "30D", days: 30 },
+                { label: "90D", days: 90 },
+                { label: "12M", days: 365 },
+              ].map((range) => {
+                const isSelected = activeQuickRange === range.days;
+                return (
+                  <button
+                    type="button"
+                    key={range.days}
+                    onClick={() => setQuickRange(range.days)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                      isSelected
+                        ? "bg-[#090D16] text-emerald-400 shadow-2xs"
+                        : "text-slate-500 hover:text-slate-900"
+                    }`}
+                  >
+                    {range.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate("/admin/revenue/new")}
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 sm:text-sm"
+            >
+              <FiPlus size={14} />
+              <span>Record Payment</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Custom Date Range Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               type="date"
               value={startDate}
               max={endDate || undefined}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              onChange={(e) => {
+                setActiveQuickRange(null);
+                setSelectedMonth(null);
+                setStartDate(e.target.value);
+              }}
+              aria-label="Start date"
+              className="h-9 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-emerald-500 focus:bg-white"
             />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">
-              End Date
-            </label>
-
+            <span className="text-xs text-slate-400">to</span>
             <input
               type="date"
               value={endDate}
               min={startDate || undefined}
               max={todayString()}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              onChange={(e) => {
+                setActiveQuickRange(null);
+                setSelectedMonth(null);
+                setEndDate(e.target.value);
+              }}
+              aria-label="End date"
+              className="h-9 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-emerald-500 focus:bg-white"
             />
+
+            {(activeQuickRange !== 365 || hasActiveLedgerFilter) && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-xs font-bold text-emerald-700 hover:text-emerald-800"
+              >
+                Reset
+              </button>
+            )}
           </div>
 
-          <button
-            type="button"
-            onClick={loadAnalytics}
-            disabled={loading}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
-          >
-            Apply Filter
-          </button>
-
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm"
-          >
-            Reset
-          </button>
-
-          <button
-            type="button"
-            onClick={() => downloadCSV(filteredTransactions)}
-            disabled={!filteredTransactions.length}
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
-          >
-            ↓ Export CSV
-          </button>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          {[
-            { label: "7 Days", days: 7 },
-            { label: "30 Days", days: 30 },
-            { label: "90 Days", days: 90 },
-            { label: "12 Months", days: 365 },
-          ].map((range) => (
-            <button
-              type="button"
-              key={range.days}
-              onClick={() => setQuickRange(range.days)}
-              className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-slate-400 hover:bg-slate-50"
-            >
-              {range.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* INITIAL LOADING */}
-
-      {loading && !analytics && (
-        <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-500">
-          Loading revenue analytics...
-        </div>
-      )}
-
-      {/* ANALYTICS */}
-
-      {analytics && (
-        <>
-          {/* REVENUE METRICS */}
-
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <MetricCard
-              title="Total Revenue"
-              value={formatCurrency(analytics.totalRevenue)}
-              subtitle="Successful payments in selected period"
-              icon="₹"
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+            <FiRefreshCw
+              size={12}
+              className={syncing ? "animate-spin text-emerald-600" : ""}
             />
-
-            <MetricCard
-              title="This Month"
-              value={formatCurrency(analytics.thisMonthRevenue)}
-              subtitle="Current calendar month"
-              icon="📈"
-            />
-
-            <MetricCard
-              title="Last Month"
-              value={formatCurrency(analytics.lastMonthRevenue)}
-              subtitle="Previous calendar month"
-              icon="📅"
-            />
-
-            <MetricCard
-              title="Pending Amount"
-              value={formatCurrency(analytics.pendingAmount)}
-              subtitle={`${analytics.statusCounts.pending} pending transactions`}
-              icon="⏳"
-            />
+            <span>{syncing ? "Syncing…" : "Auto-sync"}</span>
           </div>
+        </div>
+      </div>
 
-          {/* SECONDARY METRICS */}
-
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <MetricCard
-              title="Refunded Amount"
-              value={formatCurrency(analytics.refundedAmount)}
-              subtitle={`${analytics.statusCounts.refunded} refunded transactions`}
-              icon="↩"
-            />
-
-            <MetricCard
-              title="Failed Payments"
-              value={formatCurrency(analytics.failedAmount)}
-              subtitle={`${analytics.statusCounts.failed} failed transactions`}
-              icon="!"
-            />
-
-            <MetricCard
-              title="Revenue Growth"
-              value={
-                change === null
-                  ? "—"
-                  : `${change > 0 ? "+" : ""}${change.toFixed(1)}%`
-              }
-              subtitle="Current month vs previous month"
-              icon="％"
-            />
-          </div>
-
-          {/* MONTHLY REVENUE */}
-
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="mb-5">
-              <h2 className="text-lg font-semibold text-slate-900">
-                Monthly Revenue
-              </h2>
-
-              <p className="text-sm text-slate-500">
-                Successful subscription collections
-              </p>
+      {/* VIEW 1: ANALYTICS OVERVIEW */}
+      {analytics && activeView === "overview" && (
+        <div className="space-y-4 sm:space-y-5">
+          {/* Interactive Monthly Revenue Bar Chart Card */}
+          <section
+            style={{ animationDelay: "180ms" }}
+            className="hq-fade-up rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5"
+          >
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                  Monthly Revenue Trajectory
+                </h2>
+                <span className="hidden text-[11px] text-slate-400 sm:inline">
+                  (Click any bar to inspect month)
+                </span>
+              </div>
+              <span className="rounded-md bg-indigo-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200/70">
+                Last Month: {formatCurrency(analytics.lastMonthRevenue)}
+              </span>
             </div>
 
-            <RevenueChart data={analytics.monthlyRevenue} />
+            <RevenueChart
+              data={analytics.monthlyRevenue}
+              selectedMonthKey={selectedMonth?.key || ""}
+              onSelectMonth={(monthItem) => {
+                setSelectedMonth({ key: monthItem.key, label: monthItem.label });
+                setActiveView("ledger");
+                setPage(1);
+              }}
+            />
           </section>
 
-          {/* PLAN REVENUE AND PAYMENT STATUS */}
-
-          <div className="grid gap-6 xl:grid-cols-2">
-            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="mb-5 text-lg font-semibold text-slate-900">
-                Plan-wise Revenue
-              </h2>
+          {/* Plan Breakdown, Channel Mix & Status Summary */}
+          <div className="grid gap-4 lg:grid-cols-3">
+            {/* Plan-Wise Revenue */}
+            <section
+              style={{ animationDelay: "210ms" }}
+              className="hq-fade-up rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5"
+            >
+              <div className="mb-4 flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                  Plan-Wise Revenue
+                </h2>
+              </div>
 
               {analytics.planRevenue.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  No successful subscription payments found.
+                <p className="text-xs text-slate-500">
+                  No successful subscription payments found in this period.
                 </p>
               ) : (
-                <div className="space-y-5">
+                <div className="space-y-4">
                   {analytics.planRevenue.map((plan) => (
                     <div key={plan.id}>
-                      <div className="mb-2 flex justify-between gap-3">
-                        <div>
-                          <p className="text-sm font-medium text-slate-800">
+                      <div className="mb-1.5 flex items-baseline justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-bold text-slate-900 sm:text-sm">
                             {plan.name}
                           </p>
-
-                          <p className="text-xs text-slate-500">
+                          <p className="text-[11px] text-slate-400">
                             {plan.transactions} transactions
                           </p>
                         </div>
 
-                        <p className="text-sm font-semibold text-slate-900">
+                        <p className="shrink-0 text-xs font-extrabold tabular-nums text-emerald-700 sm:text-sm">
                           {formatCurrency(plan.revenue)}
                         </p>
                       </div>
 
                       <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                         <div
-                          className="h-full rounded-full bg-emerald-500"
+                          className="h-full rounded-full bg-gradient-to-r from-indigo-600 via-teal-500 to-emerald-500 transition-all duration-500"
                           style={{
                             width: `${(plan.revenue / maxPlanRevenue) * 100}%`,
                           }}
@@ -1169,74 +1724,170 @@ export default function AdminRevenue() {
               )}
             </section>
 
-            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="mb-5 text-lg font-semibold text-slate-900">
-                Payment Status
-              </h2>
+            {/* New Feature: Payment Channel Mix */}
+            <section
+              style={{ animationDelay: "230ms" }}
+              className="hq-fade-up rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-teal-500" />
+                  <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    Payment Channel Mix
+                  </h2>
+                </div>
+                <span className="text-[11px] text-slate-400">Verified share</span>
+              </div>
 
-              <div className="space-y-4">
+              {channelMix.length === 0 ? (
+                <p className="text-xs text-slate-500">
+                  No verified channel breakdown available.
+                </p>
+              ) : (
+                <div className="space-y-3.5">
+                  {channelMix.map((ch) => (
+                    <button
+                      type="button"
+                      key={ch.method}
+                      onClick={() => {
+                        setMethodFilter(ch.method);
+                        setStatusFilter("successful");
+                        setActiveView("ledger");
+                        setPage(1);
+                      }}
+                      className="block w-full text-left group"
+                    >
+                      <div className="mb-1 flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-800 group-hover:text-emerald-700">
+                          {paymentMethodLabel(ch.method)}{" "}
+                          <span className="font-normal text-slate-400">
+                            ({ch.count})
+                          </span>
+                        </span>
+                        <span className="font-mono font-bold text-slate-900">
+                          {formatCurrency(ch.amount)} · {ch.share}%
+                        </span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          style={{ width: `${Math.max(ch.share, 4)}%` }}
+                          className="h-full rounded-full bg-[#090D16] transition-all duration-500 group-hover:bg-emerald-600"
+                        />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Payment Status Summary */}
+            <section
+              style={{ animationDelay: "250ms" }}
+              className="hq-fade-up rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-5"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    Status Summary
+                  </h2>
+                </div>
+                <span className="text-[11px] text-slate-400">Tap to filter</span>
+              </div>
+
+              <div className="space-y-2">
                 {Object.entries(analytics.statusCounts).map(
                   ([status, count]) => (
-                    <div
+                    <button
+                      type="button"
                       key={status}
-                      className="flex items-center justify-between border-b border-slate-100 pb-3"
+                      onClick={() => {
+                        setStatusFilter(status);
+                        setActiveView("ledger");
+                        setPage(1);
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 transition hover:border-emerald-400 hover:bg-white"
                     >
                       <StatusBadge status={status} />
-
-                      <span className="font-semibold text-slate-900">
-                        {count}
+                      <span className="font-mono text-sm font-bold tabular-nums text-slate-900">
+                        {Number(count || 0).toLocaleString("en-IN")}
                       </span>
-                    </div>
+                    </button>
                   )
                 )}
               </div>
             </section>
           </div>
+        </div>
+      )}
 
-          {/* TRANSACTIONS */}
+      {/* VIEW 2: PAYMENT LEDGER */}
+      {analytics && activeView === "ledger" && (
+        <section
+          style={{ animationDelay: "180ms" }}
+          className="hq-fade-up overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs"
+        >
+          {/* Directory Header Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                Payment Directory
+              </h2>
+              <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
+                {filteredTransactions.length}
+              </span>
 
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5">
-              <div>
-                <h2 className="text-lg font-semibold text-slate-900">
-                  Payment Transactions
-                </h2>
-
-                <p className="text-sm text-slate-500">
-                  {filteredTransactions.length} matching transactions
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => navigate("/admin/revenue/new")}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                + Add Transaction
-              </button>
+              {selectedMonth && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedMonth(null)}
+                  className="inline-flex items-center gap-1 rounded-full bg-[#090D16] px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-400 transition hover:bg-slate-800"
+                >
+                  <span>Month: {selectedMonth.label}</span>
+                  <FiX size={11} />
+                </button>
+              )}
             </div>
 
-            {/* SEARCH AND FILTERS */}
+            <button
+              type="button"
+              onClick={() => downloadCSV(filteredTransactions)}
+              disabled={!filteredTransactions.length}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <FiDownload size={13} />
+              <span>Export CSV</span>
+            </button>
+          </div>
 
-            <div className="grid grid-cols-1 gap-3 border-b border-slate-100 p-4 md:grid-cols-3">
+          {/* Search, Status, Method & Sort Bar */}
+          <div className="grid grid-cols-1 gap-2.5 border-b border-slate-100 p-3.5 sm:grid-cols-12 sm:px-5">
+            <div className="relative sm:col-span-5">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                <FiSearch size={14} />
+              </span>
               <input
                 type="search"
-                placeholder="Search business, plan, reference..."
+                placeholder="Search business, plan, UTR…"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                className="min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
+                className={`${inputClass} pl-9`}
               />
+            </div>
 
+            <div className="sm:col-span-2">
               <select
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                aria-label="Filter by payment status"
+                className={inputClass}
               >
                 <option value="all">All Statuses</option>
                 <option value="successful">Successful</option>
@@ -1245,16 +1896,19 @@ export default function AdminRevenue() {
                 <option value="refunded">Refunded</option>
                 <option value="rejected">Rejected</option>
               </select>
+            </div>
 
+            <div className="sm:col-span-2">
               <select
                 value={methodFilter}
                 onChange={(e) => {
                   setMethodFilter(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                aria-label="Filter by payment method"
+                className={inputClass}
               >
-                <option value="all">All Payment Methods</option>
+                <option value="all">All Methods</option>
                 <option value="upi">UPI</option>
                 <option value="cash">Cash</option>
                 <option value="bank_transfer">Bank Transfer</option>
@@ -1262,158 +1916,291 @@ export default function AdminRevenue() {
               </select>
             </div>
 
-            {/* TABLE */}
+            <div className="sm:col-span-3">
+              <select
+                value={sortBy}
+                onChange={(e) => {
+                  setSortBy(e.target.value);
+                  setPage(1);
+                }}
+                aria-label="Sort transactions"
+                className={inputClass}
+              >
+                <option value="newest">Sort: Latest First</option>
+                <option value="amount_desc">Sort: Highest Amount</option>
+                <option value="amount_asc">Sort: Lowest Amount</option>
+              </select>
+            </div>
+          </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1120px] text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-                  <tr>
-                    <th className="px-5 py-3">Business</th>
-                    <th className="px-5 py-3">Plan</th>
-                    <th className="px-5 py-3">Amount</th>
-                    <th className="px-5 py-3">Date</th>
-                    <th className="px-5 py-3">Method</th>
-                    <th className="px-5 py-3">Reference</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
+          {/* MOBILE COMPACT TRANSACTION CARDS (< lg) */}
+          <div className="divide-y divide-slate-100 lg:hidden">
+            {paginatedTransactions.length === 0 ? (
+              <div className="px-5 py-12 text-center text-xs text-slate-500">
+                No transactions match your active filters.
+              </div>
+            ) : (
+              paginatedTransactions.map((payment) => {
+                const isPending = payment.payment_status === "pending";
+                const isVerifying = quickVerifyingId === payment.id;
 
-                <tbody className="divide-y divide-slate-100">
-                  {paginatedTransactions.map((payment) => (
+                return (
+                  <article key={payment.id} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-sm font-bold text-slate-900">
+                          {payment.businesses?.name || "Unknown Business"}
+                        </h3>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          {payment.subscription_plans?.name || "—"} ·{" "}
+                          {formatDate(payment.paid_at || payment.created_at)}
+                        </p>
+                      </div>
+                      <StatusBadge status={payment.payment_status} />
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200/70 bg-slate-50/80 p-2 text-center">
+                      <div>
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          Amount
+                        </p>
+                        <p className="mt-0.5 text-xs font-extrabold tabular-nums text-emerald-700">
+                          {formatCurrency(payment.amount)}
+                        </p>
+                      </div>
+                      <div className="border-x border-slate-200/70">
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          Method
+                        </p>
+                        <p className="mt-0.5 truncate text-xs font-semibold text-slate-800">
+                          {paymentMethodLabel(payment.payment_method)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          Reference
+                        </p>
+                        <p className="mt-0.5 truncate font-mono text-[11px] font-medium text-slate-700">
+                          {getPaymentReference(payment)}
+                        </p>
+                      </div>
+                    </div>
+
+                    {isPending && (
+                      <button
+                        type="button"
+                        disabled={isVerifying}
+                        onClick={() => handleQuickVerify(payment)}
+                        className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                      >
+                        <FiCheck size={14} />
+                        <span>
+                          {isVerifying
+                            ? "Verifying…"
+                            : "Quick Verify & Mark Successful"}
+                        </span>
+                      </button>
+                    )}
+
+                    <div className="grid grid-cols-3 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPayment(payment)}
+                        className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                      >
+                        <FiEye size={13} />
+                        View
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setEditingPayment(payment)}
+                        className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#090D16] py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+                      >
+                        <FiEdit3 size={13} className="text-emerald-400" />
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setDeletingPayment(payment)}
+                        className="inline-flex items-center justify-center gap-1 rounded-xl border border-rose-200 bg-rose-50 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white"
+                      >
+                        <FiTrash2 size={13} />
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
+
+          {/* DESKTOP TABLE (lg+) */}
+          <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th className="px-5 py-3.5">Business</th>
+                  <th className="px-4 py-3.5">Plan</th>
+                  <th className="px-4 py-3.5">Amount</th>
+                  <th className="px-4 py-3.5">Date</th>
+                  <th className="px-4 py-3.5">Method</th>
+                  <th className="px-4 py-3.5">Reference</th>
+                  <th className="px-4 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-slate-100">
+                {paginatedTransactions.map((payment) => {
+                  const isPending = payment.payment_status === "pending";
+                  const isVerifying = quickVerifyingId === payment.id;
+
+                  return (
                     <tr
                       key={payment.id}
-                      className="hover:bg-slate-50"
+                      className="transition-colors hover:bg-slate-50/80"
                     >
-                      <td className="px-5 py-4 font-medium text-slate-800">
+                      <td className="px-5 py-3.5 font-bold text-slate-900">
                         {payment.businesses?.name || "Unknown Business"}
                       </td>
 
-                      <td className="px-5 py-4 text-slate-600">
-                        {payment.subscription_plans?.name || "—"}
+                      <td className="px-4 py-3.5">
+                        <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                          {payment.subscription_plans?.name || "—"}
+                        </span>
                       </td>
 
-                      <td className="px-5 py-4 font-semibold text-slate-800">
+                      <td className="px-4 py-3.5 font-extrabold tabular-nums text-emerald-700">
                         {formatCurrency(payment.amount)}
                       </td>
 
-                      <td className="px-5 py-4 text-slate-600">
-                        {formatDate(
-                          payment.paid_at || payment.created_at
-                        )}
+                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-slate-500">
+                        {formatDate(payment.paid_at || payment.created_at)}
                       </td>
 
-                      <td className="px-5 py-4 text-slate-600">
+                      <td className="px-4 py-3.5 text-xs font-medium text-slate-700">
                         {paymentMethodLabel(payment.payment_method)}
                       </td>
 
-                      <td className="px-5 py-4 text-slate-600">
+                      <td className="px-4 py-3.5 font-mono text-xs text-slate-500">
                         {getPaymentReference(payment)}
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td className="px-4 py-3.5">
                         <StatusBadge status={payment.payment_status} />
                       </td>
 
-                      <td className="px-5 py-4">
-                        <div className="flex justify-end gap-2">
+                      <td className="px-5 py-3.5">
+                        <div className="flex justify-end gap-1.5">
+                          {isPending && (
+                            <button
+                              type="button"
+                              disabled={isVerifying}
+                              onClick={() => handleQuickVerify(payment)}
+                              className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                            >
+                              <FiCheck size={12} />
+                              {isVerifying ? "…" : "Verify"}
+                            </button>
+                          )}
+
                           <button
                             type="button"
                             onClick={() => setSelectedPayment(payment)}
-                            className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                           >
+                            <FiEye size={12} />
                             View
                           </button>
 
                           <button
                             type="button"
                             onClick={() => setEditingPayment(payment)}
-                            className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                            className="inline-flex items-center gap-1 rounded-xl bg-[#090D16] px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800"
                           >
+                            <FiEdit3 size={12} className="text-emerald-400" />
                             Edit
                           </button>
 
                           <button
                             type="button"
                             onClick={() => setDeletingPayment(payment)}
-                            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                            className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white"
                           >
+                            <FiTrash2 size={12} />
                             Delete
                           </button>
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  );
+                })}
 
-                  {paginatedTransactions.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={8}
-                        className="px-5 py-10 text-center text-slate-500"
-                      >
-                        No transactions match your filters.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                {paginatedTransactions.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={8}
+                      className="px-5 py-12 text-center text-xs text-slate-500"
+                    >
+                      No transactions match your filters.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
 
-            {/* PAGINATION */}
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4">
-              <p className="text-xs text-slate-500">
-                Showing{" "}
+          {/* PAGINATION FOOTER */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-4 py-3 sm:px-5">
+            <p className="text-xs text-slate-500">
+              Showing{" "}
+              <strong className="font-bold text-slate-800">
                 {filteredTransactions.length === 0
                   ? 0
                   : (page - 1) * pageSize + 1}
-                {" "}to{" "}
-                {Math.min(
-                  page * pageSize,
-                  filteredTransactions.length
-                )}
-                {" "}of {filteredTransactions.length}
-              </p>
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPage((current) => Math.max(1, current - 1))
-                  }
-                  disabled={page === 1}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:opacity-40"
-                >
-                  Previous
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPage((current) =>
-                      Math.min(totalPages, current + 1)
-                    )
-                  }
-                  disabled={page >= totalPages}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:opacity-40"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          </section>
-
-          {analytics.recordLimitReached && (
-            <p className="text-xs text-amber-700">
-              The query reached its 10,000-record limit.
-              Older transactions may not be included.
+              </strong>
+              –
+              <strong className="font-bold text-slate-800">
+                {Math.min(page * pageSize, filteredTransactions.length)}
+              </strong>{" "}
+              of {filteredTransactions.length} payments
             </p>
-          )}
-        </>
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                disabled={page === 1}
+                className="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setPage((current) => Math.min(totalPages, current + 1))
+                }
+                disabled={page >= totalPages}
+                className="rounded-xl bg-[#090D16] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </section>
       )}
 
-      {/* PAYMENT DETAILS MODAL */}
+      {analytics?.recordLimitReached && (
+        <p className="text-xs text-amber-700">
+          Query reached the 10,000-record cap; narrow the date range to inspect
+          older transactions.
+        </p>
+      )}
 
+      {/* PAYMENT DETAILS MODAL WITH PRINTABLE PDF RECEIPT */}
       {selectedPayment && (
         <div
           className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-sm sm:items-center sm:p-5"
@@ -1427,148 +2214,142 @@ export default function AdminRevenue() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="payment-detail-title"
-            className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+            className="hq-sheet-up flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-3xl"
           >
-            <header className="flex items-start justify-between gap-4 border-b border-slate-200 p-5 sm:p-6">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                  Payment Information
-                </p>
+            <header className="shrink-0 bg-[#090D16] px-5 py-4 text-white sm:px-6 sm:py-5">
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
 
-                <h2
-                  id="payment-detail-title"
-                  className="mt-1 text-xl font-bold text-slate-900"
-                >
-                  Payment Details
-                </h2>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                    Transaction Receipt
+                  </p>
+                  <h2
+                    id="payment-detail-title"
+                    className="mt-0.5 text-lg font-bold text-white sm:text-xl"
+                  >
+                    Payment Details
+                  </h2>
+                  <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
+                    ID: {selectedPayment.id}
+                  </p>
+                </div>
 
-                <p className="mt-1 max-w-[250px] truncate text-xs text-slate-400">
-                  Payment ID: {selectedPayment.id}
-                </p>
-              </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => printPaymentReceipt(selectedPayment)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 px-3 py-2 text-xs font-bold text-emerald-300 ring-1 ring-emerald-500/35 transition hover:bg-emerald-500/30"
+                  >
+                    <FiPrinter size={14} />
+                    <span>Print Receipt</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => setSelectedPayment(null)}
-                aria-label="Close payment details"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
-              >
-                ✕
-              </button>
-            </header>
-
-            <div className="space-y-5 p-5 sm:p-6">
-              <div className="rounded-2xl bg-slate-50 p-5">
-                <p className="text-sm text-slate-500">
-                  Payment Amount
-                </p>
-
-                <p className="mt-2 text-3xl font-bold text-slate-900">
-                  {formatCurrency(selectedPayment.amount)}
-                </p>
-
-                <div className="mt-3">
-                  <StatusBadge status={selectedPayment.payment_status} />
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPayment(null)}
+                    aria-label="Close payment details"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/15 hover:text-white"
+                  >
+                    <FiX size={17} />
+                  </button>
                 </div>
               </div>
+            </header>
+
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 sm:p-6">
+              <div className="flex items-center justify-between rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/70 to-teal-50/50 p-4 sm:p-5">
+                <div>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800/70">
+                    Payment Amount
+                  </p>
+                  <p className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900 sm:text-3xl">
+                    {formatCurrency(selectedPayment.amount)}
+                  </p>
+                </div>
+                <StatusBadge status={selectedPayment.payment_status} />
+              </div>
 
               <div>
-                <h3 className="mb-4 text-sm font-bold text-slate-900">
-                  Transaction Information
+                <h3 className="mb-3 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Metadata & Audit Trail
                 </h3>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <DetailItem
                     label="Business"
                     value={selectedPayment.businesses?.name}
                   />
-
                   <DetailItem
                     label="Plan"
                     value={selectedPayment.subscription_plans?.name}
                   />
-
                   <DetailItem
                     label="Payment Method"
                     value={paymentMethodLabel(selectedPayment.payment_method)}
                   />
-
                   <DetailItem
                     label="Payment Provider"
                     value={selectedPayment.payment_provider}
                   />
-
                   <DetailItem
                     label="Currency"
                     value={selectedPayment.currency || "INR"}
                   />
-
                   <DetailItem
                     label="Payment Date"
                     value={formatDateTime(
-                      selectedPayment.paid_at ||
-                      selectedPayment.created_at
+                      selectedPayment.paid_at || selectedPayment.created_at
                     )}
                   />
-
                   <DetailItem
                     label="Created At"
                     value={formatDateTime(selectedPayment.created_at)}
                   />
-
                   <DetailItem
                     label="Reference Number"
                     value={selectedPayment.reference_no}
+                    highlight
                   />
-
                   <DetailItem
                     label="Provider Payment ID"
                     value={selectedPayment.provider_payment_id}
                   />
-
+                  <DetailItem
+                    label="Billing Cycle"
+                    value={selectedPayment.billing_cycle}
+                  />
                   <DetailItem
                     label="Business ID"
                     value={selectedPayment.business_id}
                   />
-
-                  <DetailItem
-                    label="Plan ID"
-                    value={selectedPayment.plan_id}
-                  />
-
                   <DetailItem
                     label="Subscription ID"
                     value={selectedPayment.subscription_id}
-                  />
-
-                  <DetailItem
-                    label="Billing Cycle"
-                    value={selectedPayment.billing_cycle}
                   />
                 </div>
               </div>
 
               {selectedPayment.notes && (
-                <div className="rounded-xl border border-slate-200 p-4">
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                    Notes
+                <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Admin Notes
                   </p>
-
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
+                  <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-slate-700 sm:text-sm">
                     {selectedPayment.notes}
                   </p>
                 </div>
               )}
             </div>
 
-            <footer className="flex flex-wrap gap-3 border-t border-slate-200 p-5 sm:px-6">
+            <footer className="flex shrink-0 flex-wrap gap-2.5 border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
               <button
                 type="button"
                 onClick={() => {
                   setEditingPayment(selectedPayment);
                   setSelectedPayment(null);
                 }}
-                className="flex-1 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+                className="flex-1 rounded-xl bg-[#090D16] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 sm:text-sm"
               >
                 Edit Payment
               </button>
@@ -1579,17 +2360,17 @@ export default function AdminRevenue() {
                   setDeletingPayment(selectedPayment);
                   setSelectedPayment(null);
                 }}
-                className="flex-1 rounded-lg bg-red-600 px-4 py-3 text-sm font-semibold text-white hover:bg-red-700"
+                className="flex-1 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white sm:text-sm"
               >
-                Delete Payment
+                Delete
               </button>
 
               <button
                 type="button"
                 onClick={() => setSelectedPayment(null)}
-                className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto sm:text-sm"
               >
-                Close Details
+                Close
               </button>
             </footer>
           </section>
@@ -1597,7 +2378,6 @@ export default function AdminRevenue() {
       )}
 
       {/* EDIT MODAL */}
-
       {editingPayment && (
         <EditPaymentModal
           payment={editingPayment}
@@ -1608,7 +2388,6 @@ export default function AdminRevenue() {
       )}
 
       {/* DELETE MODAL */}
-
       {deletingPayment && (
         <DeletePaymentModal
           payment={deletingPayment}
@@ -1617,6 +2396,6 @@ export default function AdminRevenue() {
           deleting={deleting}
         />
       )}
-    </div>
+    </section>
   );
 }
