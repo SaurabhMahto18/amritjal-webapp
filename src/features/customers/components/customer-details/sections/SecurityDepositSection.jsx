@@ -15,6 +15,8 @@ import {
   RotateCcw,
 } from "lucide-react";
 
+import { supabase } from "../../../../../lib/supabase/client";
+
 function getToday() {
   const date = new Date();
   const offset = date.getTimezoneOffset();
@@ -33,6 +35,29 @@ function formatMoney(value) {
   }).format(Number(value) || 0);
 }
 
+function getCustomerDepositValue(customer) {
+  const raw = customer?.securityDeposit ?? customer?.security_deposit ?? 0;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+async function updateCustomerSecurityDepositInDb({
+  customerId,
+  securityDeposit,
+}) {
+  const { data, error } = await supabase
+    .from("customers")
+    .update({
+      security_deposit: securityDeposit,
+    })
+    .eq("id", customerId)
+    .select("id, security_deposit")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
 const inputClass =
   "h-11 w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 text-xs sm:text-sm font-bold text-[#20223A] outline-none transition-all duration-200 placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-60";
 
@@ -42,19 +67,22 @@ function SecurityDepositSection({
   onSave,
   saving = false,
 }) {
-  const currentDeposit = Number(customer?.securityDeposit) || 0;
+  const currentDeposit = getCustomerDepositValue(customer);
 
   const [amount, setAmount] = useState(String(currentDeposit));
   const [receivedDate, setReceivedDate] = useState(getToday);
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [localSaving, setLocalSaving] = useState(false);
+
+  const isBusy = saving || localSaving;
 
   useEffect(() => {
-    setAmount(String(Number(customer?.securityDeposit) || 0));
+    setAmount(String(getCustomerDepositValue(customer)));
     setError("");
     setSuccess("");
-  }, [customer?.id, customer?.securityDeposit]);
+  }, [customer?.id, customer?.securityDeposit, customer?.security_deposit]);
 
   function clearMessages() {
     setError("");
@@ -113,24 +141,37 @@ function SecurityDepositSection({
       return;
     }
 
-    if (typeof onSave !== "function") {
-      setError(
-        "Security deposit update is not connected to the customer service yet."
-      );
-      return;
-    }
+    const payload = {
+      customerId: customer.id,
+      securityDeposit: depositAmount,
+      receivedDate,
+      description: description.trim(),
+    };
 
     try {
-      await onSave({
-        customerId: customer.id,
-        securityDeposit: depositAmount,
-        receivedDate,
-        description: description.trim(),
-      });
+      setLocalSaving(true);
 
+      if (typeof onSave === "function") {
+        await onSave(payload);
+      } else {
+        const updated = await updateCustomerSecurityDepositInDb(payload);
+        if (customer && typeof customer === "object") {
+          customer.securityDeposit = Number(
+            updated?.security_deposit ?? depositAmount
+          );
+          customer.security_deposit = Number(
+            updated?.security_deposit ?? depositAmount
+          );
+        }
+      }
+
+      setAmount(String(depositAmount));
+      setDescription("");
       setSuccess("Security deposit saved successfully.");
     } catch (err) {
       setError(err?.message || "Unable to save security deposit.");
+    } finally {
+      setLocalSaving(false);
     }
   }
 
@@ -278,7 +319,7 @@ function SecurityDepositSection({
                 onChange={handleAmountChange}
                 className={`${inputClass} pl-10 tabular-nums`}
                 placeholder="0.00"
-                disabled={isArchived || saving}
+                disabled={isArchived || isBusy}
                 required
               />
             </div>
@@ -289,7 +330,7 @@ function SecurityDepositSection({
                   <button
                     key={preset}
                     type="button"
-                    disabled={saving}
+                    disabled={isBusy}
                     onClick={() => {
                       setAmount(String(preset));
                       clearMessages();
@@ -327,7 +368,7 @@ function SecurityDepositSection({
                 max={getToday()}
                 onChange={handleDateChange}
                 className={`${inputClass} pl-10`}
-                disabled={isArchived || saving}
+                disabled={isArchived || isBusy}
                 required
               />
             </div>
@@ -356,7 +397,7 @@ function SecurityDepositSection({
             onChange={handleDescriptionChange}
             placeholder="Enter deposit receipt number, jar count covered, or refund terms..."
             className="min-h-24 w-full resize-y rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 py-2.5 text-xs sm:text-sm text-[#20223A] outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={isArchived || saving}
+            disabled={isArchived || isBusy}
           />
         </label>
 
@@ -398,7 +439,7 @@ function SecurityDepositSection({
               <button
                 type="button"
                 onClick={handleReset}
-                disabled={saving}
+                disabled={isBusy}
                 className="mb-2 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-4 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-[#20223A] sm:mb-0 sm:w-auto"
               >
                 <RotateCcw size={14} aria-hidden="true" />
@@ -412,10 +453,10 @@ function SecurityDepositSection({
 
             <button
               type="submit"
-              disabled={saving}
+              disabled={isBusy}
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-56"
             >
-              {saving ? (
+              {isBusy ? (
                 <>
                   <LoaderCircle
                     size={16}

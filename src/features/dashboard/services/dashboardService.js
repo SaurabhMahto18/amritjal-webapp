@@ -1,4 +1,3 @@
-
 import { supabase } from "../../../lib/supabase/client.js";
 
 /* =========================================
@@ -7,7 +6,7 @@ import { supabase } from "../../../lib/supabase/client.js";
 
 const CUSTOMER_COLUMNS = `
   id, business_id, name, phone,
-  opening_balance, status, archived
+  opening_balance, security_deposit, status, archived
 `;
 
 const DELIVERY_COLUMNS = "*";
@@ -29,13 +28,46 @@ const EXPENSE_COLUMNS = `
 
 const INVOICE_COLUMNS = "*";
 
+const MONEY_IN_TOKENS = new Set([
+  "in",
+  "cr",
+  "credit",
+  "money_in",
+  "money-in",
+  "income",
+  "deposit",
+  "received",
+  "payment_received",
+  "collection",
+  "sale",
+  "topup",
+  "top_up",
+  "refund",
+  "add",
+]);
+
+const MONEY_OUT_TOKENS = new Set([
+  "out",
+  "dr",
+  "debit",
+  "money_out",
+  "money-out",
+  "expense",
+  "withdrawal",
+  "withdraw",
+  "paid",
+  "payout",
+  "purchase",
+  "deduct",
+  "charge",
+]);
+
 const numberValue = (value) => {
   const result = Number(value ?? 0);
   return Number.isFinite(result) ? result : 0;
 };
 
-const roundMoney = (value) =>
-  Number(numberValue(value).toFixed(2));
+const roundMoney = (value) => Number(numberValue(value).toFixed(2));
 
 const getBusinessDate = (timeZone = "Asia/Kolkata") => {
   try {
@@ -71,6 +103,114 @@ const throwQueryError = (section, error) => {
 };
 
 /* =========================================
+   WALLET & SECURITY DEPOSIT HELPERS
+========================================= */
+
+function resolveWalletDirection(item, signedAmount) {
+  const creditCol = numberValue(item.credit ?? item.credit_amount);
+  const debitCol = numberValue(item.debit ?? item.debit_amount);
+
+  if (creditCol > 0 && debitCol === 0) return "in";
+  if (debitCol > 0 && creditCol === 0) return "out";
+
+  const rawType = String(
+    item.transaction_type ??
+      item.type ??
+      item.direction ??
+      item.entry_type ??
+      item.transaction_key ??
+      ""
+  )
+    .trim()
+    .toLowerCase();
+
+  if (rawType) {
+    if (MONEY_IN_TOKENS.has(rawType)) return "in";
+    if (MONEY_OUT_TOKENS.has(rawType)) return "out";
+
+    const parts = rawType.split(/[\s_\-:]+/);
+    if (parts.some((part) => MONEY_OUT_TOKENS.has(part))) return "out";
+    if (parts.some((part) => MONEY_IN_TOKENS.has(part))) return "in";
+  }
+
+  if (signedAmount < 0) return "out";
+  if (signedAmount > 0) return "in";
+
+  return "unknown";
+}
+
+async function getWalletSummarySafe(businessId) {
+  const { data, error } = await supabase
+    .from("wallet_transactions")
+    .select("*")
+    .eq("business_id", businessId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.warn("Unable to load wallet transactions:", error.message);
+    return {
+      balance: null,
+      totalIn: 0,
+      totalOut: 0,
+      transactionCount: 0,
+      isLinked: false,
+    };
+  }
+
+  const rows = data || [];
+  let totalIn = 0;
+  let totalOut = 0;
+
+  for (const item of rows) {
+    const rawAmount = numberValue(
+      item.amount ??
+        item.transaction_amount ??
+        item.total_amount ??
+        item.credit_amount ??
+        item.credit ??
+        item.debit_amount ??
+        item.debit
+    );
+    const direction = resolveWalletDirection(item, rawAmount);
+    const absAmount = Math.abs(rawAmount);
+
+    if (direction === "in") totalIn += absAmount;
+    else if (direction === "out") totalOut += absAmount;
+  }
+
+  return {
+    balance: roundMoney(totalIn - totalOut),
+    totalIn: roundMoney(totalIn),
+    totalOut: roundMoney(totalOut),
+    transactionCount: rows.length,
+    isLinked: true,
+  };
+}
+
+function buildSecurityDepositSummary(customers) {
+  const activeRows = customers.filter(
+    (customer) => customer.archived !== true && !customer.archived_at
+  );
+
+  let totalDeposit = 0;
+  let depositedCustomers = 0;
+
+  for (const customer of activeRows) {
+    const deposit = numberValue(customer.security_deposit);
+    if (deposit > 0) {
+      totalDeposit += deposit;
+      depositedCustomers += 1;
+    }
+  }
+
+  return {
+    totalDeposit: roundMoney(totalDeposit),
+    depositedCustomers,
+    customerCount: activeRows.length,
+  };
+}
+
+/* =========================================
    FINANCE TREND
 ========================================= */
 
@@ -78,11 +218,9 @@ function getMonthKey(date) {
   if (!date || typeof date !== "string") return null;
 
   const match = date.slice(0, 7).match(/^(\d{4})-(\d{2})$/);
-
   if (!match) return null;
 
   const month = Number(match[2]);
-
   if (month < 1 || month > 12) return null;
 
   return `${match[1]}-${match[2]}`;
@@ -92,7 +230,6 @@ function getYearKey(date) {
   if (!date || typeof date !== "string") return null;
 
   const match = date.slice(0, 4).match(/^\d{4}$/);
-
   return match ? match[0] : null;
 }
 
@@ -165,17 +302,9 @@ function buildFinanceTrend(deliveries, payments, expenses) {
     }
   };
 
-  deliveries.forEach((item) => {
-    addValue(item.delivery_date, "earning", item.amount);
-  });
-
-  payments.forEach((item) => {
-    addValue(item.payment_date, "payment", item.amount);
-  });
-
-  expenses.forEach((item) => {
-    addValue(item.expense_date, "expense", item.amount);
-  });
+  deliveries.forEach((item) => addValue(item.delivery_date, "earning", item.amount));
+  payments.forEach((item) => addValue(item.payment_date, "payment", item.amount));
+  expenses.forEach((item) => addValue(item.expense_date, "expense", item.amount));
 
   const finalize = (buckets) =>
     Array.from(buckets.values()).map((item) => ({
@@ -197,9 +326,7 @@ function buildExpenseCategorySummary(expenses) {
   const categories = new Map();
 
   expenses.forEach((expense) => {
-    const category =
-      expense.category?.trim() || "Uncategorized";
-
+    const category = expense.category?.trim() || "Uncategorized";
     const current = categories.get(category) || {
       category,
       totalAmount: 0,
@@ -225,15 +352,11 @@ function buildExpenseCategorySummary(expenses) {
 ========================================= */
 
 function buildTopSellingProducts(deliveryItems, products) {
-  const productMap = new Map(
-    products.map((product) => [product.id, product])
-  );
-
+  const productMap = new Map(products.map((product) => [product.id, product]));
   const sales = new Map();
 
   deliveryItems.forEach((item) => {
     const product = productMap.get(item.product_id);
-
     if (!product) return;
 
     const delivered = numberValue(item.quantity_delivered);
@@ -282,19 +405,17 @@ function buildTopSellingProducts(deliveryItems, products) {
 
 /* =========================================
    EVENTS
-   Source: business_events
 ========================================= */
 
 function getEventDate(event) {
-  const candidates = [
-    event.event_date,
-    event.start_date,
-    event.starts_at,
-    event.event_at,
-    event.date,
-  ];
-
-  return candidates.find(Boolean) || null;
+  return (
+    event.event_date ||
+    event.start_date ||
+    event.starts_at ||
+    event.event_at ||
+    event.date ||
+    null
+  );
 }
 
 function getEventTitle(event) {
@@ -308,27 +429,17 @@ function getEventTitle(event) {
 }
 
 function getEventStartTime(event) {
-  return (
-    event.start_time ||
-    event.starts_at ||
-    event.event_time ||
-    null
-  );
+  return event.start_time || event.starts_at || event.event_time || null;
 }
 
 function getEventEndTime(event) {
-  return (
-    event.end_time ||
-    event.ends_at ||
-    null
-  );
+  return event.end_time || event.ends_at || null;
 }
 
 function buildTodayEvents(events, today) {
   return events
     .filter((event) => {
       const date = getEventDate(event);
-
       return date && String(date).slice(0, 10) === today;
     })
     .map((event) => ({
@@ -338,20 +449,13 @@ function buildTodayEvents(events, today) {
       startTime: getEventStartTime(event),
       endTime: getEventEndTime(event),
       location: event.location || event.venue || "",
-      description:
-        event.description || event.notes || "",
+      description: event.description || event.notes || "",
       status: event.status || "",
       eventType: event.event_type || event.type || "",
     }))
     .sort((a, b) => {
-      const timeA = a.startTime
-        ? new Date(a.startTime).getTime()
-        : 0;
-
-      const timeB = b.startTime
-        ? new Date(b.startTime).getTime()
-        : 0;
-
+      const timeA = a.startTime ? new Date(a.startTime).getTime() : 0;
+      const timeB = b.startTime ? new Date(b.startTime).getTime() : 0;
       return timeA - timeB;
     });
 }
@@ -413,7 +517,6 @@ async function fetchBusinessRows(
   }
 
   const { data, error } = await query;
-
   throwQueryError(tableName, error);
 
   return data || [];
@@ -427,15 +530,12 @@ function isSubscriptionAccessValid(subscription) {
   if (!subscription) return false;
 
   const now = Date.now();
-
   const startsAt = subscription.starts_at
     ? new Date(subscription.starts_at).getTime()
     : NaN;
-
   const endsAt = subscription.ends_at
     ? new Date(subscription.ends_at).getTime()
     : null;
-
   const trialEndsAt = subscription.trial_ends_at
     ? new Date(subscription.trial_ends_at).getTime()
     : null;
@@ -491,7 +591,6 @@ async function getBusinessSubscription(businessId) {
     .eq("business_id", businessId)
     .maybeSingle();
 
-  // Subscription data is optional for dashboard availability.
   if (error) {
     console.warn("Unable to load business subscription:", error.message);
 
@@ -527,43 +626,31 @@ async function getBusinessSubscription(businessId) {
   }
 
   const accessValid = isSubscriptionAccessValid(data);
-
   const overrideActive =
     Boolean(data.full_access_override) &&
-    (
-      !data.access_expires_at ||
-      new Date(data.access_expires_at).getTime() > Date.now()
-    );
+    (!data.access_expires_at ||
+      new Date(data.access_expires_at).getTime() > Date.now());
 
   const rawPlan = Array.isArray(data.subscription_plans)
     ? data.subscription_plans[0]
     : data.subscription_plans;
 
   const effectiveLimit =
-    data.custom_customer_limit ??
-    rawPlan?.max_customers ??
-    null;
+    data.custom_customer_limit ?? rawPlan?.max_customers ?? null;
 
-  const activeCount = Math.max(
-    0,
-    Number(data.active_customer_count || 0)
-  );
-
-  // Override bypasses only the customer limit,
-  // not subscription validity.
+  const activeCount = Math.max(0, Number(data.active_customer_count || 0));
   const unlimited = overrideActive && accessValid;
-
-  const numericLimit =
-    effectiveLimit == null ? null : Number(effectiveLimit);
+  const numericLimit = effectiveLimit == null ? null : Number(effectiveLimit);
 
   return {
     exists: true,
     accessValid,
     activeCount,
     limit: numericLimit,
-    remaining: unlimited || numericLimit === null
-      ? null
-      : Math.max(numericLimit - activeCount, 0),
+    remaining:
+      unlimited || numericLimit === null
+        ? null
+        : Math.max(numericLimit - activeCount, 0),
     unlimited,
     status: data.status || "unknown",
     planName: rawPlan?.name || "Current plan",
@@ -599,10 +686,8 @@ async function getDashboardSummary() {
   const businessId = business.id;
 
   const subscriptionPromise = getBusinessSubscription(businessId);
-
-  const today = getBusinessDate(
-    business.timezone || "Asia/Kolkata"
-  );
+  const walletPromise = getWalletSummarySafe(businessId);
+  const today = getBusinessDate(business.timezone || "Asia/Kolkata");
 
   const [
     customers,
@@ -614,49 +699,32 @@ async function getDashboardSummary() {
     deliveryItems,
     events,
     subscription,
+    walletSummary,
   ] = await Promise.all([
-    fetchBusinessRows(
-      businessId,
-      "customers",
-      CUSTOMER_COLUMNS,
-      { orderBy: "name", ascending: true }
-    ),
-
-    fetchBusinessRows(
-      businessId,
-      "deliveries",
-      DELIVERY_COLUMNS,
-      { orderBy: "delivery_date", ascending: false }
-    ),
-
-    fetchBusinessRows(
-      businessId,
-      "payments",
-      PAYMENT_COLUMNS,
-      { orderBy: "payment_date", ascending: false }
-    ),
-
-    fetchBusinessRows(
-      businessId,
-      "products",
-      PRODUCT_COLUMNS,
-      { orderBy: "name", ascending: true }
-    ),
-
-    fetchBusinessRows(
-      businessId,
-      "expenses",
-      EXPENSE_COLUMNS,
-      { orderBy: "expense_date", ascending: false }
-    ),
-
-    fetchBusinessRows(
-      businessId,
-      "invoices",
-      INVOICE_COLUMNS,
-      { orderBy: "invoice_date", ascending: false }
-    ),
-
+    fetchBusinessRows(businessId, "customers", CUSTOMER_COLUMNS, {
+      orderBy: "name",
+      ascending: true,
+    }),
+    fetchBusinessRows(businessId, "deliveries", DELIVERY_COLUMNS, {
+      orderBy: "delivery_date",
+      ascending: false,
+    }),
+    fetchBusinessRows(businessId, "payments", PAYMENT_COLUMNS, {
+      orderBy: "payment_date",
+      ascending: false,
+    }),
+    fetchBusinessRows(businessId, "products", PRODUCT_COLUMNS, {
+      orderBy: "name",
+      ascending: true,
+    }),
+    fetchBusinessRows(businessId, "expenses", EXPENSE_COLUMNS, {
+      orderBy: "expense_date",
+      ascending: false,
+    }),
+    fetchBusinessRows(businessId, "invoices", INVOICE_COLUMNS, {
+      orderBy: "invoice_date",
+      ascending: false,
+    }),
     fetchBusinessRows(
       businessId,
       "delivery_items",
@@ -666,195 +734,120 @@ async function getDashboardSummary() {
         unit_price, line_total
       `
     ),
-
-    // Tenant-scoped Events query.
-    // select("*") avoids guessing event table columns.
-    fetchBusinessRows(
-      businessId,
-      "business_events",
-      "*"
-    ),
-
+    fetchBusinessRows(businessId, "business_events", "*"),
     subscriptionPromise,
+    walletPromise,
   ]);
 
   const customerMap = new Map(
     customers.map((customer) => [customer.id, customer])
   );
 
-  /* Customer summary */
-
   const activeCustomers = customers.filter(
-    (customer) =>
-      customer.status === "active" &&
-      customer.archived !== true
+    (customer) => customer.status === "active" && customer.archived !== true
   );
 
-  /* Customer payments only */
+  const securityDepositSummary = buildSecurityDepositSummary(customers);
 
   const customerPayments = payments.filter(
-    (payment) =>
-      payment.purpose === "customer_payment" &&
-      payment.customer_id
+    (payment) => payment.purpose === "customer_payment" && payment.customer_id
   );
-
-  /* Today's records */
 
   const todaysDeliveries = deliveries.filter(
     (delivery) => delivery.delivery_date === today
   );
-
   const todaysPayments = customerPayments.filter(
     (payment) => payment.payment_date === today
   );
-
   const todaysExpenses = expenses.filter(
     (expense) => expense.expense_date === today
   );
 
   const todayDeliveryCount = todaysDeliveries.length;
-
   const todayJarCount = todaysDeliveries.reduce(
-    (total, delivery) =>
-      total + numberValue(delivery.jar_quantity),
+    (total, delivery) => total + numberValue(delivery.jar_quantity),
     0
   );
-
   const todayDeliveryValue = todaysDeliveries.reduce(
-    (total, delivery) =>
-      total + numberValue(delivery.amount),
+    (total, delivery) => total + numberValue(delivery.amount),
     0
   );
-
   const todayCollection = todaysPayments.reduce(
-    (total, payment) =>
-      total + numberValue(payment.amount),
+    (total, payment) => total + numberValue(payment.amount),
     0
   );
-
   const todayExpenses = todaysExpenses.reduce(
-    (total, expense) =>
-      total + numberValue(expense.amount),
+    (total, expense) => total + numberValue(expense.amount),
     0
   );
-
-  /* Overall totals */
 
   const openingBalance = customers.reduce(
-    (total, customer) =>
-      total + numberValue(customer.opening_balance),
+    (total, customer) => total + numberValue(customer.opening_balance),
     0
   );
-
   const totalDeliveryValue = deliveries.reduce(
-    (total, delivery) =>
-      total + numberValue(delivery.amount),
+    (total, delivery) => total + numberValue(delivery.amount),
     0
   );
-
   const totalPaymentsReceived = customerPayments.reduce(
-    (total, payment) =>
-      total + numberValue(payment.amount),
+    (total, payment) => total + numberValue(payment.amount),
     0
   );
-
   const outstandingBalance =
-    openingBalance +
-    totalDeliveryValue -
-    totalPaymentsReceived;
+    openingBalance + totalDeliveryValue - totalPaymentsReceived;
 
   const totalExpenses = expenses.reduce(
-    (total, expense) =>
-      total + numberValue(expense.amount),
+    (total, expense) => total + numberValue(expense.amount),
     0
   );
-
-  /* Finance trend */
 
   const financeTrend = buildFinanceTrend(
     deliveries,
     customerPayments,
     expenses
   );
-
-  /* Expense categories */
-
-  const expensesByCategory =
-    buildExpenseCategorySummary(expenses);
-
-  /* Product sales */
-
-  const topSellingProducts = buildTopSellingProducts(
-    deliveryItems,
-    products
-  );
-
-  /* Events scheduled today */
-
+  const expensesByCategory = buildExpenseCategorySummary(expenses);
+  const topSellingProducts = buildTopSellingProducts(deliveryItems, products);
   const todayEvents = buildTodayEvents(events, today);
-
-  /* Recent deliveries */
 
   const recentDeliveries = todaysDeliveries
     .slice()
-    .sort((a, b) => {
-      const dateA = new Date(
-        a.created_at || a.delivery_date
-      ).getTime();
-
-      const dateB = new Date(
-        b.created_at || b.delivery_date
-      ).getTime();
-
-      return dateB - dateA;
-    })
+    .sort(
+      (a, b) =>
+        new Date(b.created_at || b.delivery_date).getTime() -
+        new Date(a.created_at || a.delivery_date).getTime()
+    )
     .slice(0, 5)
-    .map((delivery) => {
-      const customer = customerMap.get(delivery.customer_id);
-
-      return {
-        id: delivery.id,
-        customerId: delivery.customer_id,
-        customerName: customer?.name || "Unknown customer",
-        quantity: numberValue(delivery.jar_quantity),
-        amount: numberValue(delivery.amount),
-        date: delivery.delivery_date,
-        deliveryDate: delivery.delivery_date,
-        notes: delivery.notes || "",
-      };
-    });
-
-  /* Recent payments */
+    .map((delivery) => ({
+      id: delivery.id,
+      customerId: delivery.customer_id,
+      customerName:
+        customerMap.get(delivery.customer_id)?.name || "Unknown customer",
+      quantity: numberValue(delivery.jar_quantity),
+      amount: numberValue(delivery.amount),
+      date: delivery.delivery_date,
+      deliveryDate: delivery.delivery_date,
+      notes: delivery.notes || "",
+    }));
 
   const recentPayments = todaysPayments
     .slice()
-    .sort((a, b) => {
-      const dateA = new Date(
-        a.created_at || a.payment_date
-      ).getTime();
-
-      const dateB = new Date(
-        b.created_at || b.payment_date
-      ).getTime();
-
-      return dateB - dateA;
-    })
+    .sort(
+      (a, b) =>
+        new Date(b.created_at || b.payment_date).getTime() -
+        new Date(a.created_at || a.payment_date).getTime()
+    )
     .slice(0, 5)
-    .map((payment) => {
-      const customer = customerMap.get(payment.customer_id);
-
-      return {
-        id: payment.id,
-        customerId: payment.customer_id,
-        customerName: customer?.name || "Unknown customer",
-        amount: numberValue(payment.amount),
-        method: payment.method || "other",
-        date: payment.payment_date,
-        paymentDate: payment.payment_date,
-      };
-    });
-
-  /* Recent expenses */
+    .map((payment) => ({
+      id: payment.id,
+      customerId: payment.customer_id,
+      customerName:
+        customerMap.get(payment.customer_id)?.name || "Unknown customer",
+      amount: numberValue(payment.amount),
+      method: payment.method || "other",
+      date: payment.payment_date,
+      paymentDate: payment.payment_date,
+    }));
 
   const recentExpenses = expenses.slice(0, 5).map((expense) => ({
     id: expense.id,
@@ -867,32 +860,24 @@ async function getDashboardSummary() {
     notes: expense.notes || "",
   }));
 
-  /* Invoice summary */
-
   const validInvoices = invoices.filter(
-    (invoice) =>
-      !["void", "draft"].includes(invoice.status)
+    (invoice) => !["void", "draft"].includes(invoice.status)
   );
 
   const totalInvoiceValue = validInvoices.reduce(
-    (total, invoice) =>
-      total + numberValue(invoice.total_amount),
+    (total, invoice) => total + numberValue(invoice.total_amount),
     0
   );
-
   const totalInvoicePaid = validInvoices.reduce(
-    (total, invoice) =>
-      total + numberValue(invoice.amount_paid),
+    (total, invoice) => total + numberValue(invoice.amount_paid),
     0
   );
-
   const invoiceOutstanding = validInvoices.reduce(
     (total, invoice) =>
       total +
       Math.max(
         0,
-        numberValue(invoice.total_amount) -
-          numberValue(invoice.amount_paid)
+        numberValue(invoice.total_amount) - numberValue(invoice.amount_paid)
       ),
     0
   );
@@ -903,8 +888,6 @@ async function getDashboardSummary() {
     totalPaid: roundMoney(totalInvoicePaid),
     outstanding: roundMoney(invoiceOutstanding),
   };
-
-  /* Products */
 
   const productSummary = products.map((product) => ({
     id: product.id,
@@ -920,14 +903,11 @@ async function getDashboardSummary() {
     stockQuantity: null,
   }));
 
-  /* Recent invoices */
-
   const recentInvoices = invoices.slice(0, 5).map((invoice) => ({
     id: invoice.id,
     customerId: invoice.customer_id,
     customerName:
-      customerMap.get(invoice.customer_id)?.name ||
-      "Unknown customer",
+      customerMap.get(invoice.customer_id)?.name || "Unknown customer",
     invoiceNumber: invoice.invoice_number,
     invoiceDate: invoice.invoice_date,
     date: invoice.invoice_date,
@@ -936,8 +916,7 @@ async function getDashboardSummary() {
     amountPaid: numberValue(invoice.amount_paid),
     outstandingAmount: Math.max(
       0,
-      numberValue(invoice.total_amount) -
-        numberValue(invoice.amount_paid)
+      numberValue(invoice.total_amount) - numberValue(invoice.amount_paid)
     ),
     status: invoice.status,
   }));
@@ -968,6 +947,16 @@ async function getDashboardSummary() {
                 : null,
         }
       : null,
+
+    /* Wallet & Security Deposit */
+
+    walletBalance: walletSummary.balance,
+    walletLinked: walletSummary.isLinked,
+    walletSummary,
+
+    securityDepositTotal: securityDepositSummary.totalDeposit,
+    securityDepositCount: securityDepositSummary.depositedCustomers,
+    securityDepositSummary,
 
     /* Today */
 
@@ -1029,5 +1018,4 @@ const dashboardService = {
 };
 
 export { getDashboardSummary };
-
 export default dashboardService;
