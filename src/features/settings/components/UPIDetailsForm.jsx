@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import {
   QrCode,
@@ -13,7 +12,8 @@ import {
   Trash2,
   Building2,
   Upload,
-  X,
+  ExternalLink,
+  Share2,
 } from "lucide-react";
 
 import { supabase } from "../../../lib/supabase";
@@ -27,19 +27,22 @@ const INITIAL_FORM = {
   qrUrl: "",
 };
 
-const INPUT_CLASS =
-  "w-full rounded-lg border border-[#DCE8EA] bg-white px-3.5 py-3 text-sm text-[#102D3A] outline-none transition placeholder:text-[#A3B3BA] focus:border-[#087F8C] focus:ring-4 focus:ring-[#087F8C]/10";
+const COMMON_UPI_HANDLES = ["@okicici", "@oksbi", "@okaxis", "@ybl", "@paytm"];
 
-function Field({ label, hint, children }) {
+const INPUT_CLASS =
+  "w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 py-3 text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-500/10";
+
+function Field({ label, hint, badge = null, children }) {
   return (
     <label className="block min-w-0 space-y-1.5">
-      <span className="block text-sm font-medium text-[#506875]">
-        {label}
-      </span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="block text-xs font-bold text-[#20223A] sm:text-sm">
+          {label}
+        </span>
+        {badge}
+      </div>
       {children}
-      {hint && (
-        <span className="block text-xs text-[#8299A5]">{hint}</span>
-      )}
+      {hint && <span className="block text-[11px] text-slate-400">{hint}</span>}
     </label>
   );
 }
@@ -54,6 +57,7 @@ export default function UPIDetailsForm() {
   const [qrPreview, setQrPreview] = useState("");
   const [selectedQr, setSelectedQr] = useState(null);
   const [removeQr, setRemoveQr] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const [errors, setErrors] = useState({});
   const [saveState, setSaveState] = useState("idle");
@@ -77,12 +81,11 @@ export default function UPIDetailsForm() {
         if (authError) throw authError;
         if (!user) throw new Error("Please sign in to continue.");
 
-        const { data: business, error: businessError } =
-          await supabase
-            .from("businesses")
-            .select("id, name")
-            .eq("owner_id", user.id)
-            .maybeSingle();
+        const { data: business, error: businessError } = await supabase
+          .from("businesses")
+          .select("id, name")
+          .eq("owner_id", user.id)
+          .maybeSingle();
 
         if (businessError) throw businessError;
 
@@ -92,12 +95,11 @@ export default function UPIDetailsForm() {
           );
         }
 
-        const { data: settings, error: settingsError } =
-          await supabase
-            .from("business_invoice_settings")
-            .select("upi_id, upi_phone, payment_qr_url")
-            .eq("business_id", business.id)
-            .maybeSingle();
+        const { data: settings, error: settingsError } = await supabase
+          .from("business_invoice_settings")
+          .select("upi_id, upi_phone, payment_qr_url")
+          .eq("business_id", business.id)
+          .maybeSingle();
 
         if (settingsError) throw settingsError;
         if (cancelled) return;
@@ -146,7 +148,12 @@ export default function UPIDetailsForm() {
     setSaveState("idle");
   }
 
-  // Validate UPI details
+  function applyUpiHandle(handle) {
+    const raw = form.upiId.trim();
+    const prefix = raw.includes("@") ? raw.split("@")[0] : raw;
+    updateField("upiId", `${prefix || "business"}${handle}`);
+  }
+
   function validate() {
     const nextErrors = {};
 
@@ -162,19 +169,14 @@ export default function UPIDetailsForm() {
       form.upiPhone.trim() &&
       !/^[6-9]\d{9}$/.test(form.upiPhone.trim())
     ) {
-      nextErrors.upiPhone =
-        "Enter a valid 10-digit Indian mobile number.";
+      nextErrors.upiPhone = "Enter a valid 10-digit Indian mobile number.";
     }
 
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   }
 
-  // Select QR image and show instant preview
-  function handleQrUpload(event) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-
+  function processQrFile(file) {
     if (!file) return;
 
     if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
@@ -219,7 +221,19 @@ export default function UPIDetailsForm() {
     reader.readAsDataURL(file);
   }
 
-  // Remove selected or saved QR
+  function handleQrUpload(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    processQrFile(file);
+  }
+
+  function handleDrop(event) {
+    event.preventDefault();
+    setIsDragging(false);
+    const file = event.dataTransfer.files?.[0];
+    processQrFile(file);
+  }
+
   function handleRemoveQr() {
     setSelectedQr(null);
     setQrPreview("");
@@ -237,7 +251,6 @@ export default function UPIDetailsForm() {
     }
   }
 
-  // Copy UPI ID
   async function handleCopyUpi() {
     if (!form.upiId.trim()) {
       setErrors((current) => ({
@@ -259,7 +272,19 @@ export default function UPIDetailsForm() {
     }
   }
 
-  // Upload QR image to Supabase Storage
+  function handleShareWhatsApp() {
+    const upi = form.upiId.trim();
+    if (!upi) return;
+    const text = `Pay *${form.merchantName || "Amrit Jal"}* via UPI:\nUPI ID: ${upi}${
+      form.upiPhone ? `\nUPI Mobile: ${form.upiPhone}` : ""
+    }`;
+    window.open(
+      `https://wa.me{encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  }
+
   async function uploadQrImage(file) {
     const extensionByType = {
       "image/png": "png",
@@ -273,8 +298,7 @@ export default function UPIDetailsForm() {
       throw new Error("Unsupported QR image format.");
     }
 
-    const filePath =
-      `${userId}/${businessId}/payment-qr-${Date.now()}.${extension}`;
+    const filePath = `${userId}/${businessId}/payment-qr-${Date.now()}.${extension}`;
 
     const { error: uploadError } = await supabase.storage
       .from(BUCKET)
@@ -286,9 +310,7 @@ export default function UPIDetailsForm() {
 
     if (uploadError) throw uploadError;
 
-    const { data } = supabase.storage
-      .from(BUCKET)
-      .getPublicUrl(filePath);
+    const { data } = supabase.storage.from(BUCKET).getPublicUrl(filePath);
 
     if (!data?.publicUrl) {
       throw new Error("Unable to generate QR image URL.");
@@ -300,7 +322,6 @@ export default function UPIDetailsForm() {
     };
   }
 
-  // Save UPI details and QR URL
   async function handleSave(event) {
     event.preventDefault();
 
@@ -334,14 +355,12 @@ export default function UPIDetailsForm() {
         throw new Error("Your session has expired. Sign in again.");
       }
 
-      // Verify business ownership before saving
-      const { data: business, error: businessError } =
-        await supabase
-          .from("businesses")
-          .select("id")
-          .eq("id", businessId)
-          .eq("owner_id", user.id)
-          .maybeSingle();
+      const { data: business, error: businessError } = await supabase
+        .from("businesses")
+        .select("id")
+        .eq("id", businessId)
+        .eq("owner_id", user.id)
+        .maybeSingle();
 
       if (businessError) throw businessError;
       if (!business) {
@@ -350,7 +369,6 @@ export default function UPIDetailsForm() {
 
       let qrUrl = form.qrUrl || null;
 
-      // Upload new QR image if selected
       if (selectedQr) {
         const uploaded = await uploadQrImage(selectedQr);
         qrUrl = uploaded.url;
@@ -368,12 +386,11 @@ export default function UPIDetailsForm() {
         payment_qr_url: qrUrl,
       };
 
-      const { data: existing, error: readError } =
-        await supabase
-          .from("business_invoice_settings")
-          .select("id")
-          .eq("business_id", business.id)
-          .maybeSingle();
+      const { data: existing, error: readError } = await supabase
+        .from("business_invoice_settings")
+        .select("id")
+        .eq("business_id", business.id)
+        .maybeSingle();
 
       if (readError) throw readError;
 
@@ -411,11 +428,8 @@ export default function UPIDetailsForm() {
       setRemoveQr(false);
       setSaveState("saved");
     } catch (error) {
-      // Clean up newly uploaded image if database save failed
       if (uploadedPath) {
-        await supabase.storage
-          .from(BUCKET)
-          .remove([uploadedPath]);
+        await supabase.storage.from(BUCKET).remove([uploadedPath]);
       }
 
       setSaveState("error");
@@ -428,14 +442,21 @@ export default function UPIDetailsForm() {
     }
   }
 
+  const isUpiValid = /^[\w.-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(
+    form.upiId.trim()
+  );
+
+  const upiDeepLink = isUpiValid
+    ? `upi://pay?pa=${encodeURIComponent(form.upiId.trim())}&pn=${encodeURIComponent(
+        form.merchantName || "Merchant"
+      )}&cu=INR`
+    : "";
+
   if (loading) {
     return (
-      <section className="flex min-h-64 items-center justify-center rounded-2xl border border-[#DCE8EA] bg-white p-8 shadow-sm">
-        <div className="flex items-center gap-3 text-sm text-[#506875]">
-          <LoaderCircle
-            size={20}
-            className="animate-spin text-[#087F8C]"
-          />
+      <section className="flex min-h-64 items-center justify-center rounded-[22px] border border-[#E6E4DD] bg-white p-8">
+        <div className="flex items-center gap-3 text-sm font-medium text-slate-500">
+          <LoaderCircle size={20} className="animate-spin text-[#4F46E5]" />
           Loading UPI details...
         </div>
       </section>
@@ -444,51 +465,84 @@ export default function UPIDetailsForm() {
 
   return (
     <form onSubmit={handleSave}>
-      <section className="rounded-2xl border border-[#DCE8EA] bg-white p-6 shadow-[0_3px_12px_rgba(16,45,58,0.04)] sm:p-10">
-
+      <section className="rounded-[22px] border border-[#E6E4DD] bg-white p-4 shadow-[0_6px_24px_rgba(32,34,58,0.04)] sm:p-6">
         {/* Header */}
-        <div className="flex items-center gap-3 border-b border-[#DCE8EA] pb-5">
-          <div className="flex size-11 items-center justify-center rounded-xl bg-[#DDF4F1] text-[#087F8C]">
-            <QrCode size={23} />
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F1EFEA] pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 ring-1 ring-sky-100">
+              <QrCode size={21} />
+            </div>
+
+            <div>
+              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">
+                UPI & QR Payment Details
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+                Configure instant UPI ID and QR code for customer invoices.
+              </p>
+            </div>
           </div>
 
-          <div>
-            <h2 className="text-xl font-bold text-[#102D3A]">
-              UPI Details
-            </h2>
-            <p className="mt-1 text-sm text-[#8299A5]">
-              Configure digital payments for customer invoices.
-            </p>
-          </div>
+          {isUpiValid && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleShareWhatsApp}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 py-2 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+              >
+                <Share2 size={14} />
+                Share UPI
+              </button>
+              <a
+                href={upiDeepLink}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800 transition hover:bg-indigo-600 hover:text-white"
+              >
+                <ExternalLink size={14} />
+                Test App Link
+              </a>
+            </div>
+          )}
         </div>
 
         {/* Merchant Name */}
-        <div className="mt-7">
+        <div className="mt-5">
           <Field label="Merchant / Business Name">
-            <div className="flex items-center gap-3 rounded-lg border border-[#DCE8EA] bg-[#F0F6F7] px-3.5 py-3">
-              <Building2 size={18} className="shrink-0 text-[#087F8C]" />
-              <span className="text-sm font-medium text-[#405866]">
+            <div className="flex items-center gap-3 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] px-3.5 py-3">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white text-indigo-700 shadow-2xs ring-1 ring-indigo-100">
+                <Building2 size={15} />
+              </span>
+              <span className="text-sm font-bold text-[#20223A]">
                 {form.merchantName || "Agency name not available"}
               </span>
             </div>
           </Field>
-          <p className="mt-1 text-xs text-[#8299A5]">
-            Automatically linked to your Agency Profile.
+          <p className="mt-1 text-[11px] text-slate-400">
+            Automatically synced with your Agency Profile.
           </p>
         </div>
 
-        {/* UPI Details */}
-        <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
+        {/* UPI Fields */}
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           <div className="sm:col-span-2">
-            <Field label="UPI ID" hint="Example: businessname@bank">
+            <Field
+              label="UPI ID"
+              hint="Format: businessname@bank (tap a suffix below to quick-fill)"
+              badge={
+                isUpiValid && (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                    <CheckCircle2 size={11} /> Valid UPI format
+                  </span>
+                )
+              }
+            >
               <div className="flex gap-2">
                 <input
                   value={form.upiId}
                   onChange={(event) =>
                     updateField("upiId", event.target.value.trimStart())
                   }
-                  placeholder="Enter your UPI ID"
-                  className={`${INPUT_CLASS} min-w-0 flex-1`}
+                  placeholder="e.g. amritjal@okicici"
+                  className={`${INPUT_CLASS} min-w-0 flex-1 font-mono`}
                   autoComplete="off"
                   spellCheck={false}
                 />
@@ -496,15 +550,38 @@ export default function UPIDetailsForm() {
                 <button
                   type="button"
                   onClick={handleCopyUpi}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#DCE8EA] px-4 text-sm font-semibold text-[#087F8C] transition hover:bg-[#EFF9F7]"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-white px-4 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
                 >
-                  {copyState ? <Check size={16} /> : <Copy size={16} />}
-                  {copyState ? "Copied" : "Copy"}
+                  {copyState ? (
+                    <>
+                      <Check size={15} className="text-emerald-600" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={15} />
+                      Copy
+                    </>
+                  )}
                 </button>
               </div>
 
+              {/* Quick UPI Handle Suffixes */}
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {COMMON_UPI_HANDLES.map((handle) => (
+                  <button
+                    key={handle}
+                    type="button"
+                    onClick={() => applyUpiHandle(handle)}
+                    className="rounded-lg border border-[#E6E4DD] bg-[#FAF9F5] px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                  >
+                    {handle}
+                  </button>
+                ))}
+              </div>
+
               {errors.upiId && (
-                <span className="text-xs text-red-600">
+                <span className="text-xs font-medium text-rose-600">
                   {errors.upiId}
                 </span>
               )}
@@ -517,8 +594,8 @@ export default function UPIDetailsForm() {
           >
             <div className="relative">
               <Smartphone
-                size={17}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8299A5]"
+                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
               />
               <input
                 type="tel"
@@ -531,43 +608,54 @@ export default function UPIDetailsForm() {
                     event.target.value.replace(/\D/g, "").slice(0, 10)
                   )
                 }
-                placeholder="Enter UPI mobile number"
-                className={`${INPUT_CLASS} pl-10`}
+                placeholder="Enter 10-digit UPI mobile"
+                className={`${INPUT_CLASS} pl-10 font-mono`}
               />
             </div>
 
             {errors.upiPhone && (
-              <span className="text-xs text-red-600">
+              <span className="text-xs font-medium text-rose-600">
                 {errors.upiPhone}
               </span>
             )}
           </Field>
         </div>
 
-        {/* QR Upload */}
-        <div className="mt-8 border-t border-[#DCE8EA] pt-7">
+        {/* QR Upload & Live Invoice QR Card Preview */}
+        <div className="mt-7 border-t border-[#F1EFEA] pt-6">
           <div>
-            <h3 className="text-base font-bold text-[#102D3A]">
+            <h3 className="text-sm font-bold text-[#20223A] sm:text-base">
               Payment QR Code
             </h3>
-            <p className="mt-1 text-sm text-[#8299A5]">
-              Upload your business UPI QR code. It will be saved for future invoices.
+            <p className="mt-0.5 text-xs text-slate-500">
+              Upload your business UPI QR code to display on customer bills.
             </p>
           </div>
 
-          <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,1fr)_220px]">
-
-            {/* Upload Area */}
-            <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-[#B8D5D8] bg-[#F6FAFA] p-6 text-center">
-              <div className="flex size-12 items-center justify-center rounded-xl bg-[#DDF4F1] text-[#087F8C]">
-                <Upload size={22} />
+          <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1fr)_230px]">
+            {/* Drag & Drop Upload Area */}
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              className={`flex min-h-60 flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition ${
+                isDragging
+                  ? "border-indigo-500 bg-indigo-50/60"
+                  : "border-[#DCD9D0] bg-[#FAF9F5]"
+              }`}
+            >
+              <div className="flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
+                <Upload size={21} />
               </div>
 
-              <p className="mt-3 text-sm font-semibold text-[#102D3A]">
-                Upload payment QR image
+              <p className="mt-3 text-sm font-bold text-[#20223A]">
+                Drag & drop or choose QR image
               </p>
 
-              <p className="mt-1 text-xs leading-5 text-[#8299A5]">
+              <p className="mt-1 text-xs leading-5 text-slate-500">
                 PNG, JPG or WebP · Maximum 3 MB
               </p>
 
@@ -583,14 +671,14 @@ export default function UPIDetailsForm() {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={saving}
-                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#087F8C] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#066A75] disabled:opacity-50"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#25294D] px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
               >
-                <Upload size={16} />
+                <Upload size={15} />
                 Choose QR Image
               </button>
 
               {selectedQr && (
-                <p className="mt-3 max-w-full break-all text-xs text-[#087F8C]">
+                <p className="mt-3 max-w-full break-all text-xs font-semibold text-indigo-700">
                   Selected: {selectedQr.name}
                 </p>
               )}
@@ -600,27 +688,27 @@ export default function UPIDetailsForm() {
                   type="button"
                   onClick={handleRemoveQr}
                   disabled={saving}
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 hover:text-red-700"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:text-rose-700"
                 >
-                  <Trash2 size={15} />
+                  <Trash2 size={14} />
                   Remove QR
                 </button>
               )}
 
               {errors.qr && (
-                <p className="mt-3 text-xs text-red-600">
+                <p className="mt-3 text-xs font-medium text-rose-600">
                   {errors.qr}
                 </p>
               )}
             </div>
 
-            {/* Live Preview */}
-            <div className="flex flex-col items-center justify-center rounded-xl border border-[#DCE8EA] bg-white p-4">
-              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[#8299A5]">
-                QR Preview
+            {/* Live Invoice QR Card Preview */}
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E6E4DD] bg-white p-4 shadow-2xs">
+              <p className="mb-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Invoice QR Preview
               </p>
 
-              <div className="flex aspect-square w-full max-w-40 items-center justify-center overflow-hidden rounded-xl border border-[#DCE8EA] bg-[#F6FAFA]">
+              <div className="flex aspect-square w-full max-w-40 items-center justify-center overflow-hidden rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5]">
                 {qrPreview ? (
                   <img
                     src={qrPreview}
@@ -629,19 +717,19 @@ export default function UPIDetailsForm() {
                   />
                 ) : (
                   <div className="text-center">
-                    <ImageIcon
-                      size={34}
-                      className="mx-auto text-[#B3C5CB]"
-                    />
-                    <p className="mt-2 text-xs text-[#8299A5]">
+                    <ImageIcon size={32} className="mx-auto text-slate-300" />
+                    <p className="mt-2 text-[11px] font-medium text-slate-400">
                       No QR uploaded
                     </p>
                   </div>
                 )}
               </div>
 
-              <p className="mt-3 text-center text-xs text-[#8299A5]">
-                Preview your payment QR before saving.
+              <p className="mt-2.5 max-w-full truncate text-center font-mono text-[11px] font-bold text-[#20223A]">
+                {form.upiId.trim() || "yourname@bank"}
+              </p>
+              <p className="mt-0.5 text-center text-[10px] text-slate-400">
+                Scan to pay via any UPI app
               </p>
             </div>
           </div>
@@ -651,9 +739,9 @@ export default function UPIDetailsForm() {
         {errors.general && (
           <div
             role="alert"
-            className="mt-6 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+            className="mt-5 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-medium text-rose-700"
           >
-            <AlertCircle size={18} className="mt-0.5 shrink-0" />
+            <AlertCircle size={17} className="mt-0.5 shrink-0" />
             <span>{errors.general}</span>
           </div>
         )}
@@ -661,24 +749,24 @@ export default function UPIDetailsForm() {
         {saveState === "saved" && (
           <div
             role="status"
-            className="mt-6 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
+            className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-800"
           >
-            <CheckCircle2 size={18} />
+            <CheckCircle2 size={17} className="shrink-0" />
             UPI details and QR image saved successfully.
           </div>
         )}
 
         {/* Save */}
-        <div className="mt-7 flex justify-end border-t border-[#DCE8EA] pt-5">
+        <div className="mt-6 flex justify-end border-t border-[#F1EFEA] pt-5">
           <button
             type="submit"
             disabled={saving || !businessId}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#087F8C] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#066A75] focus:outline-none focus:ring-4 focus:ring-[#087F8C]/20 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25294D] px-6 py-3 text-xs font-bold text-white shadow-[0_8px_18px_rgba(37,41,77,0.2)] transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             {saving ? (
-              <LoaderCircle size={17} className="animate-spin" />
+              <LoaderCircle size={16} className="animate-spin" />
             ) : (
-              <Save size={17} />
+              <Save size={16} />
             )}
             {saving ? "Saving..." : "Save UPI Details"}
           </button>
