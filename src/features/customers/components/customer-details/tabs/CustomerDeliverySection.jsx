@@ -99,6 +99,48 @@ export default function CustomerDeliverySection({
     [deliveries]
   );
 
+  // Calculate pending due jars per product across all other deliveries
+  const dueJarsByProduct = useMemo(() => {
+    const dueMap = new Map();
+
+    records.forEach((record) => {
+      // Exclude the delivery currently being edited so its old jars aren't double-counted
+      if (
+        editingDelivery &&
+        String(record.id) === String(editingDelivery.id)
+      ) {
+        return;
+      }
+
+      // Also exclude same date+shift if creating over an existing slot
+      if (
+        !editingDelivery &&
+        String(record.date || "").slice(0, 10) ===
+          String(deliveryDate || "").slice(0, 10) &&
+        String(record.shift || "morning").toLowerCase() ===
+          String(shift || "morning").toLowerCase()
+      ) {
+        return;
+      }
+
+      (record.items || []).forEach((item) => {
+        if (!item.productId) return;
+        const delivered = Number(item.quantity || 0);
+        const returned = Number(item.returned || 0);
+        dueMap.set(
+          item.productId,
+          (dueMap.get(item.productId) || 0) + (delivered - returned)
+        );
+      });
+    });
+
+    for (const [productId, due] of dueMap.entries()) {
+      dueMap.set(productId, Math.max(0, due));
+    }
+
+    return dueMap;
+  }, [records, editingDelivery, deliveryDate, shift]);
+
   const summary = useMemo(
     () =>
       records.reduce(
@@ -326,13 +368,18 @@ export default function CustomerDeliverySection({
       }));
 
       for (const item of payloadItems) {
-        if (item.returned > item.quantity) {
-          const productName =
-            items.find((row) => row.productId === item.productId)
-              ?.productName || "a product";
+        const itemMeta = items.find((row) => row.productId === item.productId);
+        const productName = itemMeta?.productName || "a product";
+        const previousDue = itemMeta?.isReturnableJar
+          ? dueJarsByProduct.get(item.productId) || 0
+          : 0;
+        const maxAllowedReceived = item.quantity + previousDue;
 
+        if (item.returned > maxAllowedReceived) {
           throw new Error(
-            `Received quantity cannot exceed delivered quantity for ${productName}.`
+            previousDue > 0
+              ? `Received quantity cannot exceed ${maxAllowedReceived} (${item.quantity} delivered + ${previousDue} due) for ${productName}.`
+              : `Received quantity cannot exceed delivered quantity for ${productName}.`
           );
         }
       }
@@ -765,6 +812,7 @@ export default function CustomerDeliverySection({
                           key={group.title}
                           title={group.title}
                           items={group.rows}
+                          dueJarsByProduct={dueJarsByProduct}
                           updateItem={updateItem}
                           adjustItem={adjustItem}
                           defaultOpen={index === 0}
@@ -852,6 +900,7 @@ function SummaryCard({ label, value, icon, tone = "indigo" }) {
 function ProductGroup({
   title,
   items,
+  dueJarsByProduct,
   updateItem,
   adjustItem,
   defaultOpen = true,
@@ -876,49 +925,68 @@ function ProductGroup({
 
       {open && (
         <div className="space-y-2.5 p-3">
-          {items.map((item) => (
-            <article
-              key={item.productId}
-              className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5]/60 p-3"
-            >
-              <div className="mb-2.5 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <h4 className="truncate text-xs font-extrabold text-[#20223A]">
-                    {item.productName}
-                  </h4>
-                  <p className="mt-0.5 text-[10px] font-medium text-slate-500">
-                    Rate: {currency(item.unitPrice)} / unit
-                  </p>
+          {items.map((item) => {
+            const previousDue = item.isReturnableJar
+              ? dueJarsByProduct?.get(item.productId) || 0
+              : 0;
+
+            return (
+              <article
+                key={item.productId}
+                className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5]/60 p-3"
+              >
+                <div className="mb-2.5 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h4 className="truncate text-xs font-extrabold text-[#20223A]">
+                        {item.productName}
+                      </h4>
+                      {item.isReturnableJar && (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold tabular-nums ${
+                            previousDue > 0
+                              ? "border border-amber-200 bg-amber-50 text-amber-800"
+                              : "border border-slate-200 bg-white text-slate-500"
+                          }`}
+                        >
+                          Due: {previousDue}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-[10px] font-medium text-slate-500">
+                      Rate: {currency(item.unitPrice)} / unit
+                    </p>
+                  </div>
+
+                  <span className="shrink-0 rounded-full border border-indigo-200/70 bg-indigo-50 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-800 tabular-nums">
+                    {currency(item.quantity * item.unitPrice)}
+                  </span>
                 </div>
 
-                <span className="shrink-0 rounded-full border border-indigo-200/70 bg-indigo-50 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-800 tabular-nums">
-                  {currency(item.quantity * item.unitPrice)}
-                </span>
-              </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <QuantityStepper
+                    label="Delivered"
+                    value={item.quantity}
+                    onDecrease={() => adjustItem(item.productId, "quantity", -1)}
+                    onIncrease={() => adjustItem(item.productId, "quantity", 1)}
+                    onChange={(value) =>
+                      updateItem(item.productId, "quantity", value)
+                    }
+                  />
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <QuantityStepper
-                  label="Delivered"
-                  value={item.quantity}
-                  onDecrease={() => adjustItem(item.productId, "quantity", -1)}
-                  onIncrease={() => adjustItem(item.productId, "quantity", 1)}
-                  onChange={(value) =>
-                    updateItem(item.productId, "quantity", value)
-                  }
-                />
-
-                <QuantityStepper
-                  label="Received"
-                  value={item.returned}
-                  onDecrease={() => adjustItem(item.productId, "returned", -1)}
-                  onIncrease={() => adjustItem(item.productId, "returned", 1)}
-                  onChange={(value) =>
-                    updateItem(item.productId, "returned", value)
-                  }
-                />
-              </div>
-            </article>
-          ))}
+                  <QuantityStepper
+                    label="Received"
+                    value={item.returned}
+                    onDecrease={() => adjustItem(item.productId, "returned", -1)}
+                    onIncrease={() => adjustItem(item.productId, "returned", 1)}
+                    onChange={(value) =>
+                      updateItem(item.productId, "returned", value)
+                    }
+                  />
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </section>

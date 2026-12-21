@@ -1,4 +1,3 @@
-
 import { supabase } from "../../../lib/supabase/client";
 import { getCurrentBusinessId } from "../../auth/services/businessAccessService";
 
@@ -27,6 +26,46 @@ function notifyJarUpdate() {
     window.dispatchEvent(new Event("amrit-jal-deliveries-updated"));
     window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
   }
+}
+
+// Helper: Calculate pending due jars per product for a customer
+async function getCustomerDueJarsByProduct(
+  businessId,
+  customerId,
+  excludeDeliveryId = null
+) {
+  let query = supabase
+    .from(TABLES.jars)
+    .select("product_id, movement_type, quantity, delivery_id")
+    .eq("business_id", businessId)
+    .eq("customer_id", customerId);
+
+  if (excludeDeliveryId) {
+    query = query.neq("delivery_id", excludeDeliveryId);
+  }
+
+  const { data, error } = await query;
+  if (error) throw error;
+
+  const dueByProduct = new Map();
+
+  for (const row of data || []) {
+    const current = dueByProduct.get(row.product_id) || 0;
+    const qty = Number(row.quantity || 0);
+
+    if (row.movement_type === "delivered") {
+      dueByProduct.set(row.product_id, current + qty);
+    } else if (row.movement_type === "returned") {
+      dueByProduct.set(row.product_id, current - qty);
+    }
+  }
+
+  // Ensure negative values don't reduce allowed return below 0
+  for (const [productId, due] of dueByProduct.entries()) {
+    dueByProduct.set(productId, Math.max(0, due));
+  }
+
+  return dueByProduct;
 }
 
 function normalizeDelivery(row, items = []) {
@@ -429,8 +468,12 @@ const deliveryService = {
     const bookingTime =
       input.bookingTime || input.booking_time || null;
 
+    // Allow rows where either delivered quantity > 0 OR returned due jars > 0
     const items = (Array.isArray(input.items) ? input.items : [])
-      .filter((item) => Number(item.quantity) > 0);
+      .filter(
+        (item) =>
+          Number(item.quantity) > 0 || Number(item.returned || 0) > 0
+      );
 
     if (!customerId) {
       throw new Error("Please select a customer.");
@@ -442,7 +485,7 @@ const deliveryService = {
 
     if (!items.length) {
       throw new Error(
-        "This customer has no assigned products. Assign products before creating a delivery."
+        "Enter at least one delivered or received jar quantity."
       );
     }
 
@@ -500,13 +543,15 @@ const deliveryService = {
       employeeName = employee.name || "";
     }
 
-    const plans = await this.getCustomerRatePlans(customerId, date);
+    const [plans, products, dueByProduct] = await Promise.all([
+      this.getCustomerRatePlans(customerId, date),
+      this.getProducts(),
+      getCustomerDueJarsByProduct(businessId, customerId),
+    ]);
 
     const planByProduct = new Map(
       plans.map((plan) => [plan.product_id, plan])
     );
-
-    const products = await this.getProducts();
 
     const productById = new Map(
       products.map((product) => [product.id, product])
@@ -522,12 +567,18 @@ const deliveryService = {
         );
       }
 
-      const quantity = Number(item.quantity);
+      const quantity = Number(item.quantity || 0);
       const returned = Number(item.returned || 0);
       const unitPrice = Number(item.unitPrice);
 
-      if (!Number.isFinite(quantity) || quantity <= 0) {
+      if (!Number.isFinite(quantity) || quantity < 0) {
         throw new Error(`Enter a valid quantity for ${product.name}.`);
+      }
+
+      if (quantity === 0 && returned <= 0) {
+        throw new Error(
+          `Enter delivered or received quantity for ${product.name}.`
+        );
       }
 
       if (product.is_returnable_jar && !Number.isInteger(quantity)) {
@@ -536,13 +587,23 @@ const deliveryService = {
         );
       }
 
+      const previousDue = product.is_returnable_jar
+        ? dueByProduct.get(product.id) || 0
+        : 0;
+
+      const maxAllowedReturned = eventId
+        ? quantity
+        : quantity + previousDue;
+
       if (
         !Number.isFinite(returned) ||
         returned < 0 ||
-        returned > quantity
+        returned > maxAllowedReturned
       ) {
         throw new Error(
-          `Returned quantity for ${product.name} must be between 0 and delivered quantity.`
+          previousDue > 0
+            ? `Returned quantity for ${product.name} cannot exceed ${maxAllowedReturned} (${quantity} delivered + ${previousDue} due).`
+            : `Returned quantity for ${product.name} must be between 0 and delivered quantity (${quantity}).`
         );
       }
 
@@ -595,10 +656,7 @@ const deliveryService = {
         event_id: eventId,
         delivery_date: date,
         jar_quantity: jarQuantity,
-
-        // Event booking planned quantity is not an actual jar return.
         jars_received: eventId ? 0 : jarsReceived,
-
         jar_rate: legacyRate,
         amount: total,
         shift,
@@ -606,10 +664,7 @@ const deliveryService = {
         delivered_by: employeeId,
         delivery_person: employeeName,
         booking_time: bookingTime,
-
-        // Event bookings must be confirmed separately.
         status: eventId ? "pending" : "confirmed",
-
         notes,
       })
       .select(DELIVERY_SELECT)
@@ -617,8 +672,6 @@ const deliveryService = {
 
     if (insertError) throw insertError;
 
-    // line_total is generated by PostgreSQL.
-    // Do not send it in INSERT payload.
     const itemRows = cleanItems.map((item) => ({
       business_id: businessId,
       delivery_id: delivery.id,
@@ -629,8 +682,6 @@ const deliveryService = {
       notes: item.notes,
     }));
 
-    // Event bookings are plans only.
-    // Actual jar movements are recorded separately after confirmation.
     const transactions = [];
 
     if (!eventId) {
@@ -678,7 +729,6 @@ const deliveryService = {
         if (jarError) throw jarError;
       }
 
-      // Keep event invoice sync separate from jar movements.
       if (eventId) {
         const { error: invoiceError } = await supabase.rpc(
           "sync_event_delivery_invoice",
@@ -757,7 +807,10 @@ const deliveryService = {
     }
 
     const items = (Array.isArray(input.items) ? input.items : [])
-      .filter((item) => Number(item.quantity) > 0);
+      .filter(
+        (item) =>
+          Number(item.quantity) > 0 || Number(item.returned || 0) > 0
+      );
 
     if (!items.length) {
       throw new Error("Add at least one delivery item.");
@@ -886,9 +939,10 @@ const deliveryService = {
       employeeName = employee.name || "";
     }
 
-    const [plans, products] = await Promise.all([
+    const [plans, products, dueByProduct] = await Promise.all([
       this.getCustomerRatePlans(customerId, date),
       this.getProducts(),
+      getCustomerDueJarsByProduct(businessId, customerId, id),
     ]);
 
     const planIds = new Set(plans.map((plan) => plan.product_id));
@@ -914,21 +968,32 @@ const deliveryService = {
 
       seen.add(item.productId);
 
-      const quantity = Number(item.quantity);
+      const quantity = Number(item.quantity || 0);
       const returned = Number(item.returned || 0);
       const unitPrice = Number(item.unitPrice);
 
+      const previousDue = product.is_returnable_jar
+        ? dueByProduct.get(product.id) || 0
+        : 0;
+
+      const maxAllowedReturned = current.event_id
+        ? quantity
+        : quantity + previousDue;
+
       if (
         !Number.isFinite(quantity) ||
-        quantity <= 0 ||
+        quantity < 0 ||
+        (quantity === 0 && returned <= 0) ||
         !Number.isFinite(returned) ||
         returned < 0 ||
-        returned > quantity ||
+        returned > maxAllowedReturned ||
         !Number.isFinite(unitPrice) ||
         unitPrice < 0
       ) {
         throw new Error(
-          `Invalid quantity, returned quantity or rate for ${product.name}.`
+          returned > maxAllowedReturned
+            ? `Returned quantity for ${product.name} cannot exceed ${maxAllowedReturned} (${quantity} delivered + ${previousDue} due).`
+            : `Invalid quantity, returned quantity or rate for ${product.name}.`
         );
       }
 
@@ -978,10 +1043,7 @@ const deliveryService = {
         customer_id: customerId,
         delivery_date: date,
         jar_quantity: jarQuantity,
-
-        // Do not store planned event returns as actual received jars.
         jars_received: current.event_id ? 0 : jarsReceived,
-
         jar_rate: legacyRate,
         amount: total,
         shift,
@@ -1005,8 +1067,6 @@ const deliveryService = {
     for (const item of cleanItems) {
       const existing = existingByProduct.get(item.productId);
 
-      // line_total is generated by PostgreSQL.
-      // Do not include it in UPDATE or INSERT payload.
       const row = {
         business_id: businessId,
         delivery_id: id,
@@ -1062,9 +1122,6 @@ const deliveryService = {
       if (removeItemsError) throw removeItemsError;
     }
 
-    // Normal deliveries keep the legacy automatic jar-ledger behaviour.
-    // Event booking movements are actual records and must never be rebuilt
-    // from planned quantities when a booking is edited.
     if (!current.event_id) {
       const { error: removeJarError } = await supabase
         .from(TABLES.jars)
@@ -1113,7 +1170,6 @@ const deliveryService = {
       }
     }
 
-    // Preserve event invoice synchronisation.
     if (eventId) {
       const { error } = await supabase.rpc(
         "sync_event_delivery_invoice",
@@ -1247,7 +1303,6 @@ const deliveryService = {
       throw new Error("Selected product is not a returnable jar product.");
     }
 
-    // Received quantity must not exceed actual delivered outstanding jars.
     if (movementType === "returned") {
       const { data: existingTransactions, error: transactionError } =
         await supabase
@@ -1331,7 +1386,6 @@ const deliveryService = {
       throw new Error("Delivery not found.");
     }
 
-    // Do not delete event bookings that already have actual jar movements.
     if (existingDelivery.event_id) {
       const { count, error: movementError } = await supabase
         .from(TABLES.jars)
@@ -1475,6 +1529,24 @@ const deliveryService = {
       throw new Error("Invalid delivery items.");
     }
 
+    const businessId = await getBusinessId();
+
+    // Find existing delivery for this customer/date/shift so we don't double-count its jars
+    const { data: existingDayDelivery } = await supabase
+      .from(TABLES.deliveries)
+      .select("id")
+      .eq("business_id", businessId)
+      .eq("customer_id", customerId)
+      .eq("delivery_date", date)
+      .eq("delivery_shift", shift)
+      .maybeSingle();
+
+    const dueByProduct = await getCustomerDueJarsByProduct(
+      businessId,
+      customerId,
+      existingDayDelivery?.id || null
+    );
+
     const seenProducts = new Set();
 
     const payload = items.map((item) => {
@@ -1504,9 +1576,14 @@ const deliveryService = {
         throw new Error("Invalid quantity or rate.");
       }
 
-      if (returned > quantity) {
+      const previousDue = dueByProduct.get(productId) || 0;
+      const maxAllowedReturned = quantity + previousDue;
+
+      if (returned > maxAllowedReturned) {
         throw new Error(
-          "Returned quantity cannot exceed delivered quantity."
+          previousDue > 0
+            ? `Returned quantity cannot exceed ${maxAllowedReturned} (${quantity} delivered + ${previousDue} due).`
+            : "Returned quantity cannot exceed delivered quantity."
         );
       }
 
