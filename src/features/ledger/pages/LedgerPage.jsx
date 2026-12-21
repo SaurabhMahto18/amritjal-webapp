@@ -400,67 +400,7 @@ export default function LedgerPage() {
   return (
     <main className="min-h-screen bg-[#FAF9F5] px-2.5 pt-2.5 pb-12 text-[#20223A] sm:px-5 sm:py-6 lg:px-8">
       <div className="mx-auto max-w-[1600px] space-y-3 sm:space-y-4">
-        {/* MINIMAL TOP ACTION BAR */}
-        <header className="flex items-center justify-between gap-2 rounded-2xl border border-[#E6E3DC] bg-white px-3 py-2.5 shadow-2xs sm:px-4">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Link
-              to="/dashboard"
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
-            >
-              <ArrowLeft size={15} />
-              <span className="hidden sm:inline">Dashboard</span>
-            </Link>
-
-            <div className="flex min-w-0 items-center gap-2">
-              <div className="hidden size-8.5 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] sm:flex">
-                <BookOpen size={16} />
-              </div>
-              <div className="min-w-0">
-                <h1 className="truncate text-sm font-extrabold tracking-tight text-[#20223A] sm:text-base">
-                  Account Ledger
-                </h1>
-                <p className="hidden text-[11px] text-slate-400 sm:block">
-                  {ledgerData.customers.length} customers ·{" "}
-                  {ledgerData.transactionCount} total entries
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={retryLoading}
-              disabled={loading}
-              aria-label="Refresh ledger"
-              title="Refresh"
-              className="flex size-9 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50"
-            >
-              <RefreshCw
-                size={15}
-                className={loading ? "animate-spin text-[#4F46E5]" : ""}
-              />
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              disabled={!filteredTransactions.length}
-              className="hidden h-9 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs font-bold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-45 sm:inline-flex"
-            >
-              <Download size={14} />
-              <span>CSV</span>
-            </button>
-
-            <Link
-              to="/customers"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-3.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#4338CA]"
-            >
-              <Users size={14} />
-              <span>Customers</span>
-            </Link>
-          </div>
-        </header>
+        
 
         {error ? (
           <ErrorPanel message={error} onRetry={retryLoading} />

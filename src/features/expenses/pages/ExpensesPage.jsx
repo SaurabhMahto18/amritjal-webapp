@@ -6,13 +6,11 @@ import {
   Search,
   Trash2,
   RefreshCw,
-  Download,
   SlidersHorizontal,
   X,
   Wallet,
   TrendingUp,
   Layers,
-  ArrowLeft,
 } from "lucide-react";
 
 import expenseService from "../services/expenseService";
@@ -59,38 +57,6 @@ const formatDate = (value) => {
     year: "numeric",
   });
 };
-
-function exportCSV(rows) {
-  const columns = [
-    "expense_date",
-    "title",
-    "category",
-    "payment_method",
-    "amount",
-    "notes",
-  ];
-
-  const escapeCSV = (value) => {
-    let text = String(value ?? "");
-    if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-    return `"${text.replaceAll('"', '""')}"`;
-  };
-
-  const csv = [
-    columns.join(","),
-    ...rows.map((row) => columns.map((key) => escapeCSV(row[key])).join(",")),
-  ].join("\r\n");
-
-  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `business-expenses-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 export default function ExpensesPage() {
   const navigate = useNavigate();
@@ -230,65 +196,6 @@ export default function ExpensesPage() {
   return (
     <div className="min-h-screen bg-[#faf8f5] text-slate-900">
       <div className="mx-auto w-full max-w-[1380px] space-y-3.5 px-3 pb-24 pt-3.5 sm:space-y-4 sm:px-6 sm:pt-5">
-        {/* Top Header Bar (Matching Ledger Header) */}
-        <header className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => navigate("/dashboard")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-indigo-600 shadow-2xs transition hover:bg-indigo-50/50"
-            >
-              <ArrowLeft size={14} />
-              <span>Dashboard</span>
-            </button>
-
-            <div className="flex items-center gap-2">
-              <span className="hidden h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 sm:flex">
-                <Receipt size={17} />
-              </span>
-              <div>
-                <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                  Business Expenses
-                </h1>
-                <p className="text-[11px] text-slate-500">
-                  {categorySummary.length} categories · {expenses.length} total entries
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={loadExpenses}
-              disabled={loading}
-              aria-label="Refresh expenses"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
-            >
-              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => exportCSV(filteredExpenses)}
-              disabled={!filteredExpenses.length || loading}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-40"
-            >
-              <Download size={14} />
-              <span>CSV</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate("/expenses/new")}
-              className="hidden h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 sm:inline-flex"
-            >
-              <Plus size={15} />
-              <span>Add Expense</span>
-            </button>
-          </div>
-        </header>
-
         {/* Status Alerts */}
         {success && (
           <div
@@ -314,7 +221,7 @@ export default function ExpensesPage() {
           </div>
         )}
 
-        {/* KPI Cards Row (Matching Ledger 3/4 Card Style with Dark Highlight Card) */}
+        {/* KPI Cards Row */}
         <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
           {/* Filtered Expenditure */}
           <article className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
@@ -352,7 +259,7 @@ export default function ExpensesPage() {
             </span>
           </article>
 
-          {/* Dark Highlight Card: Total Expenditure (Matching Closing Balance Card) */}
+          {/* Dark Highlight Card: Total Expenditure */}
           <article className="col-span-2 flex items-start justify-between rounded-2xl bg-[#161822] p-3.5 text-white shadow-sm sm:col-span-1 sm:p-4">
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -371,7 +278,7 @@ export default function ExpensesPage() {
           </article>
         </section>
 
-        {/* Search + Filter Bar & Category Pill Strip (Matching Ledger Filter Card) */}
+        {/* Search + Filter Bar & Category Pill Strip */}
         <section className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5">
           <div className="relative flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
@@ -532,10 +439,10 @@ export default function ExpensesPage() {
           </div>
         </section>
 
-        {/* Expense Entries Card (Matching Ledger Entries Table Card) */}
+        {/* Expense Entries Card */}
         <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
-          {/* Section Sub-Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+          {/* Section Sub-Header with Add Expense Button */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 px-4 py-3">
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-slate-900">
                 Expense Entries
@@ -545,8 +452,7 @@ export default function ExpensesPage() {
               </span>
             </div>
 
-            {/* Pastel Summary Strip (Matching Debit/Credit Strip in Ledger) */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-2 rounded-xl bg-rose-50/80 px-3 py-1.5 text-xs">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700">
                   Filtered Outflow
@@ -555,6 +461,15 @@ export default function ExpensesPage() {
                   {loading ? "—" : formatCurrency(filteredTotal)}
                 </span>
               </div>
+
+              <button
+                type="button"
+                onClick={() => navigate("/expenses/new")}
+                className="hidden h-8 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 sm:inline-flex"
+              >
+                <Plus size={14} />
+                <span>Add Expense</span>
+              </button>
             </div>
           </div>
 
