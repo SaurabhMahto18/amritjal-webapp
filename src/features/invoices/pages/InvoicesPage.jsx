@@ -23,6 +23,7 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
   Wallet,
   X,
@@ -41,7 +42,7 @@ const currency = (value) =>
     style: "currency",
     currency: "INR",
     maximumFractionDigits: 2,
-  }).format(Number(value) || 0);
+  }).format(Number(value || 0));
 
 const compactCurrency = (value) => {
   const num = Number(value) || 0;
@@ -224,55 +225,96 @@ function CustomerAvatar({ name, compact = false }) {
 }
 
 function MobileCompactSummary({ summary, loading }) {
+  const collectionPct =
+    summary.total > 0
+      ? Math.min(100, Math.round((summary.paid / summary.total) * 100))
+      : 100;
+
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#20223A]/15 bg-[#20223A] text-white shadow-sm sm:hidden">
-      <div className="flex items-center justify-between gap-2 px-3.5 py-3">
+    <section className="relative overflow-hidden rounded-2xl border border-[#2E3154] bg-gradient-to-br from-[#20223A] via-[#282B4A] to-[#1A1C30] text-white shadow-md sm:hidden">
+      <div className="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full bg-indigo-500/20 blur-2xl" />
+
+      <div className="relative flex items-start justify-between gap-2 px-3.5 pt-3.5 pb-2.5">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-200">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/25 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-indigo-200">
+              <Sparkles size={9} /> Billing
+            </span>
+            <span className="text-[10px] font-bold text-slate-300 tabular-nums">
+              {loading ? "—" : `${summary.count} Bills`}
+            </span>
+          </div>
+
+          <p className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-indigo-200">
             Total Invoiced
           </p>
-          <p className="mt-0.5 truncate text-xl font-extrabold tabular-nums tracking-tight text-white">
+          <p className="truncate text-xl font-extrabold tabular-nums tracking-tight text-white">
             {loading ? "—" : compactCurrency(summary.total)}
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-white/10 px-2.5 py-1.5 text-right">
-          <ReceiptText size={14} className="text-indigo-200" />
-          <div>
-            <p className="text-xs font-extrabold tabular-nums leading-none text-white">
-              {loading ? "—" : summary.count}
-            </p>
-            <p className="mt-0.5 text-[9px] font-semibold uppercase text-indigo-200">
-              Bills
-            </p>
-          </div>
+        {/* Highlighted Advance Pill on Mobile when Extra Amount Exists */}
+        <div className="shrink-0 text-right">
+          {summary.advance > 0 ? (
+            <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1.5">
+              <p className="text-[9px] font-extrabold uppercase tracking-wider text-emerald-300">
+                Extra Advance
+              </p>
+              <p className="mt-0.5 text-xs font-extrabold tabular-nums text-emerald-300">
+                +{loading ? "—" : compactCurrency(summary.advance)}
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-white/10 bg-white/10 px-2.5 py-1.5">
+              <p className="text-[9px] font-bold uppercase tracking-wider text-indigo-200">
+                Collected
+              </p>
+              <p className="mt-0.5 text-xs font-extrabold tabular-nums text-white">
+                {loading ? "—" : `${collectionPct}%`}
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="grid grid-cols-3 border-t border-white/10 bg-white/5 text-center">
-        <div className="min-w-0 px-2 py-2">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300">
+      {/* 4-Column Bottom Metrics Strip */}
+      <div className="relative grid grid-cols-4 border-t border-white/10 bg-black/20 text-center">
+        <div className="min-w-0 px-1.5 py-2">
+          <p className="text-[8px] font-bold uppercase tracking-wider text-emerald-300">
             Collected
           </p>
-          <p className="mt-0.5 truncate text-xs font-extrabold tabular-nums text-emerald-400">
+          <p className="mt-0.5 truncate text-[11px] font-extrabold tabular-nums text-emerald-400">
             {loading ? "—" : compactCurrency(summary.paid)}
           </p>
         </div>
 
-        <div className="min-w-0 border-l border-white/10 px-2 py-2">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-amber-300">
-            Balance Due
+        <div className="min-w-0 border-l border-white/10 px-1.5 py-2">
+          <p className="text-[8px] font-bold uppercase tracking-wider text-amber-300">
+            Due
           </p>
-          <p className="mt-0.5 truncate text-xs font-extrabold tabular-nums text-amber-400">
+          <p className="mt-0.5 truncate text-[11px] font-extrabold tabular-nums text-amber-400">
             {loading ? "—" : compactCurrency(summary.due)}
           </p>
         </div>
 
-        <div className="min-w-0 border-l border-white/10 px-2 py-2">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-indigo-200">
-            Pending Bills
+        <div className="min-w-0 border-l border-white/10 px-1.5 py-2">
+          <p className="text-[8px] font-bold uppercase tracking-wider text-teal-300">
+            Advance
           </p>
-          <p className="mt-0.5 truncate text-xs font-extrabold tabular-nums text-white">
+          <p className="mt-0.5 truncate text-[11px] font-extrabold tabular-nums text-teal-300">
+            {loading
+              ? "—"
+              : summary.advance > 0
+              ? `+${compactCurrency(summary.advance)}`
+              : "₹0"}
+          </p>
+        </div>
+
+        <div className="min-w-0 border-l border-white/10 px-1.5 py-2">
+          <p className="text-[8px] font-bold uppercase tracking-wider text-indigo-200">
+            Unpaid
+          </p>
+          <p className="mt-0.5 truncate text-[11px] font-extrabold tabular-nums text-white">
             {loading ? "—" : summary.unpaid}
           </p>
         </div>
@@ -281,61 +323,206 @@ function MobileCompactSummary({ summary, loading }) {
   );
 }
 
-function SummaryCard({ title, value, icon: Icon, tone, description }) {
-  const isInk = tone === "ink";
-
-  const tones = {
-    ink: "bg-white/10 text-indigo-200",
-    emerald: "bg-emerald-50 text-emerald-600",
-    amber: "bg-amber-50 text-amber-600",
-    indigo: "bg-indigo-50 text-[#4F46E5]",
-  };
+function DesktopExecutiveHeader({
+  summary,
+  loading,
+  onExportCsv,
+  hasInvoices,
+}) {
+  const collectionPct =
+    summary.total > 0
+      ? Math.min(100, Math.round((summary.paid / summary.total) * 100))
+      : 100;
 
   return (
-    <article
-      className={`hidden min-w-0 rounded-2xl border p-4 transition sm:block lg:p-5 ${
-        isInk
-          ? "border-[#20223A] bg-[#20223A] text-white shadow-sm"
-          : "border-[#E6E3DC] bg-white text-[#20223A] shadow-2xs"
-      }`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p
-            className={`text-[11px] font-bold uppercase tracking-wider ${
-              isInk ? "text-indigo-200" : "text-slate-500"
-            }`}
-          >
-            {title}
-          </p>
-          <p
-            className={`mt-1.5 break-words text-xl font-extrabold tabular-nums tracking-tight lg:text-2xl ${
-              isInk ? "text-white" : "text-[#20223A]"
-            }`}
-          >
-            {value}
-          </p>
-          <p
-            className={`mt-1 text-[11px] ${
-              isInk ? "text-slate-300" : "text-slate-400"
-            }`}
-          >
-            {description}
-          </p>
+    <section className="hidden space-y-3.5 sm:block">
+      {/* Executive Dark Hero Banner */}
+      <header className="relative overflow-hidden rounded-[24px] border border-[#2E3154] bg-gradient-to-br from-[#20223A] via-[#282B4A] to-[#1A1C30] p-5 text-white shadow-[0_12px_32px_rgba(32,34,58,0.12)] lg:p-6">
+        <div className="pointer-events-none absolute -right-12 -top-12 size-56 rounded-full bg-indigo-500/20 blur-3xl" />
+
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-indigo-200">
+              <ReceiptText size={23} />
+            </div>
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/25 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 ring-1 ring-indigo-400/30">
+                  <Sparkles size={10} />
+                  Billing & Invoices
+                </span>
+                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-bold text-slate-200 tabular-nums">
+                  {loading ? "—" : `${summary.count} Active Bills`}
+                </span>
+                {summary.advance > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-md border border-emerald-400/35 bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-300 tabular-nums">
+                    <CheckCircle2 size={11} />
+                    Extra Advance Credit: +{currency(summary.advance)}
+                  </span>
+                )}
+              </div>
+
+              <h1 className="mt-1.5 text-xl font-extrabold tracking-tight text-white lg:text-2xl">
+                Invoices & Customer Statements
+              </h1>
+              <p className="mt-0.5 text-xs text-slate-300">
+                Track billed amounts, collected payments, pending dues & extra customer advances
+              </p>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onExportCsv}
+              disabled={!hasInvoices}
+              className="inline-flex h-10.5 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 text-xs font-bold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <Download size={15} />
+              <span>Export CSV</span>
+            </button>
+
+            <Link
+              to="/invoices/new"
+              className="inline-flex h-10.5 items-center gap-1.5 rounded-xl bg-white px-4 text-xs font-extrabold text-[#20223A] shadow-sm transition hover:bg-indigo-50"
+            >
+              <Plus size={16} />
+              <span>Create Invoice</span>
+            </Link>
+          </div>
         </div>
-        <div
-          className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}
+
+        {/* Collection Progress Strip */}
+        <div className="relative mt-4 rounded-2xl border border-white/10 bg-black/20 p-3">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-300">
+              Overall Invoice Collection Progress
+            </span>
+            <span className="font-extrabold text-indigo-200 tabular-nums">
+              {loading
+                ? "—"
+                : `${collectionPct}% Collected (${currency(
+                    summary.paid
+                  )} / ${currency(summary.total)})`}
+            </span>
+          </div>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-indigo-400 via-emerald-400 to-teal-300 transition-all duration-500"
+              style={{ width: `${collectionPct}%` }}
+            />
+          </div>
+        </div>
+      </header>
+
+      {/* 5-CARD KPI STRIP (INCLUDES EXTRA ADVANCE CREDIT CARD) */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <article className="rounded-2xl border border-[#E6E3DC] bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Total Invoiced
+            </p>
+            <span className="flex size-8 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
+              <FileText size={16} />
+            </span>
+          </div>
+          <p className="mt-2 truncate text-lg font-extrabold tabular-nums text-[#20223A] xl:text-xl">
+            {loading ? "—" : currency(summary.total)}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            {summary.count} active bill{summary.count === 1 ? "" : "s"}
+          </p>
+        </article>
+
+        <article className="rounded-2xl border border-[#E6E3DC] bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Amount Collected
+            </p>
+            <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <CheckCircle2 size={16} />
+            </span>
+          </div>
+          <p className="mt-2 truncate text-lg font-extrabold tabular-nums text-emerald-700 xl:text-xl">
+            {loading ? "—" : currency(summary.paid)}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            Settled against bills
+          </p>
+        </article>
+
+        <article className="rounded-2xl border border-[#E6E3DC] bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Outstanding Due
+            </p>
+            <span className="flex size-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+              <Wallet size={16} />
+            </span>
+          </div>
+          <p className="mt-2 truncate text-lg font-extrabold tabular-nums text-rose-600 xl:text-xl">
+            {loading ? "—" : currency(summary.due)}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            Pending collection
+          </p>
+        </article>
+
+        <article
+          className={`rounded-2xl border p-4 shadow-2xs transition ${
+            summary.advance > 0
+              ? "border-emerald-300 bg-gradient-to-br from-emerald-50/90 to-white"
+              : "border-[#E6E3DC] bg-white"
+          }`}
         >
-          <Icon size={19} />
-        </div>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+              Extra Advance
+            </p>
+            <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+              <Sparkles size={16} />
+            </span>
+          </div>
+          <p className="mt-2 truncate text-lg font-extrabold tabular-nums text-emerald-700 xl:text-xl">
+            {loading
+              ? "—"
+              : summary.advance > 0
+              ? `+${currency(summary.advance)}`
+              : currency(0)}
+          </p>
+          <p className="mt-0.5 text-[11px] text-emerald-700/80">
+            {summary.advance > 0
+              ? "Overpaid customer credit"
+              : "No extra advance"}
+          </p>
+        </article>
+
+        <article className="rounded-2xl border border-[#E6E3DC] bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              Unpaid / Partial
+            </p>
+            <span className="flex size-8 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
+              <BadgePercent size={16} />
+            </span>
+          </div>
+          <p className="mt-2 truncate text-lg font-extrabold tabular-nums text-[#20223A] xl:text-xl">
+            {loading ? "—" : summary.unpaid.toLocaleString("en-IN")}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-400">
+            Bills needing follow-up
+          </p>
+        </article>
       </div>
-    </article>
+    </section>
   );
 }
 
 function InvoiceMobileCard({ invoice, onOpen, onDelete, deleting }) {
   const status = getStatus(invoice);
   const canDelete = Number(invoice.paidAmount || 0) <= 0 && status !== "Paid";
+  const hasAdvance = Number(invoice.advanceAmount || 0) > 0;
 
   return (
     <article
@@ -399,14 +586,20 @@ function InvoiceMobileCard({ invoice, onOpen, onDelete, deleting }) {
 
         <div className="min-w-0 border-l border-[#E6E3DC] pl-2 text-right">
           <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-            Due
+            {hasAdvance ? "Advance" : "Due"}
           </p>
           <p
             className={`mt-0.5 truncate text-xs font-extrabold tabular-nums ${
-              invoice.balanceAmount > 0 ? "text-rose-600" : "text-slate-600"
+              hasAdvance
+                ? "text-emerald-700"
+                : invoice.balanceAmount > 0
+                ? "text-rose-600"
+                : "text-slate-600"
             }`}
           >
-            {currency(invoice.balanceAmount)}
+            {hasAdvance
+              ? `+${currency(invoice.advanceAmount)}`
+              : currency(invoice.balanceAmount)}
           </p>
         </div>
       </div>
@@ -563,7 +756,7 @@ export default function InvoicesPage() {
   }, []);
 
   // ======================================
-  // FAST LOAD INVOICES
+  // FAST LOAD INVOICES + LIVE PAYMENT SYNC
   // ======================================
 
   const loadInvoices = useCallback(async () => {
@@ -590,7 +783,24 @@ export default function InvoicesPage() {
 
       setBusinessId(business.id);
 
-      const invoiceData = await getInvoices(business.id);
+      const [invoiceData, paymentsResult] = await Promise.all([
+        getInvoices(business.id),
+        supabase
+          .from("payments")
+          .select("customer_id, amount, purpose")
+          .eq("business_id", business.id),
+      ]);
+
+      const customerPaidPool = new Map();
+      for (const pay of paymentsResult.data || []) {
+        if (pay.purpose && pay.purpose !== "customer_payment") continue;
+        const cid = String(pay.customer_id || "");
+        if (!cid) continue;
+        customerPaidPool.set(
+          cid,
+          (customerPaidPool.get(cid) || 0) + (Number(pay.amount) || 0)
+        );
+      }
 
       const missingCustomerIds = [
         ...new Set(
@@ -612,15 +822,60 @@ export default function InvoicesPage() {
         customerMap = new Map((customerData ?? []).map((c) => [c.id, c]));
       }
 
+      const invoicesByCustomer = new Map();
+      for (const inv of invoiceData) {
+        if (String(inv.status || "").toLowerCase() === "void") continue;
+        const cid = String(inv.customer_id || "");
+        if (!invoicesByCustomer.has(cid)) invoicesByCustomer.set(cid, []);
+        invoicesByCustomer.get(cid).push(inv);
+      }
+
+      const allocatedMap = new Map();
+      invoicesByCustomer.forEach((custInvoices, cid) => {
+        const sorted = [...custInvoices].sort((a, b) => {
+          const da = new Date(a.invoice_date || a.created_at || 0).getTime();
+          const db = new Date(b.invoice_date || b.created_at || 0).getTime();
+          return da - db;
+        });
+
+        let pool = customerPaidPool.get(cid) || 0;
+        sorted.forEach((inv, idx) => {
+          const total = Number(inv.total_amount || 0);
+          const dbPaid = Number(inv.amount_paid || 0);
+          const settled = Math.max(dbPaid, Math.min(total, pool));
+          pool = Math.max(0, pool - settled);
+
+          const isLast = idx === sorted.length - 1;
+          const advanceAmount = isLast ? pool : 0;
+
+          const nextStatus =
+            total > 0 && settled >= total
+              ? "paid"
+              : settled > 0
+              ? "partial"
+              : inv.status || "unpaid";
+
+          allocatedMap.set(inv.id, {
+            paid: settled,
+            advanceAmount,
+            status: nextStatus,
+          });
+        });
+      });
+
       const normalizedInvoices = invoiceData.map((invoice) => {
         const fallbackCustomer = customerMap.get(invoice.customer_id);
         const subtotal = Number(invoice.subtotal || 0);
         const discount = Number(invoice.discount_amount || 0);
         const total = Number(invoice.total_amount || 0);
-        const paid = Number(invoice.amount_paid || 0);
+        const alloc = allocatedMap.get(invoice.id);
+        const paid = alloc ? alloc.paid : Number(invoice.amount_paid || 0);
+        const advanceAmount = alloc ? alloc.advanceAmount : 0;
+        const resolvedStatus = alloc ? alloc.status : invoice.status;
 
         return {
           ...invoice,
+          status: resolvedStatus,
           customerName:
             invoice.customers?.name ||
             fallbackCustomer?.name ||
@@ -644,7 +899,9 @@ export default function InvoicesPage() {
           discountAmount: discount,
           totalAmount: total,
           paidAmount: paid,
+          amount_paid: paid,
           balanceAmount: Math.max(0, total - paid),
+          advanceAmount,
         };
       });
 
@@ -662,8 +919,11 @@ export default function InvoicesPage() {
 
     const onUpdated = () => void loadInvoices();
     window.addEventListener("amrit-jal-invoices-updated", onUpdated);
-    return () =>
+    window.addEventListener("amrit-jal-payments-updated", onUpdated);
+    return () => {
       window.removeEventListener("amrit-jal-invoices-updated", onUpdated);
+      window.removeEventListener("amrit-jal-payments-updated", onUpdated);
+    };
   }, [loadInvoices]);
 
   useEffect(() => {
@@ -744,7 +1004,7 @@ export default function InvoicesPage() {
   }
 
   // ======================================
-  // FILTERED INVOICES & SUMMARY
+  // FILTERED INVOICES & SUMMARY (WITH ADVANCE)
   // ======================================
 
   const effectiveDateRange = useMemo(() => {
@@ -797,10 +1057,12 @@ export default function InvoicesPage() {
 
         const total = Number(invoice.totalAmount || 0);
         const paid = Number(invoice.paidAmount || 0);
+        const advance = Number(invoice.advanceAmount || 0);
 
         acc.total += total;
         acc.paid += paid;
         acc.due += Math.max(total - paid, 0);
+        acc.advance += advance;
         acc.count += 1;
 
         if (status === "Unpaid" || status === "Partially Paid") {
@@ -809,7 +1071,7 @@ export default function InvoicesPage() {
 
         return acc;
       },
-      { total: 0, paid: 0, due: 0, count: 0, unpaid: 0 }
+      { total: 0, paid: 0, due: 0, advance: 0, count: 0, unpaid: 0 }
     );
   }, [filteredInvoices]);
 
@@ -825,6 +1087,7 @@ export default function InvoicesPage() {
       "Total Amount",
       "Amount Paid",
       "Balance Due",
+      "Advance Paid",
       "Status",
     ];
     const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
@@ -838,6 +1101,7 @@ export default function InvoicesPage() {
       inv.totalAmount ?? 0,
       inv.paidAmount ?? 0,
       inv.balanceAmount ?? 0,
+      inv.advanceAmount ?? 0,
       getStatus(inv),
     ]);
 
@@ -925,44 +1189,18 @@ export default function InvoicesPage() {
           </div>
         )}
 
-        {/* COMPACT MOBILE SUMMARY BANNER */}
+        {/* REDESIGNED MOBILE HEADER & 4-COLUMN SUMMARY */}
         <MobileCompactSummary summary={summary} loading={loading} />
 
-        {/* DESKTOP 4-CARD KPI SUMMARY */}
-        <section className="hidden grid-cols-2 gap-3.5 sm:grid xl:grid-cols-4">
-          <SummaryCard
-            title="Total Invoiced"
-            value={loading ? "—" : currency(summary.total)}
-            description={`${summary.count} active invoice${
-              summary.count === 1 ? "" : "s"
-            }`}
-            icon={FileText}
-            tone="ink"
-          />
-          <SummaryCard
-            title="Amount Collected"
-            value={loading ? "—" : currency(summary.paid)}
-            description="Payments recorded against invoices"
-            icon={CheckCircle2}
-            tone="emerald"
-          />
-          <SummaryCard
-            title="Outstanding Due"
-            value={loading ? "—" : currency(summary.due)}
-            description="Remaining invoice balance"
-            icon={Wallet}
-            tone="amber"
-          />
-          <SummaryCard
-            title="Unpaid / Partial"
-            value={loading ? "—" : summary.unpaid.toLocaleString("en-IN")}
-            description="Invoices requiring collection"
-            icon={BadgePercent}
-            tone="indigo"
-          />
-        </section>
+        {/* REDESIGNED DESKTOP EXECUTIVE HEADER + 5-CARD KPI STRIP */}
+        <DesktopExecutiveHeader
+          summary={summary}
+          loading={loading}
+          onExportCsv={handleExportCsv}
+          hasInvoices={filteredInvoices.length > 0}
+        />
 
-        {/* SEARCH + FILTERS + ACTIONS */}
+        {/* SEARCH + FILTERS */}
         <section className="rounded-2xl border border-[#E6E3DC] bg-white p-2.5 shadow-2xs sm:p-4">
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
@@ -1026,24 +1264,6 @@ export default function InvoicesPage() {
                 className={loading ? "animate-spin text-[#4F46E5]" : ""}
               />
             </button>
-
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              disabled={!filteredInvoices.length}
-              className="hidden h-10.5 shrink-0 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3.5 text-sm font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:cursor-not-allowed disabled:opacity-45 md:inline-flex"
-            >
-              <Download size={15} />
-              <span>CSV</span>
-            </button>
-
-            <Link
-              to="/invoices/new"
-              className="hidden h-10.5 shrink-0 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#4338CA] sm:inline-flex"
-            >
-              <Plus size={16} />
-              <span>Create Invoice</span>
-            </Link>
           </div>
 
           {/* QUICK STATUS FILTER */}
@@ -1255,7 +1475,7 @@ export default function InvoicesPage() {
                       <th className="px-4 py-3.5">Invoice Date</th>
                       <th className="px-4 py-3.5 text-right">Total Amount</th>
                       <th className="px-4 py-3.5 text-right">Amount Paid</th>
-                      <th className="px-4 py-3.5 text-right">Balance Due</th>
+                      <th className="px-4 py-3.5 text-right">Due / Advance</th>
                       <th className="px-4 py-3.5">Status</th>
                       <th className="px-5 py-3.5 text-right">Actions</th>
                     </tr>
@@ -1264,6 +1484,7 @@ export default function InvoicesPage() {
                   <tbody className="divide-y divide-[#E6E3DC]/70">
                     {visibleInvoices.map((invoice) => {
                       const status = getStatus(invoice);
+                      const hasAdvance = Number(invoice.advanceAmount || 0) > 0;
 
                       return (
                         <tr
@@ -1326,15 +1547,21 @@ export default function InvoicesPage() {
                           </td>
 
                           <td className="whitespace-nowrap px-4 py-3.5 text-right font-extrabold tabular-nums">
-                            <span
-                              className={
-                                invoice.balanceAmount > 0
-                                  ? "text-rose-600"
-                                  : "text-slate-600"
-                              }
-                            >
-                              {currency(invoice.balanceAmount)}
-                            </span>
+                            {hasAdvance ? (
+                              <span className="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700 ring-1 ring-emerald-200/70">
+                                +{currency(invoice.advanceAmount)} Adv
+                              </span>
+                            ) : (
+                              <span
+                                className={
+                                  invoice.balanceAmount > 0
+                                    ? "text-rose-600"
+                                    : "text-slate-600"
+                                }
+                              >
+                                {currency(invoice.balanceAmount)}
+                              </span>
+                            )}
                           </td>
 
                           <td className="px-4 py-3.5">

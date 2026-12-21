@@ -10,6 +10,7 @@ import {
   UserRound,
   Wallet,
   Clock3,
+  CircleCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -51,8 +52,8 @@ function Metric({ label, value, icon: Icon, tone = "indigo" }) {
     },
     emerald: {
       icon: "bg-emerald-100/80 text-emerald-700 ring-emerald-200/60",
-      value: "text-emerald-900",
-      card: "border-emerald-200/70 bg-gradient-to-br from-emerald-50/75 to-white",
+      value: "text-emerald-800",
+      card: "border-emerald-200/80 bg-gradient-to-br from-emerald-50/85 to-white",
     },
   };
 
@@ -92,12 +93,22 @@ export default function CustomerDetailHeader({
   onTabChange,
   balanceJars = 0,
   dueAmount = 0,
+  advanceAmount = 0,
+  isAdvance = false,
+  dueLabel,
   pastDue = 0,
   currentDue = 0,
 }) {
   if (!customer) return null;
 
   const editPath = `/customers/${customer.id}/edit`;
+
+  const numericDue = Number(dueAmount) || 0;
+  const numericAdvance = Number(advanceAmount) || 0;
+  const hasAdvance = Boolean(isAdvance) || numericAdvance > 0 || numericDue < 0;
+  const resolvedAdvance =
+    numericAdvance > 0 ? numericAdvance : Math.abs(numericDue);
+  const resolvedDue = Math.max(0, numericDue);
 
   return (
     <div className="w-full min-w-0 space-y-2.5 sm:space-y-4 font-sans text-[#20223A]">
@@ -117,9 +128,17 @@ export default function CustomerDetailHeader({
                 />
               </span>
               <div className="min-w-0">
-                <h2 className="text-[13px] sm:text-base font-extrabold tracking-tight text-[#20223A]">
-                  Account Summary
-                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-[13px] sm:text-base font-extrabold tracking-tight text-[#20223A]">
+                    Account Summary
+                  </h2>
+                  {hasAdvance && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 tabular-nums">
+                      <CircleCheck size={11} aria-hidden="true" />
+                      <span>Advance +{formatCurrency(resolvedAdvance)}</span>
+                    </span>
+                  )}
+                </div>
                 <p className="mt-0.5 truncate text-[10px] sm:text-xs text-slate-500">
                   {customer.name
                     ? `Financial overview · ${customer.name}`
@@ -149,12 +168,21 @@ export default function CustomerDetailHeader({
               icon={Droplets}
               tone="indigo"
             />
-            <Metric
-              label="Due Amount"
-              value={formatCurrency(dueAmount)}
-              icon={Wallet}
-              tone="rose"
-            />
+            {hasAdvance ? (
+              <Metric
+                label={dueLabel || "Advance Paid"}
+                value={`+${formatCurrency(resolvedAdvance)}`}
+                icon={CircleCheck}
+                tone="emerald"
+              />
+            ) : (
+              <Metric
+                label={dueLabel || "Due Amount"}
+                value={formatCurrency(resolvedDue)}
+                icon={Wallet}
+                tone="rose"
+              />
+            )}
             <Metric
               label="Past Due"
               value={formatCurrency(pastDue)}

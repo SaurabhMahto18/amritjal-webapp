@@ -19,15 +19,6 @@ import {
   writeBleReceipt,
 } from "./bluetoothBleService.js";
 
-import { sendTcpReceipt } from "./tcpPrinterBridge.js";
-
-const DEFAULT_WIFI_CONFIG = {
-  host: "192.168.1.100",
-  port: 9100,
-  protocol: "escpos",
-  paperWidth: "80",
-};
-
 let activeConnectionType = null;
 let activePrinter = null;
 let activeConfig = {};
@@ -88,10 +79,6 @@ export async function getBlePrinterCapabilities(deviceId) {
   return getBlePrinterServices(deviceId);
 }
 
-export function getDefaultWifiPrinter() {
-  return { ...DEFAULT_WIFI_CONFIG };
-}
-
 // -----------------------------
 // CONNECT PRINTER
 // -----------------------------
@@ -118,44 +105,9 @@ export async function connectPrinter(printer, config = {}) {
     result = await connectClassicPrinter(printer);
   } else if (type === "ble") {
     result = await connectBlePrinter(printer, config);
-  } else if (type === "wifi") {
-    const host = String(
-      config.host || printer.host || DEFAULT_WIFI_CONFIG.host
-    ).trim();
-
-    const port = Number(
-      config.port || printer.port || DEFAULT_WIFI_CONFIG.port
-    );
-
-    if (!host) {
-      throw new Error("Wi-Fi printer IP address is required.");
-    }
-
-    if (!Number.isInteger(port) || port < 1 || port > 65535) {
-      throw new Error("Invalid Wi-Fi printer port.");
-    }
-
-    result = {
-      success: true,
-      printer: {
-        ...printer,
-        name: printer.name || `Wi-Fi Printer (${host})`,
-        host,
-        port,
-        connectionType: "wifi",
-      },
-    };
-
-    config = {
-      ...config,
-      host,
-      port,
-      protocol: config.protocol || "escpos",
-      paperWidth: config.paperWidth || "80",
-    };
   } else {
     throw new Error(
-      "Unsupported printer type. Select Classic, BLE or Wi-Fi."
+      "Unsupported printer type. Select Bluetooth Classic or Bluetooth LE."
     );
   }
 
@@ -165,8 +117,8 @@ export async function connectPrinter(printer, config = {}) {
 
   return {
     success: true,
-    connected: type !== "wifi",
-    configured: type === "wifi",
+    connected: true,
+    configured: true,
     platform: "android",
     printer: activePrinter,
     connectionType: type,
@@ -184,9 +136,6 @@ export async function disconnectPrinter() {
     await disconnectBlePrinter();
   }
 
-  // Wi-Fi uses a short-lived TCP socket for each print.
-  // No persistent socket needs closing here.
-
   activeConnectionType = null;
   activePrinter = null;
   activeConfig = {};
@@ -203,25 +152,6 @@ export async function disconnectPrinter() {
 // -----------------------------
 
 export async function getPrinterStatus() {
-  if (activeConnectionType === "wifi") {
-    return {
-      connected: false,
-      configured: Boolean(
-        activeConfig.host && activeConfig.port
-      ),
-      ready: Boolean(
-        activePrinter &&
-        activeConfig.host &&
-        activeConfig.port
-      ),
-      platform: "android",
-      printer: activePrinter,
-      connectionType: "wifi",
-      host: activeConfig.host,
-      port: activeConfig.port,
-    };
-  }
-
   let connected = false;
 
   if (activeConnectionType === "classic") {
@@ -262,7 +192,7 @@ export async function printReceipt({
   const status = await getPrinterStatus();
 
   if (!status.ready) {
-    throw new Error("Configure or connect a printer before printing.");
+    throw new Error("Connect a Bluetooth printer before printing.");
   }
 
   const type = getConnectionType(printer);
@@ -274,16 +204,6 @@ export async function printReceipt({
     result = await writeClassicReceipt(bytes);
   } else if (type === "ble") {
     result = await writeBleReceipt(bytes);
-  } else if (type === "wifi") {
-    if (!activeConfig.host || !activeConfig.port) {
-      throw new Error("Wi-Fi printer configuration is missing.");
-    }
-
-    result = await sendTcpReceipt({
-      host: activeConfig.host,
-      port: activeConfig.port,
-      data: bytes,
-    });
   } else {
     throw new Error("No active printer connection.");
   }
@@ -346,10 +266,7 @@ export function getPrinterCapabilities() {
     platform: "android",
     bluetoothClassic: true,
     bluetoothLE: true,
-    wifiTCP: true,
-    wifiPort: 9100,
     protocol: ["escpos"],
     paperWidths: ["58", "80"],
-    windows: false,
   };
 }

@@ -17,6 +17,10 @@ function SummaryMetric({ label, value, tone = "neutral" }) {
       card: "border-rose-200/70 bg-rose-50/60",
       value: "text-rose-700",
     },
+    success: {
+      card: "border-emerald-200/80 bg-emerald-50/75",
+      value: "text-emerald-700",
+    },
     info: {
       card: "border-indigo-200/70 bg-[#EEF0FF]/70",
       value: "text-indigo-900",
@@ -46,11 +50,21 @@ export default function CustomerDetailSummary({
   customer,
   balanceJars = 0,
   dueAmount = 0,
+  advanceAmount = 0,
+  isAdvance = false,
+  dueLabel,
   pastDue = 0,
   currentDue = 0,
 }) {
   const customerName = customer?.name || "Unnamed Customer";
   const customerGroup = customer?.groupName || customer?.group || "Customer";
+
+  const numericDue = Number(dueAmount) || 0;
+  const numericAdvance = Number(advanceAmount) || 0;
+  const hasAdvance = Boolean(isAdvance) || numericAdvance > 0 || numericDue < 0;
+  const resolvedAdvance =
+    numericAdvance > 0 ? numericAdvance : Math.abs(numericDue);
+  const resolvedDue = Math.max(0, numericDue);
 
   return (
     <section
@@ -71,13 +85,18 @@ export default function CustomerDetailSummary({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <h1 className="truncate text-sm sm:text-base font-extrabold tracking-tight text-[#20223A]">
               {customerName}
             </h1>
             {customer?.code && (
               <span className="shrink-0 rounded-md border border-[#ECEAE2] bg-[#FAF9F5] px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold text-slate-500 tabular-nums">
                 #{customer.code}
+              </span>
+            )}
+            {hasAdvance && (
+              <span className="shrink-0 rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-extrabold text-emerald-700 tabular-nums">
+                Advance +₹{formatAmount(resolvedAdvance)}
               </span>
             )}
           </div>
@@ -94,11 +113,19 @@ export default function CustomerDetailSummary({
           value={formatAmount(balanceJars)}
           tone="info"
         />
-        <SummaryMetric
-          label="Due Amount"
-          value={`₹${formatAmount(dueAmount)}`}
-          tone="danger"
-        />
+        {hasAdvance ? (
+          <SummaryMetric
+            label={dueLabel || "Advance Paid"}
+            value={`+₹${formatAmount(resolvedAdvance)}`}
+            tone="success"
+          />
+        ) : (
+          <SummaryMetric
+            label={dueLabel || "Due Amount"}
+            value={`₹${formatAmount(resolvedDue)}`}
+            tone="danger"
+          />
+        )}
         <SummaryMetric
           label="Past Due"
           value={`₹${formatAmount(pastDue)}`}

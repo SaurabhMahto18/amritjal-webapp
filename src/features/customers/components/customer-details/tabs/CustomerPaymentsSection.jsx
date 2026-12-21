@@ -478,7 +478,6 @@ function PaymentFormModal({ customer, payment, saving, onClose, onSave }) {
     </div>
   );
 }
-
 /* ----------------------------------
    Delete Confirmation
 ---------------------------------- */
@@ -788,18 +787,22 @@ export default function CustomerPaymentsSection({
     try {
       if (editingPayment?.id) {
         await paymentService.updatePayment(editingPayment.id, payload);
-        setSuccess("Payment updated successfully.");
+        setSuccess("Payment updated and synced with invoices.");
       } else if (typeof onAddPayment === "function") {
         await onAddPayment(payload);
-        setSuccess("Payment recorded successfully.");
+        setSuccess("Payment recorded and synced with invoices.");
       } else {
         await paymentService.createPayment(payload);
-        setSuccess("Payment recorded successfully.");
+        setSuccess("Payment recorded and synced with invoices.");
       }
 
       setShowAddPayment(false);
       setEditingPayment(null);
       await loadPayments();
+
+      // Sync CustomerDetailPage Invoices & Advance Balance immediately
+      window.dispatchEvent(new Event("amrit-jal-payments-updated"));
+      window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
     } finally {
       setSaving(false);
     }
@@ -816,9 +819,13 @@ export default function CustomerPaymentsSection({
 
       setDeletingPayment(null);
       setSelectedPayment(null);
-      setSuccess("Payment deleted successfully.");
+      setSuccess("Payment deleted and invoice balance updated.");
 
       await loadPayments();
+
+      // Sync CustomerDetailPage Invoices & Due Balance immediately
+      window.dispatchEvent(new Event("amrit-jal-payments-updated"));
+      window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
     } catch (err) {
       setError(err?.message || "Unable to delete payment.");
     } finally {

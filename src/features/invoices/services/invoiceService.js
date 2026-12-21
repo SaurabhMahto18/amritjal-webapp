@@ -4,9 +4,9 @@ import { DEFAULT_JAR_RATES } from "../utils/invoiceConstants";
 
 /**
  * Convert database invoice fields into a consistent UI shape.
- * Database columns remain the source of truth.
+ * Includes advanceAmount when customer payments exceed billed total.
  */
-function normalizeInvoice(invoice) {
+function normalizeInvoice(invoice, extraAdvance = 0) {
   if (!invoice) return null;
 
   const totalAmount = toNumber(invoice.total_amount);
@@ -15,11 +15,23 @@ function normalizeInvoice(invoice) {
   const taxAmount = toNumber(invoice.tax_amount);
   const subtotal = toNumber(invoice.subtotal);
   const remainingAmount = Math.max(0, totalAmount - amountPaid);
+  const advanceAmount = Math.max(0, toNumber(extraAdvance));
 
   const rawStatus = String(invoice.status || "").toLowerCase();
   const isVoided =
     rawStatus.includes("void") || rawStatus.includes("cancel");
   const isPaid = !isVoided && totalAmount > 0 && remainingAmount <= 0;
+  const isPartial = !isVoided && !isPaid && amountPaid > 0;
+
+  const resolvedStatus = isVoided
+    ? invoice.status
+    : rawStatus === "draft" && amountPaid <= 0
+    ? "draft"
+    : isPaid
+    ? "paid"
+    : isPartial
+    ? "partial"
+    : "unpaid";
 
   const customerName =
     invoice.customers?.name ||
@@ -67,14 +79,94 @@ function normalizeInvoice(invoice) {
 
     remainingAmount,
     balanceDue: remainingAmount,
+    advanceAmount,
+    advance_amount: advanceAmount,
 
     // Compatibility with older UI labels
     additionalCharges: subtotal,
 
     isPaid,
     isVoided,
-    status: invoice.status || (isPaid ? "paid" : "unpaid"),
+    status: resolvedStatus,
   };
+}
+
+/**
+ * Sync customer payments into the invoices table (FIFO: oldest invoice first)
+ * so amount_paid and status stay updated in Supabase as well as UI.
+ */
+export async function syncCustomerInvoicesWithPayments(businessId, customerId) {
+  if (!businessId || !customerId) return new Map();
+
+  const [{ data: payments, error: payError }, { data: invoices, error: invError }] =
+    await Promise.all([
+      supabase
+        .from("payments")
+        .select("amount, purpose")
+        .eq("business_id", businessId)
+        .eq("customer_id", customerId),
+      supabase
+        .from("invoices")
+        .select("id, total_amount, amount_paid, status, invoice_date, created_at")
+        .eq("business_id", businessId)
+        .eq("customer_id", customerId)
+        .neq("status", "void")
+        .order("invoice_date", { ascending: true })
+        .order("created_at", { ascending: true }),
+    ]);
+
+  if (payError) throw payError;
+  if (invError) throw invError;
+
+  const totalPaid = (payments || [])
+    .filter((p) => !p.purpose || p.purpose === "customer_payment")
+    .reduce((sum, p) => sum + toNumber(p.amount), 0);
+
+  let remainingPool = Math.max(0, totalPaid);
+  const allocationByInvoiceId = new Map();
+  const list = invoices || [];
+
+  for (let i = 0; i < list.length; i += 1) {
+    const inv = list[i];
+    const total = toNumber(inv.total_amount);
+    const settled = Math.min(total, remainingPool);
+    remainingPool = Math.max(0, remainingPool - settled);
+
+    const isLast = i === list.length - 1;
+    const advanceAmount = isLast ? remainingPool : 0;
+
+    const nextStatus =
+      total > 0 && settled >= total
+        ? "paid"
+        : settled > 0
+        ? "partial"
+        : String(inv.status || "").toLowerCase() === "draft"
+        ? "draft"
+        : "unpaid";
+
+    const prevPaid = toNumber(inv.amount_paid);
+    const prevStatus = String(inv.status || "").toLowerCase();
+
+    if (settled !== prevPaid || nextStatus !== prevStatus) {
+      await supabase
+        .from("invoices")
+        .update({
+          amount_paid: settled,
+          status: nextStatus,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", inv.id)
+        .eq("business_id", businessId);
+    }
+
+    allocationByInvoiceId.set(String(inv.id), {
+      amount_paid: settled,
+      status: nextStatus,
+      advanceAmount,
+    });
+  }
+
+  return allocationByInvoiceId;
 }
 
 /**
@@ -182,7 +274,8 @@ function buildExtraLines(invoiceData, settings) {
 }
 
 /**
- * Create invoice using the discount-aware atomic PostgreSQL RPC.
+ * Create invoice using the discount-aware atomic PostgreSQL RPC,
+ * then immediately apply any existing customer advance/payments.
  */
 export async function createInvoice({
   businessId,
@@ -259,13 +352,28 @@ export async function createInvoice({
     );
   }
 
+  // Apply existing customer advance / payments to this new invoice
+  const allocations = await syncCustomerInvoicesWithPayments(
+    businessId,
+    customerId
+  );
+  const alloc = allocations.get(String(invoice.id));
+
   window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
 
-  return normalizeInvoice(invoice);
+  return normalizeInvoice(
+    {
+      ...invoice,
+      amount_paid: alloc ? alloc.amount_paid : invoice.amount_paid,
+      status: alloc ? alloc.status : invoice.status,
+    },
+    alloc?.advanceAmount || 0
+  );
 }
 
 /**
- * Update invoice using atomic PostgreSQL RPC.
+ * Update invoice using atomic PostgreSQL RPC,
+ * then re-sync customer payments and status in database.
  */
 export async function updateInvoice({
   invoiceId,
@@ -311,13 +419,30 @@ export async function updateInvoice({
     throw new Error("Invoice update did not return an invoice.");
   }
 
+  let alloc = null;
+  if (updated.customer_id) {
+    const allocations = await syncCustomerInvoicesWithPayments(
+      businessId,
+      updated.customer_id
+    );
+    alloc = allocations.get(String(updated.id));
+  }
+
   window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
 
-  return normalizeInvoice(updated);
+  return normalizeInvoice(
+    {
+      ...updated,
+      amount_paid: alloc ? alloc.amount_paid : updated.amount_paid,
+      status: alloc ? alloc.status : updated.status,
+    },
+    alloc?.advanceAmount || 0
+  );
 }
 
 /**
- * Load invoice list for a business with customer info joined.
+ * Load invoice list for a business with customer info joined
+ * and auto-sync customer payment allocations into invoices table.
  */
 export async function getInvoices(
   businessId,
@@ -350,11 +475,112 @@ export async function getInvoices(
     query = query.eq("status", status);
   }
 
-  const { data, error } = await query;
+  const [{ data, error }, { data: paymentsData }] = await Promise.all([
+    query,
+    customerId
+      ? supabase
+          .from("payments")
+          .select("customer_id, amount, purpose")
+          .eq("business_id", businessId)
+          .eq("customer_id", customerId)
+      : supabase
+          .from("payments")
+          .select("customer_id, amount, purpose")
+          .eq("business_id", businessId),
+  ]);
 
   if (error) throw error;
 
-  return (data ?? []).map(normalizeInvoice);
+  const rows = data ?? [];
+
+  const paidPoolByCustomer = new Map();
+  for (const pay of paymentsData || []) {
+    if (pay.purpose && pay.purpose !== "customer_payment") continue;
+    const cid = String(pay.customer_id || "");
+    if (!cid) continue;
+    paidPoolByCustomer.set(
+      cid,
+      (paidPoolByCustomer.get(cid) || 0) + toNumber(pay.amount)
+    );
+  }
+
+  const byCustomer = new Map();
+  for (const inv of rows) {
+    if (String(inv.status || "").toLowerCase() === "void") continue;
+    const cid = String(inv.customer_id || "");
+    if (!byCustomer.has(cid)) byCustomer.set(cid, []);
+    byCustomer.get(cid).push(inv);
+  }
+
+  const allocationMap = new Map();
+  const dbUpdates = [];
+
+  byCustomer.forEach((custInvoices, cid) => {
+    const sorted = [...custInvoices].sort((a, b) => {
+      const da = new Date(a.invoice_date || a.created_at || 0).getTime();
+      const db = new Date(b.invoice_date || b.created_at || 0).getTime();
+      return da - db;
+    });
+
+    let pool = paidPoolByCustomer.get(cid) || 0;
+
+    sorted.forEach((inv, idx) => {
+      const total = toNumber(inv.total_amount);
+      const settled = Math.min(total, Math.max(0, pool));
+      pool = Math.max(0, pool - settled);
+
+      const isLast = idx === sorted.length - 1;
+      const advanceAmount = isLast ? pool : 0;
+
+      const nextStatus =
+        total > 0 && settled >= total
+          ? "paid"
+          : settled > 0
+          ? "partial"
+          : String(inv.status || "").toLowerCase() === "draft"
+          ? "draft"
+          : "unpaid";
+
+      const prevPaid = toNumber(inv.amount_paid);
+      const prevStatus = String(inv.status || "").toLowerCase();
+
+      if (settled !== prevPaid || nextStatus !== prevStatus) {
+        dbUpdates.push(
+          supabase
+            .from("invoices")
+            .update({
+              amount_paid: settled,
+              status: nextStatus,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", inv.id)
+            .eq("business_id", businessId)
+        );
+      }
+
+      allocationMap.set(String(inv.id), {
+        amount_paid: settled,
+        status: nextStatus,
+        advanceAmount,
+      });
+    });
+  });
+
+  if (dbUpdates.length > 0) {
+    await Promise.allSettled(dbUpdates);
+  }
+
+  return rows.map((inv) => {
+    const alloc = allocationMap.get(String(inv.id));
+    return normalizeInvoice(
+      {
+        ...inv,
+        amount_paid: alloc ? alloc.amount_paid : inv.amount_paid,
+        status: alloc ? alloc.status : inv.status,
+      },
+      alloc?.advanceAmount || 0
+    );
+  });
 }
 
 /**
@@ -471,7 +697,8 @@ async function getInvoiceLines(invoiceId, businessId) {
 }
 
 /**
- * Load one invoice with its line items and customer details.
+ * Load one invoice with its line items, customer details,
+ * and synced payment/advance status.
  */
 export async function getInvoiceById(invoiceId, businessId) {
   if (!invoiceId || !businessId) {
@@ -487,10 +714,24 @@ export async function getInvoiceById(invoiceId, businessId) {
 
   if (invoiceError) throw invoiceError;
 
-  const items = await getInvoiceLines(invoiceId, businessId);
+  const [items, allocations] = await Promise.all([
+    getInvoiceLines(invoiceId, businessId),
+    invoice?.customer_id
+      ? syncCustomerInvoicesWithPayments(businessId, invoice.customer_id)
+      : Promise.resolve(new Map()),
+  ]);
+
+  const alloc = allocations.get(String(invoice.id));
 
   return {
-    ...normalizeInvoice(invoice),
+    ...normalizeInvoice(
+      {
+        ...invoice,
+        amount_paid: alloc ? alloc.amount_paid : invoice.amount_paid,
+        status: alloc ? alloc.status : invoice.status,
+      },
+      alloc?.advanceAmount || 0
+    ),
     items,
   };
 }
@@ -507,12 +748,20 @@ export async function getCustomerInvoices(businessId, customerId) {
 }
 
 /**
- * Delete an invoice (and unlink/clean up lines).
+ * Delete an invoice, clean up lines, and re-allocate customer payments
+ * across any remaining invoices.
  */
 export async function deleteInvoice(invoiceId, businessId) {
   if (!invoiceId || !businessId) {
     throw new Error("Invoice ID and business ID are required.");
   }
+
+  const { data: existing } = await supabase
+    .from("invoices")
+    .select("customer_id")
+    .eq("id", invoiceId)
+    .eq("business_id", businessId)
+    .maybeSingle();
 
   const { error: linesError } = await supabase
     .from("invoice_lines")
@@ -530,6 +779,10 @@ export async function deleteInvoice(invoiceId, businessId) {
 
   if (error) throw error;
 
+  if (existing?.customer_id) {
+    await syncCustomerInvoicesWithPayments(businessId, existing.customer_id);
+  }
+
   window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
   return true;
 }
@@ -542,6 +795,7 @@ const invoiceService = {
   getCustomerInvoices,
   updateInvoice,
   deleteInvoice,
+  syncCustomerInvoicesWithPayments,
 };
 
 export default invoiceService;

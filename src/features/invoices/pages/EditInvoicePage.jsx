@@ -13,6 +13,7 @@ import {
   Plus,
   RefreshCw,
   Save,
+  Trash2,
   Users,
   Wallet,
 } from "lucide-react";
@@ -209,6 +210,7 @@ export default function InvoiceEditPage() {
   const [businessId, setBusinessId] = useState("");
   const [invoice, setInvoice] = useState(null);
   const [customer, setCustomer] = useState(null);
+  const [customerPaymentCredit, setCustomerPaymentCredit] = useState(0);
 
   // Step 01: Dates
   const [invoiceDate, setInvoiceDate] = useState("");
@@ -300,12 +302,45 @@ export default function InvoiceEditPage() {
       };
       setInvoiceSettings(settings);
 
-      const { data: customerData } = await supabase
-        .from("customers")
-        .select("id, name, phone, address, area, jar_rate")
-        .eq("id", invoiceData.customer_id)
-        .eq("business_id", business.id)
-        .maybeSingle();
+      const [{ data: customerData }, { data: paymentsData }, { data: otherInvoices }] =
+        await Promise.all([
+          supabase
+            .from("customers")
+            .select("id, name, phone, address, area, jar_rate")
+            .eq("id", invoiceData.customer_id)
+            .eq("business_id", business.id)
+            .maybeSingle(),
+          supabase
+            .from("payments")
+            .select("amount, purpose")
+            .eq("business_id", business.id)
+            .eq("customer_id", invoiceData.customer_id),
+          supabase
+            .from("invoices")
+            .select("id, total_amount, status, invoice_date, created_at")
+            .eq("business_id", business.id)
+            .eq("customer_id", invoiceData.customer_id)
+            .neq("status", "void")
+            .order("invoice_date", { ascending: true })
+            .order("created_at", { ascending: true }),
+        ]);
+
+      // Calculate available customer payment credit for this invoice
+      const totalPaidByCustomer = (paymentsData || [])
+        .filter((p) => !p.purpose || p.purpose === "customer_payment")
+        .reduce((sum, p) => sum + toNumber(p.amount), 0);
+
+      let priorInvoicesTotal = 0;
+      for (const inv of otherInvoices || []) {
+        if (String(inv.id) === String(invoiceData.id)) break;
+        priorInvoicesTotal += toNumber(inv.total_amount);
+      }
+
+      const availableCreditForThisInvoice = Math.max(
+        toNumber(invoiceData.amount_paid),
+        Math.max(0, totalPaidByCustomer - priorInvoicesTotal)
+      );
+      setCustomerPaymentCredit(availableCreditForThisInvoice);
 
       setInvoice(invoiceData);
       setCustomer(
@@ -416,7 +451,7 @@ export default function InvoiceEditPage() {
   }, [invoice]);
 
   // ======================================
-  // CALCULATIONS (MATCHING CREATE PAGE)
+  // CALCULATIONS (LIVE UPDATE ON ADD/REMOVE/EDIT)
   // ======================================
 
   const activeDeliveryLines = useMemo(() => {
@@ -478,10 +513,14 @@ export default function InvoiceEditPage() {
     Math.max(0, discountableSubtotal - discountAmount).toFixed(2)
   );
 
-  const amountPaid = toNumber(invoice?.amount_paid);
+  const appliedPaid = Math.min(estimatedInvoiceTotal, customerPaymentCredit);
+  const advanceAfterUpdate = Math.max(
+    0,
+    Number((customerPaymentCredit - estimatedInvoiceTotal).toFixed(2))
+  );
   const remainingBalance = Math.max(
     0,
-    Number((estimatedInvoiceTotal - amountPaid).toFixed(2))
+    Number((estimatedInvoiceTotal - appliedPaid).toFixed(2))
   );
 
   const allLinesSelected =
@@ -491,7 +530,7 @@ export default function InvoiceEditPage() {
     );
 
   // ======================================
-  // LINE HANDLERS
+  // LINE HANDLERS (ADD, REMOVE, TOGGLE, EDIT)
   // ======================================
 
   function toggleLine(lineId) {
@@ -511,6 +550,36 @@ export default function InvoiceEditPage() {
     setPageError("");
   }
 
+  function addCustomLine() {
+    const newId = `custom-${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 6)}`;
+    const defaultRate = toNumber(customer?.jar_rate) || 0;
+    const newLine = {
+      id: newId,
+      delivery_date: invoiceDate || formatLocalISO(new Date()),
+      description: "Water jar delivery",
+      quantity: 1,
+      unit_price: defaultRate,
+      product_id: null,
+      source_delivery_item_id: null,
+    };
+
+    setDeliveryLines((prev) => [...prev, newLine]);
+    setSelectedLineIds((prev) => [...prev, newId]);
+    setPageError("");
+  }
+
+  function removeLine(lineId) {
+    setDeliveryLines((prev) =>
+      prev.filter((line) => String(line.id) !== String(lineId))
+    );
+    setSelectedLineIds((prev) =>
+      prev.filter((id) => String(id) !== String(lineId))
+    );
+    setPageError("");
+  }
+
   function updateLineField(lineId, field, value) {
     setDeliveryLines((prev) =>
       prev.map((line) =>
@@ -522,8 +591,8 @@ export default function InvoiceEditPage() {
     setPageError("");
   }
 
-  // ======================================
-  // SUBMIT UPDATE
+    // ======================================
+  // SUBMIT UPDATE + SYNC CUSTOMER PAYMENTS
   // ======================================
 
   async function handleSubmit(event) {
@@ -543,7 +612,7 @@ export default function InvoiceEditPage() {
     }
 
     if (activeDeliveryLines.length === 0) {
-      setPageError("Please select at least one delivery item to keep.");
+      setPageError("Please keep or add at least one delivery item.");
       return;
     }
 
@@ -581,7 +650,6 @@ export default function InvoiceEditPage() {
       return;
     }
 
-    // Build complete lines array including lost-jar & extra charge lines
     const finalItems = activeDeliveryLines.map((line) => ({
       description: String(line.description || "Water jar delivery").trim(),
       quantity: Math.max(0.01, Number(line.quantity) || 1),
@@ -650,6 +718,59 @@ export default function InvoiceEditPage() {
         },
         items: finalItems,
       });
+
+      // Re-sync customer's paid amount & status against the updated invoice total
+      if (invoice?.customer_id) {
+        const [{ data: custPayments }, { data: custInvoices }] =
+          await Promise.all([
+            supabase
+              .from("payments")
+              .select("amount, purpose")
+              .eq("business_id", businessId)
+              .eq("customer_id", invoice.customer_id),
+            supabase
+              .from("invoices")
+              .select("id, total_amount, amount_paid, status, invoice_date, created_at")
+              .eq("business_id", businessId)
+              .eq("customer_id", invoice.customer_id)
+              .neq("status", "void")
+              .order("invoice_date", { ascending: true })
+              .order("created_at", { ascending: true }),
+          ]);
+
+        let pool = (custPayments || [])
+          .filter((p) => !p.purpose || p.purpose === "customer_payment")
+          .reduce((sum, p) => sum + toNumber(p.amount), 0);
+
+        for (const inv of custInvoices || []) {
+          const invTotal =
+            String(inv.id) === String(invoiceId)
+              ? estimatedInvoiceTotal
+              : toNumber(inv.total_amount);
+          const settled = Math.min(invTotal, Math.max(0, pool));
+          pool = Math.max(0, pool - settled);
+
+          const nextStatus =
+            invTotal > 0 && settled >= invTotal
+              ? "paid"
+              : settled > 0
+              ? "partial"
+              : "unpaid";
+
+          await supabase
+            .from("invoices")
+            .update({
+              amount_paid: settled,
+              status: nextStatus,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", inv.id)
+            .eq("business_id", businessId);
+        }
+      }
+
+      window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
+      window.dispatchEvent(new Event("amrit-jal-payments-updated"));
 
       navigate(`/invoices/${invoiceId}`, {
         replace: true,
@@ -757,7 +878,7 @@ export default function InvoiceEditPage() {
                 Edit {invoiceNumber}
               </h1>
               <p className="hidden truncate text-xs text-indigo-200 sm:block">
-                Update invoice dates, line items, lost jar charges and discount
+                Add/remove items, update dates, lost jar charges and discount
               </p>
             </div>
           </div>
@@ -913,59 +1034,206 @@ export default function InvoiceEditPage() {
         </section>
 
         {/* ======================================
-            STEP 03 — INVOICE DELIVERIES / ITEMS
+            STEP 03 — INVOICE DELIVERIES / ITEMS (ADD / REMOVE)
         ====================================== */}
         <section className="min-w-0 overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
           <div className="p-3.5 sm:p-6">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
               <StepHeading
                 number="03"
                 title="Invoice Deliveries & Items"
-                description="Select which delivery records to keep and adjust quantities or rates."
+                description="Add new items, remove rows, or adjust quantities and rates."
                 icon={Package}
               />
 
-              {deliveryLines.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={saving || isVoided}
-                  onClick={selectAllLines}
-                  className="inline-flex min-h-9.5 w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-100 disabled:opacity-50 touch-manipulation sm:w-auto"
+                  onClick={addCustomLine}
+                  className="inline-flex min-h-9.5 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#4F46E5] px-3.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#4338CA] disabled:opacity-50 touch-manipulation sm:flex-none"
                 >
-                  <CheckCircle2 size={14} />
-                  <span>
-                    {allLinesSelected
-                      ? "Deselect All"
-                      : `Select All (${deliveryLines.length})`}
-                  </span>
+                  <Plus size={14} />
+                  <span>Add Item</span>
                 </button>
-              )}
+
+                {deliveryLines.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={saving || isVoided}
+                    onClick={selectAllLines}
+                    className="inline-flex min-h-9.5 flex-1 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-100 disabled:opacity-50 touch-manipulation sm:flex-none"
+                  >
+                    <CheckCircle2 size={14} />
+                    <span>
+                      {allLinesSelected
+                        ? "Deselect All"
+                        : `Select All (${deliveryLines.length})`}
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* DESKTOP TABLE */}
-            <div className="hidden overflow-x-auto rounded-xl border border-[#E6E3DC] md:block">
-              <table className="w-full min-w-[750px] text-left text-sm">
-                <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th className="w-12 px-4 py-3">
-                      <input
-                        type="checkbox"
-                        checked={allLinesSelected}
-                        onChange={selectAllLines}
-                        disabled={saving || isVoided}
-                        aria-label="Select all items"
-                        className="size-4 accent-[#4F46E5]"
-                      />
-                    </th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Description</th>
-                    <th className="w-28 px-4 py-3 text-right">Jars</th>
-                    <th className="w-32 px-4 py-3 text-right">Rate (₹)</th>
-                    <th className="px-4 py-3 text-right">Amount</th>
-                  </tr>
-                </thead>
+            {deliveryLines.length === 0 ? (
+              <div className="mt-3 rounded-2xl border border-dashed border-[#E6E3DC] bg-[#FAF9F5] p-6 text-center">
+                <p className="text-xs font-bold text-[#20223A]">
+                  No delivery items in this invoice
+                </p>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Click "Add Item" above to add a billing line item.
+                </p>
+              </div>
+            ) : (
+              <>
+                {/* DESKTOP TABLE */}
+                <div className="hidden overflow-x-auto rounded-xl border border-[#E6E3DC] md:block">
+                  <table className="w-full min-w-[820px] text-left text-sm">
+                    <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <tr>
+                        <th className="w-12 px-4 py-3">
+                          <input
+                            type="checkbox"
+                            checked={allLinesSelected}
+                            onChange={selectAllLines}
+                            disabled={saving || isVoided}
+                            aria-label="Select all items"
+                            className="size-4 accent-[#4F46E5]"
+                          />
+                        </th>
+                        <th className="w-36 px-3 py-3">Date</th>
+                        <th className="px-3 py-3">Description</th>
+                        <th className="w-24 px-3 py-3 text-right">Jars</th>
+                        <th className="w-28 px-3 py-3 text-right">Rate (₹)</th>
+                        <th className="w-28 px-3 py-3 text-right">Amount</th>
+                        <th className="w-14 px-3 py-3 text-center">Remove</th>
+                      </tr>
+                    </thead>
 
-                <tbody className="divide-y divide-[#E6E3DC]/70">
+                    <tbody className="divide-y divide-[#E6E3DC]/70">
+                      {deliveryLines.map((line) => {
+                        const checked = selectedLineIds.some(
+                          (id) => String(id) === String(line.id)
+                        );
+                        const lineTotal =
+                          Number(line.quantity || 0) *
+                          Number(line.unit_price || 0);
+
+                        return (
+                          <tr
+                            key={line.id}
+                            className={
+                              checked
+                                ? "bg-indigo-50/40"
+                                : "opacity-60 hover:bg-[#FAF9F5]"
+                            }
+                          >
+                            <td className="px-4 py-3">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={saving || isVoided}
+                                onChange={() => toggleLine(line.id)}
+                                className="size-4 accent-[#4F46E5]"
+                              />
+                            </td>
+
+                            <td className="px-3 py-3">
+                              <input
+                                type="date"
+                                disabled={!checked || saving || isVoided}
+                                value={String(line.delivery_date || "").slice(
+                                  0,
+                                  10
+                                )}
+                                onChange={(e) =>
+                                  updateLineField(
+                                    line.id,
+                                    "delivery_date",
+                                    e.target.value
+                                  )
+                                }
+                                className="h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2 text-xs font-semibold text-[#20223A] outline-none focus:border-[#4F46E5] disabled:bg-slate-50"
+                              />
+                            </td>
+
+                            <td className="px-3 py-3">
+                              <input
+                                value={line.description}
+                                disabled={!checked || saving || isVoided}
+                                onChange={(e) =>
+                                  updateLineField(
+                                    line.id,
+                                    "description",
+                                    e.target.value
+                                  )
+                                }
+                                placeholder="Item description"
+                                className="h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2.5 text-sm font-bold text-[#20223A] outline-none focus:border-[#4F46E5] disabled:bg-slate-50"
+                              />
+                            </td>
+
+                            <td className="px-3 py-3">
+                              <input
+                                type="number"
+                                min="1"
+                                step="any"
+                                disabled={!checked || saving || isVoided}
+                                value={line.quantity}
+                                onChange={(e) =>
+                                  updateLineField(
+                                    line.id,
+                                    "quantity",
+                                    e.target.value
+                                  )
+                                }
+                                className="h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2 text-right text-sm font-bold tabular-nums outline-none focus:border-[#4F46E5] disabled:bg-slate-50"
+                              />
+                            </td>
+
+                            <td className="px-3 py-3">
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                disabled={!checked || saving || isVoided}
+                                value={line.unit_price}
+                                onChange={(e) =>
+                                  updateLineField(
+                                    line.id,
+                                    "unit_price",
+                                    e.target.value
+                                  )
+                                }
+                                className="h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2 text-right text-sm font-bold tabular-nums outline-none focus:border-[#4F46E5] disabled:bg-slate-50"
+                              />
+                            </td>
+
+                            <td className="whitespace-nowrap px-3 py-3 text-right font-extrabold tabular-nums text-[#20223A]">
+                              {currency(lineTotal)}
+                            </td>
+
+                            <td className="px-3 py-3 text-center">
+                              <button
+                                type="button"
+                                disabled={saving || isVoided}
+                                onClick={() => removeLine(line.id)}
+                                title="Remove item"
+                                aria-label="Remove item"
+                                className="inline-flex size-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 transition hover:bg-rose-600 hover:text-white disabled:opacity-40"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* MOBILE DELIVERY CARDS */}
+                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:hidden">
                   {deliveryLines.map((line) => {
                     const checked = selectedLineIds.some(
                       (id) => String(id) === String(line.id)
@@ -974,29 +1242,45 @@ export default function InvoiceEditPage() {
                       Number(line.quantity || 0) * Number(line.unit_price || 0);
 
                     return (
-                      <tr
+                      <div
                         key={line.id}
-                        className={
+                        className={`rounded-xl border p-3 transition ${
                           checked
-                            ? "bg-indigo-50/40"
-                            : "opacity-60 hover:bg-[#FAF9F5]"
-                        }
+                            ? "border-[#4F46E5] bg-indigo-50/40 ring-1 ring-[#4F46E5]"
+                            : "border-[#E6E3DC] bg-white opacity-70"
+                        }`}
                       >
-                        <td className="px-4 py-3">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            disabled={saving || isVoided}
-                            onChange={() => toggleLine(line.id)}
-                            className="size-4 accent-[#4F46E5]"
-                          />
-                        </td>
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="flex cursor-pointer items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={saving || isVoided}
+                              onChange={() => toggleLine(line.id)}
+                              className="size-4.5 accent-[#4F46E5]"
+                            />
+                            <span className="text-xs font-extrabold text-[#20223A]">
+                              {formatDate(line.delivery_date)}
+                            </span>
+                          </label>
 
-                        <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-600">
-                          {formatDate(line.delivery_date)}
-                        </td>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-extrabold tabular-nums text-[#4F46E5]">
+                              {currency(lineTotal)}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={saving || isVoided}
+                              onClick={() => removeLine(line.id)}
+                              aria-label="Remove item"
+                              className="flex size-7 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </div>
 
-                        <td className="px-4 py-3">
+                        <div className="mt-2">
                           <input
                             value={line.description}
                             disabled={!checked || saving || isVoided}
@@ -1007,140 +1291,60 @@ export default function InvoiceEditPage() {
                                 e.target.value
                               )
                             }
-                            className="h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2.5 text-sm font-bold text-[#20223A] outline-none focus:border-[#4F46E5] disabled:bg-slate-50"
+                            placeholder="Description"
+                            className="h-8.5 w-full rounded-lg border border-[#E6E3DC] bg-white px-2.5 text-xs font-bold text-[#20223A]"
                           />
-                        </td>
+                        </div>
 
-                        <td className="px-4 py-3">
-                          <input
-                            type="number"
-                            min="1"
-                            step="any"
-                            disabled={!checked || saving || isVoided}
-                            value={line.quantity}
-                            onChange={(e) =>
-                              updateLineField(
-                                line.id,
-                                "quantity",
-                                e.target.value
-                              )
-                            }
-                            className="h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2 text-right text-sm font-bold tabular-nums outline-none focus:border-[#4F46E5] disabled:bg-slate-50"
-                          />
-                        </td>
+                        <div className="mt-2 grid grid-cols-2 gap-2">
+                          <label>
+                            <span className="text-[10px] font-bold uppercase text-slate-400">
+                              Jars
+                            </span>
+                            <input
+                              type="number"
+                              min="1"
+                              step="any"
+                              disabled={!checked || saving || isVoided}
+                              value={line.quantity}
+                              onChange={(e) =>
+                                updateLineField(
+                                  line.id,
+                                  "quantity",
+                                  e.target.value
+                                )
+                              }
+                              className="mt-0.5 h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2 text-xs font-bold tabular-nums text-[#20223A]"
+                            />
+                          </label>
 
-                        <td className="px-4 py-3">
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            disabled={!checked || saving || isVoided}
-                            value={line.unit_price}
-                            onChange={(e) =>
-                              updateLineField(
-                                line.id,
-                                "unit_price",
-                                e.target.value
-                              )
-                            }
-                            className="h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2 text-right text-sm font-bold tabular-nums outline-none focus:border-[#4F46E5] disabled:bg-slate-50"
-                          />
-                        </td>
-
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-extrabold tabular-nums text-[#20223A]">
-                          {currency(lineTotal)}
-                        </td>
-                      </tr>
+                          <label>
+                            <span className="text-[10px] font-bold uppercase text-slate-400">
+                              Rate (₹)
+                            </span>
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              disabled={!checked || saving || isVoided}
+                              value={line.unit_price}
+                              onChange={(e) =>
+                                updateLineField(
+                                  line.id,
+                                  "unit_price",
+                                  e.target.value
+                                )
+                              }
+                              className="mt-0.5 h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2 text-xs font-bold tabular-nums text-[#20223A]"
+                            />
+                          </label>
+                        </div>
+                      </div>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
-
-            {/* MOBILE DELIVERY CARDS */}
-            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:hidden">
-              {deliveryLines.map((line) => {
-                const checked = selectedLineIds.some(
-                  (id) => String(id) === String(line.id)
-                );
-                const lineTotal =
-                  Number(line.quantity || 0) * Number(line.unit_price || 0);
-
-                return (
-                  <div
-                    key={line.id}
-                    className={`rounded-xl border p-3 transition ${
-                      checked
-                        ? "border-[#4F46E5] bg-indigo-50/40 ring-1 ring-[#4F46E5]"
-                        : "border-[#E6E3DC] bg-white opacity-70"
-                    }`}
-                  >
-                    <label className="flex cursor-pointer items-center justify-between gap-2">
-                      <span className="flex items-center gap-2.5">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          disabled={saving || isVoided}
-                          onChange={() => toggleLine(line.id)}
-                          className="size-4.5 accent-[#4F46E5]"
-                        />
-                        <span className="text-xs font-extrabold text-[#20223A]">
-                          {formatDate(line.delivery_date)}
-                        </span>
-                      </span>
-
-                      <span className="text-xs font-extrabold tabular-nums text-[#4F46E5]">
-                        {currency(lineTotal)}
-                      </span>
-                    </label>
-
-                    <div className="mt-2.5 grid grid-cols-2 gap-2">
-                      <label>
-                        <span className="text-[10px] font-bold uppercase text-slate-400">
-                          Jars
-                        </span>
-                        <input
-                          type="number"
-                          min="1"
-                          step="any"
-                          disabled={!checked || saving || isVoided}
-                          value={line.quantity}
-                          onChange={(e) =>
-                            updateLineField(
-                              line.id,
-                              "quantity",
-                              e.target.value
-                            )
-                          }
-                          className="mt-0.5 h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2 text-xs font-bold tabular-nums text-[#20223A]"
-                        />
-                      </label>
-
-                      <label>
-                        <span className="text-[10px] font-bold uppercase text-slate-400">
-                          Rate (₹)
-                        </span>
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          disabled={!checked || saving || isVoided}
-                          value={line.unit_price}
-                          onChange={(e) =>
-                            updateLineField(
-                              line.id,
-                              "unit_price",
-                              e.target.value
-                            )
-                          }
-                          className="mt-0.5 h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2 text-xs font-bold tabular-nums text-[#20223A]"
-                        />
-                      </label>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                </div>
+              </>
+            )}
           </div>
 
           {/* SELECTED TOTAL BAR */}
@@ -1315,9 +1519,9 @@ export default function InvoiceEditPage() {
               </div>
 
               <div className="flex justify-between gap-2 border-t border-[#E6E3DC] pt-2 text-emerald-700">
-                <span>Already Received</span>
+                <span>Customer Payment Applied</span>
                 <strong className="tabular-nums">
-                  {currency(amountPaid)}
+                  {currency(appliedPaid)}
                 </strong>
               </div>
 
@@ -1327,7 +1531,9 @@ export default function InvoiceEditPage() {
                     Updated Invoice Total
                   </span>
                   <span className="text-[11px] text-slate-300">
-                    Remaining balance: {currency(remainingBalance)}
+                    {advanceAfterUpdate > 0
+                      ? `Extra advance credit: +${currency(advanceAfterUpdate)}`
+                      : `Remaining balance: ${currency(remainingBalance)}`}
                   </span>
                 </div>
                 <span className="text-xl font-extrabold tabular-nums text-emerald-400 sm:text-2xl">
@@ -1384,7 +1590,7 @@ export default function InvoiceEditPage() {
                   totalAmount: estimatedInvoiceTotal,
                   additionalCharges: manualAdditionalCharges,
                   lostJarCharges,
-                  paidAmount: amountPaid,
+                  paidAmount: appliedPaid,
                 }}
                 customer={customer}
                 items={activeDeliveryLines.map((line) => ({

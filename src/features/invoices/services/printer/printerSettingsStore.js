@@ -16,11 +16,6 @@ export const DEFAULT_PRINTER_SETTINGS = {
     writeWithoutResponse: false,
   },
 
-  wifi: {
-    host: "192.168.1.100",
-    port: 9100,
-  },
-
   classic: {
     address: "",
     name: "",
@@ -44,6 +39,8 @@ export function getPrinterSettings() {
     }
 
     const parsed = JSON.parse(saved);
+    delete parsed.wifi;
+    delete parsed.windows;
 
     return {
       ...DEFAULT_PRINTER_SETTINGS,
@@ -51,10 +48,6 @@ export function getPrinterSettings() {
       ble: {
         ...DEFAULT_PRINTER_SETTINGS.ble,
         ...parsed.ble,
-      },
-      wifi: {
-        ...DEFAULT_PRINTER_SETTINGS.wifi,
-        ...parsed.wifi,
       },
       classic: {
         ...DEFAULT_PRINTER_SETTINGS.classic,
@@ -75,10 +68,6 @@ export function savePrinterSettings(updates = {}) {
     ble: {
       ...current.ble,
       ...(updates.ble || {}),
-    },
-    wifi: {
-      ...current.wifi,
-      ...(updates.wifi || {}),
     },
     classic: {
       ...current.classic,

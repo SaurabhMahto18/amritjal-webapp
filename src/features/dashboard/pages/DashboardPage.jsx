@@ -950,42 +950,7 @@ export default function DashboardPage() {
   return (
     <main className="min-h-screen w-full overflow-x-clip bg-[#F4F5F8] px-3 pb-24 pt-0 font-sans text-[#20223A] antialiased sm:px-5 sm:py-6 lg:px-8 xl:px-10">
       <div className="relative mx-auto w-full max-w-[1720px] space-y-4 sm:space-y-6 lg:space-y-7">
-        {/* COMPACT DARK MOBILE HEADER */}
-        <header className="relative -mx-3 mb-1 overflow-hidden rounded-b-[22px] border-b border-white/10 bg-gradient-to-r from-[#13162B] via-[#1B2040] to-[#242B55] px-3 py-3 text-white shadow-[0_12px_30px_rgba(19,22,43,0.28)] md:hidden">
-          <div className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-indigo-500/20 blur-2xl" />
-          <div className="relative flex items-center justify-between gap-2.5">
-            <button
-              type="button"
-              aria-label="Open navigation"
-              onClick={() => window.dispatchEvent(new Event("amrit-jal-open-sidebar"))}
-              className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.08] text-white transition active:scale-95"
-            >
-              <Menu size={18} />
-            </button>
-
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <h1 className="truncate text-[14px] font-bold tracking-tight text-white">
-                  {businessName}
-                </h1>
-                <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-emerald-400" />
-              </div>
-              <p className="truncate text-[10px] font-medium text-indigo-200/80">
-                {currentTabTitle} · {formatDate(summary?.today)}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => navigate("/settings")}
-              aria-label="Open settings"
-              className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.08] text-indigo-100 transition active:scale-95"
-            >
-              <UserRound size={17} />
-            </button>
-          </div>
-        </header>
-
+       
         {error && (
           <div
             role="alert"

@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   ChevronRight,
   LoaderCircle,
-  Monitor,
   Printer,
   RefreshCw,
   Search,
@@ -119,7 +118,6 @@ const getInitialPrinterSettings = () => {
         delayMs: 20,
         writeWithoutResponse: false,
       },
-      wifi: { host: "", port: 9100 },
       classic: { address: "", name: "" },
     };
   }
@@ -666,9 +664,7 @@ export default function ThermalInvoicePrint() {
     setPrinterList([]);
     setSelectedPrinterId("");
     setPrinterMessage(
-      mode === "windows"
-        ? "Find printers installed on Windows."
-        : mode === "ble"
+      mode === "ble"
         ? "Select a Bluetooth LE printer."
         : "Search paired Bluetooth Classic printers."
     );
@@ -778,24 +774,19 @@ export default function ThermalInvoicePrint() {
       };
 
       if (connectionType === "ble") {
+        // Service/Characteristic UUID optional: if empty, the first
+        // writable characteristic of the printer is detected automatically.
         const bleConfig = config.ble || {};
-        if (!bleConfig.serviceUUID || !bleConfig.characteristicUUID) {
-          throw new Error(
-            "BLE Service UUID and Characteristic UUID are missing. Configure them in Printer Settings."
-          );
-        }
         connectionConfig = { ...connectionConfig, ...bleConfig };
       } else if (connectionType === "classic") {
         connectionConfig = { ...connectionConfig, ...(config.classic || {}) };
-      } else if (connectionType === "windows") {
-        connectionConfig = { ...connectionConfig, ...(config.windows || {}) };
       }
 
       await connectPrinter({ ...printer, connectionType }, connectionConfig);
 
       setPrinterStatus({
         connected: true,
-        platform: android ? "android" : "windows",
+        platform: "android",
         printer: printer.name,
       });
       setPrinterMessage(`Connected to ${printer.name}.`);
@@ -1432,24 +1423,11 @@ export default function ThermalInvoicePrint() {
                       </button>
                     </div>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => chooseConnection("windows")}
-                      className="flex w-full items-center gap-3.5 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/60 p-4 text-left transition hover:border-[#4F46E5] hover:bg-indigo-50/50"
-                    >
-                      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
-                        <Monitor size={22} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-extrabold text-[#20223A]">
-                          Windows Printer
-                        </span>
-                        <span className="block text-xs text-slate-500">
-                          QZ Tray · Installed printers
-                        </span>
-                      </span>
-                      <ChevronRight size={18} className="text-slate-400" />
-                    </button>
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
+                      Bluetooth thermal printing works only in the Android
+                      app. Please open this invoice in the Amrit Jal Android
+                      app to print.
+                    </div>
                   )}
                 </div>
               )}
@@ -1569,11 +1547,7 @@ export default function ThermalInvoicePrint() {
                           }`}
                         >
                           <span className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
-                            {connectionMode === "windows" ? (
-                              <Printer size={18} />
-                            ) : (
-                              <Bluetooth size={18} />
-                            )}
+                            <Bluetooth size={18} />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-extrabold text-[#20223A]">

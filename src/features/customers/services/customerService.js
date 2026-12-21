@@ -1,4 +1,3 @@
-
 import { supabase } from "../../../lib/supabase/client";
 
 const businessIdCache = new Map();
@@ -491,6 +490,15 @@ function notifyCustomerLeavesUpdated() {
   }
 }
 
+function notifyInvoicesUpdated() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new Event("amrit-jal-invoices-updated")
+    );
+  }
+}
+
+
 // ==========================================
 // CUSTOMER SERVICE
 // ==========================================
@@ -610,6 +618,152 @@ export const customerService = {
     if (error) throw error;
 
     return fromDatabase(data);
+  },
+
+  // ==========================================
+  // SYNC CUSTOMER INVOICES WITH PAYMENTS
+  // ==========================================
+
+  async syncCustomerInvoicesWithPayments(customerId, overrideTotalPaid = null) {
+    if (!customerId) {
+      throw new Error("Customer ID is required.");
+    }
+
+    const businessId = await getCurrentBusinessId();
+
+    let totalPaid = Number(overrideTotalPaid);
+
+    if (overrideTotalPaid === null || !Number.isFinite(totalPaid)) {
+      const { data: payments, error: payError } = await supabase
+        .from("payments")
+        .select("amount, status")
+        .eq("business_id", businessId)
+        .eq("customer_id", customerId);
+
+      if (payError) throw payError;
+
+      totalPaid = (payments || [])
+        .filter((p) => String(p.status || "completed").toLowerCase() !== "void")
+        .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+    }
+
+    const { data: invoices, error: invError } = await supabase
+      .from("invoices")
+      .select("id, total_amount, amount_paid, status, invoice_date, created_at")
+      .eq("business_id", businessId)
+      .eq("customer_id", customerId)
+      .neq("status", "void")
+      .order("invoice_date", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (invError) throw invError;
+
+    let remaining = Math.max(0, totalPaid);
+    const updatedInvoices = [];
+
+    for (const inv of invoices || []) {
+      const total = Number(inv.total_amount || 0);
+      const settled = Math.min(total, remaining);
+      remaining = Math.max(0, remaining - settled);
+
+      const nextStatus =
+        total > 0 && settled >= total
+          ? "paid"
+          : settled > 0
+          ? "partial"
+          : "unpaid";
+
+      const prevPaid = Number(inv.amount_paid || 0);
+      const prevStatus = String(inv.status || "").toLowerCase();
+
+      if (settled !== prevPaid || nextStatus !== prevStatus) {
+        const { data: updated, error: updateError } = await supabase
+          .from("invoices")
+          .update({
+            amount_paid: settled,
+            status: nextStatus,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", inv.id)
+          .eq("business_id", businessId)
+          .select("*")
+          .single();
+
+        if (updateError) throw updateError;
+        updatedInvoices.push(updated);
+      } else {
+        updatedInvoices.push(inv);
+      }
+    }
+
+    notifyInvoicesUpdated();
+
+    return {
+      totalPaid,
+      advanceAmount: remaining,
+      invoices: updatedInvoices,
+    };
+  },
+
+  // ==========================================
+  // CUSTOMER ACCOUNT SUMMARY (DUE / ADVANCE)
+  // ==========================================
+
+  async getCustomerAccountSummary(customerId) {
+    if (!customerId) {
+      throw new Error("Customer ID is required.");
+    }
+
+    const businessId = await getCurrentBusinessId();
+
+    const [customerRow, deliveriesRes, invoicesRes, paymentsRes] =
+      await Promise.all([
+        this.getById(customerId),
+        supabase
+          .from("deliveries")
+          .select("total_amount, status")
+          .eq("business_id", businessId)
+          .eq("customer_id", customerId),
+        supabase
+          .from("invoices")
+          .select("total_amount, amount_paid, status")
+          .eq("business_id", businessId)
+          .eq("customer_id", customerId)
+          .neq("status", "void"),
+        supabase
+          .from("payments")
+          .select("amount, status")
+          .eq("business_id", businessId)
+          .eq("customer_id", customerId),
+      ]);
+
+    const openingBalance = Number(customerRow?.openingBalance || 0);
+
+    const totalDelivered = (deliveriesRes.data || [])
+      .filter((d) => String(d.status || "").toLowerCase() !== "cancelled")
+      .reduce((sum, d) => sum + Number(d.total_amount || 0), 0);
+
+    const totalBilled = (invoicesRes.data || []).reduce(
+      (sum, inv) => sum + Number(inv.total_amount || 0),
+      0
+    );
+
+    const totalPaid = (paymentsRes.data || [])
+      .filter((p) => String(p.status || "completed").toLowerCase() !== "void")
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    const baseCharges = Math.max(totalBilled, openingBalance + totalDelivered);
+    const netBalance = baseCharges - totalPaid;
+
+    return {
+      openingBalance,
+      totalDelivered,
+      totalBilled,
+      totalPaid,
+      isAdvance: netBalance < 0,
+      dueAmount: Math.max(0, netBalance),
+      advanceAmount: Math.max(0, -netBalance),
+    };
   },
 
   // ==========================================
@@ -1078,7 +1232,6 @@ export const customerService = {
       defaultQuantity
     );
 
-    // Verify customer belongs to this business.
     const { data: customer, error: customerError } =
       await supabase
         .from("customers")
@@ -1329,7 +1482,6 @@ export const customerService = {
       throw new Error("Please select a valid leave shift.");
     }
 
-    // Verify customer belongs to this business.
     const { data: customer, error: customerError } =
       await supabase
         .from("customers")
@@ -1344,7 +1496,6 @@ export const customerService = {
       throw new Error("Customer not found.");
     }
 
-    // Check overlapping active leaves.
     const { data: existingLeaves, error: existingError } =
       await supabase
         .from("customer_leaves")

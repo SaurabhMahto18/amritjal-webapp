@@ -161,7 +161,7 @@ function ErrorState({ error, onRetry }) {
   );
 }
 
-function PrintOptions({ invoiceId, disabled, mobile = false }) {
+function PrintOptions({ invoiceId, disabled }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
@@ -186,7 +186,7 @@ function PrintOptions({ invoiceId, disabled, mobile = false }) {
     },
     {
       title: "Thermal Receipt",
-      description: "Choose 58 mm or 80 mm paper",
+      description: "Bluetooth 58 mm or 80 mm roll",
       icon: Printer,
       path: `/invoices/${invoiceId}/print/thermal`,
     },
@@ -199,11 +199,7 @@ function PrintOptions({ invoiceId, disabled, mobile = false }) {
         disabled={disabled}
         onClick={() => setOpen((previous) => !previous)}
         aria-expanded={open}
-        className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl font-bold transition disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation ${
-          mobile
-            ? "min-h-11 border border-[#E6E3DC] bg-[#FAF9F5] px-3 text-xs text-[#20223A] hover:bg-indigo-50"
-            : "h-9.5 border border-[#E6E3DC] bg-white px-3.5 text-xs text-[#20223A] shadow-2xs hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
-        }`}
+        className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation sm:w-auto"
       >
         <Printer size={15} />
         <span>Print / Download</span>
@@ -222,13 +218,7 @@ function PrintOptions({ invoiceId, disabled, mobile = false }) {
             className="fixed inset-0 z-40 cursor-default"
           />
 
-          <div
-            className={`absolute z-50 w-[min(305px,calc(100vw-24px))] rounded-2xl border border-[#E6E3DC] bg-white p-2 text-[#20223A] shadow-2xl ${
-              mobile
-                ? "bottom-full left-0 mb-2"
-                : "right-0 top-full mt-2"
-            }`}
-          >
+          <div className="absolute left-0 top-full z-50 mt-2 w-[min(305px,calc(100vw-24px))] rounded-2xl border border-[#E6E3DC] bg-white p-2 text-[#20223A] shadow-2xl sm:left-auto sm:right-0">
             <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Choose Print Format
             </p>
@@ -311,11 +301,12 @@ export default function InvoiceDetailPage() {
 
   const [invoice, setInvoice] = useState(null);
   const [customer, setCustomer] = useState(null);
+  const [customerAdvance, setCustomerAdvance] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   // ======================================
-  // LOAD INVOICE
+  // LOAD INVOICE + LIVE PAYMENT SYNC
   // ======================================
 
   const loadInvoice = useCallback(async () => {
@@ -348,16 +339,70 @@ export default function InvoiceDetailPage() {
 
       const invoiceData = await getInvoiceById(invoiceId, business.id);
 
-      const { data: customerData } = await supabase
-        .from("customers")
-        .select("id, name, code, phone, address, area, jar_rate")
-        .eq("id", invoiceData.customer_id)
-        .eq("business_id", business.id)
-        .maybeSingle();
+      const [customerResult, paymentsResult, allInvoicesResult] =
+        await Promise.all([
+          supabase
+            .from("customers")
+            .select("id, name, code, phone, address, area, jar_rate")
+            .eq("id", invoiceData.customer_id)
+            .eq("business_id", business.id)
+            .maybeSingle(),
+          supabase
+            .from("payments")
+            .select("amount, purpose")
+            .eq("business_id", business.id)
+            .eq("customer_id", invoiceData.customer_id),
+          supabase
+            .from("invoices")
+            .select("id, total_amount, amount_paid, status, invoice_date, created_at")
+            .eq("business_id", business.id)
+            .eq("customer_id", invoiceData.customer_id)
+            .neq("status", "void")
+            .order("invoice_date", { ascending: true })
+            .order("created_at", { ascending: true }),
+        ]);
 
-      setInvoice(invoiceData);
+      // Allocate total customer payments across invoices (oldest first)
+      const totalCustomerPaid = (paymentsResult.data || [])
+        .filter((p) => !p.purpose || p.purpose === "customer_payment")
+        .reduce((sum, p) => sum + toNumber(p.amount), 0);
+
+      let remainingPool = Math.max(0, totalCustomerPaid);
+      let resolvedPaidForThisInvoice = toNumber(invoiceData.amount_paid);
+      let resolvedStatusForThisInvoice = invoiceData.status;
+
+      for (const inv of allInvoicesResult.data || []) {
+        const invTotal = toNumber(inv.total_amount);
+        const settled = Math.min(invTotal, remainingPool);
+        remainingPool = Math.max(0, remainingPool - settled);
+
+        const nextStatus =
+          invTotal > 0 && settled >= invTotal
+            ? "paid"
+            : settled > 0
+            ? "partial"
+            : "unpaid";
+
+        if (String(inv.id) === String(invoiceData.id)) {
+          resolvedPaidForThisInvoice = Math.max(
+            toNumber(invoiceData.amount_paid),
+            settled
+          );
+          resolvedStatusForThisInvoice =
+            String(invoiceData.status || "").toLowerCase() === "void"
+              ? "void"
+              : nextStatus;
+        }
+      }
+
+      setCustomerAdvance(remainingPool);
+      setInvoice({
+        ...invoiceData,
+        amount_paid: resolvedPaidForThisInvoice,
+        status: resolvedStatusForThisInvoice,
+      });
       setCustomer(
-        customerData ?? {
+        customerResult.data ?? {
           id: invoiceData.customer_id,
           name: invoiceData.customerName,
           phone: invoiceData.customerPhone,
@@ -378,7 +423,17 @@ export default function InvoiceDetailPage() {
     void loadInvoice();
   }, [loadInvoice]);
 
-  // ======================================
+  useEffect(() => {
+    const handleSync = () => void loadInvoice();
+    window.addEventListener("amrit-jal-payments-updated", handleSync);
+    window.addEventListener("amrit-jal-invoices-updated", handleSync);
+    return () => {
+      window.removeEventListener("amrit-jal-payments-updated", handleSync);
+      window.removeEventListener("amrit-jal-invoices-updated", handleSync);
+    };
+  }, [loadInvoice]);
+
+    // ======================================
   // SEO & STRUCTURED SCHEMA
   // ======================================
 
@@ -460,6 +515,7 @@ export default function InvoiceDetailPage() {
   const tax = toNumber(invoice?.tax_amount);
 
   const balance = Math.max(0, total - paid);
+  const hasAdvance = balance === 0 && customerAdvance > 0;
   const items = invoice?.items ?? [];
   const paymentStatus = getPaymentStatus(total, paid, invoice?.status);
 
@@ -492,70 +548,45 @@ export default function InvoiceDetailPage() {
   // ======================================
 
   return (
-    <main className="min-h-screen bg-[#FAF9F5] px-2.5 pt-2.5 pb-24 text-[#20223A] sm:px-5 sm:py-6 sm:pb-10 lg:px-8">
+    <main className="min-h-screen bg-[#FAF9F5] px-2.5 pt-3 pb-10 text-[#20223A] sm:px-5 sm:py-6 lg:px-8">
       <div className="mx-auto max-w-[1350px] space-y-3.5 sm:space-y-4">
-        {/* TOP ACTION BAR (Prevents Dropdown Clipping & Stays Accessible) */}
-        <div className="relative flex items-center justify-between gap-2 rounded-2xl border border-[#E6E3DC] bg-white px-3 py-2.5 shadow-2xs sm:px-4">
-          <Link
-            to="/invoices"
-            className="inline-flex h-9.5 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
-          >
-            <ArrowLeft size={15} />
-            <span>Invoices</span>
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void loadInvoice()}
-              disabled={loading}
-              aria-label="Refresh invoice"
-              title="Refresh"
-              className="flex size-9.5 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50"
-            >
-              <RefreshCw
-                size={15}
-                className={loading ? "animate-spin text-[#4F46E5]" : ""}
-              />
-            </button>
-
-            <div className="hidden sm:block">
-              <PrintOptions invoiceId={invoiceId} disabled={!invoice} />
-            </div>
-
-            <Link
-              to={`/invoices/${invoice.id}/edit`}
-              className="hidden h-9.5 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#4338CA] sm:inline-flex"
-            >
-              <Pencil size={14} />
-              <span>Edit Invoice</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* EXECUTIVE INVOICE HERO */}
+        {/* EXECUTIVE INVOICE HERO WITH ACTIONS */}
         <section className="rounded-2xl border border-[#20223A]/15 bg-[#20223A] text-white shadow-sm">
-          <div className="flex items-start justify-between gap-3 p-4 sm:p-6">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#4F46E5] text-white shadow-xs sm:size-12">
-                <FileText size={22} />
-              </div>
+          <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-6">
+            <div className="flex min-w-0 items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#4F46E5] text-white shadow-xs sm:size-12">
+                  <FileText size={22} />
+                </div>
 
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-200">
-                  Customer Invoice
-                </p>
-                <h1 className="mt-0.5 break-all text-lg font-extrabold tracking-tight text-white sm:text-2xl">
-                  {invoiceNumber}
-                </h1>
-                <p className="mt-0.5 text-[11px] text-slate-300 sm:text-xs">
-                  Issued {formatDate(invoice.invoice_date)}
-                </p>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-200">
+                      Customer Invoice
+                    </p>
+                    <InvoiceStatusBadge status={invoice.status} />
+                  </div>
+                  <h1 className="mt-0.5 break-all text-lg font-extrabold tracking-tight text-white sm:text-2xl">
+                    {invoiceNumber}
+                  </h1>
+                  <p className="mt-0.5 text-[11px] text-slate-300 sm:text-xs">
+                    Issued {formatDate(invoice.invoice_date)}
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="shrink-0 pt-0.5">
-              <InvoiceStatusBadge status={invoice.status} />
+            {/* PRINT & EDIT ACTIONS SECTION */}
+            <div className="flex w-full items-center gap-2 border-t border-white/10 pt-3 sm:w-auto sm:border-t-0 sm:pt-0">
+              <PrintOptions invoiceId={invoiceId} disabled={!invoice} />
+
+              <Link
+                to={`/invoices/${invoice.id}/edit`}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#4338CA] sm:flex-none"
+              >
+                <Pencil size={14} />
+                <span>Edit Invoice</span>
+              </Link>
             </div>
           </div>
 
@@ -580,11 +611,21 @@ export default function InvoiceDetailPage() {
             </div>
 
             <div className="min-w-0 border-l border-white/10 bg-white/5 px-3 py-3 sm:px-6 sm:py-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                Balance Due
+              <p
+                className={`text-[10px] font-bold uppercase tracking-wider ${
+                  hasAdvance ? "text-emerald-300" : "text-amber-300"
+                }`}
+              >
+                {hasAdvance ? "Advance Paid" : "Balance Due"}
               </p>
-              <p className="mt-1 break-words text-sm font-extrabold tabular-nums text-amber-400 sm:text-xl">
-                {formatCurrency(balance)}
+              <p
+                className={`mt-1 break-words text-sm font-extrabold tabular-nums sm:text-xl ${
+                  hasAdvance ? "text-emerald-400" : "text-amber-400"
+                }`}
+              >
+                {hasAdvance
+                  ? `+${formatCurrency(customerAdvance)}`
+                  : formatCurrency(balance)}
               </p>
             </div>
           </div>
@@ -612,7 +653,8 @@ export default function InvoiceDetailPage() {
                   )}
                   {whatsappNumber && (
                     <a
-                      href={`https://wa.me/7366973933?text=Hello%20${encodeURIComponent(customer.name || "Customer"
+                      href={`https://wa.me{whatsappNumber}?text=Hello%20${encodeURIComponent(
+                        customer.name || "Customer"
                       )},%20I%20am%20reaching%20out%20regarding%20your%20invoice%20${encodeURIComponent(
                         invoiceNumber
                       )}.`}
@@ -867,20 +909,40 @@ export default function InvoiceDetailPage() {
                 valueClass="text-emerald-700"
               />
 
+              {hasAdvance && (
+                <AmountRow
+                  label="Customer Advance Credit"
+                  value={customerAdvance}
+                  valueClass="text-emerald-700"
+                />
+              )}
+
               <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-[#20223A] px-4 py-3.5 text-white">
                 <div className="min-w-0">
-                  <p className="text-xs font-extrabold text-indigo-200">
-                    Remaining Balance
+                  <p
+                    className={`text-xs font-extrabold ${
+                      hasAdvance ? "text-emerald-300" : "text-indigo-200"
+                    }`}
+                  >
+                    {hasAdvance ? "Advance Balance" : "Remaining Balance"}
                   </p>
                   <p className="mt-0.5 text-[11px] text-slate-300">
-                    {balance > 0
+                    {hasAdvance
+                      ? "Extra payment credited to customer"
+                      : balance > 0
                       ? "Amount still to be collected"
                       : "Invoice fully settled"}
                   </p>
                 </div>
 
-                <p className="shrink-0 text-base font-extrabold tabular-nums text-amber-400 sm:text-xl">
-                  {formatCurrency(balance)}
+                <p
+                  className={`shrink-0 text-base font-extrabold tabular-nums sm:text-xl ${
+                    hasAdvance ? "text-emerald-400" : "text-amber-400"
+                  }`}
+                >
+                  {hasAdvance
+                    ? `+${formatCurrency(customerAdvance)}`
+                    : formatCurrency(balance)}
                 </p>
               </div>
             </div>
@@ -896,35 +958,16 @@ export default function InvoiceDetailPage() {
               <Clock3 size={15} className="shrink-0 text-amber-600" />
             )}
             <span>
-              {balance <= 0
+              {hasAdvance
+                ? `This invoice is fully settled with ${formatCurrency(
+                    customerAdvance
+                  )} advance credit remaining.`
+                : balance <= 0
                 ? "This invoice has been fully settled."
                 : `${formatCurrency(balance)} is still pending collection.`}
             </span>
           </div>
         )}
-
-        {/* MOBILE STICKY ACTION BAR */}
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E6E3DC] bg-white/95 p-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(32,34,58,0.08)] backdrop-blur-md sm:hidden">
-          <div className="mx-auto flex max-w-[1350px] items-center gap-2">
-            <Link
-              to="/invoices"
-              aria-label="Back to invoices"
-              className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A]"
-            >
-              <ArrowLeft size={17} />
-            </Link>
-
-            <PrintOptions invoiceId={invoiceId} disabled={!invoice} mobile />
-
-            <Link
-              to={`/invoices/${invoice.id}/edit`}
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA]"
-            >
-              <Pencil size={14} />
-              <span>Edit Invoice</span>
-            </Link>
-          </div>
-        </div>
       </div>
     </main>
   );

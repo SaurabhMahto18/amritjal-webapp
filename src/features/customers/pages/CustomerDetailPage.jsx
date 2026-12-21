@@ -867,6 +867,7 @@ export default function CustomerDetailPage() {
   const [paymentsError, setPaymentsError] = useState("");
 
   const deliveryRequestRef = useRef(null);
+  const invoiceRequestRef = useRef(null);
   const paymentRequestRef = useRef(null);
 
   const loadCustomerDeliveries = useCallback(async () => {
@@ -901,6 +902,41 @@ export default function CustomerDetailPage() {
       setDeliveriesLoading(false);
     }
   }, [customer?.id, customerDeliveries.length]);
+
+  const loadCustomerInvoices = useCallback(async () => {
+    if (!customer?.id) {
+      setCustomerInvoices([]);
+      return;
+    }
+
+    if (invoiceRequestRef.current) {
+      return invoiceRequestRef.current;
+    }
+
+    setInvoicesError("");
+    if (customerInvoices.length === 0) {
+      setInvoicesLoading(true);
+    }
+
+    const request = fetchCustomerInvoices(customer.id);
+    invoiceRequestRef.current = request;
+
+    try {
+      const records = await request;
+      setCustomerInvoices(Array.isArray(records) ? records : []);
+      setInvoicesError("");
+    } catch (error) {
+      console.error("Unable to load customer invoices:", error);
+      setInvoicesError(
+        error?.message || "Unable to load customer invoices."
+      );
+    } finally {
+      if (invoiceRequestRef.current === request) {
+        invoiceRequestRef.current = null;
+      }
+      setInvoicesLoading(false);
+    }
+  }, [customer?.id, customerInvoices.length]);
 
   const loadCustomerPayments = useCallback(async () => {
     if (!customer?.id) {
@@ -955,6 +991,14 @@ export default function CustomerDetailPage() {
           ...currentPayments,
         ]);
 
+        // Refresh invoices and payments immediately so invoice paid/balance updates live
+        await Promise.all([
+          loadCustomerInvoices(),
+          loadCustomerPayments(),
+        ]);
+
+        window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
+
         return createdPayment;
       } catch (error) {
         console.error("Unable to create customer payment:", error);
@@ -962,7 +1006,7 @@ export default function CustomerDetailPage() {
         throw error;
       }
     },
-    [customer?.id]
+    [customer?.id, loadCustomerInvoices, loadCustomerPayments]
   );
 
   useEffect(() => {
@@ -1047,7 +1091,10 @@ export default function CustomerDetailPage() {
         if (active) setAssignedProducts([]);
       });
 
-    void fetchCustomerInvoices(customerId)
+    const initialInvoiceRequest = fetchCustomerInvoices(customerId);
+    invoiceRequestRef.current = initialInvoiceRequest;
+
+    void initialInvoiceRequest
       .then((invoices) => {
         if (active) setCustomerInvoices(invoices);
       })
@@ -1061,6 +1108,9 @@ export default function CustomerDetailPage() {
         }
       })
       .finally(() => {
+        if (invoiceRequestRef.current === initialInvoiceRequest) {
+          invoiceRequestRef.current = null;
+        }
         if (active) setInvoicesLoading(false);
       });
 
@@ -1137,6 +1187,7 @@ export default function CustomerDetailPage() {
   useEffect(() => {
     const handlePaymentUpdate = () => {
       void loadCustomerPayments();
+      void loadCustomerInvoices();
     };
     window.addEventListener("amrit-jal-payments-updated", handlePaymentUpdate);
     return () => {
@@ -1145,7 +1196,20 @@ export default function CustomerDetailPage() {
         handlePaymentUpdate
       );
     };
-  }, [loadCustomerPayments]);
+  }, [loadCustomerPayments, loadCustomerInvoices]);
+
+  useEffect(() => {
+    const handleInvoiceUpdate = () => {
+      void loadCustomerInvoices();
+    };
+    window.addEventListener("amrit-jal-invoices-updated", handleInvoiceUpdate);
+    return () => {
+      window.removeEventListener(
+        "amrit-jal-invoices-updated",
+        handleInvoiceUpdate
+      );
+    };
+  }, [loadCustomerInvoices]);
 
   const customerLedgerEntries = useMemo(
     () =>
@@ -1192,10 +1256,13 @@ export default function CustomerDetailPage() {
     [customerDeliveries]
   );
 
+  const netLedgerBalance = totalInvoice - totalPaid;
+
   const customerLedgerSummary = {
     totalInvoice,
     totalPaid,
-    totalDue: Math.max(0, totalInvoice - totalPaid),
+    totalDue: Math.max(0, netLedgerBalance),
+    totalAdvance: Math.max(0, -netLedgerBalance),
   };
 
   const ledgerLoading = paymentsLoading || invoicesLoading;
@@ -1217,10 +1284,12 @@ export default function CustomerDetailPage() {
       ? customer.name.trim()
       : "Unnamed Customer";
 
-  const liveDueAmount = Math.max(
-    0,
-    Number(customer.openingBalance || 0) + totalDeliveredValue - totalPaid
-  );
+  const netCustomerBalance =
+    Number(customer.openingBalance || 0) + totalDeliveredValue - totalPaid;
+
+  const isAdvance = netCustomerBalance < 0;
+  const liveDueAmount = Math.max(0, netCustomerBalance);
+  const advanceAmount = Math.max(0, -netCustomerBalance);
 
   const menuItems = [
     {
@@ -1584,7 +1653,10 @@ export default function CustomerDetailPage() {
             activeTab={activeTab}
             onTabChange={handleTabChange}
             balanceJars={0}
-            dueAmount={liveDueAmount}
+            dueAmount={isAdvance ? advanceAmount : liveDueAmount}
+            advanceAmount={advanceAmount}
+            isAdvance={isAdvance}
+            dueLabel={isAdvance ? "Advance Amount" : "Due Amount"}
             pastDue={0}
             currentDue={0}
           />

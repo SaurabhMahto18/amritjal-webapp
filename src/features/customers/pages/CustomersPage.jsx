@@ -285,7 +285,6 @@ export default function CustomersPage() {
   const [actionLoading, setActionLoading] = useState("");
   const [bulkDeleting, setBulkDeleting] = useState(false);
 
-  // Supports single delete ({ mode: "single", customer }) or bulk delete ({ mode: "bulk", ids })
   const [deleteDialog, setDeleteDialog] = useState(null);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
 
@@ -293,7 +292,6 @@ export default function CustomersPage() {
   const [customerJarBalances, setCustomerJarBalances] = useState({});
   const [financeLoading, setFinanceLoading] = useState(true);
 
-  // Update document title for SEO & browser tab clarity
   useEffect(() => {
     const prevTitle = document.title;
     document.title = `Customers (${customers.length}) · Business Directory`;
@@ -303,7 +301,6 @@ export default function CustomersPage() {
   }, [customers.length]);
 
   const loadCustomerFinance = useCallback(async () => {
-    let isMounted = true;
     const customerIds = customers
       .map((customer) => customer?.id)
       .filter(Boolean);
@@ -334,52 +331,74 @@ export default function CustomersPage() {
 
       if (businessError) throw businessError;
 
-      const [deliveriesResult, paymentsResult, jarTransactionsResult] =
-        await Promise.all([
-          supabase
-            .from("deliveries")
-            .select("customer_id, amount")
-            .eq("business_id", business.id)
-            .in("customer_id", customerIds),
+      const [
+        deliveriesResult,
+        invoicesResult,
+        paymentsResult,
+        jarTransactionsResult,
+      ] = await Promise.all([
+        supabase
+          .from("deliveries")
+          .select("customer_id, amount, total_amount, status")
+          .eq("business_id", business.id)
+          .in("customer_id", customerIds),
 
-          supabase
-            .from("payments")
-            .select("customer_id, amount")
-            .eq("business_id", business.id)
-            .in("customer_id", customerIds),
+        supabase
+          .from("invoices")
+          .select("customer_id, total_amount, status")
+          .eq("business_id", business.id)
+          .in("customer_id", customerIds)
+          .neq("status", "void"),
 
-          supabase
-            .from("jar_transactions")
-            .select("customer_id, movement_type, quantity")
-            .eq("business_id", business.id)
-            .in("customer_id", customerIds)
-            .in("movement_type", ["delivered", "returned"]),
-        ]);
+        supabase
+          .from("payments")
+          .select("customer_id, amount, purpose")
+          .eq("business_id", business.id)
+          .in("customer_id", customerIds),
+
+        supabase
+          .from("jar_transactions")
+          .select("customer_id, movement_type, quantity")
+          .eq("business_id", business.id)
+          .in("customer_id", customerIds)
+          .in("movement_type", ["delivered", "returned"]),
+      ]);
 
       const failed = [
         deliveriesResult,
+        invoicesResult,
         paymentsResult,
         jarTransactionsResult,
       ].find((result) => result.error);
 
       if (failed) throw failed.error;
-      if (!isMounted) return;
 
       const finance = {};
       for (const customer of customers) {
-        finance[customer.id] = { delivered: 0, paid: 0 };
+        finance[customer.id] = { delivered: 0, billed: 0, paid: 0 };
       }
 
       for (const row of deliveriesResult.data || []) {
+        if (String(row.status || "").toLowerCase() === "cancelled") continue;
         if (!finance[row.customer_id]) {
-          finance[row.customer_id] = { delivered: 0, paid: 0 };
+          finance[row.customer_id] = { delivered: 0, billed: 0, paid: 0 };
         }
-        finance[row.customer_id].delivered += Number(row.amount || 0);
+        finance[row.customer_id].delivered += Number(
+          row.amount ?? row.total_amount ?? 0
+        );
+      }
+
+      for (const row of invoicesResult.data || []) {
+        if (!finance[row.customer_id]) {
+          finance[row.customer_id] = { delivered: 0, billed: 0, paid: 0 };
+        }
+        finance[row.customer_id].billed += Number(row.total_amount || 0);
       }
 
       for (const row of paymentsResult.data || []) {
+        if (row.purpose && row.purpose !== "customer_payment") continue;
         if (!finance[row.customer_id]) {
-          finance[row.customer_id] = { delivered: 0, paid: 0 };
+          finance[row.customer_id] = { delivered: 0, billed: 0, paid: 0 };
         }
         finance[row.customer_id].paid += Number(row.amount || 0);
       }
@@ -395,25 +414,26 @@ export default function CustomersPage() {
       setCustomerFinance(finance);
       setCustomerJarBalances(jars);
     } catch (err) {
-      if (isMounted) {
-        console.error("Failed to load customer finance:", err);
-      }
+      console.error("Failed to load customer finance:", err);
     } finally {
-      if (isMounted) {
-        setFinanceLoading(false);
-      }
+      setFinanceLoading(false);
     }
-
-    return () => {
-      isMounted = false;
-    };
   }, [customers]);
 
   useEffect(() => {
     void loadCustomerFinance();
+
+    const refresh = () => void loadCustomerFinance();
+    window.addEventListener("amrit-jal-payments-updated", refresh);
+    window.addEventListener("amrit-jal-invoices-updated", refresh);
+    window.addEventListener("amrit-jal-deliveries-updated", refresh);
+    return () => {
+      window.removeEventListener("amrit-jal-payments-updated", refresh);
+      window.removeEventListener("amrit-jal-invoices-updated", refresh);
+      window.removeEventListener("amrit-jal-deliveries-updated", refresh);
+    };
   }, [loadCustomerFinance]);
 
-  // Keep selectedIds synced with existing customers
   useEffect(() => {
     const validIds = new Set(customers.map((c) => c.id));
     setSelectedIds((prev) => {
@@ -438,15 +458,16 @@ export default function CustomersPage() {
     );
   }, [customers, search]);
 
-  // Pre-compute balances once per data update for fast rendering
+  // Pre-compute balances once per data update: Due vs Advance in same slot
   const customerMetricsMap = useMemo(() => {
     const map = {};
     for (const customer of customers) {
       const finance = customerFinance[customer.id] || {};
-      const netBalance =
-        Number(customer.openingBalance || 0) +
-        Number(finance.delivered || 0) -
-        Number(finance.paid || 0);
+      const totalCharges = Math.max(
+        Number(finance.billed || 0),
+        Number(customer.openingBalance || 0) + Number(finance.delivered || 0)
+      );
+      const netBalance = totalCharges - Number(finance.paid || 0);
       const totalDue = Math.max(0, netBalance);
       const advanceAmount = Math.max(0, -netBalance);
       const jarBalance = Math.max(
@@ -465,13 +486,14 @@ export default function CustomersPage() {
         pastDue,
         currentDue,
         hasDue: totalDue > 0,
+        hasAdvance: advanceAmount > 0,
         accountAmount: totalDue > 0 ? totalDue : advanceAmount,
       };
     }
     return map;
   }, [customers, customerFinance, customerJarBalances]);
 
-  const allFilteredSelected =
+    const allFilteredSelected =
     filteredCustomers.length > 0 &&
     filteredCustomers.every((c) => selectedIds.has(c.id));
 
@@ -567,8 +589,6 @@ export default function CustomersPage() {
   return (
     <main className="min-h-full w-full bg-[#FAF9F5] font-sans text-[#20223A] antialiased">
       <div className="mx-auto w-full max-w-[1600px] space-y-2.5 px-2.5 py-2.5 sm:space-y-4 sm:px-5 sm:py-4 lg:px-7">
-       
-
         {/* FEEDBACK BANNERS */}
         {actionSuccess && (
           <div
@@ -675,7 +695,6 @@ export default function CustomersPage() {
           {/* TOOLBAR */}
           <div className="border-b border-[#F1EFEA] p-3 sm:p-5">
             <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
-              {/* Search Box */}
               <div className="relative min-w-0 flex-1">
                 <Search
                   size={17}
@@ -692,7 +711,6 @@ export default function CustomersPage() {
                 />
               </div>
 
-              {/* Action Buttons */}
               <div className="grid grid-cols-2 gap-2 sm:gap-2.5 md:flex md:shrink-0">
                 <Link
                   to="/customers/import"
@@ -794,7 +812,7 @@ export default function CustomersPage() {
           ) : (
             <>
               {/* =====================================
-                  MOBILE LAYOUT (< 768px) — COMPACT CARDS + MULTI-SELECT
+                  MOBILE LAYOUT (< 768px) — SAME SLOT DUE / ADVANCE
               ===================================== */}
               <div className="space-y-2.5 bg-[#FAF9F5] p-2.5 md:hidden">
                 {filteredCustomers.map((customer) => {
@@ -821,7 +839,6 @@ export default function CustomersPage() {
                         />
 
                         <div className="pointer-events-none relative z-10 flex items-center gap-2">
-                          {/* Multi-select Checkbox */}
                           <button
                             type="button"
                             onClick={(event) => {
@@ -926,10 +943,16 @@ export default function CustomersPage() {
                             >
                               {financeLoading
                                 ? "…"
-                                : compactCurrency(metrics.accountAmount)}
+                                : metrics.hasAdvance
+                                  ? `+${compactCurrency(metrics.advanceAmount)}`
+                                  : compactCurrency(metrics.totalDue)}
                             </p>
                             <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
-                              {metrics.hasDue ? "Total Due" : "Adv Amt"}
+                              {metrics.hasDue
+                                ? "Total Due"
+                                : metrics.hasAdvance
+                                  ? "Adv Amt"
+                                  : "Settled"}
                             </p>
                           </div>
                         </div>
@@ -940,7 +963,7 @@ export default function CustomersPage() {
               </div>
 
               {/* =====================================
-                  TABLET & DESKTOP TABLE (>= 768px)
+                  TABLET & DESKTOP TABLE (>= 768px) — SAME COLUMN DUE / ADVANCE
               ===================================== */}
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[940px] border-collapse text-left">
@@ -969,7 +992,7 @@ export default function CustomersPage() {
                       </th>
                       <th className="px-4 py-3.5">Customer</th>
                       <th className="px-4 py-3.5">Shift</th>
-                      <th className="px-4 py-3.5">Due Amount</th>
+                      <th className="px-4 py-3.5">Due / Advance</th>
                       <th className="px-4 py-3.5">Balance Jar</th>
                       <th className="px-4 py-3.5">Group</th>
                       <th className="py-3.5 pl-4 pr-5 text-right">Actions</th>
@@ -1034,19 +1057,23 @@ export default function CustomersPage() {
                           </td>
 
                           <td className="px-4 py-3.5">
-                            <span
-                              className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
-                                financeLoading
-                                  ? "bg-slate-100 text-slate-500"
-                                  : metrics.totalDue > 0
-                                    ? "border border-rose-200/70 bg-rose-50 text-rose-700"
-                                    : "border border-emerald-200/70 bg-emerald-50 text-emerald-700"
-                              }`}
-                            >
-                              {financeLoading
-                                ? "Loading..."
-                                : currency(metrics.totalDue)}
-                            </span>
+                            {financeLoading ? (
+                              <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500">
+                                Loading...
+                              </span>
+                            ) : metrics.hasDue ? (
+                              <span className="inline-flex rounded-full border border-rose-200/70 bg-rose-50 px-2.5 py-1 text-xs font-bold tabular-nums text-rose-700">
+                                {currency(metrics.totalDue)} Due
+                              </span>
+                            ) : metrics.hasAdvance ? (
+                              <span className="inline-flex rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-1 text-xs font-extrabold tabular-nums text-emerald-700">
+                                +{currency(metrics.advanceAmount)} Adv
+                              </span>
+                            ) : (
+                              <span className="inline-flex rounded-full border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-1 text-xs font-bold tabular-nums text-slate-600">
+                                {currency(0)}
+                              </span>
+                            )}
                           </td>
 
                           <td className="px-4 py-3.5">

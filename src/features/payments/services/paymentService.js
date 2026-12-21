@@ -1,10 +1,10 @@
-
 import { supabase } from "../../../lib/supabase/client";
 
 const PAYMENTS_TABLE = "payments";
 const CUSTOMERS_TABLE = "customers";
 const EMPLOYEES_TABLE = "staff_employees";
 const EVENTS_TABLE = "events";
+const INVOICES_TABLE = "invoices";
 
 // ==========================================
 // GET CURRENT BUSINESS ID
@@ -68,6 +68,71 @@ const normalizePayment = (row) => ({
 });
 
 // ==========================================
+// AUTO SYNC INVOICES WITH CUSTOMER PAYMENTS
+// ==========================================
+
+async function syncCustomerInvoices(businessId, customerId) {
+  if (!businessId || !customerId) return;
+
+  try {
+    const { data: customerPayments, error: payError } = await supabase
+      .from(PAYMENTS_TABLE)
+      .select("amount, purpose")
+      .eq("business_id", businessId)
+      .eq("customer_id", customerId);
+
+    if (payError) throw payError;
+
+    const totalPaid = (customerPayments || [])
+      .filter((p) => !p.purpose || p.purpose === "customer_payment")
+      .reduce((sum, p) => sum + toNumber(p.amount), 0);
+
+    const { data: invoices, error: invError } = await supabase
+      .from(INVOICES_TABLE)
+      .select("id, total_amount, amount_paid, status, invoice_date, created_at")
+      .eq("business_id", businessId)
+      .eq("customer_id", customerId)
+      .neq("status", "void")
+      .order("invoice_date", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (invError) throw invError;
+
+    let remaining = Math.max(0, totalPaid);
+
+    for (const inv of invoices || []) {
+      const total = toNumber(inv.total_amount);
+      const settled = Math.min(total, remaining);
+      remaining = Math.max(0, remaining - settled);
+
+      const nextStatus =
+        total > 0 && settled >= total
+          ? "paid"
+          : settled > 0
+          ? "partial"
+          : "unpaid";
+
+      const prevPaid = toNumber(inv.amount_paid);
+      const prevStatus = String(inv.status || "").toLowerCase();
+
+      if (settled !== prevPaid || nextStatus !== prevStatus) {
+        await supabase
+          .from(INVOICES_TABLE)
+          .update({
+            amount_paid: settled,
+            status: nextStatus,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", inv.id)
+          .eq("business_id", businessId);
+      }
+    }
+  } catch (err) {
+    console.warn("Unable to sync customer invoices after payment:", err);
+  }
+}
+
+// ==========================================
 // VALIDATE PAYMENT
 // ==========================================
 
@@ -122,9 +187,7 @@ function validatePayment(input) {
   }
 
   if (purpose !== "customer_payment") {
-    throw new Error(
-      "This form only supports customer payments."
-    );
+    throw new Error("This form only supports customer payments.");
   }
 
   const notes = String(input.notes || "").trim();
@@ -171,14 +234,13 @@ const PAYMENT_SELECT = `
 `;
 
 // ==========================================
-// PAYMENT UPDATE EVENT
+// PAYMENT & INVOICE UPDATE EVENTS
 // ==========================================
 
 function notifyPaymentsUpdated() {
   if (typeof window !== "undefined") {
-    window.dispatchEvent(
-      new Event("amrit-jal-payments-updated")
-    );
+    window.dispatchEvent(new Event("amrit-jal-payments-updated"));
+    window.dispatchEvent(new Event("amrit-jal-invoices-updated"));
   }
 }
 
@@ -324,10 +386,6 @@ export async function getPayments({
 // GET CUSTOMER PAYMENT HISTORY
 // ==========================================
 
-/**
- * Fetch payment history for one customer.
- * getPayments already scopes every query to the current business.
- */
 export async function getCustomerPayments(customerId) {
   if (!customerId) {
     throw new Error("Customer ID is required.");
@@ -347,21 +405,10 @@ export async function createPayment(input) {
   await verifyCustomer(payment.customerId, businessId);
   await verifyEvent(payment.eventId, businessId);
 
-  /*
-   * IMPORTANT:
-   * payments.employee_id currently references
-   * employees(id, business_id), NOT staff_employees.
-   *
-   * Therefore employee_id remains NULL until
-   * the database FK is migrated.
-   */
-
   const payload = {
     business_id: businessId,
     customer_id: payment.customerId,
-
     employee_id: null,
-
     event_id: payment.eventId,
     payment_date: payment.date,
     amount: payment.amount,
@@ -379,6 +426,7 @@ export async function createPayment(input) {
 
   if (error) throw error;
 
+  await syncCustomerInvoices(businessId, payment.customerId);
   notifyPaymentsUpdated();
 
   return normalizePayment(data);
@@ -396,14 +444,12 @@ export async function updatePayment(paymentId, input) {
   const businessId = await getBusinessId();
   const payment = validatePayment(input);
 
-  // Verify payment belongs to current business.
-  const { data: existing, error: existingError } =
-    await supabase
-      .from(PAYMENTS_TABLE)
-      .select("id, business_id")
-      .eq("id", paymentId)
-      .eq("business_id", businessId)
-      .maybeSingle();
+  const { data: existing, error: existingError } = await supabase
+    .from(PAYMENTS_TABLE)
+    .select("id, business_id, customer_id")
+    .eq("id", paymentId)
+    .eq("business_id", businessId)
+    .maybeSingle();
 
   if (existingError) throw existingError;
 
@@ -411,7 +457,6 @@ export async function updatePayment(paymentId, input) {
     throw new Error("Payment not found or access denied.");
   }
 
-  // Verify customer and event ownership.
   await verifyCustomer(payment.customerId, businessId);
   await verifyEvent(payment.eventId, businessId);
 
@@ -436,6 +481,10 @@ export async function updatePayment(paymentId, input) {
 
   if (error) throw error;
 
+  if (existing.customer_id && existing.customer_id !== payment.customerId) {
+    await syncCustomerInvoices(businessId, existing.customer_id);
+  }
+  await syncCustomerInvoices(businessId, payment.customerId);
   notifyPaymentsUpdated();
 
   return normalizePayment(data);
@@ -452,14 +501,12 @@ export async function deletePayment(paymentId) {
 
   const businessId = await getBusinessId();
 
-  // Verify payment belongs to current business.
-  const { data: existing, error: existingError } =
-    await supabase
-      .from(PAYMENTS_TABLE)
-      .select("id")
-      .eq("id", paymentId)
-      .eq("business_id", businessId)
-      .maybeSingle();
+  const { data: existing, error: existingError } = await supabase
+    .from(PAYMENTS_TABLE)
+    .select("id, customer_id")
+    .eq("id", paymentId)
+    .eq("business_id", businessId)
+    .maybeSingle();
 
   if (existingError) throw existingError;
 
@@ -475,6 +522,9 @@ export async function deletePayment(paymentId) {
 
   if (error) throw error;
 
+  if (existing.customer_id) {
+    await syncCustomerInvoices(businessId, existing.customer_id);
+  }
   notifyPaymentsUpdated();
 
   return true;

@@ -2,7 +2,6 @@
 import { useState } from "react";
 import {
   Bluetooth,
-  Wifi,
   Printer,
   Search,
   Save,
@@ -17,7 +16,6 @@ import {
 
 import {
   connectPrinter,
-  connectWifiPrinter,
   disconnectPrinter,
   getPrinterStatus,
   testPrinter,
@@ -27,26 +25,20 @@ import {
   inspectBlePrinter,
 } from "../services/printer/blePrinterDiagnostics.js";
 
-const DEFAULT_SETTINGS = {
-  connectionType: "ble",
-  protocol: "escpos",
-  paperWidth: "80",
-  host: "192.168.1.100",
-  port: "9100",
-  chunkSize: "20",
-  delayMs: "20",
-};
+import {
+  getPrinterSettings,
+  savePrinterSettings,
+} from "../services/printer/printerSettingsStore.js";
 
 function loadSettings() {
-  try {
-    const saved = localStorage.getItem("amritjal-printer-settings");
+  const saved = getPrinterSettings();
 
-    return saved
-      ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) }
-      : DEFAULT_SETTINGS;
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
+  return {
+    protocol: saved.protocol || "escpos",
+    paperWidth: String(saved.paperWidth || "80"),
+    chunkSize: String(saved.ble?.chunkSize ?? 20),
+    delayMs: String(saved.ble?.delayMs ?? 20),
+  };
 }
 
 export default function PrinterSettings() {
@@ -70,10 +62,14 @@ export default function PrinterSettings() {
   };
 
   const saveSettings = () => {
-    localStorage.setItem(
-      "amritjal-printer-settings",
-      JSON.stringify(settings)
-    );
+    savePrinterSettings({
+      protocol: settings.protocol,
+      paperWidth: settings.paperWidth,
+      ble: {
+        chunkSize: Number(settings.chunkSize) || 20,
+        delayMs: Number(settings.delayMs) || 0,
+      },
+    });
 
     setMessage("Printer settings saved successfully.");
     setError("");
@@ -138,42 +134,24 @@ export default function PrinterSettings() {
         delayMs: Number(settings.delayMs),
       });
 
+      savePrinterSettings({
+        connectionType: "ble",
+        paperWidth: settings.paperWidth,
+        ble: {
+          deviceId: printer.deviceId,
+          name: printer.name,
+          serviceUUID,
+          characteristicUUID,
+          chunkSize: Number(settings.chunkSize) || 20,
+          delayMs: Number(settings.delayMs) || 0,
+        },
+      });
+
       setConnected(true);
       setMessage("BLE printer connected successfully.");
     } catch (err) {
       setConnected(false);
       setError(err.message || "BLE connection failed.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const connectWifi = async () => {
-    try {
-      setLoading(true);
-      setError("");
-      setMessage("");
-
-      const result = await connectWifiPrinter({
-        host: settings.host,
-        port: Number(settings.port),
-        protocol: settings.protocol,
-        paperWidth: settings.paperWidth,
-      });
-
-      setPrinter(result.printer || {
-        name: `Wi-Fi Printer (${settings.host})`,
-        connectionType: "wifi",
-        host: settings.host,
-        port: Number(settings.port),
-      });
-
-      setConnected(false);
-      setMessage(
-        "Wi-Fi printer configuration saved. Actual connection will be checked during test printing."
-      );
-    } catch (err) {
-      setError(err.message || "Wi-Fi configuration failed.");
     } finally {
       setLoading(false);
     }
@@ -201,25 +179,14 @@ export default function PrinterSettings() {
 
       const status = await getPrinterStatus();
 
-      if (
-        settings.connectionType === "ble" &&
-        !status.connected
-      ) {
-        throw new Error("Connect your BLE printer first.");
-      }
-
-      if (
-        settings.connectionType === "wifi" &&
-        !status.configured
-      ) {
-        throw new Error("Configure your Wi-Fi printer first.");
+      if (!status.connected) {
+        throw new Error("Connect your Bluetooth printer first.");
       }
 
       const result = await testPrinter({
-        printer:
-          settings.connectionType === "wifi"
-            ? printer
-            : undefined,
+        printer: status.printer
+          ? { connectionType: status.connectionType }
+          : undefined,
         paperWidth: settings.paperWidth,
       });
 
@@ -264,7 +231,7 @@ export default function PrinterSettings() {
               </h1>
 
               <p className="text-sm text-gray-500">
-                Amrit Jal thermal printer configuration
+                Amrit Jal Bluetooth thermal printer
               </p>
             </div>
           </div>
@@ -287,46 +254,14 @@ export default function PrinterSettings() {
 
         {/* CONNECTION TYPE */}
         <section className="rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
-          <h2 className="mb-4 font-bold text-[#24262B]">
-            Connection Type
-          </h2>
-
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => updateSetting("connectionType", "ble")}
-              className={`rounded-xl border p-4 text-left ${
-                settings.connectionType === "ble"
-                  ? "border-[#E9CA43] bg-yellow-50"
-                  : "border-gray-200"
-              }`}
-            >
-              <Bluetooth className="mb-2" size={24} />
-
-              <p className="font-semibold">Bluetooth BLE</p>
-
+          <div className="flex items-center gap-3">
+            <Bluetooth size={24} />
+            <div>
+              <p className="font-semibold">Bluetooth Thermal Printer</p>
               <p className="mt-1 text-xs text-gray-500">
-                Primary connection
+                Only Bluetooth printing is supported (Android app).
               </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => updateSetting("connectionType", "wifi")}
-              className={`rounded-xl border p-4 text-left ${
-                settings.connectionType === "wifi"
-                  ? "border-[#E9CA43] bg-yellow-50"
-                  : "border-gray-200"
-              }`}
-            >
-              <Wifi className="mb-2" size={24} />
-
-              <p className="font-semibold">Wi-Fi / LAN</p>
-
-              <p className="mt-1 text-xs text-gray-500">
-                Network printing
-              </p>
-            </button>
+            </div>
           </div>
         </section>
 
@@ -371,7 +306,7 @@ export default function PrinterSettings() {
         </section>
 
         {/* BLE SETTINGS */}
-        {settings.connectionType === "ble" && (
+        {(
           <section className="space-y-4 rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <h2 className="font-bold text-[#24262B]">
@@ -486,58 +421,6 @@ export default function PrinterSettings() {
           </section>
         )}
 
-        {/* WIFI SETTINGS */}
-        {settings.connectionType === "wifi" && (
-          <section className="space-y-4 rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
-            <h2 className="flex items-center gap-2 font-bold text-[#24262B]">
-              <Wifi size={22} />
-              Wi-Fi Printer
-            </h2>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Printer IP Address
-              </label>
-
-              <input
-                type="text"
-                value={settings.host}
-                onChange={(e) =>
-                  updateSetting("host", e.target.value)
-                }
-                placeholder="192.168.1.100"
-                className="w-full rounded-xl border border-gray-300 p-3"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                TCP Port
-              </label>
-
-              <input
-                type="number"
-                value={settings.port}
-                onChange={(e) =>
-                  updateSetting("port", e.target.value)
-                }
-                placeholder="9100"
-                className="w-full rounded-xl border border-gray-300 p-3"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={connectWifi}
-              disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 p-3 font-semibold text-white disabled:opacity-50"
-            >
-              <Wifi size={18} />
-              Save Wi-Fi Printer Configuration
-            </button>
-          </section>
-        )}
-
         {/* CONNECTION ACTIONS */}
         <section className="rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
           <h2 className="mb-4 font-bold text-[#24262B]">
@@ -575,7 +458,7 @@ export default function PrinterSettings() {
             </button>
           </div>
 
-          {connected && settings.connectionType === "ble" && (
+          {connected && (
             <p className="mt-3 flex items-center gap-2 text-sm text-green-700">
               <CheckCircle2 size={17} />
               BLE printer connected
