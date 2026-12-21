@@ -93,6 +93,10 @@ import CustomerEditPage from "../features/customers/pages/CustomerEditPage";
 import CustomerDetailPage from "../features/customers/pages/CustomerDetailPage";
 import BulkCustomerImportPage from "../features/customers/pages/BulkCustomerImportPage";
 
+
+import MonthlyCardPage from "../features/monthly-card/pages/MonthlyCardPage";
+
+
 // ========================================
 // DELIVERIES
 // ========================================
@@ -478,6 +482,21 @@ export default function AppRouter() {
               element={<CustomerEditPage />}
             />
 
+
+
+
+
+            {/* =====================================
+                MONTHLY CARD
+            ===================================== */}
+
+            <Route
+              path="/monthly-card"
+              element={<MonthlyCardPage />}
+            />
+
+
+
             {/* Customer Groups */}
 
             <Route
@@ -698,14 +717,7 @@ export default function AppRouter() {
               element={<WalletTransactionsPage />}
             />
 
-            {/* Monthly Card */}
-
-            <Route
-              path="/monthly-card"
-              element={
-                <PlaceholderPage title="Monthly Card" />
-              }
-            />
+           
 
             {/* =====================================
                 TEAM MANAGEMENT
