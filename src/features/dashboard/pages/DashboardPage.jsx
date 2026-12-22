@@ -28,18 +28,20 @@ import {
   Users,
   Wallet,
   Receipt,
-  CalendarClock,
   Truck,
   UserPlus,
   Plus,
   Boxes,
   CalendarPlus,
-  Menu,
-  UserRound,
   Home,
   Store,
   Settings,
   ChevronDown,
+  RefreshCw,
+  Sparkles,
+  Droplets,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 import BusinessTrendChart from "../components/BusinessTrendChart";
@@ -80,6 +82,13 @@ const formatTime = (value) => {
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
+};
+
+const getTimeGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
 };
 
 const safePercent = (value, total) => {
@@ -230,14 +239,14 @@ const getRecordKind = (record) => {
 };
 
 /* =========================================
-   SMALL UI BLOCKS
+   SMALL STYLISH UI BLOCKS
 ========================================= */
 
 function RecordStatBadge({ value = 0, label = "Records", tone = "emerald" }) {
   const styles =
     tone === "emerald"
-      ? "bg-emerald-50 text-emerald-800 border-emerald-200/80"
-      : "bg-indigo-50 text-indigo-800 border-indigo-200/80";
+      ? "bg-gradient-to-br from-emerald-50 to-teal-50/70 text-emerald-900 border-emerald-200/80 shadow-2xs"
+      : "bg-gradient-to-br from-indigo-50 to-violet-50/70 text-indigo-900 border-indigo-200/80 shadow-2xs";
   return (
     <div
       className={`flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl border text-center ${styles}`}
@@ -245,7 +254,7 @@ function RecordStatBadge({ value = 0, label = "Records", tone = "emerald" }) {
       <strong className="text-base font-extrabold leading-none tabular-nums">
         {formatNumber(value)}
       </strong>
-      <span className="mt-1 text-[9px] font-semibold uppercase tracking-wide opacity-80">
+      <span className="mt-1 text-[9px] font-bold uppercase tracking-wider opacity-80">
         {label}
       </span>
     </div>
@@ -271,14 +280,14 @@ function CustomerCapacityMeter({
       : safePercent(active, Math.max(total, 1));
 
   return (
-    <div className="min-w-0 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3 sm:rounded-2xl sm:p-3.5">
+    <div className="min-w-0 rounded-2xl border border-[#ECEAE2] bg-gradient-to-br from-[#FAF9F5] to-white p-3.5 shadow-2xs">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <span className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700 shadow-2xs ring-1 ring-indigo-100">
             <Users size={11} /> Customer base
           </span>
           <div className="mt-1.5 flex items-baseline gap-1.5">
-            <strong className="text-[20px] font-extrabold tracking-tight text-[#20223A] tabular-nums sm:text-[22px]">
+            <strong className="text-[21px] font-extrabold tracking-tight text-[#20223A] tabular-nums sm:text-[23px]">
               {formatNumber(active)}
             </strong>
             <span className="text-[11px] font-medium text-slate-500">
@@ -290,23 +299,25 @@ function CustomerCapacityMeter({
             </span>
           </div>
         </div>
-        <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-800">
+        <span className="shrink-0 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-extrabold text-indigo-800 ring-1 ring-indigo-100">
           {unlimited ? "∞" : `${Math.round(ratio)}%`}
         </span>
       </div>
 
-      <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
+      <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200/80 p-0.5">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-[#30366A] to-[#4F46E5] transition-all duration-700 ease-out"
+          className="h-full rounded-full bg-gradient-to-r from-[#20223A] via-[#3B4284] to-[#4F46E5] transition-all duration-700 ease-out"
           style={{ width: `${ratio}%` }}
         />
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-slate-600">
-        <span>
+        <span className="inline-flex items-center gap-1">
+          <span className="size-1.5 rounded-full bg-emerald-500" />
           <strong className="font-bold text-emerald-700">{formatNumber(active)}</strong> Active
         </span>
-        <span>
+        <span className="inline-flex items-center gap-1">
+          <span className="size-1.5 rounded-full bg-slate-400" />
           <strong className="font-bold text-slate-800">{formatNumber(archived)}</strong> Archived
         </span>
         <span className="text-slate-400">· {planName}</span>
@@ -329,7 +340,7 @@ function AnnouncementBanner({ announcement, onOpen }) {
     announcement.valid_until;
 
   return (
-    <section className="overflow-hidden rounded-[20px] border border-[#E6E4DD] bg-white shadow-[0_6px_24px_rgba(32,34,58,0.04)] transition-transform duration-200 active:scale-[0.99]">
+    <section className="overflow-hidden rounded-[22px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.05)] transition-transform duration-200 active:scale-[0.99]">
       <button
         type="button"
         onClick={onOpen}
@@ -342,29 +353,29 @@ function AnnouncementBanner({ announcement, onOpen }) {
               src={imageUrl}
               alt={announcement.imageAlt || title}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171B35]/80 via-[#171B35]/20 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 text-white">
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171B35]/85 via-[#171B35]/25 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5 text-white">
               <div className="min-w-0">
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider backdrop-blur-xs">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider backdrop-blur-xs">
                   <Megaphone size={10} /> Announcement
                 </span>
-                <p className="mt-1 truncate text-xs font-bold">{title}</p>
+                <p className="mt-1 truncate text-xs font-bold sm:text-sm">{title}</p>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#20223A]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold text-[#20223A] shadow-xs transition group-hover:bg-indigo-600 group-hover:text-white">
                 Details <ArrowRight size={11} />
               </span>
             </div>
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-3 p-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-200/70">
-                <Megaphone size={17} />
+          <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-amber-50/70 via-white to-indigo-50/40 p-3.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-800 ring-1 ring-amber-200/80">
+                <Megaphone size={18} />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-[#20223A]">{title}</p>
+                <p className="truncate text-xs font-bold text-[#20223A] sm:text-sm">{title}</p>
                 {validUntil && (
                   <p className="mt-0.5 text-[10px] text-slate-500">
                     Valid until {formatDate(validUntil)}
@@ -372,7 +383,7 @@ function AnnouncementBanner({ announcement, onOpen }) {
                 )}
               </div>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-bold text-indigo-700">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-indigo-700 shadow-2xs ring-1 ring-indigo-100">
               View <ArrowRight size={12} />
             </span>
           </div>
@@ -384,7 +395,7 @@ function AnnouncementBanner({ announcement, onOpen }) {
 
 function MobileFilterSelect({ value, onChange, options, label }) {
   return (
-    <label className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#E7E5DE] bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 shadow-2xs transition hover:border-indigo-200">
+    <label className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#E7E5DE] bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700 shadow-2xs transition hover:border-indigo-300">
       <span className="sr-only">{label}</span>
       <select
         value={value}
@@ -406,15 +417,15 @@ function MobileFilterSelect({ value, onChange, options, label }) {
 function Section({ title, subtitle, action, children, className = "" }) {
   return (
     <section
-      className={`min-w-0 rounded-[18px] border border-slate-200 bg-white p-4 shadow-sm sm:p-5 ${className}`}
+      className={`min-w-0 rounded-[22px] border border-[#E6E4DD] bg-white p-4 shadow-[0_6px_24px_rgba(32,34,58,0.04)] sm:p-5 ${className}`}
     >
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2 sm:mb-4 sm:gap-3">
+      <div className="mb-3.5 flex flex-wrap items-start justify-between gap-2 sm:mb-4 sm:gap-3">
         <div>
-          <h2 className="text-[14px] font-bold tracking-[-0.02em] text-[#20223A] sm:text-[15px]">
+          <h2 className="text-[14px] font-extrabold tracking-[-0.02em] text-[#20223A] sm:text-[15px]">
             {title}
           </h2>
           {subtitle && (
-            <p className="mt-1 text-[11px] leading-4 text-slate-500 sm:text-xs">{subtitle}</p>
+            <p className="mt-0.5 text-[11px] leading-4 text-slate-500 sm:text-xs">{subtitle}</p>
           )}
         </div>
         {action}
@@ -430,24 +441,39 @@ function SummaryCard({
   subtitle,
   icon,
   color = "bg-indigo-50 text-indigo-700",
+  accentBorder = "border-t-indigo-500",
+  badgeText,
   onClick,
 }) {
   const content = (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-[11px] font-medium text-slate-500 sm:text-xs">{title}</p>
-        <p className="mt-1.5 break-words text-base font-bold tracking-tight text-[#20223A] tabular-nums sm:mt-2 sm:text-xl">
+        <div className="flex items-center gap-1.5">
+          <p className="text-[11px] font-bold text-slate-500 sm:text-xs">{title}</p>
+          {badgeText && (
+            <span className="rounded-full bg-[#FAF9F5] px-1.5 py-0.5 text-[9px] font-bold text-slate-600 ring-1 ring-slate-200/80">
+              {badgeText}
+            </span>
+          )}
+        </div>
+        <p className="mt-2 break-words text-lg font-extrabold tracking-tight text-[#20223A] tabular-nums sm:text-[22px]">
           {value}
         </p>
-        <p className="mt-1 hidden text-[11px] text-slate-400 sm:block">{subtitle}</p>
+        <p className="mt-1 hidden text-[11px] font-medium text-slate-400 sm:block">{subtitle}</p>
       </div>
-      <div className={`shrink-0 rounded-2xl p-2.5 sm:p-3 ${color}`}>{icon}</div>
+      <div
+        className={`shrink-0 rounded-2xl p-2.5 ring-1 ring-black/5 transition-transform duration-200 group-hover:scale-105 sm:p-3 ${color}`}
+      >
+        {icon}
+      </div>
     </div>
   );
 
   if (!onClick) {
     return (
-      <div className="rounded-[18px] border border-slate-200 bg-white p-3.5 shadow-sm sm:rounded-[20px] sm:p-4 lg:p-5">
+      <div
+        className={`rounded-[22px] border border-[#E6E4DD] border-t-[3px] ${accentBorder} bg-white p-4 shadow-[0_6px_24px_rgba(32,34,58,0.04)] sm:p-5`}
+      >
         {content}
       </div>
     );
@@ -457,7 +483,7 @@ function SummaryCard({
     <button
       type="button"
       onClick={onClick}
-      className="group w-full rounded-[22px] border border-slate-200/80 bg-white p-4 text-left shadow-[0_8px_24px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-[0_14px_28px_rgba(15,23,42,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 sm:rounded-[24px] sm:p-5"
+      className={`group w-full rounded-[22px] border border-[#E6E4DD] border-t-[3px] ${accentBorder} bg-white p-4 text-left shadow-[0_6px_24px_rgba(32,34,58,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-[0_14px_30px_rgba(32,34,58,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 sm:p-5`}
     >
       {content}
     </button>
@@ -469,11 +495,10 @@ function TabButton({ active, icon, children, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all duration-200 sm:px-5 sm:py-2.5 ${
-        active
-          ? "bg-[#25294D] text-white shadow-[0_8px_18px_rgba(37,41,77,0.22)]"
-          : "text-slate-600 hover:bg-[#F5F4EF] hover:text-[#25294D]"
-      }`}
+      className={`inline-flex min-h-9.5 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all duration-200 sm:px-5 sm:py-2.5 ${active
+        ? "bg-gradient-to-r from-[#20223A] to-[#34396B] text-white shadow-[0_8px_20px_rgba(32,34,58,0.28)]"
+        : "text-slate-600 hover:bg-[#F5F4EF] hover:text-[#20223A]"
+        }`}
     >
       {icon}
       {children}
@@ -483,10 +508,12 @@ function TabButton({ active, icon, children, onClick }) {
 
 function InfoPlaceholder({ icon, title, description }) {
   return (
-    <div className="flex min-h-32 flex-col items-center justify-center px-4 py-6 text-center">
-      <div className="mb-3 rounded-2xl bg-slate-100 p-3 text-slate-500">{icon}</div>
-      <p className="font-semibold text-slate-800">{title}</p>
-      <p className="mt-2 max-w-sm text-xs leading-5 text-slate-500">{description}</p>
+    <div className="flex min-h-32 flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6E4DD] bg-[#FAF9F5]/60 px-4 py-6 text-center">
+      <div className="mb-2.5 rounded-2xl bg-white p-3 text-slate-400 shadow-2xs ring-1 ring-slate-100">
+        {icon}
+      </div>
+      <p className="text-xs font-bold text-slate-800 sm:text-sm">{title}</p>
+      <p className="mt-1 max-w-sm text-[11px] leading-4 text-slate-500">{description}</p>
     </div>
   );
 }
@@ -512,24 +539,21 @@ function DataTable({ columns, rows, loading, emptyMessage, mobileColumns, compac
           rows.map((row, index) => (
             <article
               key={row.id || index}
-              className={`rounded-2xl border border-[#E7E5DE]/80 bg-white ${
-                compactMobile ? "p-2.5" : "p-3 sm:p-4"
-              }`}
+              className={`rounded-2xl border border-[#E7E5DE]/90 bg-[#FAF9F5]/60 ${compactMobile ? "p-2.5" : "p-3 sm:p-4"
+                }`}
             >
               {mobileDisplayColumns.map((column, columnIndex) => (
                 <div
                   key={column.key}
-                  className={`flex items-start justify-between gap-2 ${
-                    compactMobile ? "py-1" : "py-1.5"
-                  } ${columnIndex === 0 ? "border-b border-slate-100 pb-2" : ""}`}
+                  className={`flex items-start justify-between gap-2 ${compactMobile ? "py-1" : "py-1.5"
+                    } ${columnIndex === 0 ? "border-b border-slate-200/70 pb-2" : ""}`}
                 >
                   <span className="min-w-0 text-[11px] font-medium text-slate-500 sm:text-xs">
                     {column.label}
                   </span>
                   <span
-                    className={`min-w-0 max-w-[62%] break-words text-right text-xs text-slate-800 sm:text-sm ${
-                      columnIndex === 0 ? "font-semibold" : "font-medium"
-                    }`}
+                    className={`min-w-0 max-w-[62%] break-words text-right text-xs text-[#20223A] sm:text-sm ${columnIndex === 0 ? "font-bold" : "font-semibold"
+                      }`}
                   >
                     {getCellValue(row, column)}
                   </span>
@@ -538,7 +562,7 @@ function DataTable({ columns, rows, loading, emptyMessage, mobileColumns, compac
             </article>
           ))
         ) : (
-          <div className="rounded-xl border border-dashed border-[#E7E5DE] px-4 py-8 text-center text-xs text-slate-500">
+          <div className="rounded-2xl border border-dashed border-[#E7E5DE] bg-[#FAF9F5]/60 px-4 py-8 text-center text-xs text-slate-500">
             {emptyMessage}
           </div>
         )}
@@ -546,21 +570,20 @@ function DataTable({ columns, rows, loading, emptyMessage, mobileColumns, compac
 
       <div className="hidden overflow-x-auto rounded-2xl border border-[#E7E5DE] sm:block">
         <table className="w-full min-w-[600px] text-left text-sm">
-          <thead className="bg-[#F5F4EF]">
+          <thead className="bg-[#FAF9F5]">
             <tr>
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className={`whitespace-nowrap px-3 py-2.5 text-xs font-medium text-slate-600 ${
-                    column.align === "right" ? "text-right" : ""
-                  }`}
+                  className={`whitespace-nowrap px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 ${column.align === "right" ? "text-right" : ""
+                    }`}
                 >
                   {column.label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-100 bg-white">
             {loading ? (
               Array.from({ length: 3 }).map((_, index) => (
                 <tr key={index}>
@@ -573,13 +596,12 @@ function DataTable({ columns, rows, loading, emptyMessage, mobileColumns, compac
               ))
             ) : rows.length > 0 ? (
               rows.map((row, index) => (
-                <tr key={row.id || index} className="transition-colors hover:bg-[#F8F7F3]">
+                <tr key={row.id || index} className="transition-colors hover:bg-[#FAF9F5]">
                   {columns.map((column) => (
                     <td
                       key={column.key}
-                      className={`px-3 py-2.5 text-xs text-slate-700 ${
-                        column.align === "right" ? "text-right" : ""
-                      }`}
+                      className={`px-3.5 py-3 text-xs font-medium text-slate-700 ${column.align === "right" ? "text-right" : ""
+                        }`}
                     >
                       {getCellValue(row, column)}
                     </td>
@@ -616,22 +638,26 @@ function ExpenseCategoryList({ categories }) {
   return (
     <div className="space-y-3.5">
       {categories.map((item, index) => (
-        <div key={item.category}>
+        <div key={item.category} className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3">
           <div className="mb-1.5 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-slate-800">{item.category}</p>
-              <p className="mt-0.5 text-xs text-slate-400">{item.transactionCount} transactions</p>
+              <p className="truncate text-xs font-bold text-[#20223A] sm:text-sm">
+                {item.category}
+              </p>
+              <p className="mt-0.5 text-[10px] font-medium text-slate-500">
+                {item.transactionCount} transactions
+              </p>
             </div>
-            <p className="shrink-0 text-sm font-semibold text-[#20223A]">
+            <p className="shrink-0 text-xs font-extrabold text-[#20223A] tabular-nums sm:text-sm">
               {currency(item.totalAmount)}
             </p>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-2 overflow-hidden rounded-full bg-slate-200/70 p-0.5">
             <div
-              className="h-full rounded-full bg-rose-400 transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-rose-500 to-orange-400 transition-all duration-500"
               style={{
                 width: `${safePercent(item.totalAmount, total)}%`,
-                opacity: Math.max(0.45, 1 - index * 0.08),
+                opacity: Math.max(0.5, 1 - index * 0.08),
               }}
             />
           </div>
@@ -925,10 +951,23 @@ export default function DashboardPage() {
       Math.max(
         0,
         Number(row.total_amount || row.totalAmount || 0) -
-          Number(row.amount_paid || row.paidAmount || 0)
+        Number(row.amount_paid || row.paidAmount || 0)
       ),
     0
   );
+
+  const todayJarStats = useMemo(() => {
+    const delivered = deliveries.reduce(
+      (sum, row) => sum + Number(row.quantity || row.delivered_qty || 0),
+      0
+    );
+    const returned = deliveries.reduce(
+      (sum, row) => sum + Number(row.returned_qty || row.quantity_returned || 0),
+      0
+    );
+    const value = deliveries.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+    return { delivered, returned, value };
+  }, [deliveries]);
 
   const activePlanName =
     summary?.subscription?.planName ||
@@ -939,22 +978,75 @@ export default function DashboardPage() {
     summary?.subscription?.limit ?? summary?.subscription?.customerLimit ?? null;
 
   const tabs = [
-    { id: "today", label: "Overview", icon: <CalendarDays size={18} /> },
-    { id: "finance", label: "Finance", icon: <ChartNoAxesCombined size={18} /> },
-    { id: "account", label: "My Business", icon: <Store size={18} /> },
+    { id: "today", label: "Overview", icon: <CalendarDays size={17} /> },
+    { id: "finance", label: "Finance", icon: <ChartNoAxesCombined size={17} /> },
+    { id: "account", label: "My Business", icon: <Store size={17} /> },
   ];
 
-  const currentTabTitle =
-    activeTab === "today" ? "Overview" : activeTab === "finance" ? "Finance" : "My Business";
-
   return (
-    <main className="min-h-screen w-full overflow-x-clip bg-[#F4F5F8] px-3 pb-24 pt-0 font-sans text-[#20223A] antialiased sm:px-5 sm:py-6 lg:px-8 xl:px-10">
-      <div className="relative mx-auto w-full max-w-[1720px] space-y-4 sm:space-y-6 lg:space-y-7">
-       
+    <main className="min-h-screen w-full overflow-x-clip bg-[#F4F5F8] px-3 pb-24 pt-2 font-sans text-[#20223A] antialiased sm:px-5 sm:py-6 lg:px-8 xl:px-10">
+      <div className="relative mx-auto w-full max-w-[1720px] space-y-4 sm:space-y-6">
+        {/* TOP STYLISH COMMAND HEADER */}
+        <header className="relative overflow-hidden rounded-[22px] border border-[#E6E4DD] bg-gradient-to-r from-[#20223A] via-[#272A49] to-[#1B1D33] p-4 text-white shadow-[0_12px_32px_rgba(32,34,58,0.14)] sm:rounded-[26px] sm:px-6 sm:py-5">
+          <div className="pointer-events-none absolute -right-12 -top-14 size-48 rounded-full bg-indigo-500/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-16 left-1/3 size-44 rounded-full bg-emerald-400/10 blur-3xl" />
+
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-200 ring-1 ring-white/15">
+                  <Sparkles size={11} /> {businessName}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 ring-1 ring-emerald-400/25">
+                  <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
+                  {activePlanName}
+                </span>
+              </div>
+
+              <h1 className="mt-2 truncate text-lg font-extrabold tracking-tight text-white sm:text-2xl">
+                {getTimeGreeting()}, Welcome back
+              </h1>
+              <p className="mt-0.5 text-[11px] text-slate-300 sm:text-xs">
+                {formatDate(summary?.today || new Date().toISOString())} · Daily water supply &amp; cashflow command center
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate("/deliveries/bulk")}
+                className="hidden items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-bold text-white ring-1 ring-white/15 transition hover:bg-white/20 sm:inline-flex"
+              >
+                <ClipboardList size={15} />
+                <span>Bulk Delivery</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate("/invoices")}
+                className="hidden items-center gap-1.5 rounded-xl bg-[#4F46E5] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA] sm:inline-flex"
+              >
+                <FileText size={15} />
+                <span>Invoices</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={loadDashboard}
+                disabled={loading}
+                aria-label="Refresh dashboard"
+                className="flex size-9.5 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-white/20 active:scale-95 disabled:opacity-50"
+              >
+                <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+              </button>
+            </div>
+          </div>
+        </header>
+
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
           >
             <AlertCircle size={19} className="mt-0.5 shrink-0" />
             <div>
@@ -967,45 +1059,81 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* OVERVIEW TAB */}
+        {/* OVERVIEW TAB (REDESIGNED + NORMAL CUSTOMER DUE AMOUNT) */}
         {activeTab === "today" && (
-          <div className="space-y-3 md:space-y-5 lg:space-y-6">
+          <div className="space-y-4 md:space-y-5 lg:space-y-6">
             {/* MOBILE VIEW */}
-            <div className="space-y-3 md:hidden">
+            <div className="space-y-3.5 md:hidden">
               <AnnouncementBanner
                 announcement={activeAnnouncement}
                 onOpen={() => setSelectedAnnouncement(activeAnnouncement)}
               />
 
-              <section className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigate("/payments")}
-                  className="rounded-2xl border border-[#E6E4DD] bg-white p-3 text-left shadow-2xs active:scale-[0.98]"
-                >
-                  <span className="text-[10px] font-semibold text-slate-500">Collected today</span>
-                  <strong className="mt-1 block truncate text-sm font-extrabold text-[#20223A] tabular-nums">
-                    {currency(summary?.todayCollection)}
-                  </strong>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate("/customers")}
-                  className="rounded-2xl border border-[#E6E4DD] bg-white p-3 text-left shadow-2xs active:scale-[0.98]"
-                >
-                  <span className="text-[10px] font-semibold text-slate-500">Security deposit</span>
-                  <strong className="mt-1 block truncate text-sm font-extrabold text-indigo-700 tabular-nums">
-                    {currency(securityDepositTotal)}
-                  </strong>
-                </button>
+              {/* Mobile Today Pulse Card */}
+              <section className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_24px_rgba(32,34,58,0.04)]">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/payments")}
+                    className="flex items-center gap-2.5 rounded-2xl border border-emerald-200/70 bg-gradient-to-r from-emerald-50/80 to-white p-2.5 text-left active:scale-[0.98]"
+                  >
+                    <span className="flex size-8.5 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                      <HandCoins size={15} />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block truncate text-[10px] font-bold text-emerald-800">
+                        Collected today
+                      </span>
+                      <strong className="block truncate text-sm font-extrabold text-[#20223A] tabular-nums">
+                        {currency(summary?.todayCollection)}
+                      </strong>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate("/ledger")}
+                    className="flex items-center gap-2.5 rounded-2xl border border-amber-200/70 bg-gradient-to-r from-amber-50/80 to-white p-2.5 text-left active:scale-[0.98]"
+                  >
+                    <span className="flex size-8.5 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                      <Wallet size={15} />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="block truncate text-[10px] font-bold text-amber-800">
+                        Customer due
+                      </span>
+                      <strong className="block truncate text-sm font-extrabold text-[#20223A] tabular-nums">
+                        {currency(summary?.outstandingBalance)}
+                      </strong>
+                    </div>
+                  </button>
+                </div>
+
+                {/* Today Jar Circulation Mini Bar */}
+                <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] px-3 py-2 text-[11px]">
+                  <span className="flex items-center gap-1.5 font-bold text-[#20223A]">
+                    <Droplets size={14} className="text-sky-600" /> Today Jars:
+                  </span>
+                  <span className="font-semibold text-slate-600 tabular-nums">
+                    <strong className="font-extrabold text-sky-700">
+                      {formatNumber(todayJarStats.delivered)}
+                    </strong>{" "}
+                    Del ·{" "}
+                    <strong className="font-extrabold text-emerald-700">
+                      {formatNumber(todayJarStats.returned)}
+                    </strong>{" "}
+                    Ret
+                  </span>
+                </div>
               </section>
 
-              <section className="rounded-[20px] border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_24px_rgba(32,34,58,0.04)]">
+              {/* Quick Create Strip */}
+              <section className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_24px_rgba(32,34,58,0.04)]">
                 <div className="mb-2.5 flex items-center justify-between px-0.5">
-                  <h2 className="text-[13px] font-bold tracking-tight text-[#20223A]">
+                  <h2 className="text-[13px] font-extrabold tracking-tight text-[#20223A]">
                     Quick Create
                   </h2>
-                  <span className="text-[9px] font-semibold uppercase tracking-wider text-indigo-600">
+                  <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700">
                     Tap to add
                   </span>
                 </div>
@@ -1037,7 +1165,7 @@ export default function DashboardPage() {
                             <Plus size={10} strokeWidth={2.5} />
                           </span>
                         </span>
-                        <span className="text-[10px] font-semibold leading-3 text-[#20223A]">
+                        <span className="text-[10px] font-bold leading-3 text-[#20223A]">
                           {item.label}
                         </span>
                       </button>
@@ -1087,9 +1215,9 @@ export default function DashboardPage() {
               ].map((group) => (
                 <section
                   key={group.groupTitle}
-                  className="rounded-[20px] border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_24px_rgba(32,34,58,0.04)]"
+                  className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_6px_24px_rgba(32,34,58,0.04)]"
                 >
-                  <h3 className="mb-2.5 px-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <h3 className="mb-2.5 px-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                     {group.groupTitle}
                   </h3>
                   <div className="grid grid-cols-3 gap-2">
@@ -1100,10 +1228,10 @@ export default function DashboardPage() {
                           key={item.path}
                           type="button"
                           onClick={() => navigate(item.path)}
-                          className="flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] px-1.5 py-2 text-center transition-all duration-150 active:scale-[0.94] active:bg-white"
+                          className="flex min-h-[70px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] px-1.5 py-2 text-center transition-all duration-150 active:scale-[0.94] active:bg-white"
                         >
                           <span
-                            className={`flex size-8 items-center justify-center rounded-xl ring-1 ${item.tone}`}
+                            className={`flex size-8.5 items-center justify-center rounded-xl ring-1 ${item.tone}`}
                           >
                             <Icon size={17} strokeWidth={2} />
                           </span>
@@ -1119,236 +1247,455 @@ export default function DashboardPage() {
             </div>
 
             {/* TABLET & DESKTOP VIEW */}
-            <div className="hidden space-y-5 md:block lg:space-y-6">
+            <div className="hidden space-y-4 md:block lg:space-y-5">
               <AnnouncementBanner
                 announcement={activeAnnouncement}
                 onOpen={() => setSelectedAnnouncement(activeAnnouncement)}
               />
 
-              <section className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
-                <SummaryCard
-                  title="Collected today"
-                  value={currency(summary?.todayCollection)}
-                  subtitle={`${summary?.todayPaymentCount ?? 0} payments received`}
-                  icon={<HandCoins size={21} />}
-                  color="bg-emerald-50 text-emerald-700"
-                  onClick={() => navigate("/payments")}
-                />
-                <SummaryCard
-                  title="Expenses today"
-                  value={currency(summary?.todayExpenses)}
-                  subtitle={`${summary?.todayExpenseCount ?? 0} expenses recorded`}
-                  icon={<Receipt size={21} />}
-                  color="bg-rose-50 text-rose-700"
-                  onClick={() => navigate("/expenses")}
-                />
-                <SummaryCard
-                  title="Outstanding balance"
-                  value={currency(summary?.outstandingBalance)}
-                  subtitle="Customer dues across accounts"
-                  icon={<Wallet size={21} />}
-                  color="bg-amber-50 text-amber-700"
-                  onClick={() => navigate("/ledger")}
-                />
-                <SummaryCard
-                  title="Security deposit"
-                  value={currency(securityDepositTotal)}
-                  subtitle={`${formatNumber(securityDepositCount)} customers with deposit`}
-                  icon={<ShieldCheck size={21} />}
-                  color="bg-indigo-50 text-indigo-700"
-                  onClick={() => navigate("/customers")}
-                />
+              {/* 1. SLIM HORIZONTAL KPI RIBBON */}
+              <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                {[
+                  {
+                    title: "Collected today",
+                    badge: `${summary?.todayPaymentCount ?? 0} txns`,
+                    value: currency(summary?.todayCollection),
+                    icon: <HandCoins size={17} />,
+                    route: "/payments",
+                    cardBg: "border-emerald-200/80 bg-gradient-to-r from-emerald-50/75 to-white hover:border-emerald-300",
+                    iconBg: "bg-emerald-100 text-emerald-700",
+                    badgeBg: "bg-emerald-100/80 text-emerald-800",
+                  },
+                  {
+                    title: "Expenses today",
+                    badge: `${summary?.todayExpenseCount ?? 0} txns`,
+                    value: currency(summary?.todayExpenses),
+                    icon: <Receipt size={17} />,
+                    route: "/expenses",
+                    cardBg: "border-rose-200/80 bg-gradient-to-r from-rose-50/75 to-white hover:border-rose-300",
+                    iconBg: "bg-rose-100 text-rose-700",
+                    badgeBg: "bg-rose-100/80 text-rose-800",
+                  },
+                  {
+                    title: "Customer due",
+                    badge: "Ledger",
+                    value: currency(summary?.outstandingBalance),
+                    icon: <Wallet size={17} />,
+                    route: "/ledger",
+                    cardBg: "border-amber-200/80 bg-gradient-to-r from-amber-50/75 to-white hover:border-amber-300",
+                    iconBg: "bg-amber-100 text-amber-700",
+                    badgeBg: "bg-amber-100/80 text-amber-800",
+                  },
+                  {
+                    title: "Security deposit",
+                    badge: `${formatNumber(securityDepositCount)} held`,
+                    value: currency(securityDepositTotal),
+                    icon: <ShieldCheck size={17} />,
+                    route: "/customers",
+                    cardBg: "border-indigo-200/80 bg-gradient-to-r from-indigo-50/75 to-white hover:border-indigo-300",
+                    iconBg: "bg-indigo-100 text-indigo-700",
+                    badgeBg: "bg-indigo-100/80 text-indigo-800",
+                  },
+                ].map((kpi) => (
+                  <button
+                    key={kpi.title}
+                    type="button"
+                    onClick={() => navigate(kpi.route)}
+                    className={`group flex min-w-0 items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 text-left shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.98] ${kpi.cardBg}`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className={`flex size-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${kpi.iconBg}`}
+                      >
+                        {kpi.icon}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="block truncate text-[10.5px] font-bold text-slate-500">
+                          {kpi.title}
+                        </span>
+                        <strong className="mt-0.5 block truncate text-[16px] font-extrabold leading-tight text-[#20223A] tabular-nums">
+                          {kpi.value}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${kpi.badgeBg}`}
+                    >
+                      {kpi.badge}
+                    </span>
+                  </button>
+                ))}
               </section>
 
-              <section className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_350px] 2xl:grid-cols-[minmax(0,1fr)_370px]">
+              {/* 2. DAILY OPERATIONS & JAR PULSE STRIP */}
+              <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E4DD] bg-gradient-to-r from-sky-50/40 via-white to-white px-4 py-3 shadow-2xs">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-sky-100/80 text-sky-700 ring-1 ring-sky-200/70">
+                      <Droplets size={18} />
+                    </span>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Today&apos;s Jar Flow
+                      </p>
+                      <p className="mt-0.5 text-sm font-extrabold text-[#20223A] tabular-nums">
+                        {formatNumber(todayJarStats.delivered)} Delivered ·{" "}
+                        <span className="text-emerald-700">
+                          {formatNumber(todayJarStats.returned)} Returned
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/jars")}
+                    className="rounded-xl bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-800 transition hover:bg-sky-600 hover:text-white"
+                  >
+                    Jars
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E4DD] bg-gradient-to-r from-indigo-50/40 via-white to-white px-4 py-3 shadow-2xs">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-indigo-100/80 text-indigo-700 ring-1 ring-indigo-200/70">
+                      <Truck size={18} />
+                    </span>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Today&apos;s Dispatch Value
+                      </p>
+                      <p className="mt-0.5 text-sm font-extrabold text-[#20223A] tabular-nums">
+                        {currency(todayJarStats.value)}{" "}
+                        <span className="text-xs font-semibold text-slate-500">
+                          ({deliveries.length} orders)
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/deliveries")}
+                    className="rounded-xl bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-800 transition hover:bg-indigo-600 hover:text-white"
+                  >
+                    Log
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E4DD] bg-gradient-to-r from-emerald-50/40 via-white to-white px-4 py-3 shadow-2xs">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-emerald-100/80 text-emerald-700 ring-1 ring-emerald-200/70">
+                      <Users size={18} />
+                    </span>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Active Customer Base
+                      </p>
+                      <p className="mt-0.5 text-sm font-extrabold text-[#20223A] tabular-nums">
+                        {formatNumber(activeCustomersCount)}{" "}
+                        <span className="text-xs font-semibold text-slate-500">
+                          of {formatNumber(totalCustomersCount)} total
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/customers")}
+                    className="rounded-xl bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 transition hover:bg-emerald-600 hover:text-white"
+                  >
+                    Directory
+                  </button>
+                </div>
+              </section>
+
+              {/* 3. MAIN 2-COLUMN WORKSPACE */}
+              <section className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_360px]">
                 <div className="min-w-0 space-y-5">
-                  <Section
-                    title="Today's delivery register"
-                    subtitle={`Latest delivery records · ${formatDate(summary?.today)}`}
-                    action={
+                  {/* REDESIGNED TODAY'S DELIVERY REGISTER */}
+                  <div className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-sky-50/30 px-4 py-3.5 sm:px-5">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 ring-1 ring-sky-200/70">
+                          <Truck size={16} />
+                        </span>
+                        <div>
+                          <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
+                            Today&apos;s delivery register
+                          </h2>
+                          <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                            Latest delivery records · {formatDate(summary?.today)}
+                          </p>
+                        </div>
+                      </div>
+
                       <button
                         type="button"
                         onClick={() => navigate("/deliveries")}
-                        className="group/btn inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-bold text-indigo-800 transition-all hover:bg-indigo-600 hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1.5 text-[11px] font-bold text-sky-800 transition-all hover:bg-sky-600 hover:text-white"
                       >
-                        <span>View all deliveries</span>
+                        <span>View all</span>
                         <ArrowRight size={12} />
                       </button>
-                    }
-                  >
-                    <DataTable
-                      loading={loading}
-                      rows={deliveries}
-                      emptyMessage="No deliveries recorded today."
-                      columns={[
-                        { key: "customerName", label: "Customer" },
-                        {
-                          key: "quantity",
-                          label: "Quantity",
-                          align: "right",
-                          render: (row) => `${formatNumber(row.quantity)} jars`,
-                        },
-                        {
-                          key: "date",
-                          label: "Delivery date",
-                          render: (row) => formatDate(row.date),
-                        },
-                        {
-                          key: "amount",
-                          label: "Value",
-                          align: "right",
-                          render: (row) => currency(row.amount),
-                        },
-                      ]}
-                    />
-                  </Section>
-
-                  <Section
-                    title="Invoice & collection health"
-                    subtitle="Paid, overdue and upcoming invoice breakdown"
-                    action={
-                      <button
-                        type="button"
-                        onClick={() => navigate("/invoices")}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-[11px] font-bold text-indigo-800 transition-all hover:bg-indigo-600 hover:text-white"
-                      >
-                        <span>Open invoices</span>
-                        <ArrowRight size={13} />
-                      </button>
-                    }
-                  >
-                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center">
-                      <div className="rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-5">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-slate-500">
-                          Total outstanding
-                        </p>
-                        <p className="mt-2 text-[28px] font-extrabold leading-none tracking-tight text-[#20223A] tabular-nums lg:text-[32px]">
-                          {currency(invoiceSummary.outstanding)}
-                        </p>
-                        <p className="mt-2 text-[11px] text-slate-500">
-                          <strong className="font-semibold text-[#20223A]">
-                            {invoiceStats.unpaidCount}
-                          </strong>{" "}
-                          unpaid invoices in recent records
-                        </p>
-                        <div className="mt-5">
-                          <div className="mb-2 flex items-center justify-between text-[10px] font-semibold text-slate-600">
-                            <span>Paid {currency(invoiceSummary.totalPaid)}</span>
-                            <span>Total {currency(invoiceSummary.totalAmount)}</span>
-                          </div>
-                          <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 p-0.5">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-700 ease-out"
-                              style={{
-                                width: `${safePercent(
-                                  invoiceSummary.totalPaid,
-                                  invoiceSummary.totalAmount
-                                )}%`,
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div className="flex min-h-[130px] flex-col justify-between rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/80 via-rose-50/40 to-white p-4">
-                          <p className="flex items-center gap-2 text-[11px] font-bold text-rose-800">
-                            <span className="size-2 animate-pulse rounded-full bg-rose-500" />
-                            Overdue invoices
-                          </p>
-                          <div>
-                            <p className="text-xl font-extrabold tracking-tight text-rose-900 tabular-nums lg:text-2xl">
-                              {currency(invoiceStats.overdueAmount)}
-                            </p>
-                            <p className="mt-1 text-[10px] font-medium text-rose-700/80">
-                              Past their due date
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex min-h-[130px] flex-col justify-between rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/80 via-amber-50/40 to-white p-4">
-                          <p className="flex items-center gap-2 text-[11px] font-bold text-amber-800">
-                            <span className="size-2 rounded-full bg-amber-500" />
-                            Not due yet
-                          </p>
-                          <div>
-                            <p className="text-xl font-extrabold tracking-tight text-amber-900 tabular-nums lg:text-2xl">
-                              {currency(invoiceStats.notDueAmount)}
-                            </p>
-                            <p className="mt-1 text-[10px] font-medium text-amber-700/80">
-                              Within payment terms
-                            </p>
-                          </div>
-                        </div>
-                      </div>
                     </div>
-                  </Section>
 
-                  <Section
-                    title="Recent payment activity"
-                    subtitle="Today's latest customer collections"
-                    action={
+                    <div className="p-4 sm:p-5">
+                      <DataTable
+                        loading={loading}
+                        rows={deliveries}
+                        emptyMessage="No deliveries recorded today."
+                        columns={[
+                          {
+                            key: "customerName",
+                            label: "Customer",
+                            render: (row) => (
+                              <span className="font-bold text-[#20223A]">{row.customerName}</span>
+                            ),
+                          },
+                          {
+                            key: "quantity",
+                            label: "Quantity",
+                            align: "right",
+                            render: (row) => (
+                              <span className="inline-flex rounded-lg bg-sky-50 px-2 py-0.5 text-[11px] font-bold text-sky-800 tabular-nums">
+                                {formatNumber(row.quantity)} jars
+                              </span>
+                            ),
+                          },
+                          {
+                            key: "date",
+                            label: "Delivery date",
+                            render: (row) => formatDate(row.date),
+                          },
+                          {
+                            key: "amount",
+                            label: "Value",
+                            align: "right",
+                            render: (row) => (
+                              <span className="font-extrabold text-[#20223A] tabular-nums">
+                                {currency(row.amount)}
+                              </span>
+                            ),
+                          },
+                        ]}
+                      />
+                    </div>
+                  </div>
+
+                  {/* REDESIGNED CUSTOMER DUES & RECOVERY HEALTH (NORMAL DUE AMOUNT) */}
+                  {(() => {
+                    const totalDue = Math.max(0, Number(summary?.outstandingBalance) || 0);
+                    const totalCollected = Math.max(0, Number(totalPaymentsAmount) || 0);
+                    const recoveryRate = safePercent(
+                      totalCollected,
+                      Math.max(totalCollected + totalDue, 1)
+                    );
+
+                    return (
+                      <div className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-amber-50/40 px-4 py-3.5 sm:px-5">
+                          <div className="flex items-center gap-2.5">
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-amber-200/70">
+                              <BookOpen size={16} />
+                            </span>
+                            <div>
+                              <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
+                                Customer Dues &amp; Recovery Health
+                              </h2>
+                              <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                                Overall customer balance due across ledger accounts
+                              </p>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => navigate("/ledger")}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-900 transition-all hover:bg-amber-600 hover:text-white"
+                          >
+                            <span>Open ledger</span>
+                            <ArrowRight size={13} />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center">
+                          {/* Primary Normal Customer Due Card */}
+                          <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/70 via-[#FAF9F5] to-white p-4 sm:p-5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-amber-800">
+                                <span className="size-2 animate-pulse rounded-full bg-amber-500" />
+                                Total Customer Due
+                              </span>
+                              <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 ring-1 ring-emerald-200/80 tabular-nums">
+                                {Math.round(recoveryRate)}% Recovered
+                              </span>
+                            </div>
+
+                            <p className="mt-2 text-[28px] font-black leading-none tracking-tight text-[#20223A] tabular-nums lg:text-[32px]">
+                              {currency(totalDue)}
+                            </p>
+                            <p className="mt-1.5 text-[11px] font-medium text-slate-500">
+                              Net pending dues across{" "}
+                              <strong className="font-bold text-[#20223A]">
+                                {formatNumber(activeCustomersCount)}
+                              </strong>{" "}
+                              active customers
+                            </p>
+
+                            <div className="mt-4">
+                              <div className="mb-1.5 flex items-center justify-between text-[10px] font-bold text-slate-600">
+                                <span className="text-emerald-700">
+                                  Collected: {currency(totalCollected)}
+                                </span>
+                                <span className="text-amber-800">
+                                  Due: {currency(totalDue)}
+                                </span>
+                              </div>
+                              <div className="h-2.5 overflow-hidden rounded-full bg-amber-100/80 p-0.5">
+                                <div
+                                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-700 ease-out"
+                                  style={{ width: `${recoveryRate}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Right 2 Actionable Recovery Cards */}
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                            <button
+                              type="button"
+                              onClick={() => navigate("/payments")}
+                              className="group flex items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/75 via-emerald-50/30 to-white p-3.5 text-left transition-all hover:border-emerald-300 hover:shadow-xs"
+                            >
+                              <div className="flex items-center gap-3">
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                                  <HandCoins size={18} />
+                                </span>
+                                <div>
+                                  <p className="text-[11px] font-bold text-emerald-800">
+                                    Today&apos;s Collection
+                                  </p>
+                                  <p className="mt-0.5 text-lg font-extrabold text-[#20223A] tabular-nums">
+                                    {currency(summary?.todayCollection)}
+                                  </p>
+                                </div>
+                              </div>
+                              <ArrowRight
+                                size={15}
+                                className="text-emerald-700 transition-transform group-hover:translate-x-0.5"
+                              />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => navigate("/whatsapp")}
+                              className="group flex items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/75 via-indigo-50/30 to-white p-3.5 text-left transition-all hover:border-indigo-300 hover:shadow-xs"
+                            >
+                              <div className="flex items-center gap-3">
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+                                  <MessageCircle size={18} />
+                                </span>
+                                <div>
+                                  <p className="text-[11px] font-bold text-indigo-800">
+                                    Send Due Reminders
+                                  </p>
+                                  <p className="mt-0.5 text-xs font-semibold text-slate-600">
+                                    Notify customers on WhatsApp
+                                  </p>
+                                </div>
+                              </div>
+                              <ArrowRight
+                                size={15}
+                                className="text-indigo-700 transition-transform group-hover:translate-x-0.5"
+                              />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* REDESIGNED RECENT PAYMENT ACTIVITY */}
+                  <div className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-emerald-50/30 px-4 py-3.5 sm:px-5">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70">
+                          <HandCoins size={16} />
+                        </span>
+                        <div>
+                          <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
+                            Recent payment activity
+                          </h2>
+                          <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                            Today&apos;s latest customer collections
+                          </p>
+                        </div>
+                      </div>
+
                       <button
                         type="button"
                         onClick={() => navigate("/payments")}
-                        className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-bold text-indigo-800 transition-all hover:bg-indigo-600 hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-800 transition-all hover:bg-emerald-600 hover:text-white"
                       >
-                        <span>View all payments</span>
+                        <span>View all</span>
                         <ArrowRight size={12} />
                       </button>
-                    }
-                  >
-                    {payments.length ? (
-                      <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                        {payments.map((row) => (
-                          <div
-                            key={row.id}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3 transition-all hover:border-emerald-200 hover:bg-white"
-                          >
-                            <div className="flex min-w-0 items-center gap-3">
-                              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
-                                <ArrowDownLeft size={17} />
-                              </span>
-                              <div className="min-w-0">
-                                <p className="truncate text-xs font-bold text-[#20223A]">
-                                  {row.customerName}
-                                </p>
-                                <p className="mt-0.5 text-[10px] text-slate-500">
-                                  {row.method || "Payment"} · {formatDate(row.date)}
-                                </p>
+                    </div>
+
+                    <div className="p-4 sm:p-5">
+                      {payments.length ? (
+                        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                          {payments.map((row) => (
+                            <div
+                              key={row.id}
+                              className="flex items-center justify-between gap-3 rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-3 transition-all hover:border-emerald-200 hover:bg-white"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
+                                  <ArrowDownLeft size={17} />
+                                </span>
+                                <div className="min-w-0">
+                                  <p className="truncate text-xs font-extrabold text-[#20223A]">
+                                    {row.customerName}
+                                  </p>
+                                  <p className="mt-0.5 text-[10px] text-slate-500">
+                                    {row.method || "Payment"} · {formatDate(row.date)}
+                                  </p>
+                                </div>
                               </div>
+                              <p className="shrink-0 text-xs font-extrabold text-emerald-700 tabular-nums">
+                                +{currency(row.amount)}
+                              </p>
                             </div>
-                            <p className="shrink-0 text-xs font-extrabold text-emerald-700 tabular-nums">
-                              +{currency(row.amount)}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <InfoPlaceholder
-                        icon={<Wallet size={22} />}
-                        title="No payments today"
-                        description="New customer collections will appear here."
-                      />
-                    )}
-                  </Section>
+                          ))}
+                        </div>
+                      ) : (
+                        <InfoPlaceholder
+                          icon={<Wallet size={22} />}
+                          title="No payments today"
+                          description="New customer collections will appear here."
+                        />
+                      )}
+                    </div>
+                  </div>
                 </div>
 
-                <aside className="min-w-0 space-y-4 xl:sticky xl:top-24 xl:self-start">
-                  <section className="rounded-[22px] border border-[#E6E4DD] bg-white p-4 shadow-[0_6px_24px_rgba(32,34,58,0.04)]">
-                    <div className="mb-3 flex items-center justify-between">
+                {/* REDESIGNED STICKY RIGHT SIDEBAR */}
+                <aside className="min-w-0 space-y-4 xl:sticky xl:top-6 xl:self-start">
+                  <section className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+                    <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-indigo-50/30 px-4 py-3">
                       <div>
-                        <h3 className="text-[13px] font-bold tracking-tight text-[#20223A]">
+                        <h3 className="text-[13px] font-extrabold tracking-tight text-[#20223A]">
                           Quick actions
                         </h3>
                         <p className="text-[10px] text-slate-500">One-click daily entries</p>
                       </div>
-                      <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                      <span className="flex size-7.5 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
                         <Plus size={14} />
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2 p-3.5">
                       {[
                         { label: "New delivery", icon: Truck, path: "/deliveries", tone: "bg-sky-50 text-sky-700 group-hover:bg-sky-600 group-hover:text-white" },
                         { label: "Record payment", icon: HandCoins, path: "/payments", tone: "bg-emerald-50 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white" },
@@ -1385,100 +1732,186 @@ export default function DashboardPage() {
                     </div>
                   </section>
 
-                  <Section
-                    title="Today's agenda"
-                    subtitle={`${events.length} events scheduled`}
-                    action={
+                  <div className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+                    <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-violet-50/30 px-4 py-3">
+                      <div>
+                        <h3 className="text-[13px] font-extrabold tracking-tight text-[#20223A]">
+                          Today&apos;s agenda
+                        </h3>
+                        <p className="text-[10px] text-slate-500">
+                          {events.length} events scheduled
+                        </p>
+                      </div>
                       <span className="flex size-8 items-center justify-center rounded-xl bg-violet-50 text-violet-700 ring-1 ring-violet-100">
-                        <CalendarDays size={16} />
+                        <CalendarDays size={15} />
                       </span>
-                    }
-                  >
-                    {events.length ? (
+                    </div>
+
+                    <div className="p-3.5">
+                      {events.length ? (
+                        <div className="space-y-2">
+                          {events.map((event) => (
+                            <div
+                              key={event.id}
+                              className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3"
+                            >
+                              <p className="text-xs font-extrabold text-[#20223A]">{event.title}</p>
+                              {(event.startTime || event.endTime) && (
+                                <p className="mt-1 flex items-center gap-1.5 text-[10px] font-medium text-slate-500">
+                                  <Clock size={12} className="text-violet-600" />
+                                  {formatTime(event.startTime)}
+                                  {event.endTime ? ` – ${formatTime(event.endTime)}` : ""}
+                                </p>
+                              )}
+                              {event.location && (
+                                <p className="mt-1 text-[10px] text-slate-500">{event.location}</p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <InfoPlaceholder
+                          icon={<CalendarDays size={21} />}
+                          title="Nothing scheduled today"
+                          description="Events you schedule will appear here."
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => navigate("/events")}
+                        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50/80 px-3 py-2 text-[11px] font-bold text-violet-800 transition-all hover:bg-violet-600 hover:text-white"
+                      >
+                        <span>Manage events</span>
+                        <ArrowRight size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </aside>
+              </section>
+
+              {/* 4. REDESIGNED BOTTOM 3 OPERATIONAL CARDS */}
+              <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <div className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+                  <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-amber-50/30 px-4 py-3">
+                    <div>
+                      <h3 className="text-[13px] font-extrabold text-[#20223A]">Delivery shifts</h3>
+                      <p className="text-[10px] text-slate-500">Morning &amp; evening routes</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/routes")}
+                      className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-800 transition hover:bg-indigo-600 hover:text-white"
+                    >
+                      <span>Routes</span>
+                      <ArrowRight size={11} />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 p-4">
+                    <div className="rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50/80 to-white p-3">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-800">
+                        <Sun size={13} /> Morning
+                      </span>
+                      <p className="mt-1.5 text-sm font-extrabold text-[#20223A]">Primary Route</p>
+                      <p className="mt-0.5 text-[10px] text-slate-500">Daily water supply</p>
+                    </div>
+                    <div className="rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-indigo-50/80 to-white p-3">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-indigo-800">
+                        <Moon size={13} /> Evening
+                      </span>
+                      <p className="mt-1.5 text-sm font-extrabold text-[#20223A]">Evening Route</p>
+                      <p className="mt-0.5 text-[10px] text-slate-500">Secondary supply</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+                  <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-indigo-50/30 px-4 py-3">
+                    <div>
+                      <h3 className="text-[13px] font-extrabold text-[#20223A]">Inventory watch</h3>
+                      <p className="text-[10px] text-slate-500">Active product pricing</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/products")}
+                      className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-800 transition hover:bg-indigo-600 hover:text-white"
+                    >
+                      <span>Manage</span>
+                      <ArrowRight size={11} />
+                    </button>
+                  </div>
+                  <div className="p-4">
+                    {products.length > 0 ? (
                       <div className="space-y-2">
-                        {events.map((event) => (
+                        {products.slice(0, 3).map((prod) => (
                           <div
-                            key={event.id}
-                            className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3"
+                            key={prod.id}
+                            className="flex items-center justify-between rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] px-3 py-2 text-xs"
                           >
-                            <p className="text-xs font-bold text-[#20223A]">{event.title}</p>
-                            {(event.startTime || event.endTime) && (
-                              <p className="mt-1.5 flex items-center gap-1.5 text-[10px] font-medium text-slate-500">
-                                <Clock size={12} className="text-violet-600" />
-                                {formatTime(event.startTime)}
-                                {event.endTime ? ` – ${formatTime(event.endTime)}` : ""}
-                              </p>
-                            )}
-                            {event.location && (
-                              <p className="mt-1 text-[10px] text-slate-500">{event.location}</p>
-                            )}
+                            <span className="truncate font-bold text-[#20223A]">{prod.name}</span>
+                            <span className="shrink-0 font-extrabold text-indigo-700 tabular-nums">
+                              {currency(prod.salePrice)}
+                            </span>
                           </div>
                         ))}
                       </div>
                     ) : (
                       <InfoPlaceholder
-                        icon={<CalendarDays size={21} />}
-                        title="Nothing scheduled today"
-                        description="Events you schedule will appear here."
+                        icon={<Package size={22} />}
+                        title="No products configured"
+                        description="Add your water jars and dispensers in Products."
                       />
                     )}
-                    <button
-                      type="button"
-                      onClick={() => navigate("/events")}
-                      className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50/80 px-3 py-2 text-[11px] font-bold text-violet-800 transition-all hover:bg-violet-600 hover:text-white"
-                    >
-                      <span>Manage events</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </Section>
-                </aside>
-              </section>
+                  </div>
+                </div>
 
-              <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <Section
-                  title="Expected product deliveries"
-                  subtitle="Planned quantities by customer group"
-                >
-                  <InfoPlaceholder
-                    icon={<CalendarClock size={22} />}
-                    title="Schedule data unavailable"
-                    description="Expected quantities will appear when recurring delivery schedules are connected."
-                  />
-                </Section>
-                <Section
-                  title="Inventory watch"
-                  subtitle="Stock levels and product availability"
-                  action={
+                <div className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+                  <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-emerald-50/30 px-4 py-3">
+                    <div>
+                      <h3 className="text-[13px] font-extrabold text-[#20223A]">
+                        Communication &amp; alerts
+                      </h3>
+                      <p className="text-[10px] text-slate-500">Reminders &amp; analytics</p>
+                    </div>
                     <button
                       type="button"
-                      onClick={() => navigate("/products")}
-                      className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-800 transition-all hover:bg-indigo-600 hover:text-white"
+                      onClick={() => navigate("/whatsapp")}
+                      className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800 transition hover:bg-emerald-600 hover:text-white"
                     >
-                      <span>Manage</span>
+                      <span>WhatsApp</span>
                       <ArrowRight size={11} />
                     </button>
-                  }
-                >
-                  <InfoPlaceholder
-                    icon={<Package size={22} />}
-                    title="Stock tracking not connected"
-                    description="Current stock and low-stock thresholds are not included in the available dashboard data."
-                  />
-                </Section>
-                <Section
-                  title="Team performance"
-                  subtitle={`Employee activity · ${formatDate(summary?.today)}`}
-                >
-                  <InfoPlaceholder
-                    icon={<Users size={22} />}
-                    title="Employee report unavailable"
-                    description="Employee-linked deliveries and collections are not available in the current summary."
-                  />
-                </Section>
+                  </div>
+                  <div className="space-y-2 p-4">
+                    <button
+                      type="button"
+                      onClick={() => navigate("/monthly-card")}
+                      className="flex w-full items-center justify-between rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] px-3 py-2.5 text-left text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-white"
+                    >
+                      <span className="flex items-center gap-2">
+                        <FileSpreadsheet size={15} className="text-indigo-600" />
+                        <span>Monthly Customer Cards</span>
+                      </span>
+                      <ArrowRight size={13} className="text-slate-400" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/reports")}
+                      className="flex w-full items-center justify-between rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] px-3 py-2.5 text-left text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-white"
+                    >
+                      <span className="flex items-center gap-2">
+                        <BarChart3 size={15} className="text-violet-600" />
+                        <span>Business Analytics &amp; Reports</span>
+                      </span>
+                      <ArrowRight size={13} className="text-slate-400" />
+                    </button>
+                  </div>
+                </div>
               </section>
             </div>
           </div>
         )}
+
+
 
         {/* FINANCE TAB */}
         {activeTab === "finance" && (() => {
@@ -1496,61 +1929,114 @@ export default function DashboardPage() {
             0
           );
           const topProductMaxSales = summary?.topSellingProducts?.[0]?.netSales || 1;
+          const isPositiveCashflow = netCollection >= 0;
 
           return (
-            <div className="space-y-3.5 sm:space-y-4 lg:space-y-6">
-              <section className="overflow-hidden rounded-[18px] border border-[#E6E4DD] bg-white shadow-[0_6px_24px_rgba(32,34,58,0.04)] sm:rounded-[22px] lg:rounded-[24px]">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] px-3 py-2.5 sm:px-4 sm:py-3.5 lg:px-6 lg:py-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100 sm:size-9">
-                      <HandCoins size={16} />
+            <div className="space-y-4 sm:space-y-5 lg:space-y-6">
+              {/* LIGHT FINANCE HEADER + COMPACT BENTO METRICS */}
+              <section className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.05)] sm:rounded-[28px]">
+                {/* Clean Light Header with Popup Quick Actions */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-indigo-50/30 px-4 py-3.5 sm:px-6 sm:py-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100 sm:size-11">
+                      <ChartNoAxesCombined size={19} />
                     </span>
                     <div>
-                      <h2 className="text-[13px] font-bold tracking-tight text-[#20223A] sm:text-[15px] lg:text-[16px]">
-                        Financial overview
-                      </h2>
-                      <p className="mt-0.5 text-[10px] text-slate-500 sm:text-[11px]">
-                        Cashflow, collections & recovery health
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[17px]">
+                          Financial overview
+                        </h2>
+                        <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700 ring-1 ring-indigo-100">
+                          Live
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[10.5px] text-slate-500 sm:text-xs">
+                        Cashflow, collections, expenses &amp; recovery health
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/80 px-2.5 py-1 text-[10px] font-bold text-emerald-900 sm:text-[11px]">
-                    <span className="size-1.5 rounded-full bg-emerald-500" />
-                    Today: {currency(todayCollected)}
-                  </span>
+
+                  {/* Right Pills & Popup Trigger Buttons */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1.5 text-[10.5px] font-bold text-emerald-900 tabular-nums sm:text-[11px]">
+                      <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
+                      Today: {currency(todayCollected)}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQuickCreate({
+                          label: "Record payment",
+                          path: "/payments",
+                          description:
+                            "Open the customer payment form to record a new collection.",
+                          icon: HandCoins,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-[11px] font-bold text-emerald-800 transition hover:bg-emerald-600 hover:text-white active:scale-95"
+                    >
+                      <Plus size={13} /> Payment
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQuickCreate({
+                          label: "Add expense",
+                          path: "/expenses",
+                          description:
+                            "Open the expense form to log a new operational spend.",
+                          icon: Receipt,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#4F46E5] px-3 py-1.5 text-[11px] font-bold text-white shadow-2xs transition hover:bg-[#4338CA] active:scale-95"
+                    >
+                      <Plus size={13} /> Expense
+                    </button>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-3 sm:gap-3 sm:p-4 lg:p-6 xl:grid-cols-12">
+                {/* Slim Horizontal Ribbon Metrics Grid */}
+                <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 lg:grid-cols-12">
+                  {/* Slim Dark Net Collection Pill */}
                   <button
                     type="button"
                     onClick={() => navigate("/payments")}
-                    className="group relative col-span-2 overflow-hidden rounded-2xl bg-gradient-to-br from-[#20223A] via-[#282B4A] to-[#1A1C30] p-3.5 text-left text-white shadow-md transition-all active:scale-[0.99] sm:col-span-3 sm:p-4 xl:col-span-4"
+                    className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-xl border border-[#2C3054] bg-gradient-to-r from-[#20223A] via-[#272A49] to-[#17192C] px-3.5 py-2.5 text-left text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99] sm:col-span-2 lg:col-span-4"
                   >
-                    <div className="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full bg-indigo-500/25 blur-2xl" />
-                    <div className="relative flex items-start justify-between gap-2">
-                      <div>
-                        <span className="inline-flex items-center gap-1 rounded-md bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-200 sm:text-[10px]">
-                          Net collection
-                        </span>
-                        <strong className="mt-2 block text-[22px] font-extrabold tracking-tight text-white tabular-nums sm:text-[26px]">
+                    <div className="pointer-events-none absolute -right-6 -top-8 size-24 rounded-full bg-indigo-500/25 blur-xl" />
+
+                    <div className="relative flex min-w-0 items-center gap-2.5">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-indigo-200 ring-1 ring-white/15">
+                        <Wallet size={16} />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-200">
+                            Net collection
+                          </span>
+                          <span
+                            className={`rounded-full px-1.5 py-0.2 text-[8px] font-extrabold uppercase ${isPositiveCashflow
+                              ? "bg-emerald-500/20 text-emerald-300"
+                              : "bg-rose-500/20 text-rose-300"
+                              }`}
+                          >
+                            {isPositiveCashflow ? "Surplus" : "Deficit"}
+                          </span>
+                        </div>
+                        <strong className="mt-0.5 block truncate text-[17px] font-extrabold leading-tight text-white tabular-nums">
                           {currency(netCollection)}
                         </strong>
-                        <p className="mt-0.5 text-[10px] text-slate-300 sm:text-[11px]">
-                          Payment − Expense
-                        </p>
                       </div>
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-indigo-200 ring-1 ring-white/15 sm:size-10">
-                        <Wallet size={18} />
-                      </span>
                     </div>
-                    <div className="relative mt-3 border-t border-white/10 pt-2.5">
-                      <div className="flex items-center justify-between text-[10px]">
-                        <span className="text-slate-300">Collection efficiency</span>
-                        <span className="font-bold text-emerald-300 tabular-nums">
-                          {collectionRate}%
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+
+                    {/* Right Side Mini Efficiency Meter */}
+                    <div className="relative w-20 shrink-0 text-right">
+                      <span className="text-[9.5px] font-bold text-emerald-300 tabular-nums">
+                        {collectionRate}% rec.
+                      </span>
+                      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-emerald-400 transition-all duration-700"
                           style={{ width: `${collectionRate}%` }}
@@ -1559,279 +2045,369 @@ export default function DashboardPage() {
                     </div>
                   </button>
 
-                  {[
-                    {
-                      label: "Earning",
-                      value: financeTotals.earning,
-                      detail: "Delivery value",
-                      icon: <TrendingUp size={15} />,
-                      route: "/deliveries",
-                      accent: "border-t-2 border-t-sky-500",
-                      iconTone: "bg-sky-50 text-sky-700",
-                    },
-                    {
-                      label: "Expense",
-                      value: financeTotals.expense,
-                      detail: "Recorded spend",
-                      icon: <TrendingDown size={15} />,
-                      route: "/expenses",
-                      accent: "border-t-2 border-t-rose-500",
-                      iconTone: "bg-rose-50 text-rose-700",
-                    },
-                    {
-                      label: "Payment",
-                      value: financeTotals.payment,
-                      detail: "Collected",
-                      icon: <HandCoins size={15} />,
-                      route: "/payments",
-                      accent: "border-t-2 border-t-emerald-500",
-                      iconTone: "bg-emerald-50 text-emerald-700",
-                    },
-                    {
-                      label: "Outstanding due",
-                      value: Number(summary?.outstandingBalance) || 0,
-                      detail: "Pending dues",
-                      icon: <CreditCard size={15} />,
-                      route: "/customers",
-                      accent: "border-t-2 border-t-amber-500",
-                      iconTone: "bg-amber-50 text-amber-700",
-                    },
-                  ].map((item) => (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() => navigate(item.route)}
-                      className={`min-w-0 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-2.5 text-left transition-all active:scale-[0.98] hover:bg-white sm:rounded-2xl sm:p-3.5 xl:col-span-2 ${item.accent}`}
-                    >
-                      <span className="flex items-center justify-between gap-1.5">
-                        <span className="truncate text-[10px] font-bold text-slate-600 sm:text-[11px]">
-                          {item.label}
-                        </span>
+                  {/* 4 Slim Horizontal Metric Strips */}
+                  <div className="grid grid-cols-2 gap-2 sm:col-span-2 sm:grid-cols-4 lg:col-span-8">
+                    {[
+                      {
+                        label: "Earning",
+                        value: financeTotals.earning,
+                        icon: <TrendingUp size={15} />,
+                        route: "/deliveries",
+                        stripStyle:
+                          "border-sky-200/80 bg-gradient-to-r from-sky-50/80 to-white hover:border-sky-300",
+                        iconTone: "bg-sky-100 text-sky-700",
+                      },
+                      {
+                        label: "Expense",
+                        value: financeTotals.expense,
+                        icon: <TrendingDown size={15} />,
+                        route: "/expenses",
+                        stripStyle:
+                          "border-rose-200/80 bg-gradient-to-r from-rose-50/80 to-white hover:border-rose-300",
+                        iconTone: "bg-rose-100 text-rose-700",
+                      },
+                      {
+                        label: "Payment",
+                        value: financeTotals.payment,
+                        icon: <HandCoins size={15} />,
+                        route: "/payments",
+                        stripStyle:
+                          "border-emerald-200/80 bg-gradient-to-r from-emerald-50/80 to-white hover:border-emerald-300",
+                        iconTone: "bg-emerald-100 text-emerald-700",
+                      },
+                      {
+                        label: "Outstanding",
+                        value: Number(summary?.outstandingBalance) || 0,
+                        icon: <CreditCard size={15} />,
+                        route: "/ledger",
+                        stripStyle:
+                          "border-amber-200/80 bg-gradient-to-r from-amber-50/80 to-white hover:border-amber-300",
+                        iconTone: "bg-amber-100 text-amber-700",
+                      },
+                    ].map((item) => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => navigate(item.route)}
+                        className={`group flex min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2 text-left shadow-2xs transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] ${item.stripStyle}`}
+                      >
                         <span
-                          className={`flex size-6 shrink-0 items-center justify-center rounded-lg sm:size-7 ${item.iconTone}`}
+                          className={`flex size-8 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-105 ${item.iconTone}`}
                         >
                           {item.icon}
                         </span>
-                      </span>
-                      <strong className="mt-2 block truncate text-[14px] font-extrabold tracking-tight text-[#20223A] tabular-nums sm:text-[17px]">
-                        {currency(item.value)}
-                      </strong>
-                      <span className="mt-0.5 block truncate text-[9px] text-slate-500 sm:text-[10px]">
-                        {item.detail}
-                      </span>
-                    </button>
-                  ))}
+                        <div className="min-w-0 flex-1">
+                          <span className="block truncate text-[10px] font-bold text-slate-500">
+                            {item.label}
+                          </span>
+                          <strong className="block truncate text-[14px] font-extrabold leading-tight text-[#20223A] tabular-nums sm:text-[15px]">
+                            {currency(item.value)}
+                          </strong>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="border-t border-[#F1EFEA] bg-[#FAF9F5]/40">
-                  <BusinessTrendChart data={summary?.financeTrend} />
-                </div>
               </section>
 
-              <section className="grid grid-cols-1 gap-3.5 sm:gap-4 xl:grid-cols-2">
-                <Section
-                  title="Expenses by Category"
-                  subtitle="Recorded expense distribution"
-                  action={
+              {/* ANALYTICS ROW: EXPENSES & TOP SELLING PRODUCTS */}
+              <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                {/* Expenses by Category Card */}
+                <div className="min-w-0 overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#F1EFEA] bg-gradient-to-r from-rose-50/50 via-white to-white px-4 py-3.5 sm:px-5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700 ring-1 ring-rose-200/70">
+                        <Receipt size={16} />
+                      </span>
+                      <div>
+                        <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
+                          Expenses by Category
+                        </h3>
+                        <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                          Operational spend breakdown
+                        </p>
+                      </div>
+                    </div>
+
                     <button
                       type="button"
                       onClick={() => navigate("/expenses")}
-                      className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-800 transition-all hover:bg-indigo-600 hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-800 transition-all hover:bg-rose-600 hover:text-white"
                     >
-                      <span>View expenses</span>
+                      <span>View all</span>
                       <ArrowRight size={12} />
                     </button>
-                  }
-                >
-                  <ExpenseCategoryList categories={summary?.expensesByCategory || []} />
-                </Section>
+                  </div>
 
-                <Section
-                  title="Top Selling Products"
-                  subtitle="Based on net delivered quantity and value"
-                  action={
+                  <div className="p-4 sm:p-5">
+                    <ExpenseCategoryList categories={summary?.expensesByCategory || []} />
+                  </div>
+                </div>
+
+                {/* Top Selling Products Card */}
+                <div className="min-w-0 overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#F1EFEA] bg-gradient-to-r from-indigo-50/50 via-white to-white px-4 py-3.5 sm:px-5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70">
+                        <Package size={16} />
+                      </span>
+                      <div>
+                        <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
+                          Top Selling Products
+                        </h3>
+                        <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                          Ranked by net delivered revenue
+                        </p>
+                      </div>
+                    </div>
+
                     <button
                       type="button"
                       onClick={() => navigate("/products")}
-                      className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-800 transition-all hover:bg-indigo-600 hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1.5 text-[11px] font-bold text-indigo-800 transition-all hover:bg-indigo-600 hover:text-white"
                     >
-                      <span>View products</span>
+                      <span>Catalog</span>
                       <ArrowRight size={12} />
                     </button>
-                  }
-                >
-                  {summary?.topSellingProducts?.length ? (
-                    <div className="space-y-2 sm:space-y-2.5">
-                      {summary.topSellingProducts.map((product, index) => {
-                        const sharePercent = Math.max(
-                          8,
-                          Math.round(
-                            (Number(product.netSales || 0) / topProductMaxSales) * 100
-                          )
-                        );
-                        const rankStyle =
-                          index === 0
-                            ? "bg-amber-100 text-amber-900 ring-1 ring-amber-200"
-                            : index === 1
-                              ? "bg-indigo-100 text-indigo-900 ring-1 ring-indigo-200"
-                              : "bg-[#F4F3EE] text-slate-600";
+                  </div>
 
-                        return (
-                          <div
-                            key={product.productId}
-                            className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-2.5 sm:p-3"
-                          >
-                            <div className="flex items-center justify-between gap-3">
-                              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-                                <span
-                                  className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold sm:size-8 sm:text-xs ${rankStyle}`}
-                                >
-                                  #{index + 1}
-                                </span>
-                                <div className="min-w-0">
-                                  <p className="truncate text-[12px] font-bold text-[#20223A] sm:text-[13px]">
-                                    {product.productName}
+                  <div className="p-4 sm:p-5">
+                    {summary?.topSellingProducts?.length ? (
+                      <div className="space-y-3">
+                        {summary.topSellingProducts.map((product, index) => {
+                          const sharePercent = Math.max(
+                            8,
+                            Math.round(
+                              (Number(product.netSales || 0) / topProductMaxSales) * 100
+                            )
+                          );
+                          const rankStyle =
+                            index === 0
+                              ? "bg-gradient-to-br from-amber-100 to-amber-200/70 text-amber-950 ring-1 ring-amber-300/80"
+                              : index === 1
+                                ? "bg-gradient-to-br from-indigo-100 to-indigo-200/70 text-indigo-950 ring-1 ring-indigo-300/80"
+                                : index === 2
+                                  ? "bg-gradient-to-br from-orange-100 to-amber-100 text-orange-950 ring-1 ring-orange-200"
+                                  : "bg-[#F4F3EE] text-slate-600 ring-1 ring-slate-200/70";
+
+                          return (
+                            <div
+                              key={product.productId}
+                              className="rounded-2xl border border-[#ECEAE2] bg-gradient-to-r from-[#FAF9F5] to-white p-3.5 transition-all hover:border-indigo-200"
+                            >
+                              <div className="flex items-center justify-between gap-3">
+                                <div className="flex min-w-0 items-center gap-3">
+                                  <span
+                                    className={`flex size-9 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold shadow-2xs ${rankStyle}`}
+                                  >
+                                    #{index + 1}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="truncate text-[13px] font-extrabold text-[#20223A]">
+                                      {product.productName}
+                                    </p>
+                                    <p className="mt-0.5 text-[10.5px] text-slate-500">
+                                      Delivered:{" "}
+                                      <span className="font-bold text-slate-700">
+                                        {formatNumber(product.netQuantity)} {product.unit}
+                                      </span>
+                                    </p>
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                  <p className="shrink-0 text-[13.5px] font-extrabold text-[#20223A] tabular-nums">
+                                    {currency(product.netSales)}
                                   </p>
-                                  <p className="mt-0.5 text-[10px] text-slate-500">
-                                    Net qty:{" "}
-                                    <span className="font-semibold text-slate-700">
-                                      {formatNumber(product.netQuantity)} {product.unit}
-                                    </span>
-                                  </p>
+                                  <span className="text-[9.5px] font-bold text-indigo-600 tabular-nums">
+                                    {sharePercent}% share
+                                  </span>
                                 </div>
                               </div>
-                              <p className="shrink-0 text-[12px] font-extrabold text-[#20223A] tabular-nums sm:text-[13px]">
-                                {currency(product.netSales)}
-                              </p>
+                              <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200/70 p-0.5">
+                                <div
+                                  className="h-full rounded-full bg-gradient-to-r from-[#20223A] via-[#3B4284] to-[#4F46E5] transition-all duration-500"
+                                  style={{ width: `${sharePercent}%` }}
+                                />
+                              </div>
                             </div>
-                            <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-slate-200/70">
-                              <div
-                                className="h-full rounded-full bg-indigo-500/80 transition-all duration-500"
-                                style={{ width: `${sharePercent}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <InfoPlaceholder
-                      icon={<Package size={22} />}
-                      title="No product sales data"
-                      description="Product-wise sales will appear after delivery items are recorded."
-                    />
-                  )}
-                </Section>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <InfoPlaceholder
+                        icon={<Package size={22} />}
+                        title="No product sales data"
+                        description="Product-wise sales will appear after delivery items are recorded."
+                      />
+                    )}
+                  </div>
+                </div>
               </section>
 
-              <Section
-                title="Today's Payment History"
-                subtitle="Customer collections recorded today"
-                action={
+              {/* TODAY'S PAYMENT HISTORY */}
+              <div className="min-w-0 overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] bg-gradient-to-r from-emerald-50/50 via-white to-white px-4 py-3.5 sm:px-5">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70">
+                      <HandCoins size={16} />
+                    </span>
+                    <div>
+                      <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
+                        Today&apos;s Payment History
+                      </h3>
+                      <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                        Latest customer collections · {payments.length} entries
+                      </p>
+                    </div>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => navigate("/payments")}
-                    className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-800 transition-all hover:bg-indigo-600 hover:text-white"
+                    className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-800 transition-all hover:bg-emerald-600 hover:text-white"
                   >
-                    <span>View all</span>
+                    <span>All payments</span>
                     <ArrowRight size={12} />
                   </button>
-                }
-              >
-                <DataTable
-                  loading={loading}
-                  rows={payments}
-                  emptyMessage="No payments recorded today."
-                  columns={[
-                    { key: "customerName", label: "Customer Name" },
-                    { key: "date", label: "Payment Date", render: (row) => formatDate(row.date) },
-                    { key: "method", label: "Payment Method" },
-                    {
-                      key: "amount",
-                      label: "Amount",
-                      align: "right",
-                      render: (row) => currency(row.amount),
-                    },
-                  ]}
-                />
-              </Section>
+                </div>
+
+                <div className="p-4 sm:p-5">
+                  <DataTable
+                    loading={loading}
+                    rows={payments}
+                    emptyMessage="No payments recorded today."
+                    columns={[
+                      {
+                        key: "customerName",
+                        label: "Customer Name",
+                        render: (row) => (
+                          <span className="font-bold text-[#20223A]">{row.customerName}</span>
+                        ),
+                      },
+                      { key: "date", label: "Payment Date", render: (row) => formatDate(row.date) },
+                      {
+                        key: "method",
+                        label: "Payment Method",
+                        render: (row) => (
+                          <span className="inline-flex rounded-lg bg-[#FAF9F5] px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200/80">
+                            {row.method || "Cash"}
+                          </span>
+                        ),
+                      },
+                      {
+                        key: "amount",
+                        label: "Amount",
+                        align: "right",
+                        render: (row) => (
+                          <span className="font-extrabold text-emerald-700 tabular-nums">
+                            +{currency(row.amount)}
+                          </span>
+                        ),
+                      },
+                    ]}
+                  />
+                </div>
+              </div>
             </div>
           );
         })()}
 
-        {/* MY BUSINESS TAB */}
+
+
+
+
+
+
+
+
+
+        {/* MY BUSINESS TAB (REDESIGNED + 2 NEW SECTIONS) */}
+
         {activeTab === "account" && (
-          <div className="space-y-3.5 sm:space-y-4 lg:space-y-6">
-            <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
-              <button
-                type="button"
-                onClick={() => navigate("/payments")}
-                className="rounded-2xl border border-[#E7E5DE] bg-white p-3.5 text-left shadow-[0_6px_20px_rgba(34,36,68,0.04)] transition active:scale-[0.98] hover:border-emerald-200"
-              >
-                <span className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
-                  <HandCoins size={13} className="text-emerald-600" /> Payment today
-                </span>
-                <strong className="mt-1.5 block break-all text-[15px] font-bold tracking-tight text-[#20223A] tabular-nums">
-                  {currency(summary?.todayCollection)}
-                </strong>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/customers")}
-                className="rounded-2xl border border-[#E7E5DE] bg-white p-3.5 text-left shadow-[0_6px_20px_rgba(34,36,68,0.04)] transition active:scale-[0.98] hover:border-indigo-200"
-              >
-                <span className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
-                  <ShieldCheck size={13} className="text-indigo-600" /> Security deposit
-                </span>
-                <strong className="mt-1.5 block truncate text-[15px] font-bold tracking-tight text-[#20223A] tabular-nums">
-                  {currency(securityDepositTotal)}
-                </strong>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/expenses")}
-                className="rounded-2xl border border-[#E7E5DE] bg-white p-3.5 text-left shadow-[0_6px_20px_rgba(34,36,68,0.04)] transition active:scale-[0.98] hover:border-rose-200"
-              >
-                <span className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
-                  <Receipt size={13} className="text-rose-600" /> Expenses today
-                </span>
-                <strong className="mt-1.5 block break-all text-[15px] font-bold tracking-tight text-[#20223A] tabular-nums">
-                  {currency(summary?.todayExpenses)}
-                </strong>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/customers")}
-                className="rounded-2xl border border-[#E7E5DE] bg-white p-3.5 text-left shadow-[0_6px_20px_rgba(34,36,68,0.04)] transition active:scale-[0.98] hover:border-violet-200"
-              >
-                <span className="flex items-center gap-1.5 text-[10px] font-semibold text-slate-500">
-                  <Users size={13} className="text-violet-600" /> Customers
-                </span>
-                <strong className="mt-1.5 block text-[15px] font-bold tracking-tight text-[#20223A] tabular-nums">
-                  {formatNumber(summary?.totalCustomers)}
-                </strong>
-              </button>
+          <div className="space-y-4 sm:space-y-5 lg:space-y-6">
+            {/* 1. COMPACT HORIZONTAL KPI RIBBON */}
+            <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+              {[
+                {
+                  label: "Payment today",
+                  value: currency(summary?.todayCollection),
+                  icon: <HandCoins size={16} />,
+                  route: "/payments",
+                  strip: "border-emerald-200/80 bg-gradient-to-r from-emerald-50/75 to-white hover:border-emerald-300",
+                  iconTone: "bg-emerald-100 text-emerald-700",
+                },
+                {
+                  label: "Security deposit",
+                  value: currency(securityDepositTotal),
+                  icon: <ShieldCheck size={16} />,
+                  route: "/customers",
+                  strip: "border-indigo-200/80 bg-gradient-to-r from-indigo-50/75 to-white hover:border-indigo-300",
+                  iconTone: "bg-indigo-100 text-indigo-700",
+                },
+                {
+                  label: "Expenses today",
+                  value: currency(summary?.todayExpenses),
+                  icon: <Receipt size={16} />,
+                  route: "/expenses",
+                  strip: "border-rose-200/80 bg-gradient-to-r from-rose-50/75 to-white hover:border-rose-300",
+                  iconTone: "bg-rose-100 text-rose-700",
+                },
+                {
+                  label: "Total customers",
+                  value: formatNumber(summary?.totalCustomers),
+                  icon: <Users size={16} />,
+                  route: "/customers",
+                  strip: "border-violet-200/80 bg-gradient-to-r from-violet-50/75 to-white hover:border-violet-300",
+                  iconTone: "bg-violet-100 text-violet-700",
+                },
+              ].map((kpi) => (
+                <button
+                  key={kpi.label}
+                  type="button"
+                  onClick={() => navigate(kpi.route)}
+                  className={`group flex min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left shadow-2xs transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] sm:px-3.5 sm:py-3 ${kpi.strip}`}
+                >
+                  <span
+                    className={`flex size-8.5 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${kpi.iconTone}`}
+                  >
+                    {kpi.icon}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate text-[10px] font-bold text-slate-500">
+                      {kpi.label}
+                    </span>
+                    <strong className="mt-0.5 block truncate text-[14px] font-extrabold leading-tight text-[#20223A] tabular-nums sm:text-[16px]">
+                      {kpi.value}
+                    </strong>
+                  </div>
+                </button>
+              ))}
             </section>
 
-            {/* Plan Usage + Wallet + Activity */}
-            <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
-              <section className="rounded-[18px] border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_24px_rgba(32,34,58,0.04)] sm:rounded-[22px] sm:p-4 lg:col-span-7 lg:p-5">
-                <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3.5">
+            {/* 2. PLAN USAGE + WALLET + BUSINESS ACTIVITY */}
+            <div className="grid grid-cols-1 gap-3.5 sm:gap-4 lg:grid-cols-12">
+              <section className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)] lg:col-span-7">
+                <div className="flex items-center justify-between gap-2 border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-indigo-50/30 px-4 py-3 sm:px-5">
                   <div>
-                    <h3 className="text-[13px] font-bold tracking-tight text-[#20223A] sm:text-[15px]">
-                      Plan & account usage
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
+                      Plan &amp; account usage
                     </h3>
-                    <p className="mt-0.5 text-[10px] text-slate-500 sm:text-[11px]">
-                      Subscription & wallet overview
+                    <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                      Subscription capacity &amp; wallet overview
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/70 bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-800 sm:px-3 sm:py-1">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/subscription")}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-[10px] font-extrabold text-indigo-800 transition hover:bg-indigo-600 hover:text-white"
+                  >
                     <span className="size-1.5 rounded-full bg-indigo-600" />
                     {activePlanName}
-                  </span>
+                  </button>
                 </div>
 
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+                <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5">
                   <CustomerCapacityMeter
                     activeCount={activeCustomersCount}
                     totalCount={totalCustomersCount}
@@ -1844,385 +2420,683 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => navigate("/wallet-transactions")}
-                    className="flex w-full items-center justify-between rounded-xl border border-indigo-200/70 bg-gradient-to-br from-[#EEF0FF] via-[#F5F6FF] to-white p-3 text-left shadow-2xs transition-all active:scale-[0.98] sm:rounded-2xl sm:p-3.5"
+                    className="group flex w-full flex-col justify-between rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-[#EEF0FF] via-[#F5F6FF] to-white p-3.5 text-left shadow-2xs transition-all hover:border-indigo-300 active:scale-[0.98]"
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-700 ring-1 ring-indigo-100 sm:size-11 sm:rounded-2xl">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-700 ring-1 ring-indigo-100 transition group-hover:scale-105">
                         <Wallet size={18} />
                       </span>
-                      <span className="min-w-0">
-                        <span className="block text-[9px] font-bold uppercase tracking-wider text-indigo-700/80 sm:text-[10px]">
-                          Wallet balance
-                        </span>
-                        <strong className="mt-0.5 block truncate text-[15px] font-extrabold tracking-tight text-[#20223A] tabular-nums sm:text-[17px]">
-                          {summary?.walletBalance == null
-                            ? "Not linked"
-                            : currency(summary.walletBalance)}
-                        </strong>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-indigo-800 ring-1 ring-indigo-100">
+                        History <ArrowRight size={11} />
                       </span>
-                    </span>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[9px] font-bold text-indigo-800 ring-1 ring-indigo-100 sm:text-[10px]">
-                      History <ArrowRight size={11} />
-                    </span>
+                    </div>
+
+                    <div className="mt-3">
+                      <span className="block text-[9.5px] font-bold uppercase tracking-wider text-indigo-700/80">
+                        Wallet balance
+                      </span>
+                      <strong className="mt-0.5 block truncate text-[18px] font-extrabold tracking-tight text-[#20223A] tabular-nums sm:text-[20px]">
+                        {summary?.walletBalance == null
+                          ? "Not linked"
+                          : currency(summary.walletBalance)}
+                      </strong>
+                    </div>
                   </button>
                 </div>
               </section>
 
-              <section className="flex flex-col justify-between rounded-[18px] border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_24px_rgba(32,34,58,0.04)] sm:rounded-[22px] sm:p-4 lg:col-span-5 lg:p-5">
-                <div>
-                  <div className="mb-2.5 flex items-center justify-between sm:mb-3.5">
-                    <div>
-                      <h3 className="text-[13px] font-bold tracking-tight text-[#20223A] sm:text-[15px]">
-                        Business activity
-                      </h3>
-                      <p className="mt-0.5 text-[10px] text-slate-500 sm:text-[11px]">
-                        Events & customer status
-                      </p>
-                    </div>
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 sm:size-9">
-                      <CalendarDays size={16} />
-                    </span>
+              <section className="flex flex-col justify-between overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)] lg:col-span-5">
+                <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-violet-50/30 px-4 py-3 sm:px-5">
+                  <div>
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
+                      Business activity
+                    </h3>
+                    <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                      Live events &amp; customer status
+                    </p>
                   </div>
+                  <span className="flex size-8.5 items-center justify-center rounded-xl bg-violet-50 text-violet-700 ring-1 ring-violet-100">
+                    <CalendarDays size={16} />
+                  </span>
+                </div>
 
-                  <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-                    <div className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-2 sm:rounded-2xl sm:p-2.5">
-                      <span className="block text-[9px] font-medium text-slate-500 sm:text-[10px]">
+                <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-2.5 text-center">
+                      <span className="block text-[9.5px] font-bold text-slate-500">
                         Today events
                       </span>
-                      <strong className="mt-0.5 block text-[15px] font-extrabold text-[#20223A] tabular-nums sm:text-[18px]">
+                      <strong className="mt-1 block text-[18px] font-extrabold text-[#20223A] tabular-nums">
                         {events.length}
                       </strong>
                     </div>
-                    <div className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-2 sm:rounded-2xl sm:p-2.5">
-                      <span className="block text-[9px] font-medium text-slate-500 sm:text-[10px]">
+                    <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-2.5 text-center">
+                      <span className="block text-[9.5px] font-bold text-emerald-700">
                         Active
                       </span>
-                      <strong className="mt-0.5 block text-[15px] font-extrabold text-emerald-700 tabular-nums sm:text-[18px]">
+                      <strong className="mt-1 block text-[18px] font-extrabold text-emerald-800 tabular-nums">
                         {formatNumber(activeCustomersCount)}
                       </strong>
                     </div>
-                    <div className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-2 sm:rounded-2xl sm:p-2.5">
-                      <span className="block text-[9px] font-medium text-slate-500 sm:text-[10px]">
+                    <div className="rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-2.5 text-center">
+                      <span className="block text-[9.5px] font-bold text-slate-500">
                         Archived
                       </span>
-                      <strong className="mt-0.5 block text-[15px] font-extrabold text-[#20223A] tabular-nums sm:text-[18px]">
+                      <strong className="mt-1 block text-[18px] font-extrabold text-slate-700 tabular-nums">
                         {formatNumber(archivedCustomersCount)}
                       </strong>
                     </div>
                   </div>
-                </div>
 
-                <button
-                  type="button"
-                  onClick={() => navigate("/events")}
-                  className="mt-2.5 flex w-full items-center justify-between rounded-xl bg-[#FAF9F5] px-2.5 py-2 text-[10px] font-bold text-indigo-800 transition-all hover:bg-indigo-50/80 sm:mt-3.5 sm:text-[11px]"
-                >
-                  <span>Manage events</span>
-                  <ArrowRight size={13} />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/events")}
+                    className="mt-3.5 flex w-full items-center justify-between rounded-xl border border-violet-200/70 bg-violet-50/60 px-3.5 py-2 text-[11px] font-bold text-violet-900 transition-all hover:bg-violet-600 hover:text-white"
+                  >
+                    <span>Manage event bookings</span>
+                    <ArrowRight size={13} />
+                  </button>
+                </div>
               </section>
             </div>
 
-            {/* Finance Snapshot */}
-            <section className="rounded-[18px] border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_24px_rgba(32,34,58,0.04)] sm:rounded-[22px] sm:p-4 lg:p-6">
-              <div className="mb-3.5 flex items-center gap-2.5 border-b border-[#F1EFEA] pb-2.5 sm:mb-5 sm:pb-3.5">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100 sm:size-10">
-                  <ChartNoAxesCombined size={16} />
-                </span>
-                <div>
-                  <h3 className="text-[14px] font-bold tracking-tight text-[#20223A] sm:text-[16px]">
-                    Finance snapshot
-                  </h3>
-                  <p className="mt-0.5 text-[10px] text-slate-500 sm:text-[11px]">
-                    Payments, P&L, invoices, dues & expenses
-                  </p>
+            {/* 3. COMPLETELY REDESIGNED FINANCE SNAPSHOT (SPLIT EXECUTIVE LEDGER UI) */}
+            <section className="overflow-hidden rounded-[26px] border border-[#E6E4DD] bg-white shadow-[0_10px_30px_rgba(32,34,58,0.05)]">
+              {/* Top Header Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] bg-[#FAF9F5] px-4 py-3.5 sm:px-6">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-[#20223A] text-white shadow-2xs">
+                    <ChartNoAxesCombined size={17} />
+                  </span>
+                  <div>
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">
+                      Finance Snapshot
+                    </h3>
+                    <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                      Real-time cashflow, billing recovery &amp; expense pulse
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/ledger")}
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-[10.5px] font-bold text-[#20223A] shadow-2xs transition hover:border-indigo-300 hover:text-indigo-700"
+                  >
+                    <BookOpen size={12} /> Full Ledger
+                  </button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
-                <div className="flex flex-col justify-between rounded-xl border border-emerald-200/70 bg-gradient-to-br from-emerald-50/85 via-emerald-50/40 to-white p-3 sm:rounded-2xl sm:p-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-950 sm:text-[12px]">
-                        <HandCoins size={14} className="text-emerald-700" /> Payments received
-                      </span>
-                      <MobileFilterSelect
-                        label="Payment date range"
-                        value={paymentDateFilter}
-                        onChange={setPaymentDateFilter}
-                        options={DATE_FILTER_OPTIONS}
-                      />
-                    </div>
-                    <strong className="mt-2.5 block text-[20px] font-extrabold tracking-tight text-emerald-950 tabular-nums sm:text-[23px]">
-                      {currency(filteredPaymentTotal)}
-                    </strong>
-                    <p className="mt-0.5 text-[10px] text-emerald-800/80 sm:text-[11px]">
-                      {DATE_FILTER_OPTIONS.find(([key]) => key === paymentDateFilter)?.[1]} · Total:{" "}
-                      <span className="font-semibold">{currency(totalPaymentsAmount)}</span>
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/payments")}
-                    className="mt-3 flex w-full items-center justify-between border-t border-emerald-200/70 pt-2.5 text-[10px] font-bold text-emerald-800 sm:text-[11px]"
-                  >
-                    <span>View all payments</span>
-                    <ArrowRight size={13} />
-                  </button>
-                </div>
+              <div className="space-y-4 p-4 sm:p-5 lg:p-6">
+                {/* ROW 1: SPLIT P&L COMPARISON + COLLECTIONS SPOTLIGHT */}
+                <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+                  {/* Left 7 Cols: Profit & Loss Visual Split */}
+                  {(() => {
+                    const netProfit = filteredProfitEarning - filteredProfitExpense;
+                    const isSurplus = netProfit >= 0;
+                    const maxVal = Math.max(filteredProfitEarning, filteredProfitExpense, 1);
+                    const earnPct = Math.round((filteredProfitEarning / maxVal) * 100);
+                    const expPct = Math.round((filteredProfitExpense / maxVal) * 100);
 
-                <div className="flex flex-col justify-between rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3 sm:rounded-2xl sm:p-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-[#20223A] sm:text-[12px]">
-                        Profit & loss
-                      </span>
-                      <MobileFilterSelect
-                        label="Profit and loss date range"
-                        value={profitDateFilter}
-                        onChange={setProfitDateFilter}
-                        options={DATE_FILTER_OPTIONS}
-                      />
-                    </div>
-                    <div className="mt-2 flex items-baseline gap-2">
-                      <strong
-                        className={`text-[20px] font-extrabold tracking-tight tabular-nums sm:text-[23px] ${
-                          filteredProfitEarning - filteredProfitExpense >= 0
-                            ? "text-[#20223A]"
-                            : "text-rose-700"
-                        }`}
-                      >
-                        {currency(filteredProfitEarning - filteredProfitExpense)}
+                    return (
+                      <div className="flex flex-col justify-between rounded-2xl border border-[#ECEAE2] bg-gradient-to-br from-[#FAF9F5] via-white to-indigo-50/25 p-4 lg:col-span-7">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[12px] font-extrabold uppercase tracking-wider text-slate-500">
+                              Net P&amp;L
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[9.5px] font-extrabold uppercase ${isSurplus
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : "bg-rose-100 text-rose-800"
+                                }`}
+                            >
+                              {isSurplus ? "Net Surplus" : "Net Deficit"}
+                            </span>
+                          </div>
+
+                          <MobileFilterSelect
+                            label="Profit and loss date range"
+                            value={profitDateFilter}
+                            onChange={setProfitDateFilter}
+                            options={DATE_FILTER_OPTIONS}
+                          />
+                        </div>
+
+                        <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                          <strong
+                            className={`text-[24px] font-black tracking-tight tabular-nums sm:text-[28px] ${isSurplus ? "text-[#20223A]" : "text-rose-700"
+                              }`}
+                          >
+                            {currency(netProfit)}
+                          </strong>
+                          <span className="text-[10.5px] font-semibold text-slate-400">
+                            Earning − Expense
+                          </span>
+                        </div>
+
+                        {/* Horizontal Visual Comparison Bars */}
+                        <div className="mt-3.5 space-y-2 border-t border-slate-100 pt-3">
+                          <div>
+                            <div className="mb-1 flex items-center justify-between text-[11px]">
+                              <span className="flex items-center gap-1.5 font-bold text-emerald-800">
+                                <TrendingUp size={13} /> Earning
+                              </span>
+                              <span className="font-extrabold text-emerald-950 tabular-nums">
+                                {currency(filteredProfitEarning)}
+                              </span>
+                            </div>
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100/70">
+                              <div
+                                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                                style={{ width: `${earnPct}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="mb-1 flex items-center justify-between text-[11px]">
+                              <span className="flex items-center gap-1.5 font-bold text-rose-800">
+                                <TrendingDown size={13} /> Expense
+                              </span>
+                              <span className="font-extrabold text-rose-950 tabular-nums">
+                                {currency(filteredProfitExpense)}
+                              </span>
+                            </div>
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-rose-100/70">
+                              <div
+                                className="h-full rounded-full bg-rose-500 transition-all duration-500"
+                                style={{ width: `${expPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Right 5 Cols: Payments Received Dark Spotlight Card */}
+                  <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-[#20223A] via-[#282C4D] to-[#17192E] p-4 text-white shadow-md lg:col-span-5">
+                    <div className="pointer-events-none absolute -right-8 -top-10 size-36 rounded-full bg-emerald-400/20 blur-2xl" />
+
+                    <div className="relative">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                          <HandCoins size={13} /> Collections
+                        </span>
+
+                        <label className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2 py-1 text-[10px] font-semibold text-white">
+                          <select
+                            value={paymentDateFilter}
+                            onChange={(e) => setPaymentDateFilter(e.target.value)}
+                            aria-label="Payment date range"
+                            className="cursor-pointer bg-transparent text-white outline-none [&>option]:text-[#20223A]"
+                          >
+                            {DATE_FILTER_OPTIONS.map(([val, lbl]) => (
+                              <option key={val} value={val}>
+                                {lbl}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown size={11} className="text-slate-300" />
+                        </label>
+                      </div>
+
+                      <strong className="mt-3 block text-[24px] font-black tracking-tight text-white tabular-nums sm:text-[28px]">
+                        {currency(filteredPaymentTotal)}
                       </strong>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[8px] font-bold uppercase tracking-wider sm:text-[9px] ${
-                          filteredProfitEarning - filteredProfitExpense >= 0
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-rose-100 text-rose-800"
-                        }`}
-                      >
-                        {filteredProfitEarning - filteredProfitExpense >= 0 ? "Surplus" : "Deficit"}
-                      </span>
+                      <p className="mt-0.5 text-[11px] text-slate-300">
+                        All-time received:{" "}
+                        <span className="font-bold text-emerald-300">
+                          {currency(totalPaymentsAmount)}
+                        </span>
+                      </p>
                     </div>
-                    <div className="mt-2.5 grid grid-cols-2 gap-2">
-                      <div className="rounded-lg border border-emerald-200/60 bg-white p-2">
-                        <span className="text-[9px] font-semibold text-emerald-700">Earning</span>
-                        <strong className="mt-0.5 block text-[12px] font-extrabold text-emerald-950 tabular-nums">
-                          {currency(filteredProfitEarning)}
-                        </strong>
-                      </div>
-                      <div className="rounded-lg border border-rose-200/60 bg-white p-2">
-                        <span className="text-[9px] font-semibold text-rose-700">Expense</span>
-                        <strong className="mt-0.5 block text-[12px] font-extrabold text-rose-950 tabular-nums">
-                          {currency(filteredProfitExpense)}
-                        </strong>
-                      </div>
-                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => navigate("/payments")}
+                      className="relative mt-4 flex w-full items-center justify-between rounded-xl bg-white/10 px-3.5 py-2 text-[11px] font-bold text-white ring-1 ring-white/15 transition hover:bg-emerald-500 hover:text-white"
+                    >
+                      <span>Open payment register</span>
+                      <ArrowRight size={13} />
+                    </button>
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3 sm:rounded-2xl sm:p-4">
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span className="text-[11px] font-bold text-[#20223A] sm:text-[12px]">
-                        Invoices & dues
-                      </span>
-                      <div className="flex items-center gap-1">
+                {/* ROW 2: INVOICES RECOVERY BAR + EXPENSE PULSE */}
+                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-12">
+                  {/* Left 7 Cols: Invoices & Billing Recovery */}
+                  {(() => {
+                    const billed = filteredInvoiceTotal || invoiceSummary.totalAmount || 0;
+                    const paidAmt = filteredInvoicePaid || invoiceSummary.totalPaid || 0;
+                    const dueAmt =
+                      filteredInvoiceOutstanding || summary?.outstandingBalance || 0;
+                    const paidRatio = safePercent(paidAmt, Math.max(billed, paidAmt + dueAmt, 1));
+
+                    return (
+                      <div className="flex flex-col justify-between rounded-2xl border border-[#ECEAE2] bg-white p-4 shadow-2xs md:col-span-7">
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                                <FileText size={14} />
+                              </span>
+                              <span className="text-[13px] font-extrabold text-[#20223A]">
+                                Billing &amp; Invoice Recovery
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-1">
+                              <MobileFilterSelect
+                                label="Filter invoices type"
+                                value={invoiceKindFilter}
+                                onChange={setInvoiceKindFilter}
+                                options={[
+                                  ["all", "All"],
+                                  ["event", "Event"],
+                                  ["regular", "Regular"],
+                                ]}
+                              />
+                              <MobileFilterSelect
+                                label="Filter invoices date"
+                                value={invoiceDateFilter}
+                                onChange={setInvoiceDateFilter}
+                                options={DATE_FILTER_OPTIONS}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Segmented Progress Bar */}
+                          <div className="mt-3">
+                            <div className="mb-1 flex items-center justify-between text-[10.5px] font-bold">
+                              <span className="text-emerald-700">
+                                Paid: {currency(paidAmt)} ({Math.round(paidRatio)}%)
+                              </span>
+                              <span className="text-rose-700">
+                                Due: {currency(dueAmt)}
+                              </span>
+                            </div>
+                            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-rose-100">
+                              <div
+                                className="h-full bg-emerald-500 transition-all duration-500"
+                                style={{ width: `${paidRatio}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAF9F5] px-3 py-2 text-[11px]">
+                            <span className="text-slate-600">
+                              Total Bills:{" "}
+                              <strong className="font-extrabold text-[#20223A]">
+                                {formatNumber(
+                                  filteredInvoices.length || invoiceSummary.totalInvoices
+                                )}
+                              </strong>
+                            </span>
+                            <span className="text-slate-600">
+                              Billed Value:{" "}
+                              <strong className="font-extrabold text-[#20223A] tabular-nums">
+                                {currency(billed)}
+                              </strong>
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => navigate("/invoices")}
+                          className="mt-3 flex w-full items-center justify-between border-t border-slate-100 pt-2.5 text-[11px] font-bold text-indigo-700 hover:text-indigo-950"
+                        >
+                          <span>Manage all invoices</span>
+                          <ArrowRight size={13} />
+                        </button>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Right 5 Cols: Operational Expenses Pulse */}
+                  <div className="flex flex-col justify-between rounded-2xl border border-rose-200/70 bg-gradient-to-br from-rose-50/60 via-white to-white p-4 md:col-span-5">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="flex size-7 items-center justify-center rounded-lg bg-rose-100 text-rose-700">
+                            <Receipt size={14} />
+                          </span>
+                          <span className="text-[13px] font-extrabold text-[#20223A]">
+                            Expenses
+                          </span>
+                        </div>
+
                         <MobileFilterSelect
-                          label="Filter invoices type"
-                          value={invoiceKindFilter}
-                          onChange={setInvoiceKindFilter}
-                          options={[
-                            ["all", "All"],
-                            ["event", "Event"],
-                            ["regular", "Regular"],
-                          ]}
-                        />
-                        <MobileFilterSelect
-                          label="Filter invoices date"
-                          value={invoiceDateFilter}
-                          onChange={setInvoiceDateFilter}
+                          label="Expense date range"
+                          value={expenseDateFilter}
+                          onChange={setExpenseDateFilter}
                           options={DATE_FILTER_OPTIONS}
                         />
                       </div>
-                    </div>
-                    <div className="mt-2.5 grid grid-cols-3 gap-1.5 rounded-lg border border-[#ECEAE2] bg-white p-2">
-                      <div>
-                        <strong className="block text-[13px] font-extrabold text-[#20223A] tabular-nums">
-                          {formatNumber(filteredInvoices.length || invoiceSummary.totalInvoices)}
-                        </strong>
-                        <span className="text-[9px] text-slate-500">Invoices</span>
-                      </div>
-                      <div>
-                        <strong className="block truncate text-[13px] font-extrabold text-[#20223A] tabular-nums">
-                          {currency(filteredInvoiceTotal || invoiceSummary.totalAmount)}
-                        </strong>
-                        <span className="text-[9px] text-slate-500">Billed</span>
-                      </div>
-                      <div className="text-right">
-                        <strong className="block truncate text-[13px] font-extrabold text-emerald-700 tabular-nums">
-                          {currency(filteredInvoicePaid || invoiceSummary.totalPaid)}
-                        </strong>
-                        <span className="text-[9px] text-slate-500">Paid</span>
-                      </div>
-                    </div>
-                    <div className="mt-2.5 flex items-center justify-between text-[10px]">
-                      <span className="font-medium text-slate-600">Outstanding due</span>
-                      <strong className="font-bold text-rose-700 tabular-nums">
-                        {currency(filteredInvoiceOutstanding || summary?.outstandingBalance || 0)}
-                      </strong>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/invoices")}
-                    className="mt-3 flex w-full items-center justify-between border-t border-slate-200/80 pt-2.5 text-[10px] font-bold text-indigo-800 sm:text-[11px]"
-                  >
-                    <span>Open invoices</span>
-                    <ArrowRight size={13} />
-                  </button>
-                </div>
 
-                <div className="flex flex-col justify-between rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3 sm:rounded-2xl sm:p-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-[#20223A] sm:text-[12px]">
-                        Expenses
-                      </span>
-                      <MobileFilterSelect
-                        label="Expense date range"
-                        value={expenseDateFilter}
-                        onChange={setExpenseDateFilter}
-                        options={DATE_FILTER_OPTIONS}
-                      />
-                    </div>
-                    <div className="mt-3 flex items-center gap-3">
-                      <RecordStatBadge value={filteredExpenseCount} label="Records" tone="emerald" />
-                      <div className="min-w-0">
-                        <strong className="block truncate text-[18px] font-extrabold tracking-tight text-[#20223A] tabular-nums sm:text-[21px]">
-                          {currency(filteredExpenseTotal)}
-                        </strong>
-                        <p className="mt-0.5 text-[10px] text-slate-500">
-                          Total: {currency(totalExpensesAmount)}
-                        </p>
+                      <div className="mt-3.5 flex items-center justify-between gap-3">
+                        <div>
+                          <strong className="block text-[22px] font-black tracking-tight text-rose-950 tabular-nums">
+                            {currency(filteredExpenseTotal)}
+                          </strong>
+                          <p className="mt-0.5 text-[10.5px] font-medium text-slate-500">
+                            All-time spend:{" "}
+                            <span className="font-bold text-slate-700">
+                              {currency(totalExpensesAmount)}
+                            </span>
+                          </p>
+                        </div>
+
+                        <RecordStatBadge
+                          value={filteredExpenseCount}
+                          label="Entries"
+                          tone="emerald"
+                        />
                       </div>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => navigate("/expenses")}
+                      className="mt-3 flex w-full items-center justify-between border-t border-rose-100 pt-2.5 text-[11px] font-bold text-rose-800 hover:text-rose-950"
+                    >
+                      <span>View expense breakdown</span>
+                      <ArrowRight size={13} />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/expenses")}
-                    className="mt-3 flex w-full items-center justify-between border-t border-slate-200/80 pt-2.5 text-[10px] font-bold text-indigo-800 sm:text-[11px]"
-                  >
-                    <span>View expenses</span>
-                    <ArrowRight size={13} />
-                  </button>
                 </div>
               </div>
             </section>
 
-            {/* Deliveries & Inventory */}
-            <section className="rounded-[18px] border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_24px_rgba(32,34,58,0.04)] sm:rounded-[22px] sm:p-4 lg:p-6">
-              <div className="mb-3.5 flex items-center gap-2.5 border-b border-[#F1EFEA] pb-2.5 sm:mb-5 sm:pb-3.5">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100 sm:size-10">
-                  <Package size={16} />
-                </span>
-                <div>
-                  <h3 className="text-[14px] font-bold tracking-tight text-[#20223A] sm:text-[16px]">
-                    Delivery & inventory
-                  </h3>
-                  <p className="mt-0.5 text-[10px] text-slate-500 sm:text-[11px]">
-                    Operational summary & product catalog
-                  </p>
-                </div>
-              </div>
 
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3 sm:rounded-2xl sm:p-4">
-                <div className="flex items-center gap-3">
-                  <RecordStatBadge value={filteredDeliveryCount} label="Orders" tone="indigo" />
+            {/* 4. REDESIGNED DELIVERIES & INVENTORY */}
+            <section className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-sky-50/30 px-4 py-3.5 sm:px-6">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700 ring-1 ring-sky-100">
+                    <Package size={17} />
+                  </span>
                   <div>
-                    <p className="text-xs font-bold text-[#20223A]">Product deliveries</p>
-                    <p className="mt-0.5 text-[11px] font-semibold text-emerald-700">
-                      {formatNumber(filteredDeliveryQty)} jars · {currency(filteredDeliveryAmount)}
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">
+                      Delivery &amp; inventory
+                    </h3>
+                    <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                      Operational summary &amp; product catalog
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <MobileFilterSelect
-                    label="Filter product deliveries type"
-                    value={deliveryKindFilter}
-                    onChange={setDeliveryKindFilter}
-                    options={[
-                      ["all", "All"],
-                      ["event", "Event"],
-                      ["regular", "Regular"],
-                    ]}
-                  />
-                  <MobileFilterSelect
-                    label="Filter product deliveries date"
-                    value={deliveryDateFilter}
-                    onChange={setDeliveryDateFilter}
-                    options={DATE_FILTER_OPTIONS}
-                  />
+              </div>
+
+              <div className="p-4 sm:p-5 lg:p-6">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-3.5 sm:p-4">
+                  <div className="flex items-center gap-3">
+                    <RecordStatBadge value={filteredDeliveryCount} label="Orders" tone="indigo" />
+                    <div>
+                      <p className="text-xs font-extrabold text-[#20223A]">Product deliveries</p>
+                      <p className="mt-0.5 text-[11px] font-bold text-emerald-700">
+                        {formatNumber(filteredDeliveryQty)} jars · {currency(filteredDeliveryAmount)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <MobileFilterSelect
+                      label="Filter product deliveries type"
+                      value={deliveryKindFilter}
+                      onChange={setDeliveryKindFilter}
+                      options={[
+                        ["all", "All"],
+                        ["event", "Event"],
+                        ["regular", "Regular"],
+                      ]}
+                    />
+                    <MobileFilterSelect
+                      label="Filter product deliveries date"
+                      value={deliveryDateFilter}
+                      onChange={setDeliveryDateFilter}
+                      options={DATE_FILTER_OPTIONS}
+                    />
+                  </div>
+                </div>
+
+                <DataTable
+                  loading={loading}
+                  rows={products}
+                  emptyMessage="No products found."
+                  compactMobile
+                  mobileColumns={[
+                    { key: "name", label: "Product" },
+                    { key: "salePrice", label: "Price", render: (row) => currency(row.salePrice) },
+                    {
+                      key: "stockQuantity",
+                      label: "Stock",
+                      render: (row) =>
+                        row.stockQuantity == null ? "Not tracked" : formatNumber(row.stockQuantity),
+                    },
+                  ]}
+                  columns={[
+                    { key: "name", label: "Product Name" },
+                    { key: "sku", label: "SKU" },
+                    {
+                      key: "salePrice",
+                      label: "Sale Price",
+                      align: "right",
+                      render: (row) => currency(row.salePrice),
+                    },
+                    { key: "unit", label: "Unit" },
+                    {
+                      key: "stockQuantity",
+                      label: "Current Stock",
+                      align: "right",
+                      render: (row) =>
+                        row.stockQuantity == null ? "Not tracked" : formatNumber(row.stockQuantity),
+                    },
+                  ]}
+                />
+              </div>
+            </section>
+
+            {/* 5. EXTRA SECTION 1: CUSTOMER ENGAGEMENT & AUTOMATION HUB */}
+            <section className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-emerald-50/40 px-4 py-3.5 sm:px-6">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70">
+                    <MessageCircle size={17} />
+                  </span>
+                  <div>
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">
+                      Customer Engagement &amp; Alerts
+                    </h3>
+                    <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                      Automated payment reminders, monthly cards &amp; broadcasts
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <DataTable
-                loading={loading}
-                rows={products}
-                emptyMessage="No products found."
-                compactMobile
-                mobileColumns={[
-                  { key: "name", label: "Product" },
-                  { key: "salePrice", label: "Price", render: (row) => currency(row.salePrice) },
-                  {
-                    key: "stockQuantity",
-                    label: "Stock",
-                    render: (row) =>
-                      row.stockQuantity == null ? "Not tracked" : formatNumber(row.stockQuantity),
-                  },
-                ]}
-                columns={[
-                  { key: "name", label: "Product Name" },
-                  { key: "sku", label: "SKU" },
-                  {
-                    key: "salePrice",
-                    label: "Sale Price",
-                    align: "right",
-                    render: (row) => currency(row.salePrice),
-                  },
-                  { key: "unit", label: "Unit" },
-                  {
-                    key: "stockQuantity",
-                    label: "Current Stock",
-                    align: "right",
-                    render: (row) =>
-                      row.stockQuantity == null ? "Not tracked" : formatNumber(row.stockQuantity),
-                  },
-                ]}
-              />
-            </section>
-
-            {/* Account Management */}
-            <Section title="Account Management">
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
                 {[
-                  { title: "Customers", desc: "Profiles & accounts", path: "/customers", icon: <Users size={17} /> },
-                  { title: "Products", desc: "Pricing & details", path: "/products", icon: <Package size={17} /> },
-                  { title: "Employees", desc: "Staff management", path: "/employees", icon: <UserRoundCog size={17} /> },
-                  { title: "Settings", desc: "Business preferences", path: "/settings", icon: <Settings size={17} /> },
+                  {
+                    title: "WhatsApp Center",
+                    desc: "Send bills & reminders",
+                    path: "/whatsapp",
+                    icon: <MessageCircle size={18} />,
+                    badge: "Instant",
+                    tone: "from-emerald-50/80 to-white border-emerald-200/70",
+                    iconBg: "bg-emerald-100 text-emerald-700",
+                  },
+                  {
+                    title: "SMS Center",
+                    desc: "Bulk SMS alerts",
+                    path: "/sms",
+                    icon: <MessageSquare size={18} />,
+                    badge: "Alerts",
+                    tone: "from-sky-50/80 to-white border-sky-200/70",
+                    iconBg: "bg-sky-100 text-sky-700",
+                  },
+                  {
+                    title: "Monthly Card",
+                    desc: "Printable jar sheet",
+                    path: "/monthly-card",
+                    icon: <FileSpreadsheet size={18} />,
+                    badge: "PDF",
+                    tone: "from-indigo-50/80 to-white border-indigo-200/70",
+                    iconBg: "bg-indigo-100 text-indigo-700",
+                  },
+                  {
+                    title: "Announcements",
+                    desc: "Holiday & offer banners",
+                    path: "/announcements",
+                    icon: <Megaphone size={18} />,
+                    badge: "Notice",
+                    tone: "from-amber-50/80 to-white border-amber-200/70",
+                    iconBg: "bg-amber-100 text-amber-700",
+                  },
                 ].map((item) => (
                   <button
                     key={item.title}
                     type="button"
                     onClick={() => navigate(item.path)}
-                    className="flex flex-col justify-between gap-2 rounded-xl border border-[#E6E4DD] bg-white p-3 text-left transition-all active:scale-[0.98] sm:flex-row sm:items-center sm:rounded-2xl sm:p-4 lg:hover:border-indigo-300"
+                    className={`group flex flex-col justify-between rounded-2xl border bg-gradient-to-br ${item.tone} p-3.5 text-left shadow-2xs transition-all hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.98]`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`flex size-9 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${item.iconBg}`}
+                      >
+                        {item.icon}
+                      </span>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-slate-600 ring-1 ring-slate-200/80">
+                        {item.badge}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex items-end justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-extrabold text-[#20223A]">
+                          {item.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-[10.5px] text-slate-500">
+                          {item.desc}
+                        </p>
+                      </div>
+                      <ArrowRight
+                        size={14}
+                        className="shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#20223A]"
+                      />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* 6. EXTRA SECTION 2: OPERATIONS, ROUTES & LEDGER TOOLS */}
+            <section className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-indigo-50/40 px-4 py-3.5 sm:px-6">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
+                    <Route size={17} />
+                  </span>
+                  <div>
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">
+                      Operations, Routes &amp; Ledger
+                    </h3>
+                    <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                      Route planning, jar circulation &amp; customer account books
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 p-4 sm:gap-3.5 sm:p-5 lg:grid-cols-4">
+                {[
+                  {
+                    title: "Delivery Routes",
+                    desc: "Area & shift mapping",
+                    path: "/routes",
+                    icon: <Route size={17} />,
+                  },
+                  {
+                    title: "Jar Management",
+                    desc: "Returnable jar ledger",
+                    path: "/jars",
+                    icon: <Boxes size={17} />,
+                  },
+                  {
+                    title: "Customer Ledger",
+                    desc: "Passbook & statements",
+                    path: "/ledger",
+                    icon: <BookOpen size={17} />,
+                  },
+                  {
+                    title: "Analytics Reports",
+                    desc: "Monthly & bulk reports",
+                    path: "/reports",
+                    icon: <BarChart3 size={17} />,
+                  },
+                ].map((tool) => (
+                  <button
+                    key={tool.title}
+                    type="button"
+                    onClick={() => navigate(tool.path)}
+                    className="group flex items-center justify-between gap-2.5 rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-3 text-left transition-all hover:border-indigo-300 hover:bg-white active:scale-[0.98] sm:p-3.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-700 ring-1 ring-indigo-100 transition group-hover:bg-indigo-600 group-hover:text-white">
+                        {tool.icon}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-[12px] font-extrabold text-[#20223A] sm:text-[13px]">
+                          {tool.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-[10px] text-slate-500">
+                          {tool.desc}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight
+                      size={13}
+                      className="hidden shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-indigo-600 sm:block"
+                    />
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* 7. ACCOUNT MANAGEMENT */}
+            <section className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
+              <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-slate-50 px-4 py-3.5 sm:px-6">
+                <div>
+                  <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">
+                    Account Management
+                  </h3>
+                  <p className="text-[10px] text-slate-500 sm:text-[11px]">
+                    Core workspace directories, staff &amp; business preferences
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 p-4 sm:gap-3.5 sm:p-5 lg:grid-cols-4">
+                {[
+                  { title: "Customers", desc: "Profiles & accounts", path: "/customers", icon: <Users size={18} /> },
+                  { title: "Products", desc: "Pricing & details", path: "/products", icon: <Package size={18} /> },
+                  { title: "Employees", desc: "Staff & payouts", path: "/employees", icon: <UserRoundCog size={18} /> },
+                  { title: "Settings", desc: "Business preferences", path: "/settings", icon: <Settings size={18} /> },
+                ].map((item) => (
+                  <button
+                    key={item.title}
+                    type="button"
+                    onClick={() => navigate(item.path)}
+                    className="group flex flex-col justify-between gap-2 rounded-2xl border border-[#E6E4DD] bg-[#FAF9F5] p-3.5 text-left transition-all hover:border-indigo-300 hover:bg-white active:scale-[0.98] sm:flex-row sm:items-center sm:p-4"
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#F4F3EE] text-[#4F46E5] sm:size-10 sm:rounded-xl">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#4F46E5] ring-1 ring-indigo-100 transition group-hover:bg-[#4F46E5] group-hover:text-white sm:size-10">
                         {item.icon}
                       </span>
                       <span className="min-w-0">
-                        <span className="block truncate text-[12px] font-bold text-[#20223A] sm:text-[13px]">
+                        <span className="block truncate text-[12px] font-extrabold text-[#20223A] sm:text-[13px]">
                           {item.title}
                         </span>
                         <span className="mt-0.5 block truncate text-[10px] text-slate-500">
@@ -2230,13 +3104,18 @@ export default function DashboardPage() {
                         </span>
                       </span>
                     </span>
-                    <ArrowRight size={14} className="hidden shrink-0 text-slate-400 sm:block" />
+                    <ArrowRight size={14} className="hidden shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-indigo-600 sm:block" />
                   </button>
                 ))}
               </div>
-            </Section>
+            </section>
           </div>
         )}
+
+
+
+
+
 
         {/* ANNOUNCEMENT DETAILS MODAL */}
         {selectedAnnouncement && (
@@ -2255,18 +3134,18 @@ export default function DashboardPage() {
               {(selectedAnnouncement.imageUrl ||
                 selectedAnnouncement.image_url ||
                 selectedAnnouncement.bannerUrl) && (
-                <div className="aspect-[16/9] w-full overflow-hidden bg-[#FAF9F5]">
-                  <img
-                    src={
-                      selectedAnnouncement.imageUrl ||
-                      selectedAnnouncement.image_url ||
-                      selectedAnnouncement.bannerUrl
-                    }
-                    alt={selectedAnnouncement.title || "Announcement"}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              )}
+                  <div className="aspect-[16/9] w-full overflow-hidden bg-[#FAF9F5]">
+                    <img
+                      src={
+                        selectedAnnouncement.imageUrl ||
+                        selectedAnnouncement.image_url ||
+                        selectedAnnouncement.bannerUrl
+                      }
+                      alt={selectedAnnouncement.title || "Announcement"}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                )}
 
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
@@ -2441,11 +3320,10 @@ export default function DashboardPage() {
                   type="button"
                   onClick={() => setActiveTab(item.id)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
-                    isActive
-                      ? "bg-[#4F46E5] text-white shadow-[0_6px_16px_rgba(79,70,229,0.45)]"
-                      : "text-slate-300/80 hover:bg-white/5 hover:text-white"
-                  }`}
+                  className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${isActive
+                    ? "bg-[#4F46E5] text-white shadow-[0_6px_16px_rgba(79,70,229,0.45)]"
+                    : "text-slate-300/80 hover:bg-white/5 hover:text-white"
+                    }`}
                 >
                   <Icon
                     size={16}
