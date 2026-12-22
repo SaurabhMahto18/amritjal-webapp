@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Megaphone,
   Plus,
@@ -17,6 +17,8 @@ import {
   Building2,
   Clock,
   Loader2,
+  ImagePlus,
+  Trash2,
 } from "lucide-react";
 
 import {
@@ -28,6 +30,8 @@ import {
   publishAnnouncement,
   archiveAnnouncement,
 } from "../services/adminAnnouncementService";
+
+import { supabase } from "../../../lib/supabase";
 
 const TYPES = [
   { value: "general", label: "General" },
@@ -52,8 +56,11 @@ const EMPTY_FORM = {
   status: "draft",
   publish_at: "",
   expires_at: "",
+  image_url: "",
   businessIds: [],
 };
+
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3MB
 
 function toLocalDateTime(value) {
   if (!value) return "";
@@ -248,6 +255,36 @@ function KpiCard({
   );
 }
 
+async function uploadAnnouncementImage(file) {
+  const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+  const filePath = `announcements/${Date.now()}-${Math.random()
+    .toString(36)
+    .slice(2, 8)}.${ext}`;
+
+  // Try uploading to Supabase storage bucket; fallback to Data URL if bucket isn't configured
+  try {
+    const { error: uploadError } = await supabase.storage
+      .from("announcements")
+      .upload(filePath, file, { cacheControl: "3600", upsert: false });
+
+    if (!uploadError) {
+      const { data } = supabase.storage
+        .from("announcements")
+        .getPublicUrl(filePath);
+      if (data?.publicUrl) return data.publicUrl;
+    }
+  } catch {
+    // Fallback below
+  }
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Unable to read selected image."));
+    reader.readAsDataURL(file);
+  });
+}
+
 function AnnouncementForm({
   initialData,
   businesses,
@@ -256,16 +293,29 @@ function AnnouncementForm({
   onSubmit,
 }) {
   const [visible, setVisible] = useState(false);
+  const fileInputRef = useRef(null);
 
   const [form, setForm] = useState(() => ({
     ...EMPTY_FORM,
     ...initialData,
-    publish_at:
-      toLocalDateTime(initialData?.publish_at) ||
-      toLocalDateTime(new Date().toISOString()),
+    publish_at: toLocalDateTime(initialData?.publish_at),
     expires_at: toLocalDateTime(initialData?.expires_at),
+    image_url:
+      initialData?.image_url ||
+      initialData?.imageUrl ||
+      initialData?.banner_url ||
+      "",
     businessIds: initialData?.businessIds || [],
   }));
+
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(
+    initialData?.image_url ||
+      initialData?.imageUrl ||
+      initialData?.banner_url ||
+      ""
+  );
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const [businessSearch, setBusinessSearch] = useState("");
   const [formError, setFormError] = useState("");
@@ -276,7 +326,7 @@ function AnnouncementForm({
     document.body.style.overflow = "hidden";
 
     const handleKey = (e) => {
-      if (e.key === "Escape" && !saving) {
+      if (e.key === "Escape" && !saving && !uploadingImage) {
         handleClose();
       }
     };
@@ -287,15 +337,16 @@ function AnnouncementForm({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKey);
     };
-  }, [saving]);
+  }, [saving, uploadingImage]);
 
   function handleClose() {
-    if (saving) return;
+    if (saving || uploadingImage) return;
     setVisible(false);
     setTimeout(() => onClose(), 180);
   }
 
   const selectedCount = form.businessIds.length;
+  const isScheduled = form.status === "scheduled";
 
   const filteredBusinesses = useMemo(() => {
     const search = businessSearch.trim().toLowerCase();
@@ -313,6 +364,32 @@ function AnnouncementForm({
       ...previous,
       [name]: value,
     }));
+  }
+
+  function handleImageSelect(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setFormError("Please select a valid image file (PNG, JPG, WEBP).");
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      setFormError("Image size must be under 3 MB.");
+      return;
+    }
+
+    setFormError("");
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  }
+
+  function clearImage() {
+    setImageFile(null);
+    setImagePreview("");
+    updateField("image_url", "");
+    if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   function toggleBusiness(id) {
@@ -350,20 +427,46 @@ function AnnouncementForm({
       return;
     }
 
-    if (
-      form.expires_at &&
-      new Date(form.expires_at) <= new Date(form.publish_at)
-    ) {
-      setFormError("Expiry date must be after the publish date.");
-      return;
+    const now = new Date();
+    let effectivePublishDate = now;
+
+    if (isScheduled) {
+      if (!form.publish_at) {
+        setFormError("Select a future date & time for scheduled broadcasts.");
+        return;
+      }
+      effectivePublishDate = new Date(form.publish_at);
+      if (effectivePublishDate <= now) {
+        setFormError("Scheduled date & time must be in the future.");
+        return;
+      }
     }
 
-    if (
-      form.status === "scheduled" &&
-      new Date(form.publish_at) <= new Date()
-    ) {
-      setFormError("Select a future date & time for scheduled broadcasts.");
-      return;
+    if (form.expires_at) {
+      const expiryDate = new Date(form.expires_at);
+      if (expiryDate <= effectivePublishDate) {
+        setFormError(
+          isScheduled
+            ? "Active until date must be after the scheduled publish time."
+            : "Active until date & time must be in the future."
+        );
+        return;
+      }
+    }
+
+    let finalImageUrl = form.image_url || null;
+
+    if (imageFile) {
+      try {
+        setUploadingImage(true);
+        finalImageUrl = await uploadAnnouncementImage(imageFile);
+      } catch (err) {
+        setUploadingImage(false);
+        setFormError(err.message || "Failed to upload announcement image.");
+        return;
+      } finally {
+        setUploadingImage(false);
+      }
     }
 
     const payload = {
@@ -372,15 +475,21 @@ function AnnouncementForm({
       announcement_type: form.announcement_type,
       audience_type: form.audience_type,
       status: form.status,
-      publish_at: new Date(form.publish_at).toISOString(),
+      // Auto-set publish_at to current time when publishing immediately or drafting
+      publish_at: isScheduled
+        ? effectivePublishDate.toISOString()
+        : now.toISOString(),
       expires_at: form.expires_at
         ? new Date(form.expires_at).toISOString()
         : null,
+      image_url: finalImageUrl,
       businessIds: form.businessIds,
     };
 
     await onSubmit(payload);
   }
+
+  const isBusy = saving || uploadingImage;
 
   return (
     <div
@@ -388,7 +497,7 @@ function AnnouncementForm({
         visible ? "opacity-100" : "opacity-0"
       }`}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !saving) {
+        if (event.target === event.currentTarget && !isBusy) {
           handleClose();
         }
       }}
@@ -419,7 +528,7 @@ function AnnouncementForm({
                 {initialData?.id ? "Edit Broadcast" : "Compose Broadcast"}
               </h2>
               <p className="text-[11px] text-slate-400">
-                Deliver platform announcements to businesses
+                Deliver platform announcements &amp; banners to businesses
               </p>
             </div>
           </div>
@@ -427,7 +536,7 @@ function AnnouncementForm({
           <button
             type="button"
             onClick={handleClose}
-            disabled={saving}
+            disabled={isBusy}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white active:scale-95 disabled:opacity-50"
             aria-label="Close form"
           >
@@ -445,6 +554,71 @@ function AnnouncementForm({
               <span>{formError}</span>
             </div>
           )}
+
+          {/* IMAGE UPLOAD BANNER */}
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="block text-xs font-semibold text-slate-700">
+                Banner Image (Optional)
+              </label>
+              <span className="text-[10px] text-slate-400">
+                PNG, JPG, WEBP · Max 3MB
+              </span>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageSelect}
+              className="hidden"
+            />
+
+            {imagePreview ? (
+              <div className="group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                <img
+                  src={imagePreview}
+                  alt="Announcement banner preview"
+                  className="aspect-[16/6] w-full object-cover"
+                />
+                <div className="absolute right-2 top-2 flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="rounded-lg bg-[#090D16]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs transition hover:bg-[#090D16]"
+                  >
+                    Change
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearImage}
+                    aria-label="Remove image"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-600/90 text-white backdrop-blur-xs transition hover:bg-rose-600"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/80 px-4 py-4 text-left transition hover:border-emerald-500 hover:bg-emerald-50/30"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-2xs ring-1 ring-slate-200/80">
+                  <ImagePlus size={17} />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-slate-800">
+                    Click to upload announcement banner
+                  </p>
+                  <p className="text-[10.5px] text-slate-500">
+                    Recommended 16:7 wide banner for business dashboards
+                  </p>
+                </div>
+              </button>
+            )}
+          </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-700">
@@ -469,9 +643,9 @@ function AnnouncementForm({
             <textarea
               value={form.message}
               onChange={(event) => updateField("message", event.target.value)}
-              rows={4}
+              rows={3}
               required
-              placeholder="Write clear plain-text instructions or update details..."
+              placeholder="Write clear instructions or update details..."
               className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
             />
           </div>
@@ -499,7 +673,7 @@ function AnnouncementForm({
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Delivery Status
+                Publish Mode
               </label>
 
               <select
@@ -507,10 +681,63 @@ function AnnouncementForm({
                 onChange={(event) => updateField("status", event.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-800 outline-none transition focus:border-emerald-500 focus:bg-white sm:text-sm"
               >
+                <option value="published">Publish Now (Auto Start)</option>
+                <option value="scheduled">Schedule for Later</option>
                 <option value="draft">Save as Draft</option>
-                <option value="scheduled">Scheduled</option>
-                <option value="published">Publish Immediately</option>
               </select>
+            </div>
+          </div>
+
+          {/* SMART DATE SECTION: ONLY EXPIRY BY DEFAULT, START DATE ONLY WHEN SCHEDULED */}
+          <div
+            className={`grid grid-cols-1 gap-2.5 sm:gap-4 ${
+              isScheduled ? "sm:grid-cols-2" : "sm:grid-cols-1"
+            }`}
+          >
+            {isScheduled && (
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Schedule Publish Date &amp; Time{" "}
+                  <span className="text-rose-500">*</span>
+                </label>
+
+                <input
+                  type="datetime-local"
+                  value={form.publish_at}
+                  onChange={(event) =>
+                    updateField("publish_at", event.target.value)
+                  }
+                  min={toLocalDateTime(new Date().toISOString())}
+                  required
+                  className="w-full rounded-xl border border-violet-200 bg-violet-50/40 px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+                />
+              </div>
+            )}
+
+            <div>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label className="block text-xs font-semibold text-slate-700">
+                  Active Until (Expiry Date &amp; Time)
+                </label>
+                {!isScheduled && (
+                  <span className="text-[10px] font-medium text-emerald-700">
+                    Starts automatically on publish
+                  </span>
+                )}
+              </div>
+
+              <input
+                type="datetime-local"
+                value={form.expires_at}
+                onChange={(event) =>
+                  updateField("expires_at", event.target.value)
+                }
+                min={
+                  (isScheduled && form.publish_at) ||
+                  toLocalDateTime(new Date().toISOString())
+                }
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+              />
             </div>
           </div>
 
@@ -643,45 +870,11 @@ function AnnouncementForm({
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Publish Date & Time
-              </label>
-
-              <input
-                type="datetime-local"
-                value={form.publish_at}
-                onChange={(event) =>
-                  updateField("publish_at", event.target.value)
-                }
-                required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Expiry Date & Time (Optional)
-              </label>
-
-              <input
-                type="datetime-local"
-                value={form.expires_at}
-                onChange={(event) =>
-                  updateField("expires_at", event.target.value)
-                }
-                min={form.publish_at || undefined}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
-              />
-            </div>
-          </div>
-
           <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 sm:flex sm:justify-end">
             <button
               type="button"
               onClick={handleClose}
-              disabled={saving}
+              disabled={isBusy}
               className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
             >
               Cancel
@@ -689,16 +882,22 @@ function AnnouncementForm({
 
             <button
               type="submit"
-              disabled={saving}
+              disabled={isBusy}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-sm shadow-emerald-500/20 transition hover:from-emerald-400 hover:to-teal-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {saving && <Loader2 size={14} className="animate-spin" />}
+              {isBusy && <Loader2 size={14} className="animate-spin" />}
               <span>
-                {saving
-                  ? "Saving..."
-                  : initialData?.id
-                    ? "Save Changes"
-                    : "Create Broadcast"}
+                {uploadingImage
+                  ? "Uploading image..."
+                  : saving
+                    ? "Saving..."
+                    : initialData?.id
+                      ? "Save Changes"
+                      : isScheduled
+                        ? "Schedule Broadcast"
+                        : form.status === "published"
+                          ? "Publish Now"
+                          : "Save Draft"}
               </span>
             </button>
           </div>
@@ -726,7 +925,6 @@ export default function AdminAnnouncements() {
   const [editingAnnouncement, setEditingAnnouncement] = useState(null);
   const [actionId, setActionId] = useState(null);
 
-  // SEO & Private Admin Indexing Guard
   useEffect(() => {
     const prevTitle = document.title;
     document.title = "Broadcast Centre | Amrit Jal HQ";
@@ -777,7 +975,6 @@ export default function AdminAnnouncements() {
     }
   }, []);
 
-  // Initial load + automatic 60s background sync (no refresh button)
   useEffect(() => {
     loadData(false);
 
@@ -920,7 +1117,7 @@ export default function AdminAnnouncements() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* COMPACT BROADCAST ACTION STRIP (NO REFRESH BUTTON) */}
+      {/* COMPACT BROADCAST ACTION STRIP */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-200/90 bg-white px-3.5 py-2.5 shadow-2xs sm:px-4">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-500/25">
@@ -1096,83 +1293,96 @@ export default function AdminAnnouncements() {
           <>
             {/* MOBILE COMPACT BROADCAST CARDS (< md) */}
             <div className="divide-y divide-slate-100 md:hidden">
-              {filteredAnnouncements.map((item) => (
-                <div key={item.id} className="space-y-2.5 p-3.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <TypeBadge type={item.announcement_type} />
-                      <StatusBadge status={item.status} />
-                    </div>
+              {filteredAnnouncements.map((item) => {
+                const thumbUrl =
+                  item.image_url || item.imageUrl || item.banner_url;
+                return (
+                  <div key={item.id} className="space-y-2.5 p-3.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <TypeBadge type={item.announcement_type} />
+                        <StatusBadge status={item.status} />
+                      </div>
 
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-slate-600">
-                      <Eye size={12} className="text-emerald-600" />
-                      {item.read_count}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-xs font-bold text-slate-900">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500">
-                      {item.message}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
-                    <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
-                      <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
-                        <Building2 size={11} className="text-slate-400" />
-                        {item.audience_type === "all"
-                          ? "All Businesses"
-                          : `${item.target_count} Selected`}
-                      </span>
-                      <span>·</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock size={10} />
-                        {formatCompactDate(item.publish_at)}
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-slate-600">
+                        <Eye size={12} className="text-emerald-600" />
+                        {item.read_count}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleEdit(item)}
-                        disabled={actionId === item.id}
-                        aria-label="Edit"
-                        className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-700 hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50"
-                      >
-                        <Pencil size={13} />
-                      </button>
+                    <div className="flex items-start gap-2.5">
+                      {thumbUrl && (
+                        <img
+                          src={thumbUrl}
+                          alt=""
+                          className="h-12 w-16 shrink-0 rounded-lg border border-slate-200 object-cover"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-xs font-bold text-slate-900">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-500">
+                          {item.message}
+                        </p>
+                      </div>
+                    </div>
 
-                      {item.status !== "published" &&
-                        item.status !== "archived" && (
-                          <button
-                            type="button"
-                            onClick={() => handlePublish(item)}
-                            disabled={actionId === item.id}
-                            aria-label="Publish"
-                            className="rounded-lg bg-emerald-50 p-1.5 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100 disabled:opacity-50"
-                          >
-                            <Send size={13} />
-                          </button>
-                        )}
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                      <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
+                        <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
+                          <Building2 size={11} className="text-slate-400" />
+                          {item.audience_type === "all"
+                            ? "All Businesses"
+                            : `${item.target_count} Selected`}
+                        </span>
+                        <span>·</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock size={10} />
+                          {formatCompactDate(item.publish_at)}
+                        </span>
+                      </div>
 
-                      {item.status !== "archived" && (
+                      <div className="flex items-center gap-1">
                         <button
                           type="button"
-                          onClick={() => handleArchive(item)}
+                          onClick={() => handleEdit(item)}
                           disabled={actionId === item.id}
-                          aria-label="Archive"
-                          className="rounded-lg bg-amber-50 p-1.5 text-amber-700 ring-1 ring-amber-200 hover:bg-amber-100 disabled:opacity-50"
+                          aria-label="Edit"
+                          className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-700 hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50"
                         >
-                          <Archive size={13} />
+                          <Pencil size={13} />
                         </button>
-                      )}
+
+                        {item.status !== "published" &&
+                          item.status !== "archived" && (
+                            <button
+                              type="button"
+                              onClick={() => handlePublish(item)}
+                              disabled={actionId === item.id}
+                              aria-label="Publish"
+                              className="rounded-lg bg-emerald-50 p-1.5 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100 disabled:opacity-50"
+                            >
+                              <Send size={13} />
+                            </button>
+                          )}
+
+                        {item.status !== "archived" && (
+                          <button
+                            type="button"
+                            onClick={() => handleArchive(item)}
+                            disabled={actionId === item.id}
+                            aria-label="Archive"
+                            className="rounded-lg bg-amber-50 p-1.5 text-amber-700 ring-1 ring-amber-200 hover:bg-amber-100 disabled:opacity-50"
+                          >
+                            <Archive size={13} />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             {/* DESKTOP TABLE (>= md) */}
@@ -1184,102 +1394,122 @@ export default function AdminAnnouncements() {
                     <th className="px-5 py-3">Category</th>
                     <th className="px-5 py-3">Audience</th>
                     <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3">Publish Date</th>
+                    <th className="px-5 py-3">Publish / Expiry</th>
                     <th className="px-5 py-3">Reads</th>
                     <th className="px-5 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
 
                 <tbody className="divide-y divide-slate-100">
-                  {filteredAnnouncements.map((item) => (
-                    <tr
-                      key={item.id}
-                      className="transition hover:bg-slate-50/80"
-                    >
-                      <td className="max-w-[300px] px-5 py-3.5">
-                        <p className="truncate font-bold text-slate-900">
-                          {item.title}
-                        </p>
-                        <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
-                          {item.message}
-                        </p>
-                      </td>
-
-                      <td className="px-5 py-3.5">
-                        <TypeBadge type={item.announcement_type} />
-                      </td>
-
-                      <td className="px-5 py-3.5">
-                        <p className="text-xs font-semibold text-slate-800">
-                          {item.audience_type === "all"
-                            ? "All Businesses"
-                            : "Selected Businesses"}
-                        </p>
-
-                        {item.audience_type === "selected" && (
-                          <p className="mt-0.5 font-mono text-[11px] text-slate-500">
-                            {item.target_count} selected
-                          </p>
-                        )}
-                      </td>
-
-                      <td className="px-5 py-3.5">
-                        <StatusBadge status={item.status} />
-                      </td>
-
-                      <td className="px-5 py-3.5 text-xs text-slate-600">
-                        {formatDate(item.publish_at)}
-                      </td>
-
-                      <td className="px-5 py-3.5">
-                        <span className="font-mono text-xs font-bold text-slate-900">
-                          {item.read_count}
-                        </span>
-                        <span className="ml-1 text-[11px] text-slate-400">
-                          views
-                        </span>
-                      </td>
-
-                      <td className="px-5 py-3.5 text-right">
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            title="Edit"
-                            onClick={() => handleEdit(item)}
-                            disabled={actionId === item.id}
-                            className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-emerald-700 disabled:opacity-50"
-                          >
-                            <Pencil size={15} />
-                          </button>
-
-                          {item.status !== "published" &&
-                            item.status !== "archived" && (
-                              <button
-                                type="button"
-                                title="Publish now"
-                                onClick={() => handlePublish(item)}
-                                disabled={actionId === item.id}
-                                className="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-50"
-                              >
-                                <Send size={15} />
-                              </button>
+                  {filteredAnnouncements.map((item) => {
+                    const thumbUrl =
+                      item.image_url || item.imageUrl || item.banner_url;
+                    return (
+                      <tr
+                        key={item.id}
+                        className="transition hover:bg-slate-50/80"
+                      >
+                        <td className="max-w-[320px] px-5 py-3.5">
+                          <div className="flex items-start gap-3">
+                            {thumbUrl && (
+                              <img
+                                src={thumbUrl}
+                                alt=""
+                                className="h-11 w-16 shrink-0 rounded-lg border border-slate-200 object-cover"
+                              />
                             )}
+                            <div className="min-w-0">
+                              <p className="truncate font-bold text-slate-900">
+                                {item.title}
+                              </p>
+                              <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
+                                {item.message}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
 
-                          {item.status !== "archived" && (
+                        <td className="px-5 py-3.5">
+                          <TypeBadge type={item.announcement_type} />
+                        </td>
+
+                        <td className="px-5 py-3.5">
+                          <p className="text-xs font-semibold text-slate-800">
+                            {item.audience_type === "all"
+                              ? "All Businesses"
+                              : "Selected Businesses"}
+                          </p>
+
+                          {item.audience_type === "selected" && (
+                            <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                              {item.target_count} selected
+                            </p>
+                          )}
+                        </td>
+
+                        <td className="px-5 py-3.5">
+                          <StatusBadge status={item.status} />
+                        </td>
+
+                        <td className="px-5 py-3.5 text-xs text-slate-600">
+                          <p>{formatDate(item.publish_at)}</p>
+                          {item.expires_at && (
+                            <p className="mt-0.5 text-[10.5px] text-amber-700">
+                              Until {formatCompactDate(item.expires_at)}
+                            </p>
+                          )}
+                        </td>
+
+                        <td className="px-5 py-3.5">
+                          <span className="font-mono text-xs font-bold text-slate-900">
+                            {item.read_count}
+                          </span>
+                          <span className="ml-1 text-[11px] text-slate-400">
+                            views
+                          </span>
+                        </td>
+
+                        <td className="px-5 py-3.5 text-right">
+                          <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
-                              title="Archive"
-                              onClick={() => handleArchive(item)}
+                              title="Edit"
+                              onClick={() => handleEdit(item)}
                               disabled={actionId === item.id}
-                              className="rounded-lg p-2 text-amber-700 transition hover:bg-amber-50 disabled:opacity-50"
+                              className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-emerald-700 disabled:opacity-50"
                             >
-                              <Archive size={15} />
+                              <Pencil size={15} />
                             </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+
+                            {item.status !== "published" &&
+                              item.status !== "archived" && (
+                                <button
+                                  type="button"
+                                  title="Publish now"
+                                  onClick={() => handlePublish(item)}
+                                  disabled={actionId === item.id}
+                                  className="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-50"
+                                >
+                                  <Send size={15} />
+                                </button>
+                              )}
+
+                            {item.status !== "archived" && (
+                              <button
+                                type="button"
+                                title="Archive"
+                                onClick={() => handleArchive(item)}
+                                disabled={actionId === item.id}
+                                className="rounded-lg p-2 text-amber-700 transition hover:bg-amber-50 disabled:opacity-50"
+                              >
+                                <Archive size={15} />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

@@ -1,4 +1,3 @@
-
 import { supabase } from "../../../lib/supabase";
 
 const ANNOUNCEMENT_FIELDS = `
@@ -10,6 +9,7 @@ const ANNOUNCEMENT_FIELDS = `
   status,
   publish_at,
   expires_at,
+  image_url,
   created_by,
   created_at,
   updated_at
@@ -99,7 +99,7 @@ function validatePayload(payload) {
 
   if (
     payload.status === "published" &&
-    publishDate > new Date()
+    publishDate > new Date(Date.now() + 5000)
   ) {
     throw new Error(
       "Published announcements cannot have a future publish date."
@@ -119,7 +119,7 @@ function validatePayload(payload) {
 }
 
 /**
- * Save announcement and audience targets atomically.
+ * Save announcement and audience targets atomically, then sync image_url.
  * Database RPC: admin_save_announcement
  */
 async function saveAnnouncementRpc(announcementId, payload) {
@@ -154,6 +154,20 @@ async function saveAnnouncementRpc(announcementId, payload) {
 
   if (!id) {
     throw new Error("Announcement save did not return an ID.");
+  }
+
+  // Persist image_url safely without breaking existing RPC signature
+  if (Object.prototype.hasOwnProperty.call(payload, "image_url")) {
+    const { error: imageUpdateError } = await supabase
+      .from("platform_announcements")
+      .update({ image_url: payload.image_url || null })
+      .eq("id", id);
+
+    if (imageUpdateError) {
+      throw new Error(
+        `Announcement saved, but image failed: ${imageUpdateError.message}`
+      );
+    }
   }
 
   return id;
@@ -309,7 +323,7 @@ export async function updateAnnouncement(announcementId, payload) {
 }
 
 /**
- * Publish immediately.
+ * Publish immediately (auto-sets publish_at to current timestamp).
  */
 export async function publishAnnouncement(announcementId) {
   if (!announcementId) {
