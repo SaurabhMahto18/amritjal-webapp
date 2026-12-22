@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import html2canvas from "html2canvas";
 import {
   AlertCircle,
   ArrowLeft,
@@ -37,7 +38,11 @@ import {
   scanAvailablePrinters,
   selectAvailableBlePrinter,
 } from "../services/printer/printerService.js";
-import { createEscPosBuilder } from "../services/printer/escPosService.js";
+import {
+  canvasToEscPosBytes,
+  createEscPosBuilder,
+  getPaperDots,
+} from "../services/printer/escPosService.js";
 
 // ==================================================
 // CONSTANTS & HELPERS
@@ -56,13 +61,16 @@ const isAndroidNative = () => {
   }
 };
 
+const isWebBluetoothSupported = () =>
+  typeof navigator !== "undefined" && Boolean(navigator.bluetooth);
+
 const getPrinterKey = (printer) =>
   String(
     printer?.id ||
-      printer?.address ||
-      printer?.deviceId ||
-      printer?.name ||
-      ""
+    printer?.address ||
+    printer?.deviceId ||
+    printer?.name ||
+    ""
   );
 
 const normalizePrinter = (printer, connectionType) => {
@@ -72,7 +80,7 @@ const normalizePrinter = (printer, connectionType) => {
   return {
     ...printer,
     id,
-    connectionType: printer.connectionType || connectionType || "classic",
+    connectionType: printer.connectionType || connectionType || "ble",
     name:
       printer.name ||
       printer.deviceName ||
@@ -106,7 +114,7 @@ const getInitialPrinterSettings = () => {
   } catch (error) {
     console.error("Printer settings load failed:", error);
     return {
-      connectionType: "classic",
+      connectionType: "ble",
       protocol: "escpos",
       paperWidth: DEFAULT_PAPER_WIDTH,
       ble: {
@@ -124,7 +132,7 @@ const getInitialPrinterSettings = () => {
 };
 
 // ==================================================
-// ESC/POS RECEIPT BUILDER (WITH WEEKLY ROWS)
+// FALLBACK ESC/POS TEXT BUILDER
 // ==================================================
 
 function buildInvoiceEscPos({
@@ -166,7 +174,6 @@ function buildInvoiceEscPos({
 
   builder.init();
 
-  // Header
   builder.bold(true);
   center(business.name || "AMRIT JAL");
   builder.bold(false);
@@ -184,7 +191,6 @@ function buildInvoiceEscPos({
 
   separator();
 
-  // Customer & Period
   builder.wrappedText(`Customer: ${customer?.name || "Customer"}`);
   if (customer?.code) builder.text(`ID: ${customer.code}`);
   if (customer?.phone) builder.text(`Ph: ${customer.phone}`);
@@ -196,7 +202,6 @@ function buildInvoiceEscPos({
 
   separator();
 
-  // Weekly Day-by-Day Rows
   if (summaryWeeks.length > 0 && summaryProducts.length > 0) {
     builder.bold(true);
     center("DAILY DELIVERY SUMMARY");
@@ -217,16 +222,13 @@ function buildInvoiceEscPos({
           return String(entry.delivered).padStart(2, "0");
         });
 
-        builder.wrappedText(
-          `${product}: ${vals.join(" ")} (T:${weekTotal})`
-        );
+        builder.wrappedText(`${product}: ${vals.join(" ")} (T:${weekTotal})`);
       });
     });
 
     separator();
   }
 
-  // Product Rate & Amount Breakdown
   if (productRows.length > 0) {
     builder.bold(true);
     center("CHARGES SUMMARY");
@@ -237,20 +239,16 @@ function buildInvoiceEscPos({
       const qtyText =
         row.returned > 0
           ? `${row.delivered} Del / ${row.returned} Ret x ${formatCurrency(
-              row.rate
-            )}`
+            row.rate
+          )}`
           : `${row.delivered} x ${formatCurrency(row.rate)}`;
       line(qtyText, formatCurrency(row.amount));
     });
 
-    line(
-      `Total Jars (${totalDeliveredQty} Del / ${totalReturnedQty} Ret)`,
-      ""
-    );
+    line(`Total Jars (${totalDeliveredQty} Del / ${totalReturnedQty} Ret)`, "");
     separator();
   }
 
-  // Extra / Lost Jar Lines
   if (extraRows.length > 0) {
     builder.bold(true);
     center("LOST JARS & EXTRAS");
@@ -262,7 +260,6 @@ function buildInvoiceEscPos({
     separator();
   }
 
-  // Bill Totals
   line("Subtotal", formatCurrency(subtotal));
   if (charges !== 0) line("Extra Charges", formatCurrency(charges));
   if (outstanding !== 0) line("Prev. Due", formatCurrency(outstanding));
@@ -281,7 +278,6 @@ function buildInvoiceEscPos({
 
   separator();
 
-  // Payment / Bank
   if (settings?.upi_id) {
     center(`UPI: ${settings.upi_id}`);
   }
@@ -315,6 +311,7 @@ function buildInvoiceEscPos({
 
 export default function ThermalInvoicePrint() {
   const { invoiceId } = useParams();
+  const receiptRef = useRef(null);
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -322,6 +319,7 @@ export default function ThermalInvoicePrint() {
 
   const [printerConfig, setPrinterConfig] = useState(getInitialPrinterSettings);
   const paperWidth = String(printerConfig?.paperWidth || DEFAULT_PAPER_WIDTH);
+  const is58 = paperWidth === "58";
 
   const [printerModalOpen, setPrinterModalOpen] = useState(false);
   const [printerStep, setPrinterStep] = useState("select");
@@ -334,6 +332,7 @@ export default function ThermalInvoicePrint() {
     connected: false,
     platform: null,
     printer: null,
+    printerObj: null,
   });
 
   const [printerBusy, setPrinterBusy] = useState(false);
@@ -341,6 +340,7 @@ export default function ThermalInvoicePrint() {
   const [messageType, setMessageType] = useState("info");
 
   const android = isAndroidNative();
+  const webBleAvailable = isWebBluetoothSupported();
 
   useEffect(() => {
     const unsubscribe = subscribePrinterSettings((next) => {
@@ -587,7 +587,6 @@ export default function ThermalInvoicePrint() {
       prodMap.set(key, existing);
     });
 
-    // Generate all days in billing period split into 7-day weeks
     const start = parseDateOnly(invoice?.period_start);
     const end = parseDateOnly(invoice?.period_end);
     const days = [];
@@ -630,28 +629,72 @@ export default function ThermalInvoicePrint() {
   const refreshPrinterStatus = useCallback(async () => {
     try {
       const status = await getPrinterStatus();
+      const rawPrinter =
+        typeof status?.printer === "object" ? status.printer : null;
+      const normalized = rawPrinter
+        ? normalizePrinter(rawPrinter, status?.connectionType || "ble")
+        : null;
+
       setPrinterStatus({
         connected: Boolean(status?.connected),
         platform: status?.platform || null,
         printer:
-          status?.printer?.name || status?.printer || status?.name || null,
+          normalized?.name ||
+          (typeof status?.printer === "string" ? status.printer : null) ||
+          status?.name ||
+          null,
+        printerObj: normalized,
       });
+
+      if (normalized) {
+        setPrinterList((prev) => {
+          const exists = prev.some(
+            (p) => getPrinterKey(p) === getPrinterKey(normalized)
+          );
+          return exists ? prev : [...prev, normalized];
+        });
+        setSelectedPrinterId((prev) => prev || getPrinterKey(normalized));
+      }
+
       return status;
     } catch {
-      setPrinterStatus({ connected: false, platform: null, printer: null });
+      setPrinterStatus({
+        connected: false,
+        platform: null,
+        printer: null,
+        printerObj: null,
+      });
       return null;
     }
   }, []);
 
   const openPrinterModal = async () => {
     setPrinterModalOpen(true);
+    const status = await refreshPrinterStatus();
+
+    if (status?.connected) {
+      setPrinterStep("print");
+      setPrinterMessage("Printer connected and ready.");
+      setMessageType("success");
+      return;
+    }
+
+    if (!android && webBleAvailable) {
+      setConnectionMode("ble");
+      setPrinterStep("discover");
+      setPrinterList([]);
+      setSelectedPrinterId("");
+      setPrinterMessage("Select your Bluetooth LE thermal printer.");
+      setMessageType("info");
+      return;
+    }
+
     setPrinterStep("select");
     setConnectionMode(null);
     setPrinterList([]);
     setSelectedPrinterId("");
     setPrinterMessage("Choose your printer connection.");
     setMessageType("info");
-    await refreshPrinterStatus();
   };
 
   const closePrinterModal = () => {
@@ -731,10 +774,10 @@ export default function ThermalInvoicePrint() {
         );
         return exists
           ? current.map((item) =>
-              getPrinterKey(item) === getPrinterKey(normalized)
-                ? normalized
-                : item
-            )
+            getPrinterKey(item) === getPrinterKey(normalized)
+              ? normalized
+              : item
+          )
           : [...current, normalized];
       });
 
@@ -768,14 +811,12 @@ export default function ThermalInvoicePrint() {
       const config = getPrinterSettings();
       if (!config) throw new Error("Printer settings could not be loaded.");
 
-      const connectionType = connectionMode || printer.connectionType;
+      const connectionType = connectionMode || printer.connectionType || "ble";
       let connectionConfig = {
         paperWidth: String(config.paperWidth || DEFAULT_PAPER_WIDTH),
       };
 
       if (connectionType === "ble") {
-        // Service/Characteristic UUID optional: if empty, the first
-        // writable characteristic of the printer is detected automatically.
         const bleConfig = config.ble || {};
         connectionConfig = { ...connectionConfig, ...bleConfig };
       } else if (connectionType === "classic") {
@@ -786,8 +827,9 @@ export default function ThermalInvoicePrint() {
 
       setPrinterStatus({
         connected: true,
-        platform: "android",
+        platform: android ? "android" : "web",
         printer: printer.name,
+        printerObj: printer,
       });
       setPrinterMessage(`Connected to ${printer.name}.`);
       setMessageType("success");
@@ -806,9 +848,14 @@ export default function ThermalInvoicePrint() {
     try {
       setPrinterBusy(true);
       await disconnectPrinter();
-      setPrinterStatus({ connected: false, platform: null, printer: null });
-      setPrinterStep("select");
-      setConnectionMode(null);
+      setPrinterStatus({
+        connected: false,
+        platform: null,
+        printer: null,
+        printerObj: null,
+      });
+      setPrinterStep(!android && webBleAvailable ? "discover" : "select");
+      setConnectionMode(!android && webBleAvailable ? "ble" : null);
       setPrinterList([]);
       setSelectedPrinterId("");
       setPrinterMessage("Printer disconnected.");
@@ -828,9 +875,10 @@ export default function ThermalInvoicePrint() {
       return;
     }
 
-    const printer = printerList.find(
-      (item) => getPrinterKey(item) === selectedPrinterId
-    );
+    const printer =
+      printerList.find((item) => getPrinterKey(item) === selectedPrinterId) ||
+      printerStatus.printerObj;
+
     if (!printer) {
       setPrinterMessage("Selected printer not found. Please reconnect.");
       setMessageType("error");
@@ -839,31 +887,106 @@ export default function ThermalInvoicePrint() {
 
     try {
       setPrinterBusy(true);
-      setPrinterMessage("Preparing thermal receipt...");
+      setPrinterMessage("Rendering high-contrast receipt...");
       setMessageType("info");
 
-      const bytes = buildInvoiceEscPos({
-        invoice,
-        customer,
-        business,
-        settings,
-        productRows,
-        extraRows,
+      let bytes;
+      const element = receiptRef.current;
+
+      if (element) {
+        const targetDots = getPaperDots(paperWidth);
+
+        const rawCanvas = await html2canvas(element, {
+          scale: 2.5,
+          backgroundColor: "#FFFFFF",
+          useCORS: true,
+          logging: false,
+          onclone: (clonedDoc) => {
+            clonedDoc.querySelectorAll("style").forEach((el) => {
+              if (el.textContent?.includes("oklch")) {
+                el.textContent = el.textContent.replace(
+                  /oklch\([^)]+\)/g,
+                  "#000000"
+                );
+              }
+            });
+
+            const clonedPaper = clonedDoc.querySelector(".thermal-paper");
+            if (clonedPaper) {
+              clonedPaper.style.backgroundColor = "#FFFFFF";
+              clonedPaper.style.color = "#000000";
+              clonedPaper.style.border = "none";
+              clonedPaper.style.borderRadius = "0";
+              clonedPaper.style.boxShadow = "none";
+              clonedPaper.style.padding = "4px 2px";
+              clonedPaper.style.margin = "0";
+
+              clonedPaper.querySelectorAll("*").forEach((node) => {
+                node.style.color = "#000000";
+                node.style.borderColor = "#000000";
+                if (node.tagName === "TH" || node.tagName === "THEAD") {
+                  node.style.backgroundColor = "#E5E5E5";
+                } else {
+                  node.style.backgroundColor = "transparent";
+                }
+              });
+            }
+          },
+        });
+
+        const scaledHeight = Math.round(
+          (rawCanvas.height * targetDots) / rawCanvas.width
+        );
+        const printCanvas = document.createElement("canvas");
+        printCanvas.width = targetDots;
+        printCanvas.height = scaledHeight;
+
+        const ctx = printCanvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, targetDots, scaledHeight);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(rawCanvas, 0, 0, targetDots, scaledHeight);
+
+        bytes = canvasToEscPosBytes(printCanvas, {
+          cut: true,
+          feedLines: 4,
+          threshold: 210,
+        });
+      } else {
+        bytes = buildInvoiceEscPos({
+          invoice,
+          customer,
+          business,
+          settings,
+          productRows,
+          extraRows,
+          paperWidth,
+          totalDeliveredQty,
+          totalReturnedQty,
+          summaryWeeks,
+          summaryProducts,
+          dailyProductQty,
+        });
+      }
+
+      setPrinterMessage("Printing receipt...");
+
+      const result = await printReceipt({
+        data: bytes,
+        printer,
         paperWidth,
-        totalDeliveredQty,
-        totalReturnedQty,
-        summaryWeeks,
-        summaryProducts,
-        dailyProductQty,
+        options: {
+          chunkSize: 120,
+          delayMs: 12,
+        },
       });
 
-      const result = await printReceipt({ data: bytes, printer, paperWidth });
       if (result?.success === false) {
         throw new Error(result?.message || "Printer rejected the print job.");
       }
 
       setPrinterMessage(
-        result?.message || "Print data sent successfully. Check your printer."
+        result?.message || "Receipt printed successfully! Check your printer."
       );
       setMessageType("success");
     } catch (err) {
@@ -874,6 +997,7 @@ export default function ThermalInvoicePrint() {
       await refreshPrinterStatus();
     }
   };
+
 
   // ==================================================
   // CONDITIONAL STATES
@@ -918,9 +1042,9 @@ export default function ThermalInvoicePrint() {
   // ==================================================
 
   return (
-    <main className="min-h-screen bg-[#FAF9F5] px-3 pt-3 pb-16 font-sans text-[#20223A] sm:p-5">
+    <main className="min-h-screen bg-[#FAF9F5] px-2 pt-3 pb-16 font-sans text-[#20223A] sm:p-5">
       {/* APP TOOLBAR */}
-      <div className="no-print mx-auto mb-4 flex max-w-2xl items-center justify-between gap-2 rounded-2xl border border-[#E6E3DC] bg-white p-2.5 shadow-2xs sm:px-4">
+      <div className="no-print mx-auto mb-3 flex max-w-2xl items-center justify-between gap-2 rounded-2xl border border-[#E6E3DC] bg-white p-2.5 shadow-2xs sm:px-4">
         <Link
           to={`/invoices/${invoiceId}`}
           className="inline-flex h-9.5 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
@@ -936,11 +1060,10 @@ export default function ThermalInvoicePrint() {
               key={width}
               type="button"
               onClick={() => handlePaperWidthChange(width)}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                paperWidth === width
-                  ? "bg-[#20223A] text-white shadow-2xs"
-                  : "text-slate-600 hover:text-[#20223A]"
-              }`}
+              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${paperWidth === width
+                ? "bg-[#20223A] text-white shadow-2xs"
+                : "text-slate-600 hover:text-[#20223A]"
+                }`}
             >
               {width}mm
             </button>
@@ -957,337 +1080,702 @@ export default function ThermalInvoicePrint() {
         </button>
       </div>
 
-      {/* COMPACT THERMAL RECEIPT PREVIEW */}
+      {/* FULL-WIDTH HIGH-CONTRAST THERMAL RECEIPT */}
       <article
-        className="thermal-paper mx-auto rounded-lg border border-slate-300 bg-white p-3.5 shadow-sm"
+        ref={receiptRef}
+        className="thermal-paper mx-auto rounded-lg border border-slate-300 bg-white px-2 py-2 shadow-sm"
         aria-label={`Invoice ${formatInvoiceNumber(invoice.invoice_number)}`}
         style={{
-          width: paperWidth === "58" ? "58mm" : "80mm",
+          width: is58 ? "58mm" : "80mm",
           maxWidth: "100%",
-          color: "#000",
-          fontSize: paperWidth === "58" ? "9.5px" : "10.5px",
-          lineHeight: 1.35,
+          color: "#000000",
+          fontSize: is58 ? "12px" : "13.5px",
+          lineHeight: 1.28,
         }}
       >
-        {/* BUSINESS HEADER */}
-        <header className="text-center">
-          {settings?.business_logo_url && (
-            <img
-              src={settings.business_logo_url}
-              alt={`${business.name || "Business"} logo`}
-              className="mx-auto mb-1.5 max-h-12 max-w-24 object-contain"
-            />
-          )}
+        {/* BUSINESS HEADER: LOGO ON LEFT + LARGE TITLE & ADDRESS */}
+        <header>
+          <div>
+            {/* Top Row: Logo on Left + Large Title */}
+            <div className="flex items-center justify-center gap-2">
+              {settings?.business_logo_url && (
+                <img
+                  src={settings.business_logo_url}
+                  alt={`${business.name || "Business"} logo`}
+                  crossOrigin="anonymous"
+                  className={
+                    is58
+                      ? "h-12 w-12 shrink-0 object-contain"
+                      : "h-14 w-14 shrink-0 object-contain"
+                  }
+                />
+              )}
 
-          <h1 className="text-sm font-black uppercase tracking-wide">
-            {business.name || "AMRIT JAL"}
-          </h1>
+              <h1
+                className={
+                  is58
+                    ? "min-w-0 flex-1 text-left text-[15px] font-black uppercase leading-tight tracking-tight"
+                    : "min-w-0 flex-1 text-left text-[18px] font-black uppercase leading-tight tracking-tight"
+                }
+              >
+                {business.name || "AMRIT JAL"}
+              </h1>
+            </div>
 
-          {settings?.business_address && (
-            <p className="mt-0.5 whitespace-pre-wrap text-[9px] leading-tight">
-              {settings.business_address}
+            {/* Bottom Row: Full-width Address & Phone below Title */}
+            <div className="mt-1 text-center">
+              {settings?.business_address && (
+                <p
+                  className={
+                    is58
+                      ? "whitespace-pre-wrap text-[11px] font-semibold leading-tight"
+                      : "whitespace-pre-wrap text-[12.5px] font-semibold leading-tight"
+                  }
+                >
+                  {settings.business_address}
+                </p>
+              )}
+
+              {settings?.business_phone && (
+                <p
+                  className={
+                    is58
+                      ? "mt-0.5 text-[11px] font-bold"
+                      : "mt-0.5 text-[12.5px] font-bold"
+                  }
+                >
+                  Ph: {settings.business_phone}
+                </p>
+              )}
+            </div>
+          </div>
+
+
+          <div className="my-1.5 border-t-2 border-dashed border-black" />
+
+          <div className="text-center">
+            <p
+              className={
+                is58
+                  ? "text-[13.5px] font-black tracking-wide"
+                  : "text-[15.5px] font-black tracking-wide"
+              }
+            >
+              INVOICE: {formatInvoiceNumber(invoice.invoice_number)}
             </p>
-          )}
-
-          {settings?.business_phone && (
-            <p className="mt-0.5 text-[9px] font-semibold">
-              Ph: {settings.business_phone}
+            <p
+              className={
+                is58
+                  ? "text-[11px] font-bold"
+                  : "text-[12.5px] font-bold"
+              }
+            >
+              Date: {formatDate(invoice.invoice_date)}
             </p>
-          )}
-
-          <div className="my-2 border-t border-dashed border-black" />
-
-          <p className="text-xs font-black">
-            INVOICE: {formatInvoiceNumber(invoice.invoice_number)}
-          </p>
-          <p className="text-[9px]">
-            Date: {formatDate(invoice.invoice_date)}
-          </p>
+          </div>
         </header>
 
-        <div className="my-2 border-t border-dashed border-black" />
+        <div className="my-1.5 border-t-2 border-dashed border-black" />
 
         {/* CUSTOMER DETAILS */}
-        <section className="space-y-0.5 text-[9.5px]">
+        <section
+          className={
+            is58
+              ? "space-y-0.5 text-[11.5px] font-semibold"
+              : "space-y-0.5 text-[13px] font-semibold"
+          }
+        >
           <p>
-            <strong>Customer:</strong> {customer?.name || "Customer"}
+            <strong className="font-black">Customer:</strong>{" "}
+            {customer?.name || "Customer"}
           </p>
           {customer?.code && (
             <p>
-              <strong>ID:</strong> {customer.code}
+              <strong className="font-black">ID:</strong> {customer.code}
             </p>
           )}
           {customer?.phone && (
             <p>
-              <strong>Phone:</strong> {customer.phone}
+              <strong className="font-black">Phone:</strong> {customer.phone}
             </p>
           )}
           <p>
-            <strong>Period:</strong> {formatDate(invoice.period_start)} –{" "}
+            <strong className="font-black">Period:</strong>{" "}
+            {formatDate(invoice.period_start)} –{" "}
             {formatDate(invoice.period_end)}
           </p>
         </section>
 
-        <div className="my-2 border-t border-dashed border-black" />
+        <div className="my-1.5 border-t-2 border-dashed border-black" />
 
-        {/* WEEKLY DAY-BY-DAY DELIVERY TABLE (LIKE REPORT VIEW) */}
+        {/* DAILY DELIVERY SUMMARY (ONLY DATE ROW BOLD) */}
         {summaryWeeks.length > 0 && summaryProducts.length > 0 && (
-          <section className="text-[8.5px]">
-            <p className="mb-1.5 text-center text-[9px] font-extrabold uppercase tracking-wider">
-              Daily Delivery Summary
-            </p>
+          <section>
+            <div className="mb-1.5 flex items-baseline justify-between">
+              <p
+                className={
+                  is58
+                    ? "text-[12px] font-bold tracking-wide"
+                    : "text-[13.5px] font-bold tracking-wide"
+                }
+              >
+                Delivered Product Summary
+              </p>
+              <span
+                className={
+                  is58
+                    ? "text-[9.5px] font-normal"
+                    : "text-[10.5px] font-normal"
+                }
+              >
+                (Del/Ret)
+              </span>
+            </div>
 
-            {summaryWeeks.map((weekDays, weekIdx) => {
-              const firstDay = String(weekDays[0].getDate()).padStart(2, "0");
-              const lastDay = String(
-                weekDays[weekDays.length - 1].getDate()
-              ).padStart(2, "0");
+            <div className="space-y-1.5">
+              {summaryWeeks.map((weekDays, weekIdx) => {
+                const colsCount = weekDays.length;
 
-              return (
-                <div key={`week-${weekIdx}`} className="mb-2">
-                  <p className="mb-0.5 text-[7.5px] font-bold uppercase text-black/70">
-                    Days {firstDay} – {lastDay}
-                  </p>
+                return (
+                  <div key={`week-${weekIdx}`}>
+                    {/* Row 1: ONLY Date Heading & Dates in BOLD */}
+                    <div
+                      className={
+                        is58
+                          ? "flex items-center border-b border-dashed border-black pb-1 text-[11px] font-black"
+                          : "flex items-center border-b border-dashed border-black pb-1 text-[12.5px] font-black"
+                      }
+                    >
+                      <span
+                        className={
+                          is58
+                            ? "w-[44px] shrink-0 font-black"
+                            : "w-[54px] shrink-0 font-black"
+                        }
+                      >
+                        Date
+                      </span>
 
-                  <table className="w-full table-fixed border-collapse border border-black/40 text-center text-[8px]">
-                    <thead>
-                      <tr className="border-b border-black/40 bg-black/5 font-bold">
-                        <th className="w-[26%] border-r border-black/30 px-1 py-0.5 text-left">
-                          Product
-                        </th>
-
-                        {weekDays.map((day) => (
-                          <th
-                            key={dateKey(day)}
-                            className="border-r border-black/20 py-0.5"
-                          >
-                            {String(day.getDate()).padStart(2, "0")}
-                          </th>
+                      <div
+                        className="grid flex-1 text-center font-black tabular-nums"
+                        style={{
+                          gridTemplateColumns: `repeat(${colsCount}, minmax(0, 1fr))`,
+                        }}
+                      >
+                        {weekDays.map((day, idx) => (
+                          <span key={dateKey(day)} className="font-black">
+                            {day.getDate()}
+                            {idx < colsCount - 1 ? "," : ""}
+                          </span>
                         ))}
+                      </div>
+                    </div>
 
-                        {Array.from({ length: 7 - weekDays.length }).map(
-                          (_, idx) => (
-                            <th
-                              key={`pad-h-${idx}`}
-                              className="border-r border-black/20 py-0.5"
-                            />
-                          )
-                        )}
+                    {/* Row 2+: Product Name & Del/Ret Quantities in Normal Weight */}
+                    {summaryProducts.map((product) => {
+                      const shortName =
+                        colsCount > 4 && product.length > 5
+                          ? `${product.slice(0, 4)}...`
+                          : product;
 
-                        <th className="w-[12%] py-0.5 font-black">Tot</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {summaryProducts.map((product) => {
-                        let weekTotal = 0;
-
-                        return (
-                          <tr
-                            key={`${weekIdx}-${product}`}
-                            className="border-b border-black/20"
+                      return (
+                        <div
+                          key={`${weekIdx}-${product}`}
+                          className={
+                            is58
+                              ? "flex items-center border-b border-dashed border-black py-1 text-[11.5px] font-normal"
+                              : "flex items-center border-b border-dashed border-black py-1 text-[13px] font-normal"
+                          }
+                        >
+                          <span
+                            title={product}
+                            className={
+                              is58
+                                ? "w-[44px] shrink-0 truncate pr-1 font-normal"
+                                : "w-[54px] shrink-0 truncate pr-1 font-normal"
+                            }
                           >
-                            <td className="truncate border-r border-black/30 px-1 py-0.5 text-left font-bold">
-                              {product}
-                            </td>
+                            {shortName}
+                          </span>
 
+                          <div
+                            className="grid flex-1 text-center tabular-nums"
+                            style={{
+                              gridTemplateColumns: `repeat(${colsCount}, minmax(0, 1fr))`,
+                            }}
+                          >
                             {weekDays.map((day) => {
                               const entry =
                                 dailyProductQty[dateKey(day)]?.[product];
                               const del = entry?.delivered || 0;
-                              weekTotal += del;
+                              const ret = entry?.returned || 0;
 
                               return (
-                                <td
+                                <span
                                   key={dateKey(day)}
-                                  className="border-r border-black/20 py-0.5 tabular-nums"
+                                  className="font-normal leading-none"
                                 >
-                                  {del > 0 ? (
-                                    <strong>{del}</strong>
-                                  ) : (
-                                    "—"
+                                  {del}
+                                  {ret > 0 && (
+                                    <span
+                                      className={
+                                        is58
+                                          ? "text-[8px] font-normal"
+                                          : "text-[9px] font-normal"
+                                      }
+                                    >
+                                      /{ret}
+                                    </span>
                                   )}
-                                </td>
+                                </span>
                               );
                             })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
 
-                            {Array.from({ length: 7 - weekDays.length }).map(
-                              (_, idx) => (
-                                <td
-                                  key={`pad-c-${idx}`}
-                                  className="border-r border-black/20 py-0.5"
-                                />
-                              )
-                            )}
-
-                            <td className="py-0.5 font-black tabular-nums">
-                              {weekTotal}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              );
-            })}
-
-            <div className="my-2 border-t border-dashed border-black" />
+            <div className="my-1.5 border-t-2 border-dashed border-black" />
           </section>
         )}
 
-        {/* COMPACT CHARGES SUMMARY */}
+
+
+        {/* ITEMIZED CHARGES SUMMARY */}
         {productRows.length > 0 && (
-          <section className="space-y-1 text-[9.5px]">
-            <p className="text-center text-[9px] font-extrabold uppercase tracking-wider">
-              Charges Breakdown
+          <section
+            className={
+              is58 ? "text-[11px] font-normal" : "text-[12.5px] font-normal"
+            }
+          >
+            <p
+              className={
+                is58
+                  ? "mb-1 text-left text-[12px] font-black tracking-wide"
+                  : "mb-1 text-left text-[13.5px] font-black tracking-wide"
+              }
+            >
+              Charges Summary
             </p>
 
-            {productRows.map((row) => (
-              <div
-                key={row.key}
-                className="border-b border-dotted border-black/40 pb-1"
-              >
-                <p className="font-bold">{row.description}</p>
-                <div className="flex justify-between">
-                  <span>
-                    {row.delivered} Del
-                    {row.returned > 0 ? ` / ${row.returned} Ret` : ""} ×{" "}
-                    {formatCurrency(row.rate)}
-                  </span>
-                  <strong>{formatCurrency(row.amount)}</strong>
-                </div>
-              </div>
-            ))}
-
-            <div className="flex justify-between text-[9px] font-bold">
-              <span>Total Jars:</span>
-              <span>
-                {totalDeliveredQty} Del · {totalReturnedQty} Ret
+            {/* Header Row: Item | Rate | Del | Ret | Total */}
+            <div className="grid grid-cols-[1fr_auto_auto_auto_auto] items-center gap-1.5 border-y border-dashed border-black py-1 font-bold">
+              <span className="text-left">Item</span>
+              <span className={is58 ? "w-10 text-right" : "w-12 text-right"}>
+                Rate
+              </span>
+              <span className={is58 ? "w-7 text-right" : "w-8 text-right"}>
+                Del
+              </span>
+              <span className={is58 ? "w-7 text-right" : "w-8 text-right"}>
+                Ret
+              </span>
+              <span className={is58 ? "w-13 text-right" : "w-15 text-right"}>
+                Total
               </span>
             </div>
 
-            <div className="my-2 border-t border-dashed border-black" />
+            {/* Product Rows */}
+            <div className="divide-y divide-dashed divide-black border-b border-dashed border-black">
+              {productRows.map((row) => (
+                <div
+                  key={row.key}
+                  className="grid grid-cols-[1fr_auto_auto_auto_auto] items-center gap-1.5 py-1.5"
+                >
+                  <span className="break-words text-left font-medium leading-tight">
+                    {row.description}
+                  </span>
+                  <span
+                    className={
+                      is58
+                        ? "w-10 text-right tabular-nums"
+                        : "w-12 text-right tabular-nums"
+                    }
+                  >
+                    {row.rate.toFixed(1)}
+                  </span>
+                  <span
+                    className={
+                      is58
+                        ? "w-7 text-right tabular-nums"
+                        : "w-8 text-right tabular-nums"
+                    }
+                  >
+                    {row.delivered}
+                  </span>
+                  <span
+                    className={
+                      is58
+                        ? "w-7 text-right tabular-nums"
+                        : "w-8 text-right tabular-nums"
+                    }
+                  >
+                    {row.returned}
+                  </span>
+                  <span
+                    className={
+                      is58
+                        ? "w-13 text-right font-semibold tabular-nums"
+                        : "w-15 text-right font-semibold tabular-nums"
+                    }
+                  >
+                    {row.amount.toFixed(1)}
+                  </span>
+                </div>
+              ))}
+            </div>
           </section>
         )}
 
-        {/* LOST JARS & EXTRA CHARGES */}
+        {/* LOST JARS & EXTRAS (MATCHING TABULAR LAYOUT) */}
         {extraRows.length > 0 && (
-          <section className="space-y-1 text-[9.5px]">
-            <p className="text-center text-[9px] font-extrabold uppercase tracking-wider">
-              Lost Jars & Extras
+          <section
+            className={
+              is58
+                ? "mt-1.5 text-[11px] font-normal"
+                : "mt-1.5 text-[12.5px] font-normal"
+            }
+          >
+            <p
+              className={
+                is58
+                  ? "mb-1 text-left text-[12px] font-black tracking-wide"
+                  : "mb-1 text-left text-[13.5px] font-black tracking-wide"
+              }
+            >
+              Lost Jars &amp; Extras
             </p>
 
-            {extraRows.map((row, i) => (
-              <div key={i} className="flex justify-between gap-2">
-                <span>
-                  {row.description} ({row.quantity})
-                </span>
-                <strong>{formatCurrency(row.amount)}</strong>
-              </div>
-            ))}
+            {/* Header Row: Item | Rate | Qty | Total */}
+            <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-1.5 border-y border-dashed border-black py-1 font-bold">
+              <span className="text-left">Item</span>
+              <span className={is58 ? "w-10 text-right" : "w-12 text-right"}>
+                Rate
+              </span>
+              <span className={is58 ? "w-8 text-right" : "w-10 text-right"}>
+                Qty
+              </span>
+              <span className={is58 ? "w-13 text-right" : "w-15 text-right"}>
+                Total
+              </span>
+            </div>
 
-            <div className="my-2 border-t border-dashed border-black" />
+            <div className="divide-y divide-dashed divide-black border-b border-dashed border-black">
+              {extraRows.map((row, idx) => (
+                <div
+                  key={`extra-${idx}`}
+                  className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-1.5 py-1.5"
+                >
+                  <span className="break-words text-left font-medium leading-tight">
+                    {row.description}
+                  </span>
+                  <span
+                    className={
+                      is58
+                        ? "w-10 text-right tabular-nums"
+                        : "w-12 text-right tabular-nums"
+                    }
+                  >
+                    {row.rate.toFixed(1)}
+                  </span>
+                  <span
+                    className={
+                      is58
+                        ? "w-8 text-right tabular-nums"
+                        : "w-10 text-right tabular-nums"
+                    }
+                  >
+                    {row.quantity}
+                  </span>
+                  <span
+                    className={
+                      is58
+                        ? "w-13 text-right font-semibold tabular-nums"
+                        : "w-15 text-right font-semibold tabular-nums"
+                    }
+                  >
+                    {row.amount.toFixed(1)}
+                  </span>
+                </div>
+              ))}
+            </div>
           </section>
         )}
 
-        {/* BILL TOTALS */}
-        <section className="space-y-1 text-[10px]">
-          <div className="flex justify-between">
+        {/* RIGHT-ALIGNED BILL TOTALS (MATCHING REFERENCE IMAGE) */}
+        <section
+          className={
+            is58
+              ? "mt-1.5 space-y-1 text-[12px] font-medium"
+              : "mt-1.5 space-y-1 text-[13.5px] font-medium"
+          }
+        >
+          <div className="flex items-center justify-end gap-3">
             <span>Subtotal</span>
-            <span>{formatCurrency(subtotal)}</span>
+            <span
+              className={
+                is58
+                  ? "w-20 text-right tabular-nums"
+                  : "w-24 text-right tabular-nums"
+              }
+            >
+              {formatCurrency(subtotal)}
+            </span>
           </div>
 
           {charges !== 0 && (
-            <div className="flex justify-between">
-              <span>Additional Charges</span>
-              <span>{formatCurrency(charges)}</span>
+            <div className="flex items-center justify-end gap-3">
+              <span>Extra Charges</span>
+              <span
+                className={
+                  is58
+                    ? "w-20 text-right tabular-nums"
+                    : "w-24 text-right tabular-nums"
+                }
+              >
+                {formatCurrency(charges)}
+              </span>
             </div>
           )}
 
           {previousOutstanding !== 0 && (
-            <div className="flex justify-between">
-              <span>Prev. Outstanding</span>
-              <span>{formatCurrency(previousOutstanding)}</span>
+            <div className="flex items-center justify-end gap-3">
+              <span>Past Due Amount</span>
+              <span
+                className={
+                  is58
+                    ? "w-20 text-right tabular-nums"
+                    : "w-24 text-right tabular-nums"
+                }
+              >
+                {formatCurrency(previousOutstanding)}
+              </span>
             </div>
           )}
 
           {discount > 0 && (
-            <div className="flex justify-between">
+            <div className="flex items-center justify-end gap-3">
               <span>Discount</span>
-              <span>−{formatCurrency(discount)}</span>
+              <span
+                className={
+                  is58
+                    ? "w-20 text-right tabular-nums"
+                    : "w-24 text-right tabular-nums"
+                }
+              >
+                -{formatCurrency(discount)}
+              </span>
             </div>
           )}
 
-          <div className="my-1 flex justify-between border-y border-black py-1.5 text-xs font-black">
-            <span>TOTAL</span>
-            <span>{formatCurrency(total)}</span>
-          </div>
+          {paid > 0 && (
+            <div className="flex items-center justify-end gap-3">
+              <span>Paid</span>
+              <span
+                className={
+                  is58
+                    ? "w-20 text-right tabular-nums"
+                    : "w-24 text-right tabular-nums"
+                }
+              >
+                -{formatCurrency(paid)}
+              </span>
+            </div>
+          )}
 
-          <div className="flex justify-between">
-            <span>Paid</span>
-            <span>{formatCurrency(paid)}</span>
-          </div>
-
-          <div className="flex justify-between text-xs font-black">
-            <span>BALANCE DUE</span>
-            <span>{formatCurrency(balance)}</span>
+          <div
+            className={
+              is58
+                ? "mt-1 flex items-center justify-end gap-3 border-b border-dashed border-black pb-1.5 text-[14px] font-black"
+                : "mt-1 flex items-center justify-end gap-3 border-b border-dashed border-black pb-1.5 text-[16px] font-black"
+            }
+          >
+            <span>Amount to Pay</span>
+            <span
+              className={
+                is58
+                  ? "w-20 text-right tabular-nums"
+                  : "w-24 text-right tabular-nums"
+              }
+            >
+              {formatCurrency(balance)}
+            </span>
           </div>
         </section>
 
-        {/* LARGE SCAN TO PAY QR */}
-        {settings?.payment_qr_url && (
-          <section className="mt-2.5 border-t border-dashed border-black pt-2 text-center">
-            <p className="mb-1 text-[9px] font-black uppercase tracking-wider">
-              Scan & Pay (UPI)
-            </p>
+              {/* PAYMENT QR & BANK DETAILS (LARGER QR + bank_account_name) */}
+        {(settings?.payment_qr_url || settings?.bank_name) && (
+          <section className="mt-1.5 border-b border-dashed border-black pb-2">
+            {settings?.payment_qr_url && settings?.bank_name ? (
+              /* Side-by-Side: Larger QR on Left | Compact Bank Details on Right */
+              <div className="grid grid-cols-[auto_1fr] items-center gap-2">
+                {/* Left: Larger QR Box */}
+                <div className="flex flex-col items-center text-center">
+                  <p
+                    className={
+                      is58
+                        ? "mb-1 text-[10px] font-black uppercase tracking-wide"
+                        : "mb-1 text-[11px] font-black uppercase tracking-wide"
+                    }
+                  >
+                    Scan &amp; Pay
+                  </p>
 
-            <img
-              src={settings.payment_qr_url}
-              alt="Payment QR code"
-              className="mx-auto h-36 w-36 object-contain"
-            />
+                  <div className="border border-black p-1">
+                    <img
+                      src={settings.payment_qr_url}
+                      alt="Payment QR code"
+                      crossOrigin="anonymous"
+                      className={
+                        is58
+                          ? "h-30 w-30 object-contain"
+                          : "h-36 w-36 object-contain"
+                      }
+                    />
+                  </div>
+                </div>
 
-            {settings?.upi_id && (
-              <p className="mt-1 break-all text-[9px] font-bold">
-                {settings.upi_id}
-              </p>
+                {/* Right: UPI + Bank Details (bank_account_name) */}
+                <div
+                  className={
+                    is58
+                      ? "min-w-0 space-y-0.5 border-l border-dashed border-black pl-1.5 text-left text-[10px] leading-tight"
+                      : "min-w-0 space-y-0.5 border-l border-dashed border-black pl-2 text-left text-[11.5px] leading-tight"
+                  }
+                >
+                  {settings?.upi_id && (
+                    <div className="border-b border-dotted border-black pb-1">
+                      <p className="font-black uppercase">UPI ID</p>
+                      <p className="break-all font-semibold">
+                        {settings.upi_id}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="pt-0.5">
+                    <p className="font-black uppercase">Bank Details</p>
+
+                    {settings?.bank_account_name && (
+                      <p className="break-words font-bold">
+                        {settings.bank_account_name}
+                      </p>
+                    )}
+
+                    <p className="font-semibold">{settings.bank_name}</p>
+
+                    {settings.bank_account_number && (
+                      <p className="break-all font-medium">
+                        <span className="font-bold">A/C:</span>{" "}
+                        {settings.bank_account_number}
+                      </p>
+                    )}
+
+                    {settings.bank_ifsc && (
+                      <p className="font-medium">
+                        <span className="font-bold">IFSC:</span>{" "}
+                        {settings.bank_ifsc}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : settings?.payment_qr_url ? (
+              /* Only QR Available: Centered Large Card */
+              <div className="flex flex-col items-center text-center">
+                <p
+                  className={
+                    is58
+                      ? "mb-1 text-[11px] font-black uppercase tracking-wide"
+                      : "mb-1 text-[12.5px] font-black uppercase tracking-wide"
+                  }
+                >
+                  Scan &amp; Pay (UPI)
+                </p>
+
+                <div className="border border-black p-1">
+                  <img
+                    src={settings.payment_qr_url}
+                    alt="Payment QR code"
+                    crossOrigin="anonymous"
+                    className={
+                      is58
+                        ? "h-34 w-34 object-contain"
+                        : "h-44 w-44 object-contain"
+                    }
+                  />
+                </div>
+
+                {settings?.upi_id && (
+                  <p
+                    className={
+                      is58
+                        ? "mt-1 break-all text-[11px] font-bold"
+                        : "mt-1 break-all text-[12.5px] font-bold"
+                    }
+                  >
+                    UPI: {settings.upi_id}
+                  </p>
+                )}
+              </div>
+            ) : (
+              /* Only Bank Details Available */
+              <div
+                className={
+                  is58
+                    ? "space-y-0.5 text-[11px]"
+                    : "space-y-0.5 text-[12.5px]"
+                }
+              >
+                <p className="font-black uppercase">Bank Details</p>
+
+                {settings?.bank_account_name && (
+                  <p className="font-bold">{settings.bank_account_name}</p>
+                )}
+
+                <p className="font-semibold">{settings.bank_name}</p>
+
+                {settings.bank_account_number && (
+                  <p className="break-all">
+                    <span className="font-bold">A/C:</span>{" "}
+                    {settings.bank_account_number}
+                  </p>
+                )}
+
+                {settings.bank_ifsc && (
+                  <p>
+                    <span className="font-bold">IFSC:</span>{" "}
+                    {settings.bank_ifsc}
+                  </p>
+                )}
+              </div>
             )}
           </section>
         )}
 
-        {/* COMPACT BANK DETAILS */}
-        {settings?.bank_name && (
-          <section className="mt-2 border-t border-dashed border-black pt-2 text-[9px]">
-            <p className="font-bold uppercase">Bank Details</p>
-            <p>{settings.bank_name}</p>
-            {settings.bank_account_number && (
-              <p className="break-all">A/C: {settings.bank_account_number}</p>
-            )}
-            {settings.bank_ifsc && <p>IFSC: {settings.bank_ifsc}</p>}
-          </section>
-        )}
 
-        {/* REMARK */}
-        {settings?.invoice_remark?.trim() && (
-          <section className="mt-2 border-t border-dashed border-black pt-1.5 text-[8.5px]">
-            <p className="whitespace-pre-wrap break-words leading-tight">
-              {settings.invoice_remark.trim()}
-            </p>
-          </section>
-        )}
 
         {/* FOOTER */}
-        <footer className="mt-2.5 border-t border-dashed border-black pt-2 text-center text-[9px]">
-          <p className="font-bold">Thank you for choosing Amrit Jal!</p>
-          <p className="mt-0.5 text-[8px]">
+        <footer
+          className={
+            is58
+              ? "mt-1.5 pt-1.5 text-center text-[11px] font-medium"
+              : "mt-1.5 pt-1.5 text-center text-[12.5px] font-medium"
+          }
+        >
+          <p className="font-black">Thank you for choosing Amrit Jal!</p>
+          <p className="mt-0.5 text-[10.5px] font-normal">
             Please keep this receipt for your records.
           </p>
         </footer>
+
       </article>
 
       {/* ==================================================
-          PRINTER MODAL (WARM IVORY + DEEP INK + INDIGO)
+          PRINTER MODAL (ANDROID + WEB BLUETOOTH)
       ================================================== */}
       {printerModalOpen && (
         <div
@@ -1350,18 +1838,16 @@ export default function ThermalInvoicePrint() {
                       className="flex min-w-0 flex-1 items-center gap-1.5"
                     >
                       <div
-                        className={`flex size-5.5 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold ${
-                          completed || active
-                            ? "bg-[#4F46E5] text-white"
-                            : "bg-white/10 text-slate-400"
-                        }`}
+                        className={`flex size-5.5 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold ${completed || active
+                          ? "bg-[#4F46E5] text-white"
+                          : "bg-white/10 text-slate-400"
+                          }`}
                       >
                         {completed ? <CheckCircle2 size={13} /> : index + 1}
                       </div>
                       <span
-                        className={`truncate text-[11px] font-bold ${
-                          active ? "text-white" : "text-slate-400"
-                        }`}
+                        className={`truncate text-[11px] font-bold ${active ? "text-white" : "text-slate-400"
+                          }`}
                       >
                         {label}
                       </span>
@@ -1422,11 +1908,31 @@ export default function ThermalInvoicePrint() {
                         <ChevronRight size={18} className="text-slate-400" />
                       </button>
                     </div>
+                  ) : webBleAvailable ? (
+                    <button
+                      type="button"
+                      onClick={() => chooseConnection("ble")}
+                      className="flex w-full items-center gap-3.5 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/60 p-3.5 text-left transition hover:border-[#4F46E5] hover:bg-indigo-50/50"
+                    >
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
+                        <Bluetooth size={22} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-extrabold text-[#20223A]">
+                          Web Bluetooth (BLE)
+                        </span>
+                        <span className="block text-xs text-slate-500">
+                          Connect directly from Chrome / Edge browser
+                        </span>
+                      </span>
+                      <ChevronRight size={18} className="text-slate-400" />
+                    </button>
                   ) : (
                     <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
-                      Bluetooth thermal printing works only in the Android
-                      app. Please open this invoice in the Amrit Jal Android
-                      app to print.
+                      Is browser mein Web Bluetooth supported nahi hai. Direct
+                      Bluetooth printing ke liye <strong>Google Chrome</strong> ya{" "}
+                      <strong>Microsoft Edge</strong> (HTTPS par) ya Amrit Jal
+                      Android app use karein.
                     </div>
                   )}
                 </div>
@@ -1434,19 +1940,21 @@ export default function ThermalInvoicePrint() {
 
               {printerStep === "discover" && (
                 <div>
-                  <button
-                    type="button"
-                    onClick={() => setPrinterStep("select")}
-                    className="mb-3 text-xs font-bold text-[#4F46E5]"
-                  >
-                    ← Change connection type
-                  </button>
+                  {android && (
+                    <button
+                      type="button"
+                      onClick={() => setPrinterStep("select")}
+                      className="mb-3 text-xs font-bold text-[#4F46E5]"
+                    >
+                      ← Change connection type
+                    </button>
+                  )}
 
                   <h3 className="text-sm font-extrabold text-[#20223A]">
                     Find your printer
                   </h3>
                   <p className="mb-4 mt-0.5 text-xs text-slate-500">
-                    Make sure your printer is powered on.
+                    Make sure your printer is powered on and Bluetooth is ON.
                   </p>
 
                   {connectionMode === "ble" ? (
@@ -1479,7 +1987,9 @@ export default function ThermalInvoicePrint() {
                       ) : (
                         <Search size={17} />
                       )}
-                      <span>{printerBusy ? "Searching..." : "Find Printers"}</span>
+                      <span>
+                        {printerBusy ? "Searching..." : "Find Printers"}
+                      </span>
                     </button>
                   )}
 
@@ -1502,8 +2012,8 @@ export default function ThermalInvoicePrint() {
                       connectionMode === "ble"
                         ? handleSelectBlePrinter()
                         : loadPrinters(
-                            connectionMode === "classic" ? "scan" : "normal"
-                          )
+                          connectionMode === "classic" ? "scan" : "normal"
+                        )
                     }
                     className="mt-2 flex min-h-10.5 w-full items-center justify-center gap-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-4 text-xs font-semibold text-slate-600 disabled:opacity-50"
                   >
@@ -1540,11 +2050,10 @@ export default function ThermalInvoicePrint() {
                           type="button"
                           key={key}
                           onClick={() => setSelectedPrinterId(key)}
-                          className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
-                            selected
-                              ? "border-[#4F46E5] bg-indigo-50/70"
-                              : "border-[#E6E3DC] bg-white"
-                          }`}
+                          className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${selected
+                            ? "border-[#4F46E5] bg-indigo-50/70"
+                            : "border-[#E6E3DC] bg-white"
+                            }`}
                         >
                           <span className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">
                             <Bluetooth size={18} />
@@ -1579,7 +2088,9 @@ export default function ThermalInvoicePrint() {
                     ) : (
                       <CheckCircle2 size={17} />
                     )}
-                    <span>{printerBusy ? "Connecting..." : "Connect Printer"}</span>
+                    <span>
+                      {printerBusy ? "Connecting..." : "Connect Printer"}
+                    </span>
                   </button>
                 </div>
               )}
@@ -1610,11 +2121,10 @@ export default function ThermalInvoicePrint() {
                         type="button"
                         key={width}
                         onClick={() => handlePaperWidthChange(width)}
-                        className={`rounded-xl border p-3 text-center transition ${
-                          paperWidth === width
-                            ? "border-[#4F46E5] bg-indigo-50 text-[#4F46E5]"
-                            : "border-[#E6E3DC] bg-white text-[#20223A]"
-                        }`}
+                        className={`rounded-xl border p-3 text-center transition ${paperWidth === width
+                          ? "border-[#4F46E5] bg-indigo-50 text-[#4F46E5]"
+                          : "border-[#E6E3DC] bg-white text-[#20223A]"
+                          }`}
                       >
                         <span className="block text-lg font-extrabold">
                           {width} mm
@@ -1656,15 +2166,14 @@ export default function ThermalInvoicePrint() {
             {/* MODAL STATUS FOOTER */}
             <div className="shrink-0 border-t border-[#E6E3DC] bg-[#FAF9F5] px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
               <div
-                className={`flex items-start gap-2 rounded-xl p-2.5 text-xs ${
-                  messageType === "success"
-                    ? "bg-emerald-50 text-emerald-800"
-                    : messageType === "error"
+                className={`flex items-start gap-2 rounded-xl p-2.5 text-xs ${messageType === "success"
+                  ? "bg-emerald-50 text-emerald-800"
+                  : messageType === "error"
                     ? "bg-rose-50 text-rose-700"
                     : messageType === "warning"
-                    ? "bg-amber-50 text-amber-800"
-                    : "bg-white text-slate-600"
-                }`}
+                      ? "bg-amber-50 text-amber-800"
+                      : "bg-white text-slate-600"
+                  }`}
                 role="status"
               >
                 <Printer size={14} className="mt-0.5 shrink-0" />

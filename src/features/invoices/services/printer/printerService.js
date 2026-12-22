@@ -1,9 +1,11 @@
 import { Capacitor } from "@capacitor/core";
 
-// Bluetooth-only thermal printer service (Android APK).
-// Supports Bluetooth Classic (paired printers) and Bluetooth LE.
+// Hybrid Thermal Printer Service
+// - Android APK: uses androidPrinterService.js (Bluetooth Classic + BLE)
+// - Web Browser: uses webBlePrinterService.js (Web Bluetooth API for BLE printers)
 
 let adapterPromise = null;
+let loadedPlatform = null;
 
 function isAndroidNative() {
   return (
@@ -12,25 +14,22 @@ function isAndroidNative() {
   );
 }
 
-function ensureAndroid() {
-  if (!isAndroidNative()) {
-    throw new Error(
-      "Bluetooth thermal printing is available only in the Android app."
-    );
-  }
-}
-
 async function getAdapter() {
-  ensureAndroid();
+  const targetPlatform = isAndroidNative() ? "android" : "web";
 
-  if (!adapterPromise) {
-    adapterPromise = import("./androidPrinterService.js");
+  if (!adapterPromise || loadedPlatform !== targetPlatform) {
+    loadedPlatform = targetPlatform;
+    adapterPromise =
+      targetPlatform === "android"
+        ? import("./androidPrinterService.js")
+        : import("./webBlePrinterService.js");
   }
 
   try {
     return await adapterPromise;
   } catch (error) {
     adapterPromise = null;
+    loadedPlatform = null;
     throw error;
   }
 }
@@ -39,25 +38,25 @@ async function getAdapter() {
 // PRINTER DISCOVERY
 // -----------------------------
 
-// Paired Bluetooth Classic printers
+// Paired Bluetooth Classic printers (Android only; returns [] on Web)
 export async function getAvailablePrinters(options = {}) {
   const adapter = await getAdapter();
   return adapter.getAvailablePrinters(options);
 }
 
-// Scan for nearby Bluetooth Classic printers
+// Scan for nearby Bluetooth Classic printers (Android only; returns [] on Web)
 export async function scanAvailablePrinters(options = {}) {
   const adapter = await getAdapter();
   return adapter.scanAvailablePrinters(options);
 }
 
-// Scan for nearby Bluetooth LE printers
+// Scan / Select nearby Bluetooth LE printers
 export async function getAvailableBlePrinters(options = {}) {
   const adapter = await getAdapter();
   return adapter.getAvailableBlePrinters(options);
 }
 
-// Pick a Bluetooth LE printer from the system dialog
+// Pick a Bluetooth LE printer from the browser/system dialog
 export async function selectAvailableBlePrinter(options = {}) {
   const adapter = await getAdapter();
   return adapter.selectAvailableBlePrinter(options);
@@ -78,26 +77,11 @@ export async function connectPrinter(printer, config = {}) {
 }
 
 export async function disconnectPrinter() {
-  if (!isAndroidNative()) {
-    return { success: true, connected: false };
-  }
-
   const adapter = await getAdapter();
   return adapter.disconnectPrinter();
 }
 
 export async function getPrinterStatus() {
-  if (!isAndroidNative()) {
-    return {
-      connected: false,
-      configured: false,
-      ready: false,
-      platform: "web",
-      printer: null,
-      connectionType: null,
-    };
-  }
-
   const adapter = await getAdapter();
   return adapter.getPrinterStatus();
 }
@@ -143,15 +127,11 @@ export async function testPrinter({
 // -----------------------------
 
 export async function getActivePrinter() {
-  if (!isAndroidNative()) return null;
-
   const adapter = await getAdapter();
   return adapter.getActivePrinter?.() || null;
 }
 
 export async function getActivePrinterConfig() {
-  if (!isAndroidNative()) return {};
-
   const adapter = await getAdapter();
   return adapter.getActivePrinterConfig?.() || {};
 }
@@ -161,10 +141,6 @@ export async function getActivePrinterConfig() {
 // -----------------------------
 
 export async function getPrinterCapabilities() {
-  if (!isAndroidNative()) {
-    return { platform: "web", bluetoothClassic: false, bluetoothLE: false };
-  }
-
   const adapter = await getAdapter();
   return adapter.getPrinterCapabilities();
 }
@@ -175,4 +151,5 @@ export async function getPrinterCapabilities() {
 
 export function resetPrinterAdapter() {
   adapterPromise = null;
+  loadedPlatform = null;
 }

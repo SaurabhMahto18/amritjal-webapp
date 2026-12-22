@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Bluetooth,
   Printer,
@@ -11,7 +10,6 @@ import {
   Copy,
   Plug,
   Unplug,
-  RefreshCw,
 } from "lucide-react";
 
 import {
@@ -21,9 +19,7 @@ import {
   testPrinter,
 } from "../services/printer/printerService.js";
 
-import {
-  inspectBlePrinter,
-} from "../services/printer/blePrinterDiagnostics.js";
+import { inspectBlePrinter } from "../services/printer/blePrinterDiagnostics.js";
 
 import {
   getPrinterSettings,
@@ -46,13 +42,51 @@ export default function PrinterSettings() {
 
   const [printer, setPrinter] = useState(null);
   const [report, setReport] = useState(null);
-  const [selectedCharacteristic, setSelectedCharacteristic] =
-    useState("");
+  const [selectedCharacteristic, setSelectedCharacteristic] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [connected, setConnected] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  // Sync existing connection status & saved printer on load
+  useEffect(() => {
+    let active = true;
+
+    async function syncStatus() {
+      try {
+        const saved = getPrinterSettings();
+        if (saved?.ble?.deviceId && active) {
+          setPrinter({
+            id: saved.ble.deviceId,
+            deviceId: saved.ble.deviceId,
+            name: saved.ble.name || "BLE Thermal Printer",
+            connectionType: "ble",
+          });
+          if (saved.ble.serviceUUID && saved.ble.characteristicUUID) {
+            setSelectedCharacteristic(
+              `${saved.ble.serviceUUID}|${saved.ble.characteristicUUID}`
+            );
+          }
+        }
+
+        const status = await getPrinterStatus();
+        if (active && status?.connected) {
+          setConnected(true);
+          if (status.printer) {
+            setPrinter(status.printer);
+          }
+        }
+      } catch {
+        // Ignore initial status check errors
+      }
+    }
+
+    syncStatus();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const updateSetting = (key, value) => {
     setSettings((previous) => ({
@@ -61,11 +95,15 @@ export default function PrinterSettings() {
     }));
   };
 
-  const saveSettings = () => {
+  const handleSaveSettings = () => {
+    const existing = getPrinterSettings();
+
     savePrinterSettings({
+      ...existing,
       protocol: settings.protocol,
       paperWidth: settings.paperWidth,
       ble: {
+        ...(existing.ble || {}),
         chunkSize: Number(settings.chunkSize) || 20,
         delayMs: Number(settings.delayMs) || 0,
       },
@@ -115,7 +153,9 @@ export default function PrinterSettings() {
 
   const connectBle = async () => {
     if (!printer || !selectedCharacteristic) {
-      setError("Inspect a BLE printer and select its writable characteristic first.");
+      setError(
+        "Inspect a BLE printer and select its writable characteristic first."
+      );
       return;
     }
 
@@ -130,12 +170,13 @@ export default function PrinterSettings() {
       await connectPrinter(printer, {
         serviceUUID,
         characteristicUUID,
-        chunkSize: Number(settings.chunkSize),
-        delayMs: Number(settings.delayMs),
+        chunkSize: Number(settings.chunkSize) || 20,
+        delayMs: Number(settings.delayMs) || 0,
       });
 
       savePrinterSettings({
         connectionType: "ble",
+        protocol: settings.protocol,
         paperWidth: settings.paperWidth,
         ble: {
           deviceId: printer.deviceId,
@@ -184,15 +225,12 @@ export default function PrinterSettings() {
       }
 
       const result = await testPrinter({
-        printer: status.printer
-          ? { connectionType: status.connectionType }
-          : undefined,
+        printer: status.printer || printer || undefined,
         paperWidth: settings.paperWidth,
       });
 
-      setMessage(
-        `Test print sent successfully. Bytes: ${result.bytesSent ?? "N/A"}`
-      );
+      const sent = result?.bytesSent ?? result?.bytesWritten ?? "N/A";
+      setMessage(`Test print sent successfully. Bytes: ${sent}`);
     } catch (err) {
       setError(err.message || "Test printing failed.");
     } finally {
@@ -204,10 +242,7 @@ export default function PrinterSettings() {
     if (!report) return;
 
     try {
-      await navigator.clipboard.writeText(
-        JSON.stringify(report, null, 2)
-      );
-
+      await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
       setMessage("BLE diagnostic report copied.");
     } catch {
       setError("Unable to copy report.");
@@ -217,7 +252,6 @@ export default function PrinterSettings() {
   return (
     <div className="min-h-screen bg-[#F7F6F0] px-4 py-6 sm:px-6">
       <div className="mx-auto max-w-3xl space-y-6">
-
         {/* HEADER */}
         <div>
           <div className="flex items-center gap-3">
@@ -259,7 +293,7 @@ export default function PrinterSettings() {
             <div>
               <p className="font-semibold">Bluetooth Thermal Printer</p>
               <p className="mt-1 text-xs text-gray-500">
-                Only Bluetooth printing is supported (Android app).
+                Supports Android APK &amp; Web Bluetooth (Chrome / Edge on HTTPS).
               </p>
             </div>
           </div>
@@ -267,9 +301,7 @@ export default function PrinterSettings() {
 
         {/* COMMON SETTINGS */}
         <section className="space-y-4 rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
-          <h2 className="font-bold text-[#24262B]">
-            Print Configuration
-          </h2>
+          <h2 className="font-bold text-[#24262B]">Print Configuration</h2>
 
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-700">
@@ -278,9 +310,7 @@ export default function PrinterSettings() {
 
             <select
               value={settings.protocol}
-              onChange={(e) =>
-                updateSetting("protocol", e.target.value)
-              }
+              onChange={(e) => updateSetting("protocol", e.target.value)}
               className="w-full rounded-xl border border-gray-300 bg-white p-3 outline-none focus:border-yellow-500"
             >
               <option value="escpos">ESC/POS</option>
@@ -294,9 +324,7 @@ export default function PrinterSettings() {
 
             <select
               value={settings.paperWidth}
-              onChange={(e) =>
-                updateSetting("paperWidth", e.target.value)
-              }
+              onChange={(e) => updateSetting("paperWidth", e.target.value)}
               className="w-full rounded-xl border border-gray-300 bg-white p-3 outline-none focus:border-yellow-500"
             >
               <option value="58">58 mm</option>
@@ -306,131 +334,112 @@ export default function PrinterSettings() {
         </section>
 
         {/* BLE SETTINGS */}
-        {(
-          <section className="space-y-4 rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <h2 className="font-bold text-[#24262B]">
-                Bluetooth Printer
-              </h2>
+        <section className="space-y-4 rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold text-[#24262B]">Bluetooth Printer</h2>
 
-              <Bluetooth size={22} />
-            </div>
+            <Bluetooth size={22} />
+          </div>
 
-            <button
-              type="button"
-              onClick={inspectPrinter}
-              disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#24262B] p-3 font-semibold text-white disabled:opacity-50"
-            >
-              {loading ? (
-                <LoaderCircle className="animate-spin" size={19} />
-              ) : (
-                <Search size={19} />
-              )}
-
-              {loading
-                ? "Inspecting..."
-                : "Select & Inspect BLE Printer"}
-            </button>
-
-            {printer && (
-              <div className="rounded-xl bg-green-50 p-3">
-                <p className="text-xs text-gray-500">
-                  Selected Printer
-                </p>
-
-                <p className="font-semibold text-gray-900">
-                  {printer.name}
-                </p>
-
-                <p className="break-all text-xs text-gray-500">
-                  {printer.deviceId}
-                </p>
-              </div>
+          <button
+            type="button"
+            onClick={inspectPrinter}
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#24262B] p-3 font-semibold text-white disabled:opacity-50"
+          >
+            {loading ? (
+              <LoaderCircle className="animate-spin" size={19} />
+            ) : (
+              <Search size={19} />
             )}
 
-            {report?.writableCharacteristics?.length > 0 && (
-              <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Writable Characteristic
-                </label>
+            {loading ? "Inspecting..." : "Select & Inspect BLE Printer"}
+          </button>
 
-                <select
-                  value={selectedCharacteristic}
-                  onChange={(e) =>
-                    setSelectedCharacteristic(e.target.value)
-                  }
-                  className="w-full rounded-xl border border-gray-300 bg-white p-3 text-sm"
-                >
-                  {report.writableCharacteristics.map((item, index) => (
-                    <option
-                      key={`${item.serviceUUID}-${item.characteristicUUID}`}
-                      value={`${item.serviceUUID}|${item.characteristicUUID}`}
-                    >
-                      Characteristic {index + 1} —{" "}
-                      {item.characteristicUUID}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+          {printer && (
+            <div className="rounded-xl bg-green-50 p-3">
+              <p className="text-xs text-gray-500">Selected Printer</p>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="mb-2 block text-xs text-gray-600">
-                  Chunk Size
-                </label>
+              <p className="font-semibold text-gray-900">{printer.name}</p>
 
-                <input
-                  type="number"
-                  min="20"
-                  value={settings.chunkSize}
-                  onChange={(e) =>
-                    updateSetting("chunkSize", e.target.value)
-                  }
-                  className="w-full rounded-xl border border-gray-300 p-3"
-                />
-              </div>
+              <p className="break-all text-xs text-gray-500">
+                {printer.deviceId}
+              </p>
+            </div>
+          )}
 
-              <div>
-                <label className="mb-2 block text-xs text-gray-600">
-                  Delay (ms)
-                </label>
+          {report?.writableCharacteristics?.length > 0 && (
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700">
+                Writable Characteristic
+              </label>
 
-                <input
-                  type="number"
-                  min="0"
-                  value={settings.delayMs}
-                  onChange={(e) =>
-                    updateSetting("delayMs", e.target.value)
-                  }
-                  className="w-full rounded-xl border border-gray-300 p-3"
-                />
-              </div>
+              <select
+                value={selectedCharacteristic}
+                onChange={(e) => setSelectedCharacteristic(e.target.value)}
+                className="w-full rounded-xl border border-gray-300 bg-white p-3 text-sm"
+              >
+                {report.writableCharacteristics.map((item, index) => (
+                  <option
+                    key={`${item.serviceUUID}-${item.characteristicUUID}`}
+                    value={`${item.serviceUUID}|${item.characteristicUUID}`}
+                  >
+                    Characteristic {index + 1} — {item.characteristicUUID}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-2 block text-xs text-gray-600">
+                Chunk Size
+              </label>
+
+              <input
+                type="number"
+                min="20"
+                value={settings.chunkSize}
+                onChange={(e) => updateSetting("chunkSize", e.target.value)}
+                className="w-full rounded-xl border border-gray-300 p-3"
+              />
             </div>
 
-            <button
-              type="button"
-              onClick={connectBle}
-              disabled={loading || !selectedCharacteristic || !printer}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 p-3 font-semibold text-white disabled:opacity-50"
-            >
-              <Plug size={18} />
-              Connect BLE Printer
-            </button>
-          </section>
-        )}
+            <div>
+              <label className="mb-2 block text-xs text-gray-600">
+                Delay (ms)
+              </label>
+
+              <input
+                type="number"
+                min="0"
+                value={settings.delayMs}
+                onChange={(e) => updateSetting("delayMs", e.target.value)}
+                className="w-full rounded-xl border border-gray-300 p-3"
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={connectBle}
+            disabled={loading || !selectedCharacteristic || !printer}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 p-3 font-semibold text-white disabled:opacity-50"
+          >
+            <Plug size={18} />
+            Connect BLE Printer
+          </button>
+        </section>
 
         {/* CONNECTION ACTIONS */}
         <section className="rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
-          <h2 className="mb-4 font-bold text-[#24262B]">
-            Printer Actions
-          </h2>
+          <h2 className="mb-4 font-bold text-[#24262B]">Printer Actions</h2>
 
           <div className="space-y-3">
             <button
               type="button"
-              onClick={saveSettings}
+              onClick={handleSaveSettings}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#E9CA43] p-3 font-bold text-[#24262B]"
             >
               <Save size={18} />

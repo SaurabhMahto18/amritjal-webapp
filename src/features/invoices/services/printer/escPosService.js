@@ -1,10 +1,14 @@
-
 const ESC = 0x1b;
 const GS = 0x1d;
 
 export const PAPER_WIDTHS = {
   "58": 32,
   "80": 48,
+};
+
+export const PAPER_DOTS = {
+  "58": 384,
+  "80": 576,
 };
 
 export const ESC_POS_COMMANDS = {
@@ -65,6 +69,10 @@ function concatBytes(...parts) {
 
 export function getLineWidth(paperWidth = "80") {
   return PAPER_WIDTHS[String(paperWidth)] || PAPER_WIDTHS["80"];
+}
+
+export function getPaperDots(paperWidth = "80") {
+  return PAPER_DOTS[String(paperWidth)] || PAPER_DOTS["80"];
 }
 
 export function separator(paperWidth = "80", char = "-") {
@@ -139,6 +147,68 @@ export function twoColumn(
     `${firstLeft}${" ".repeat(spaces)}${rightText}`,
     ...leftLines,
   ].join("\n");
+}
+
+/**
+ * Converts an HTMLCanvasElement into ESC/POS GS v 0 raster bitmap bytes.
+ * Prints Hindi text, logos, bold typography, table borders & QR codes identically to preview.
+ */
+export function canvasToEscPosBytes(
+  canvas,
+  { cut = true, feedLines = 4, threshold = 180 } = {}
+) {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const width = canvas.width;
+  const height = canvas.height;
+
+  const bytesPerRow = Math.ceil(width / 8);
+  const imageData = ctx.getImageData(0, 0, width, height).data;
+
+  // GS v 0 m xL xH yL yH d1...dk
+  const header = new Uint8Array([
+    ...ESC_POS_COMMANDS.INIT,
+    ...ESC_POS_COMMANDS.ALIGN_CENTER,
+    GS,
+    0x76,
+    0x30,
+    0x00,
+    bytesPerRow & 0xff,
+    (bytesPerRow >> 8) & 0xff,
+    height & 0xff,
+    (height >> 8) & 0xff,
+  ]);
+
+  const rasterData = new Uint8Array(bytesPerRow * height);
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const idx = (y * width + x) * 4;
+      const r = imageData[idx];
+      const g = imageData[idx + 1];
+      const b = imageData[idx + 2];
+      const a = imageData[idx + 3];
+
+      const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+      const isBlack = a > 128 && luminance < threshold;
+
+      if (isBlack) {
+        const byteIndex = y * bytesPerRow + (x >> 3);
+        rasterData[byteIndex] |= 0x80 >> (x & 7);
+      }
+    }
+  }
+
+  const parts = [
+    header,
+    rasterData,
+    new Uint8Array([ESC, 0x64, Math.max(0, Math.min(20, Number(feedLines) || 4))]),
+  ];
+
+  if (cut) {
+    parts.push(new Uint8Array(ESC_POS_COMMANDS.CUT));
+  }
+
+  return concatBytes(...parts);
 }
 
 export function createEscPosBuilder(

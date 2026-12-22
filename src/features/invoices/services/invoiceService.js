@@ -17,7 +17,7 @@ function normalizeInvoice(invoice, extraAdvance = 0) {
   const remainingAmount = Math.max(0, totalAmount - amountPaid);
   const advanceAmount = Math.max(0, toNumber(extraAdvance));
 
-  const rawStatus = String(invoice.status || "").toLowerCase();
+  const rawStatus = String(invoice.status || "").trim().toLowerCase();
   const isVoided =
     rawStatus.includes("void") || rawStatus.includes("cancel");
   const isPaid = !isVoided && totalAmount > 0 && remainingAmount <= 0;
@@ -93,7 +93,7 @@ function normalizeInvoice(invoice, extraAdvance = 0) {
 
 /**
  * Sync customer payments into the invoices table (FIFO: oldest invoice first)
- * so amount_paid and status stay updated in Supabase as well as UI.
+ * without sending unsupported enum strings to Supabase.
  */
 export async function syncCustomerInvoicesWithPayments(businessId, customerId) {
   if (!businessId || !customerId) return new Map();
@@ -135,33 +135,33 @@ export async function syncCustomerInvoicesWithPayments(businessId, customerId) {
     const isLast = i === list.length - 1;
     const advanceAmount = isLast ? remainingPool : 0;
 
-    const nextStatus =
-      total > 0 && settled >= total
-        ? "paid"
-        : settled > 0
-        ? "partial"
-        : String(inv.status || "").toLowerCase() === "draft"
-        ? "draft"
-        : "unpaid";
-
     const prevPaid = toNumber(inv.amount_paid);
-    const prevStatus = String(inv.status || "").toLowerCase();
+    const prevStatus = String(inv.status || "").trim().toLowerCase();
+    const shouldMarkPaid = total > 0 && settled >= total && prevStatus !== "paid";
 
-    if (settled !== prevPaid || nextStatus !== prevStatus) {
+    const effectiveDbStatus =
+      total > 0 && settled >= total ? "paid" : inv.status;
+
+    if (settled !== prevPaid || shouldMarkPaid) {
+      const patch = {
+        amount_paid: settled,
+        updated_at: new Date().toISOString(),
+      };
+
+      if (shouldMarkPaid) {
+        patch.status = "paid";
+      }
+
       await supabase
         .from("invoices")
-        .update({
-          amount_paid: settled,
-          status: nextStatus,
-          updated_at: new Date().toISOString(),
-        })
+        .update(patch)
         .eq("id", inv.id)
         .eq("business_id", businessId);
     }
 
     allocationByInvoiceId.set(String(inv.id), {
       amount_paid: settled,
-      status: nextStatus,
+      status: effectiveDbStatus,
       advanceAmount,
     });
   }
@@ -352,7 +352,6 @@ export async function createInvoice({
     );
   }
 
-  // Apply existing customer advance / payments to this new invoice
   const allocations = await syncCustomerInvoicesWithPayments(
     businessId,
     customerId
@@ -372,8 +371,7 @@ export async function createInvoice({
 }
 
 /**
- * Update invoice using atomic PostgreSQL RPC,
- * then re-sync customer payments and status in database.
+ * Update invoice lines and totals safely while preserving valid DB enum status.
  */
 export async function updateInvoice({
   invoiceId,
@@ -389,34 +387,96 @@ export async function updateInvoice({
     throw new Error("At least one invoice item is required.");
   }
 
-  const lines = items.map((item) => ({
-    description: String(item.description || "").trim(),
-    quantity: Number(item.quantity || 0),
-    unit_price: Number(item.unit_price ?? item.rate ?? 0),
-    product_id: item.product_id || null,
-    source_delivery_item_id: item.source_delivery_item_id || null,
-  }));
+  const { data: existing, error: fetchError } = await supabase
+    .from("invoices")
+    .select("id, customer_id, status, amount_paid, tax_amount")
+    .eq("id", invoiceId)
+    .eq("business_id", businessId)
+    .single();
 
-  const { data, error } = await supabase.rpc("update_invoice_atomic", {
-    p_invoice_id: invoiceId,
-    p_business_id: businessId,
-    p_invoice_date: invoiceData.invoice_date,
-    p_period_start: invoiceData.period_start,
-    p_period_end: invoiceData.period_end,
-    p_due_date: invoiceData.due_date || null,
-    p_notes: invoiceData.notes || null,
-    p_discount_amount: Number(invoiceData.discount_amount || 0),
-    p_lines: lines,
-  });
-
-  if (error) {
-    throw new Error(error.message || "Unable to update invoice.");
+  if (fetchError || !existing) {
+    throw new Error(fetchError?.message || "Invoice not found.");
   }
 
-  const updated = Array.isArray(data) ? data[0] : data;
+  const preparedLines = items.map((item) => {
+    const qty = Math.max(0, toNumber(item.quantity));
+    const unitPrice = Math.max(0, toNumber(item.unit_price ?? item.rate));
+    const lineTotal = Number((qty * unitPrice).toFixed(2));
 
-  if (!updated?.id) {
-    throw new Error("Invoice update did not return an invoice.");
+    return {
+      business_id: businessId,
+      invoice_id: invoiceId,
+      product_id: item.product_id || null,
+      source_delivery_item_id: item.source_delivery_item_id || null,
+      description: String(item.description || "Water jar delivery").trim(),
+      quantity: qty,
+      unit_price: unitPrice,
+      line_total: lineTotal,
+    };
+  });
+
+  const subtotal = Number(
+    preparedLines.reduce((sum, l) => sum + l.line_total, 0).toFixed(2)
+  );
+  const discountAmount = Math.max(0, toNumber(invoiceData?.discount_amount));
+  const taxAmount = Math.max(0, toNumber(existing.tax_amount));
+  const totalAmount = Math.max(
+    0,
+    Number((subtotal + taxAmount - discountAmount).toFixed(2))
+  );
+  const amountPaid = Math.max(0, toNumber(existing.amount_paid));
+
+  const { error: deleteLinesError } = await supabase
+    .from("invoice_lines")
+    .delete()
+    .eq("invoice_id", invoiceId)
+    .eq("business_id", businessId);
+
+  if (deleteLinesError) {
+    throw new Error(
+      deleteLinesError.message || "Failed to update invoice items."
+    );
+  }
+
+  const { error: insertLinesError } = await supabase
+    .from("invoice_lines")
+    .insert(preparedLines);
+
+  if (insertLinesError) {
+    throw new Error(
+      insertLinesError.message || "Failed to save updated items."
+    );
+  }
+
+  const updatePayload = {
+    invoice_date: invoiceData.invoice_date,
+    period_start: invoiceData.period_start,
+    period_end: invoiceData.period_end,
+    due_date: invoiceData.due_date || null,
+    notes: invoiceData.notes?.trim() || null,
+    subtotal,
+    discount_amount: discountAmount,
+    total_amount: totalAmount,
+    updated_at: new Date().toISOString(),
+  };
+
+  // Keep existing valid enum status, or upgrade to "paid" if settled
+  if (totalAmount > 0 && amountPaid >= totalAmount) {
+    updatePayload.status = "paid";
+  } else if (existing.status) {
+    updatePayload.status = existing.status;
+  }
+
+  const { data: updated, error: updateError } = await supabase
+    .from("invoices")
+    .update(updatePayload)
+    .eq("id", invoiceId)
+    .eq("business_id", businessId)
+    .select("*")
+    .single();
+
+  if (updateError || !updated) {
+    throw new Error(updateError?.message || "Unable to update invoice.");
   }
 
   let alloc = null;
@@ -471,8 +531,9 @@ export async function getInvoices(
     query = query.lte("invoice_date", endDate);
   }
 
-  if (status) {
-    query = query.eq("status", status);
+  const filterStatus = String(status || "").trim().toLowerCase();
+  if (filterStatus && filterStatus !== "unpaid" && filterStatus !== "partial") {
+    query = query.eq("status", filterStatus);
   }
 
   const [{ data, error }, { data: paymentsData }] = await Promise.all([
@@ -532,27 +593,27 @@ export async function getInvoices(
       const isLast = idx === sorted.length - 1;
       const advanceAmount = isLast ? pool : 0;
 
-      const nextStatus =
-        total > 0 && settled >= total
-          ? "paid"
-          : settled > 0
-          ? "partial"
-          : String(inv.status || "").toLowerCase() === "draft"
-          ? "draft"
-          : "unpaid";
-
       const prevPaid = toNumber(inv.amount_paid);
-      const prevStatus = String(inv.status || "").toLowerCase();
+      const prevStatus = String(inv.status || "").trim().toLowerCase();
+      const shouldMarkPaid =
+        total > 0 && settled >= total && prevStatus !== "paid";
+      const effectiveDbStatus =
+        total > 0 && settled >= total ? "paid" : inv.status;
 
-      if (settled !== prevPaid || nextStatus !== prevStatus) {
+      if (settled !== prevPaid || shouldMarkPaid) {
+        const patch = {
+          amount_paid: settled,
+          updated_at: new Date().toISOString(),
+        };
+
+        if (shouldMarkPaid) {
+          patch.status = "paid";
+        }
+
         dbUpdates.push(
           supabase
             .from("invoices")
-            .update({
-              amount_paid: settled,
-              status: nextStatus,
-              updated_at: new Date().toISOString(),
-            })
+            .update(patch)
             .eq("id", inv.id)
             .eq("business_id", businessId)
         );
@@ -560,7 +621,7 @@ export async function getInvoices(
 
       allocationMap.set(String(inv.id), {
         amount_paid: settled,
-        status: nextStatus,
+        status: effectiveDbStatus,
         advanceAmount,
       });
     });
@@ -570,7 +631,7 @@ export async function getInvoices(
     await Promise.allSettled(dbUpdates);
   }
 
-  return rows.map((inv) => {
+  const normalized = rows.map((inv) => {
     const alloc = allocationMap.get(String(inv.id));
     return normalizeInvoice(
       {
@@ -581,6 +642,12 @@ export async function getInvoices(
       alloc?.advanceAmount || 0
     );
   });
+
+  if (filterStatus === "unpaid" || filterStatus === "partial") {
+    return normalized.filter((inv) => inv.status === filterStatus);
+  }
+
+  return normalized;
 }
 
 /**
