@@ -14,6 +14,8 @@ import groupService from "../features/groups/services/groupService";
 import productService from "../features/products/services/productService";
 import { supabase } from "../lib/supabase/client";
 
+const COLLAPSE_STORAGE_KEY = "amrit_jal_sidebar_collapsed_v1";
+
 const PAGE_TITLES = {
   "/": "Dashboard", "/dashboard": "Dashboard", "/customers": "Customers",
   "/deliveries": "Deliveries", "/products": "Products", "/payments": "Payments",
@@ -88,6 +90,13 @@ function getUserRole(user) {
 
 export default function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(COLLAPSE_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
   const [businessProfile, setBusinessProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [recordHeader, setRecordHeader] = useState({ key: "", title: "" });
@@ -115,6 +124,14 @@ export default function AppLayout() {
     const handleOpenSidebar = () => setMobileMenuOpen(true);
     window.addEventListener("amrit-jal-open-sidebar", handleOpenSidebar);
     return () => window.removeEventListener("amrit-jal-open-sidebar", handleOpenSidebar);
+  }, []);
+
+  useEffect(() => {
+    const handleSidebarToggle = (event) => {
+      setSidebarCollapsed(Boolean(event.detail?.collapsed));
+    };
+    window.addEventListener("amrit-jal-sidebar-collapsed", handleSidebarToggle);
+    return () => window.removeEventListener("amrit-jal-sidebar-collapsed", handleSidebarToggle);
   }, []);
 
   useEffect(() => {
@@ -241,13 +258,17 @@ export default function AppLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F5F8] lg:flex">
-      {/* Desktop navigation */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden h-dvh w-[264px] overflow-hidden print:hidden lg:block">
+    <div
+      style={{ "--sidebar-width": sidebarCollapsed ? "76px" : "264px" }}
+      className="min-h-screen bg-[#F3F5F8] lg:flex"
+    >
+      {/* Desktop navigation (silk-smooth 500ms glide) */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden h-dvh w-[var(--sidebar-width)] overflow-hidden will-change-[width] transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] print:hidden lg:block">
         <Sidebar onNavigate={closeMobileMenu} onLogout={handleLogout} />
       </aside>
 
-      <div className="min-w-0 flex-1 lg:ml-[264px]">
+      {/* Main content area (locked in exact frame sync via --sidebar-width) */}
+      <div className="min-w-0 flex-1 will-change-[margin-left] transition-[margin-left] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:ml-[var(--sidebar-width)]">
         <Topbar
           pageTitle={pageTitle}
           agencyName={agencyName}
@@ -272,10 +293,10 @@ export default function AppLayout() {
             type="button"
             aria-label="Close navigation overlay"
             onClick={closeMobileMenu}
-            className="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-slate-950/55 backdrop-blur-[2px] transition-opacity duration-300"
           />
 
-          <aside className="absolute inset-y-0 left-0 h-dvh w-[286px] max-w-[88vw] overflow-hidden shadow-2xl">
+          <aside className="absolute inset-y-0 left-0 h-dvh w-[264px] max-w-[85vw] overflow-hidden shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
             <Sidebar onNavigate={closeMobileMenu} onLogout={handleLogout} />
           </aside>
 

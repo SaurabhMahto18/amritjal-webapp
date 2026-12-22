@@ -678,6 +678,25 @@ export default function DashboardPage() {
   const [quickCreate, setQuickCreate] = useState(null);
   const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
 
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("amrit_jal_sidebar_collapsed_v1") === "true";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const handleSidebarToggle = (event) => {
+      setSidebarCollapsed(Boolean(event.detail?.collapsed));
+    };
+    window.addEventListener("amrit-jal-sidebar-collapsed", handleSidebarToggle);
+    return () => {
+      window.removeEventListener("amrit-jal-sidebar-collapsed", handleSidebarToggle);
+    };
+  }, []);
+
+
   useEffect(() => {
     if (!quickCreate && !selectedAnnouncement) return undefined;
     const handleEscape = (event) => {
@@ -1030,15 +1049,7 @@ export default function DashboardPage() {
                 <span>Invoices</span>
               </button>
 
-              <button
-                type="button"
-                onClick={loadDashboard}
-                disabled={loading}
-                aria-label="Refresh dashboard"
-                className="flex size-9.5 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-white/20 active:scale-95 disabled:opacity-50"
-              >
-                <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-              </button>
+              
             </div>
           </div>
         </header>
@@ -3274,26 +3285,48 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* DESKTOP FLOATING TAB SWITCHER */}
+                {/* PREMIUM DESKTOP FLOATING DOCK (AUTO-CENTERS ON SIDEBAR SQUEEZE) */}
         <div
           aria-label="Workspace sections"
-          className="pointer-events-none fixed bottom-5 left-0 right-0 z-30 hidden justify-center px-3 md:left-[240px] md:flex md:px-5 lg:px-8 xl:px-10"
+          className={`pointer-events-none fixed bottom-2.5 left-0 right-0 z-30 hidden justify-center px-4 transition-[left] duration-200 ease-in-out md:flex ${
+            sidebarCollapsed ? "lg:left-[76px]" : "lg:left-[264px]"
+          }`}
         >
-          <div className="mx-auto flex w-full max-w-[1720px] justify-center">
-            <div className="pointer-events-auto inline-flex items-center gap-1 rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-[0_14px_34px_rgba(23,27,53,0.16)] backdrop-blur-xl">
-              {tabs.map((tab) => (
-                <TabButton
+          <div className="pointer-events-auto relative inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#17192C]/95 p-1.5 shadow-[0_18px_40px_-8px_rgba(15,18,36,0.48),0_0_0_1px_rgba(255,255,255,0.06)_inset] backdrop-blur-xl">
+            {/* Subtle top glass highlight */}
+            <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-indigo-300/40 to-transparent" />
+
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
                   key={tab.id}
-                  active={activeTab === tab.id}
-                  icon={tab.icon}
+                  type="button"
                   onClick={() => setActiveTab(tab.id)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`group relative inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-full px-4 py-1.5 text-xs font-extrabold tracking-wide transition-all duration-200 ${
+                    isActive
+                      ? "bg-gradient-to-r from-[#4F46E5] to-[#6366F1] text-white shadow-[0_6px_18px_rgba(79,70,229,0.5)] ring-1 ring-white/20"
+                      : "text-slate-300 hover:bg-white/[0.08] hover:text-white"
+                  }`}
                 >
-                  {tab.label}
-                </TabButton>
-              ))}
-            </div>
+                  <span
+                    className={`transition-transform duration-200 ${
+                      isActive ? "scale-105 text-white" : "text-slate-400 group-hover:text-indigo-300"
+                    }`}
+                  >
+                    {tab.icon}
+                  </span>
+                  <span>{tab.label}</span>
+                  {isActive && (
+                    <span className="size-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
+
 
         {/* FOOTER */}
         <footer className="hidden pb-3 pt-1 text-center text-xs text-slate-400 md:block">
