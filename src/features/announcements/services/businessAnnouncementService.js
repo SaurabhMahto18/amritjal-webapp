@@ -1,6 +1,4 @@
-
 import { getAgencyProfile } from "../../settings/services/settingsService";
-
 import { supabase } from "../../../lib/supabase/client";
 
 /**
@@ -21,7 +19,7 @@ export async function getActiveBusinessId() {
 }
 
 /**
- * Fetch announcements for the current business.
+ * Fetch announcements for the current business (with image_url enrichment).
  * Uses SECURITY DEFINER RPC.
  */
 export async function getBusinessAnnouncements(businessId) {
@@ -41,7 +39,35 @@ export async function getBusinessAnnouncements(businessId) {
     throw error;
   }
 
-  return Array.isArray(data) ? data : [];
+  const rows = Array.isArray(data) ? data : [];
+  if (rows.length === 0) return [];
+
+  // Enrich with image_url from platform_announcements if RPC doesn't return it yet
+  const needsImages = rows.some(
+    (item) => item.image_url === undefined && item.imageUrl === undefined
+  );
+
+  if (!needsImages) {
+    return rows.map((item) => ({
+      ...item,
+      image_url: item.image_url || item.imageUrl || null,
+    }));
+  }
+
+  const ids = rows.map((item) => item.id).filter(Boolean);
+  const { data: mediaRows } = await supabase
+    .from("platform_announcements")
+    .select("id, image_url")
+    .in("id", ids);
+
+  const imageMap = new Map(
+    (mediaRows || []).map((row) => [row.id, row.image_url || null])
+  );
+
+  return rows.map((item) => ({
+    ...item,
+    image_url: item.image_url || item.imageUrl || imageMap.get(item.id) || null,
+  }));
 }
 
 /**

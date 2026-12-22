@@ -115,6 +115,16 @@ function formatDate(value) {
   }).format(date);
 }
 
+function getAnnouncementImage(item) {
+  return (
+    item?.image_url ||
+    item?.imageUrl ||
+    item?.banner_url ||
+    item?.bannerUrl ||
+    ""
+  );
+}
+
 // ========================================
 // SUB-COMPONENTS
 // ========================================
@@ -135,62 +145,112 @@ function AnnouncementTypeBadge({ type }) {
 
 function AnnouncementRow({ announcement, onOpen }) {
   const unread = !announcement.is_read;
+  const bannerUrl = getAnnouncementImage(announcement);
 
   return (
     <button
       type="button"
       onClick={() => onOpen(announcement)}
       aria-label={`Open announcement: ${announcement.title}`}
-      className={`group flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition-all duration-150 sm:p-4 ${
+      className={`group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[22px] border text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99] ${
         unread
-          ? "border-indigo-200 bg-indigo-50/35 shadow-2xs hover:border-indigo-300 hover:bg-indigo-50/60"
-          : "border-slate-200/80 bg-white shadow-2xs hover:border-indigo-200/80 hover:bg-[#faf8f5]/70"
+          ? "border-indigo-300/90 bg-white shadow-[0_10px_28px_rgba(79,70,229,0.10)]"
+          : "border-slate-200/90 bg-white shadow-[0_6px_20px_rgba(15,23,42,0.04)] hover:border-indigo-200"
       }`}
     >
-      <span
-        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
-          unread
-            ? "bg-indigo-600 text-white shadow-2xs"
-            : "bg-[#faf8f5] text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600"
-        }`}
-      >
-        <Megaphone size={16} />
-      </span>
+      {/* Left Unread Accent Strip */}
+      {unread && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 z-20 w-1 bg-gradient-to-b from-indigo-500 via-sky-400 to-emerald-400"
+        />
+      )}
 
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <AnnouncementTypeBadge type={announcement.announcement_type} />
-
-          {unread && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
-              New
-            </span>
-          )}
-
-          <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-slate-400 sm:text-[11px]">
-            <Clock3 size={11} />
-            <span>{formatDate(announcement.publish_at)}</span>
-          </span>
-        </div>
-
-        <h2 className="mt-1.5 line-clamp-1 text-xs font-bold text-slate-900 transition-colors group-hover:text-indigo-600 sm:text-sm">
-          {announcement.title}
-        </h2>
-
-        <p className="mt-1 line-clamp-2 whitespace-pre-line text-[11px] leading-relaxed text-slate-600 sm:text-xs">
-          {announcement.message}
-        </p>
-
-        <div className="mt-2.5 flex items-center justify-end">
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600">
-            <span>Read notice</span>
-            <ChevronRight
-              size={13}
-              className="transition-transform group-hover:translate-x-0.5"
+      <div>
+        {/* IMAGE WITH TITLE OVERLAY (FULL UNCROPPED VIEW) */}
+        {bannerUrl ? (
+          <div className="relative w-full overflow-hidden bg-[#121524]">
+            <img
+              src={bannerUrl}
+              alt={announcement.title || "Announcement banner"}
+              loading="lazy"
+              className="mx-auto block h-auto max-h-[270px] w-full object-contain transition-transform duration-300 group-hover:scale-[1.015]"
             />
-          </span>
+
+            {/* Top Floating Pills */}
+            <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <AnnouncementTypeBadge type={announcement.announcement_type} />
+                {unread && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600/95 px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow-xs backdrop-blur-xs">
+                    <span className="size-1.5 animate-pulse rounded-full bg-amber-300" />
+                    NEW
+                  </span>
+                )}
+              </div>
+
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#0F111A]/80 px-2.5 py-0.5 text-[10px] font-medium text-slate-200 backdrop-blur-xs">
+                <Clock3 size={10} className="text-indigo-300" />
+                {formatDate(announcement.publish_at).split(",")[0]}
+              </span>
+            </div>
+
+            {/* Bottom Dark Gradient Overlay with Title Directly Over Image */}
+            <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#0D101B]/95 via-[#0D101B]/70 to-transparent px-4 pb-3 pt-10">
+              <h2 className="line-clamp-2 text-[14.5px] font-extrabold leading-snug tracking-tight text-white drop-shadow-xs transition-colors group-hover:text-indigo-200 sm:text-[16px]">
+                {announcement.title}
+              </h2>
+            </div>
+          </div>
+        ) : (
+          /* Styled Dark Slate Title Header When No Image Is Uploaded */
+          <div className="relative bg-gradient-to-br from-[#161822] via-[#1E2235] to-[#141724] p-4 text-white">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <AnnouncementTypeBadge type={announcement.announcement_type} />
+                {unread && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                    <span className="size-1.5 animate-pulse rounded-full bg-amber-300" />
+                    NEW
+                  </span>
+                )}
+              </div>
+
+              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-300">
+                <Clock3 size={10} className="text-indigo-300" />
+                {formatDate(announcement.publish_at).split(",")[0]}
+              </span>
+            </div>
+
+            <h2 className="mt-2.5 line-clamp-2 text-[14.5px] font-extrabold leading-snug tracking-tight text-white transition-colors group-hover:text-indigo-200 sm:text-[16px]">
+              {announcement.title}
+            </h2>
+          </div>
+        )}
+
+        {/* Short Message Excerpt */}
+        <div className="px-4 py-3">
+          <p className="line-clamp-2 whitespace-pre-line text-xs leading-relaxed text-slate-600">
+            {announcement.message}
+          </p>
         </div>
+      </div>
+
+      {/* Bottom Action Footer */}
+      <div className="flex items-center justify-between border-t border-slate-100 bg-[#FAF8F5]/70 px-4 py-2.5">
+        <span className="text-[10.5px] font-semibold text-slate-400">
+          {announcement.expires_at
+            ? `Valid till ${formatDate(announcement.expires_at).split(",")[0]}`
+            : formatDate(announcement.publish_at)}
+        </span>
+
+        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-bold text-indigo-700 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
+          <span>View popup</span>
+          <ChevronRight
+            size={13}
+            className="transition-transform group-hover:translate-x-0.5"
+          />
+        </span>
       </div>
     </button>
   );
@@ -208,9 +268,11 @@ function AnnouncementDetails({ announcement, onClose }) {
 
   if (!announcement) return null;
 
+  const bannerUrl = getAnnouncementImage(announcement);
+
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#161822]/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#161822]/65 p-0 backdrop-blur-[3px] sm:items-center sm:p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -219,7 +281,7 @@ function AnnouncementDetails({ announcement, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="announcement-title"
-        className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-slate-200/80 bg-[#faf8f5] shadow-2xl sm:rounded-2xl"
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200/80 bg-[#faf8f5] shadow-2xl sm:rounded-2xl"
       >
         {/* Mobile Drag Handle */}
         <div className="flex justify-center bg-[#161822] pt-2.5 sm:hidden">
@@ -254,26 +316,38 @@ function AnnouncementDetails({ announcement, onClose }) {
 
         {/* Scrollable Content */}
         <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto p-3.5 sm:p-5">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <AnnouncementTypeBadge type={announcement.announcement_type} />
-              <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                <CalendarDays size={12} />
-                {formatDate(announcement.publish_at)}
-              </span>
-            </div>
+          <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+            {bannerUrl && (
+              <div className="relative w-full overflow-hidden border-b border-slate-100 bg-[#121524]">
+                <img
+                  src={bannerUrl}
+                  alt={announcement.title || "Announcement banner"}
+                  className="mx-auto block h-auto max-h-[380px] w-full object-contain"
+                />
+              </div>
+            )}
 
-            <h2
-              id="announcement-title"
-              className="mt-3 text-base font-extrabold leading-snug text-slate-900 sm:text-lg"
-            >
-              {announcement.title}
-            </h2>
+            <div className="p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <AnnouncementTypeBadge type={announcement.announcement_type} />
+                <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                  <CalendarDays size={12} />
+                  {formatDate(announcement.publish_at)}
+                </span>
+              </div>
 
-            <div className="my-3.5 h-px bg-slate-100" />
+              <h2
+                id="announcement-title"
+                className="mt-3 text-base font-extrabold leading-snug text-slate-900 sm:text-lg"
+              >
+                {announcement.title}
+              </h2>
 
-            <div className="whitespace-pre-wrap break-words text-xs leading-6 text-slate-700 sm:text-sm">
-              {announcement.message}
+              <div className="my-3.5 h-px bg-slate-100" />
+
+              <div className="whitespace-pre-wrap break-words text-xs leading-6 text-slate-700 sm:text-sm">
+                {announcement.message}
+              </div>
             </div>
           </div>
 
@@ -478,8 +552,7 @@ export default function BusinessAnnouncementsPage() {
   return (
     <main className="min-h-screen bg-[#faf8f5] text-slate-900">
       <div className="mx-auto w-full max-w-6xl space-y-3.5 px-3 pb-16 pt-3.5 sm:space-y-4 sm:px-6 sm:pt-5">
-        
-        {/* Compact 3-Card Summary Row (With Dark Slate Highlight Card) */}
+        {/* Compact 3-Card Summary Row */}
         <section
           aria-label="Announcement summary"
           className="grid grid-cols-3 gap-2.5 sm:gap-3.5"
@@ -559,7 +632,7 @@ export default function BusinessAnnouncementsPage() {
           </div>
         )}
 
-        {/* Single-Row Filter Pills + Type Select + Search */}
+        {/* Filter Bar */}
         <section
           aria-label="Filter announcements"
           className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5"
@@ -572,8 +645,8 @@ export default function BusinessAnnouncementsPage() {
                   filter.id === "all"
                     ? announcements.length
                     : filter.id === "unread"
-                    ? unreadCount
-                    : readCount;
+                      ? unreadCount
+                      : readCount;
                 const active = activeFilter === filter.id;
 
                 return (
@@ -659,7 +732,7 @@ export default function BusinessAnnouncementsPage() {
           </div>
         </section>
 
-        {/* Announcement Feed */}
+        {/* 2-Column Announcement Grid */}
         <section aria-label="Announcement list" className="space-y-2.5">
           {loading ? (
             <div
@@ -689,7 +762,7 @@ export default function BusinessAnnouncementsPage() {
                 </span>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {filteredAnnouncements.map((announcement) => (
                   <AnnouncementRow
                     key={announcement.id}
