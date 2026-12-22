@@ -1044,42 +1044,135 @@ export const customerService = {
   },
 
   // ==========================================
-  // PERMANENTLY DELETE CUSTOMER
+  // PERMANENTLY DELETE CUSTOMER (AND ALL RELATED RECORDS)
   // ==========================================
 
-  async delete(id) {
-    if (!id) {
-      throw new Error("Customer ID is required.");
+  async deleteMany(ids) {
+    const customerIds = [
+      ...new Set((Array.isArray(ids) ? ids : [ids]).filter(Boolean)),
+    ];
+
+    if (customerIds.length === 0) {
+      throw new Error("At least one Customer ID is required.");
     }
 
     const businessId = await getCurrentBusinessId();
 
-    const { data: customer, error: customerError } = await supabase
-      .from("customers")
+    // 1. Delete invoice_lines & invoices
+    const { data: invoices, error: invFetchErr } = await supabase
+      .from("invoices")
       .select("id")
-      .eq("id", id)
       .eq("business_id", businessId)
-      .maybeSingle();
+      .in("customer_id", customerIds);
 
-    if (customerError) throwCustomerServiceError(customerError);
+    if (invFetchErr) throwCustomerServiceError(invFetchErr);
 
-    if (!customer) {
-      throw new Error("Customer not found in this business.");
+    const invoiceIds = (invoices || []).map((inv) => inv.id);
+    if (invoiceIds.length > 0) {
+      const { error: linesErr } = await supabase
+        .from("invoice_lines")
+        .delete()
+        .eq("business_id", businessId)
+        .in("invoice_id", invoiceIds);
+      if (linesErr) throwCustomerServiceError(linesErr);
+
+      const { error: invDelErr } = await supabase
+        .from("invoices")
+        .delete()
+        .eq("business_id", businessId)
+        .in("id", invoiceIds);
+      if (invDelErr) throwCustomerServiceError(invDelErr);
     }
 
-    const { error: deleteError } = await supabase.rpc(
-      "delete_customer_permanently",
-      {
-        p_business_id: businessId,
-        p_customer_id: id,
-      }
-    );
+    // 2. Delete jar_transactions BEFORE deliveries (prevents null business_id trigger error)
+    const { error: jarTxErr } = await supabase
+      .from("jar_transactions")
+      .delete()
+      .eq("business_id", businessId)
+      .in("customer_id", customerIds);
+    if (jarTxErr) throwCustomerServiceError(jarTxErr);
+
+    // 3. Delete delivery_items & deliveries
+    const { data: deliveries, error: delFetchErr } = await supabase
+      .from("deliveries")
+      .select("id")
+      .eq("business_id", businessId)
+      .in("customer_id", customerIds);
+
+    if (delFetchErr) throwCustomerServiceError(delFetchErr);
+
+    const deliveryIds = (deliveries || []).map((d) => d.id);
+    if (deliveryIds.length > 0) {
+      const { error: delItemsErr } = await supabase
+        .from("delivery_items")
+        .delete()
+        .eq("business_id", businessId)
+        .in("delivery_id", deliveryIds);
+      if (delItemsErr) throwCustomerServiceError(delItemsErr);
+
+      const { error: delErr } = await supabase
+        .from("deliveries")
+        .delete()
+        .eq("business_id", businessId)
+        .in("id", deliveryIds);
+      if (delErr) throwCustomerServiceError(delErr);
+    }
+
+    // 4. Clean up any jar_transactions re-inserted by delivery delete trigger
+    await supabase
+      .from("jar_transactions")
+      .delete()
+      .eq("business_id", businessId)
+      .in("customer_id", customerIds);
+
+    // 5. Delete payments, rate plans & leaves
+    const { error: payErr } = await supabase
+      .from("payments")
+      .delete()
+      .eq("business_id", businessId)
+      .in("customer_id", customerIds);
+    if (payErr) throwCustomerServiceError(payErr);
+
+    const { error: rateErr } = await supabase
+      .from("customer_rate_plans")
+      .delete()
+      .eq("business_id", businessId)
+      .in("customer_id", customerIds);
+    if (rateErr) throwCustomerServiceError(rateErr);
+
+    const { error: leaveErr } = await supabase
+      .from("customer_leaves")
+      .delete()
+      .eq("business_id", businessId)
+      .in("customer_id", customerIds);
+    if (leaveErr) throwCustomerServiceError(leaveErr);
+
+    // 6. Finally delete customer(s)
+    const { error: deleteError } = await supabase
+      .from("customers")
+      .delete()
+      .eq("business_id", businessId)
+      .in("id", customerIds);
 
     if (deleteError) {
       throwCustomerServiceError(deleteError);
     }
 
     notifyCustomersUpdated();
+    notifyInvoicesUpdated();
+
+    return {
+      success: true,
+      deletedCount: customerIds.length,
+    };
+  },
+
+  async delete(id) {
+    if (!id) {
+      throw new Error("Customer ID is required.");
+    }
+
+    await this.deleteMany([id]);
 
     return {
       success: true,
