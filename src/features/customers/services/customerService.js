@@ -101,6 +101,17 @@ function validateCustomer(
     }
   }
 
+  const rawAlternatePhone = String(input?.alternatePhone ?? "").replace(
+    /\D/g,
+    ""
+  );
+
+  if (rawAlternatePhone && rawAlternatePhone.length !== 10) {
+    throw new Error(
+      "Alternate mobile number must contain exactly 10 digits."
+    );
+  }
+
   const sameBillingPhone = input?.sameBillingPhone !== false;
 
   const rawBillingPhone = sameBillingPhone
@@ -141,7 +152,7 @@ function validateCustomer(
     "Night",
   ];
 
-  const shift = String(input?.shift || "Morning");
+  const shift = String(input?.shift || "Morning").trim() || "Morning";
 
   if (!allowedShifts.includes(shift)) {
     throw new Error("Please select a valid delivery shift.");
@@ -153,9 +164,8 @@ function validateCustomer(
     "Monthly",
   ];
 
-  const paymentReminder = String(
-    input?.paymentReminder || "Monthly"
-  );
+  const paymentReminder =
+    String(input?.paymentReminder || "Monthly").trim() || "Monthly";
 
   if (!allowedReminders.includes(paymentReminder)) {
     throw new Error(
@@ -166,6 +176,8 @@ function validateCustomer(
   const jarRate = Number(input?.jarRate ?? 0);
   const openingBalance = Number(input?.openingBalance ?? 0);
   const securityDeposit = Number(input?.securityDeposit ?? 0);
+  const creditLimit = Number(input?.creditLimit ?? 0);
+  const dueDays = Number(input?.dueDays ?? 0);
 
   if (!Number.isFinite(jarRate) || jarRate < 0) {
     throw new Error(
@@ -188,17 +200,37 @@ function validateCustomer(
     );
   }
 
+  if (!Number.isFinite(creditLimit) || creditLimit < 0) {
+    throw new Error(
+      "Credit limit must be a valid non-negative number."
+    );
+  }
+
+  if (!Number.isFinite(dueDays) || dueDays < 0) {
+    throw new Error(
+      "Due days must be a valid non-negative number."
+    );
+  }
+
   return {
     name,
     phone: phone || null,
+    alternate_phone: rawAlternatePhone || null,
     billing_phone: rawBillingPhone || null,
     email: email || null,
     group_id: customerGroupId,
     address: String(input?.address || "").trim() || null,
     area: String(input?.area || "").trim() || null,
+    village: String(input?.village || "").trim() || null,
+    district: String(input?.district || "").trim() || null,
+    state: String(input?.state || "").trim() || null,
+    postal_code: String(input?.postalCode || "").trim() || null,
+    landmark: String(input?.landmark || "").trim() || null,
     jar_rate: jarRate,
     opening_balance: openingBalance,
     security_deposit: securityDeposit,
+    credit_limit: creditLimit,
+    due_days: dueDays,
     delivery_shift: shift,
     payment_reminder: paymentReminder,
     notes: String(input?.notes || "").trim() || null,
@@ -498,7 +530,6 @@ function notifyInvoicesUpdated() {
   }
 }
 
-
 // ==========================================
 // CUSTOMER SERVICE
 // ==========================================
@@ -670,8 +701,8 @@ export const customerService = {
         total > 0 && settled >= total
           ? "paid"
           : settled > 0
-          ? "partial"
-          : "unpaid";
+            ? "partial"
+            : "unpaid";
 
       const prevPaid = Number(inv.amount_paid || 0);
       const prevStatus = String(inv.status || "").toLowerCase();
@@ -779,23 +810,43 @@ export const customerService = {
 
     const existingCustomers = await getAllRows();
 
-    const { data: groups, error: groupError } = await supabase
+    let { data: groups, error: groupError } = await supabase
       .from("customer_groups")
       .select("id, name")
-      .eq("business_id", businessId);
+      .eq("business_id", businessId)
+      .order("created_at", { ascending: true });
 
     if (groupError) throw groupError;
 
+    // Auto-create "General" group if business has no groups yet
+    if (!groups || groups.length === 0) {
+      const { data: defaultGroup, error: createGroupErr } = await supabase
+        .from("customer_groups")
+        .insert({
+          business_id: businessId,
+          name: "General",
+        })
+        .select("id, name")
+        .single();
+
+      if (createGroupErr) throw createGroupErr;
+      groups = defaultGroup ? [defaultGroup] : [];
+    }
+
+    const fallbackGroupId =
+      groups.find(
+        (g) => String(g.name || "").trim().toLowerCase() === "general"
+      )?.id ||
+      groups[0]?.id ||
+      "";
+
     const groupById = new Map(
-      (groups || []).map((group) => [
-        String(group.id),
-        group.id,
-      ])
+      groups.map((group) => [String(group.id), group.id])
     );
 
     const groupByName = new Map();
 
-    for (const group of groups || []) {
+    for (const group of groups) {
       const key = String(group.name || "")
         .trim()
         .toLowerCase();
@@ -822,22 +873,19 @@ export const customerService = {
     for (let index = 0; index < rows.length; index += 1) {
       const row = rows[index] || {};
 
-      const rowNumber = Number(
-        row._rowNumber || index + 1
-      );
-
+      const rowNumber = Number(row._rowNumber || index + 1);
       const name = String(row.name || "").trim();
 
       try {
         const groupValue = String(
           row.customerGroupId ||
-          row.customerGroup ||
-          row.groupName ||
-          row.group ||
-          ""
+            row.customerGroup ||
+            row.groupName ||
+            row.group ||
+            ""
         ).trim();
 
-        let groupId = groupById.get(groupValue);
+        let groupId = groupValue ? groupById.get(groupValue) : fallbackGroupId;
 
         if (!groupId && groupValue) {
           const matches =
@@ -854,33 +902,32 @@ export const customerService = {
 
         if (!groupId) {
           throw new Error(
-            groupValue
-              ? `Customer group "${groupValue}" was not found.`
-              : "Customer group is required."
+            `Customer group "${groupValue}" was not found.`
           );
         }
 
-        const rawPhone = String(row.phone ?? "")
-          .replace(/\D/g, "");
-
-        const rawBillingPhone = String(
-          row.billingPhone ?? ""
-        ).replace(/\D/g, "");
+        const rawPhone = String(row.phone ?? "").replace(/\D/g, "");
+        const rawBillingPhone = String(row.billingPhone ?? "").replace(
+          /\D/g,
+          ""
+        );
 
         const sameBillingPhone =
-          !rawBillingPhone ||
-          rawBillingPhone === rawPhone;
+          !rawBillingPhone || rawBillingPhone === rawPhone;
 
         const input = {
           ...row,
           name,
           phone: rawPhone,
+          alternatePhone: row.alternatePhone ?? "",
           customerGroupId: groupId,
           sameBillingPhone,
           billingPhone: rawBillingPhone || rawPhone,
           jarRate: row.jarRate ?? 0,
           openingBalance: row.openingBalance ?? 0,
           securityDeposit: row.securityDeposit ?? 0,
+          creditLimit: row.creditLimit ?? 0,
+          dueDays: row.dueDays ?? 0,
           shift: row.shift || "Morning",
           paymentReminder: row.paymentReminder || "Monthly",
         };
@@ -896,9 +943,7 @@ export const customerService = {
           .from("customers")
           .insert({
             business_id: businessId,
-            code: `AJ-${crypto.randomUUID()
-              .slice(0, 8)
-              .toUpperCase()}`,
+            code: `AJ-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
             ...customerData,
             status: "active",
             archived: false,
@@ -909,7 +954,6 @@ export const customerService = {
         if (error) throw error;
 
         knownCustomers.push(fromDatabase(created));
-
         summary.inserted += 1;
       } catch (error) {
         const reason =
@@ -923,8 +967,7 @@ export const customerService = {
 
         if (isSubscriptionBlockingError(error)) {
           summary.blocked = true;
-          summary.blockReason =
-            getSubscriptionErrorMessage(error);
+          summary.blockReason = getSubscriptionErrorMessage(error);
 
           summary.invalid += 1;
           summary.invalidRows.push({
