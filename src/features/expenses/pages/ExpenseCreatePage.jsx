@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Receipt, ShieldCheck, X } from "lucide-react";
@@ -6,6 +7,7 @@ import expenseService from "../services/expenseService";
 import ExpenseForm from "../components/ExpenseForm";
 
 export default function ExpenseCreatePage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
   const [pageError, setPageError] = useState("");
 
@@ -106,7 +108,7 @@ export default function ExpenseCreatePage() {
             <button
               type="button"
               onClick={handleClose}
-              aria-label="Back to expenses"
+              aria-label={amritStaticT("Back to expenses")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-indigo-600 transition hover:bg-indigo-50 sm:hidden"
             >
               <ArrowLeft size={15} />
@@ -120,9 +122,7 @@ export default function ExpenseCreatePage() {
               <h1
                 id="record-expense-title"
                 className="text-sm font-bold tracking-tight text-slate-900 sm:text-base"
-              >
-                Record Expense
-              </h1>
+              >{amritStaticT("Record Expense")}</h1>
               <p className="text-[11px] text-slate-500">
                 Add a new business outflow entry
               </p>
@@ -132,7 +132,7 @@ export default function ExpenseCreatePage() {
           <button
             type="button"
             onClick={handleClose}
-            aria-label="Close popup"
+            aria-label={amritStaticT("Close popup")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
           >
             <X size={16} />
@@ -151,7 +151,7 @@ export default function ExpenseCreatePage() {
               <button
                 type="button"
                 onClick={() => setPageError("")}
-                aria-label="Dismiss error"
+                aria-label={amritStaticT("Dismiss error")}
               >
                 <X size={14} />
               </button>

@@ -1,9 +1,5 @@
 import { supabase } from "../../../lib/supabase/client";
 
-const businessIdCache = new Map();
-
-const BUSINESS_CACHE_TTL = 5 * 60 * 1000;
-
 const normalizePhone = (phone) =>
   String(phone || "").replace(/\D/g, "").slice(-10);
 
@@ -278,17 +274,7 @@ async function getCurrentBusinessId() {
   const user = sessionData.session?.user;
 
   if (!user) {
-    businessIdCache.clear();
     throw new Error("Please log in to manage customers.");
-  }
-
-  const cached = businessIdCache.get(user.id);
-
-  if (
-    cached &&
-    Date.now() - cached.cachedAt < BUSINESS_CACHE_TTL
-  ) {
-    return cached.businessId;
   }
 
   const { data: business, error } = await supabase
@@ -304,11 +290,6 @@ async function getCurrentBusinessId() {
       "No business is linked to this account. Please configure your business before managing customers."
     );
   }
-
-  businessIdCache.set(user.id, {
-    businessId: business.id,
-    cachedAt: Date.now(),
-  });
 
   return business.id;
 }

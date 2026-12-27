@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   LoaderCircle,
@@ -30,6 +31,7 @@ const QUICK_REMARKS = [
 ];
 
 export default function WalletAmountForm() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [balance, setBalance] = useState(0);
   const [walletAmount, setWalletAmount] = useState("0");
   const [remark, setRemark] = useState("");
@@ -164,9 +166,7 @@ export default function WalletAmountForm() {
           <Wallet size={21} />
         </div>
         <div>
-          <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">
-            Wallet Balance Adjustment
-          </h2>
+          <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">{amritStaticT("Wallet Balance Adjustment")}</h2>
           <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
             Set or adjust your agency owner&apos;s wallet balance with an audit remark.
           </p>
@@ -185,7 +185,7 @@ export default function WalletAmountForm() {
               Current Wallet Balance
             </p>
             <p className="mt-0.5 text-xl font-extrabold tracking-tight text-[#20223A] tabular-nums sm:text-2xl">
-              {loading ? "Loading..." : currency(balance)}
+              {loading ? amritStaticT("Loading...") : currency(balance)}
             </p>
           </div>
         </div>
@@ -196,9 +196,7 @@ export default function WalletAmountForm() {
             onClick={handleResetAmount}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-2xs transition hover:bg-slate-50 hover:text-[#20223A]"
           >
-            <RotateCcw size={13} />
-            Reset to current
-          </button>
+            <RotateCcw size={13} />{amritStaticT("Reset to current")}</button>
         )}
       </div>
 
@@ -209,9 +207,7 @@ export default function WalletAmountForm() {
             <label
               htmlFor="walletAmount"
               className="block text-xs font-bold text-[#20223A] sm:text-sm"
-            >
-              New Target Balance (INR)
-              <span className="ml-1 text-rose-500">*</span>
+            >{amritStaticT("New Target Balance (INR)")}<span className="ml-1 text-rose-500">*</span>
             </label>
 
             {/* Quick Increment Chips */}
@@ -281,9 +277,7 @@ export default function WalletAmountForm() {
             <label
               htmlFor="walletRemark"
               className="block text-xs font-bold text-[#20223A] sm:text-sm"
-            >
-              Adjustment Remark
-            </label>
+            >{amritStaticT("Adjustment Remark")}</label>
 
             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               <Sparkles size={11} className="text-indigo-500" /> Quick note
@@ -297,7 +291,7 @@ export default function WalletAmountForm() {
             onChange={(event) => setRemark(event.target.value)}
             disabled={loading || saving}
             maxLength={250}
-            placeholder="Reason for wallet balance adjustment (optional)"
+            placeholder={amritStaticT("Reason for wallet balance adjustment (optional)")}
             className="w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 py-3 text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-500/10 disabled:bg-slate-100"
           />
 
@@ -343,7 +337,7 @@ export default function WalletAmountForm() {
               <Save size={16} />
             )}
 
-            {saving ? "Updating..." : "Update Wallet"}
+            {saving ? amritStaticT("Updating...") : amritStaticT("Update Wallet")}
           </button>
         </div>
       </form>

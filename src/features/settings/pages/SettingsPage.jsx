@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
 import {
   UserRound,
@@ -155,6 +156,7 @@ function BalanceCard({
   error,
   accentClass = "bg-indigo-50 text-indigo-700 ring-indigo-100",
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div className="rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-3 transition-colors hover:bg-white">
       <div className="flex items-center justify-between gap-2">
@@ -169,7 +171,7 @@ function BalanceCard({
       </div>
 
       <p className="mt-2 break-words text-[15px] font-extrabold tracking-tight text-[#20223A] tabular-nums">
-        {loading ? "Loading..." : error ? "Unavailable" : value}
+        {loading ? amritStaticT("Loading...") : error ? "Unavailable" : value}
       </p>
 
       {error && (
@@ -182,6 +184,7 @@ function BalanceCard({
 }
 
 function CloseAccountButton({ onClick }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div className="mt-5 rounded-[20px] border border-rose-200/80 bg-gradient-to-br from-rose-50/70 to-white p-4">
       <div className="flex items-start gap-3">
@@ -189,7 +192,7 @@ function CloseAccountButton({ onClick }) {
           <ShieldAlert size={18} />
         </span>
         <div className="min-w-0 flex-1">
-          <h4 className="text-xs font-bold text-[#20223A]">Danger Zone</h4>
+          <h4 className="text-xs font-bold text-[#20223A]">{amritStaticT("Danger Zone")}</h4>
           <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
             Account closure is permanent. Please back up your records first.
           </p>
@@ -201,14 +204,13 @@ function CloseAccountButton({ onClick }) {
         onClick={onClick}
         className="mt-3.5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700 active:scale-[0.99]"
       >
-        <Trash2 size={15} />
-        Close My Account
-      </button>
+        <Trash2 size={15} />{amritStaticT("Close My Account")}</button>
     </div>
   );
 }
 
 function CloseAccountModal({ onClose }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [confirmation, setConfirmation] = useState("");
 
   const isConfirmed = confirmation.trim().toUpperCase() === "CLOSE";
@@ -246,9 +248,7 @@ function CloseAccountModal({ onClose }) {
               <h2
                 id="close-account-title"
                 className="text-base font-bold tracking-tight text-[#20223A]"
-              >
-                Close My Account
-              </h2>
+              >{amritStaticT("Close My Account")}</h2>
               <p className="text-xs text-slate-500">
                 Permanent account closure
               </p>
@@ -258,7 +258,7 @@ function CloseAccountModal({ onClose }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={amritStaticT("Close dialog")}
             className="flex size-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
           >
             <X size={18} />
@@ -280,16 +280,14 @@ function CloseAccountModal({ onClose }) {
             <label
               htmlFor="close-confirmation"
               className="mb-2 block text-xs font-bold text-[#20223A]"
-            >
-              Type <span className="font-mono text-rose-600">CLOSE</span> to confirm
-            </label>
+            >{amritStaticT("Type") + " "}<span className="font-mono text-rose-600">CLOSE</span>{" " + amritStaticT("to confirm")}</label>
 
             <input
               id="close-confirmation"
               type="text"
               value={confirmation}
               onChange={(event) => setConfirmation(event.target.value)}
-              placeholder="Type CLOSE"
+              placeholder={amritStaticT("Type CLOSE")}
               autoComplete="off"
               className="w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 py-2.5 text-sm font-medium text-[#20223A] outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-100"
             />
@@ -300,9 +298,7 @@ function CloseAccountModal({ onClose }) {
               type="button"
               onClick={onClose}
               className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
-            >
-              Cancel
-            </button>
+            >{amritStaticT("Cancel")}</button>
 
             <button
               type="button"
@@ -310,9 +306,7 @@ function CloseAccountModal({ onClose }) {
               onClick={handleConfirm}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Trash2 size={15} />
-              Confirm Closure
-            </button>
+              <Trash2 size={15} />{amritStaticT("Confirm Closure")}</button>
           </div>
         </div>
       </div>
@@ -321,6 +315,7 @@ function CloseAccountModal({ onClose }) {
 }
 
 export default function SettingsPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [activeSection, setActiveSection] = useState("agency");
   const [activeMobileGroup, setActiveMobileGroup] = useState("agency");
   const [activeMobileDetail, setActiveMobileDetail] = useState(false);
@@ -470,7 +465,7 @@ export default function SettingsPage() {
               {activeMobileDetail ? (
                 <button
                   type="button"
-                  aria-label="Back to settings"
+                  aria-label={amritStaticT("Back to settings")}
                   onClick={() => setActiveMobileDetail(false)}
                   className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.12] text-white transition active:scale-95"
                 >
@@ -479,7 +474,7 @@ export default function SettingsPage() {
               ) : (
                 <button
                   type="button"
-                  aria-label="Open navigation"
+                  aria-label={amritStaticT("Open navigation")}
                   onClick={() =>
                     window.dispatchEvent(new Event("amrit-jal-open-sidebar"))
                   }
@@ -508,7 +503,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={() => void loadBalances()}
                 disabled={balanceLoading}
-                aria-label="Refresh balances"
+                aria-label={amritStaticT("Refresh balances")}
                 className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.08] text-[#D9E0FF] transition active:scale-95 disabled:opacity-50"
               >
                 <RefreshCw
@@ -556,7 +551,7 @@ export default function SettingsPage() {
           {!activeMobileDetail && (
             <div className="px-3 pt-3.5">
               <nav
-                aria-label="Settings sections"
+                aria-label={amritStaticT("Settings sections")}
                 className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E6E4DD] bg-white p-1.5 shadow-[0_6px_20px_rgba(32,34,58,0.04)]"
               >
                 <button
@@ -571,9 +566,7 @@ export default function SettingsPage() {
                       : "text-slate-600 hover:bg-[#FAF9F5]"
                   }`}
                 >
-                  <Building2 size={15} />
-                  Agency Profile
-                </button>
+                  <Building2 size={15} />{amritStaticT("Agency Profile")}</button>
 
                 <button
                   type="button"
@@ -587,9 +580,7 @@ export default function SettingsPage() {
                       : "text-slate-600 hover:bg-[#FAF9F5]"
                   }`}
                 >
-                  <UserRound size={15} />
-                  User Profile
-                </button>
+                  <UserRound size={15} />{amritStaticT("User Profile")}</button>
               </nav>
             </div>
           )}
@@ -677,7 +668,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => void loadBalances()}
                   disabled={balanceLoading}
-                  title="Refresh balances"
+                  title={amritStaticT("Refresh balances")}
                   className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-[#D9E0FF] transition hover:bg-white/20 hover:text-white disabled:opacity-50"
                 >
                   <RefreshCw
@@ -739,7 +730,7 @@ export default function SettingsPage() {
               {settingsGroups.map((group) => (
                 <section key={group.title} className="mb-4 last:mb-0">
                   <h3 className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                    {group.title}
+                    {amritStaticT(group.title)}
                   </h3>
 
                   <div className="space-y-1">
@@ -805,9 +796,7 @@ export default function SettingsPage() {
                   onClick={() => setShowCloseAccount(true)}
                   className="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white"
                 >
-                  <Trash2 size={14} />
-                  Close My Account
-                </button>
+                  <Trash2 size={14} />{amritStaticT("Close My Account")}</button>
               </div>
             </div>
           </aside>

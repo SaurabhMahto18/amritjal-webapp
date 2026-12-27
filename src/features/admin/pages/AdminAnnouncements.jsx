@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Megaphone,
@@ -292,6 +293,7 @@ function AnnouncementForm({
   onClose,
   onSubmit,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [visible, setVisible] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -525,7 +527,7 @@ function AnnouncementForm({
             </div>
             <div>
               <h2 className="text-sm font-bold tracking-tight text-white sm:text-base">
-                {initialData?.id ? "Edit Broadcast" : "Compose Broadcast"}
+                {initialData?.id ? amritStaticT("Edit Broadcast") : amritStaticT("Compose Broadcast")}
               </h2>
               <p className="text-[11px] text-slate-400">
                 Deliver platform announcements &amp; banners to businesses
@@ -538,7 +540,7 @@ function AnnouncementForm({
             onClick={handleClose}
             disabled={isBusy}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white active:scale-95 disabled:opacity-50"
-            aria-label="Close form"
+            aria-label={amritStaticT("Close form")}
           >
             <X size={18} />
           </button>
@@ -558,9 +560,7 @@ function AnnouncementForm({
           {/* IMAGE UPLOAD BANNER */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="block text-xs font-semibold text-slate-700">
-                Banner Image (Optional)
-              </label>
+              <label className="block text-xs font-semibold text-slate-700">{amritStaticT("Banner Image (Optional)")}</label>
               <span className="text-[10px] text-slate-400">
                 PNG, JPG, WEBP · Max 3MB
               </span>
@@ -578,7 +578,7 @@ function AnnouncementForm({
               <div className="group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
                 <img
                   src={imagePreview}
-                  alt="Announcement banner preview"
+                  alt={amritStaticT("Announcement banner preview")}
                   className="aspect-[16/6] w-full object-cover"
                 />
                 <div className="absolute right-2 top-2 flex items-center gap-1.5">
@@ -586,13 +586,11 @@ function AnnouncementForm({
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     className="rounded-lg bg-[#090D16]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs transition hover:bg-[#090D16]"
-                  >
-                    Change
-                  </button>
+                  >{amritStaticT("Change")}</button>
                   <button
                     type="button"
                     onClick={clearImage}
-                    aria-label="Remove image"
+                    aria-label={amritStaticT("Remove image")}
                     className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-600/90 text-white backdrop-blur-xs transition hover:bg-rose-600"
                   >
                     <Trash2 size={13} />
@@ -621,8 +619,7 @@ function AnnouncementForm({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Announcement Title <span className="text-rose-500">*</span>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700">{amritStaticT("Announcement Title") + " "}<span className="text-rose-500">*</span>
             </label>
 
             <input
@@ -630,14 +627,13 @@ function AnnouncementForm({
               onChange={(event) => updateField("title", event.target.value)}
               maxLength={180}
               required
-              placeholder="e.g., Scheduled Maintenance Window · Sunday 2 AM IST"
+              placeholder={amritStaticT("e.g., Scheduled Maintenance Window · Sunday 2 AM IST")}
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Message <span className="text-rose-500">*</span>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700">{amritStaticT("Message") + " "}<span className="text-rose-500">*</span>
             </label>
 
             <textarea
@@ -652,9 +648,7 @@ function AnnouncementForm({
 
           <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Category Type
-              </label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">{amritStaticT("Category Type")}</label>
 
               <select
                 value={form.announcement_type}
@@ -672,9 +666,7 @@ function AnnouncementForm({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Publish Mode
-              </label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">{amritStaticT("Publish Mode")}</label>
 
               <select
                 value={form.status}
@@ -683,7 +675,7 @@ function AnnouncementForm({
               >
                 <option value="published">Publish Now (Auto Start)</option>
                 <option value="scheduled">Schedule for Later</option>
-                <option value="draft">Save as Draft</option>
+                <option value="draft">{amritStaticT("Save as Draft")}</option>
               </select>
             </div>
           </div>
@@ -696,8 +688,7 @@ function AnnouncementForm({
           >
             {isScheduled && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Schedule Publish Date &amp; Time{" "}
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">{amritStaticT("Schedule Publish Date & Time")}{" "}
                   <span className="text-rose-500">*</span>
                 </label>
 
@@ -716,9 +707,7 @@ function AnnouncementForm({
 
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Active Until (Expiry Date &amp; Time)
-                </label>
+                <label className="block text-xs font-semibold text-slate-700">{amritStaticT("Active Until (Expiry Date & Time)")}</label>
                 {!isScheduled && (
                   <span className="text-[10px] font-medium text-emerald-700">
                     Starts automatically on publish
@@ -742,9 +731,7 @@ function AnnouncementForm({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Target Audience
-            </label>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700">{amritStaticT("Target Audience")}</label>
 
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -802,18 +789,14 @@ function AnnouncementForm({
                       )
                     }
                     className="text-[11px] font-semibold text-emerald-700 hover:underline"
-                  >
-                    Select filtered
-                  </button>
+                  >{amritStaticT("Select filtered")}</button>
 
                   {selectedCount > 0 && (
                     <button
                       type="button"
                       onClick={() => updateField("businessIds", [])}
                       className="text-[11px] font-semibold text-rose-600 hover:underline"
-                    >
-                      Clear
-                    </button>
+                    >{amritStaticT("Clear")}</button>
                   )}
                 </div>
               </div>
@@ -827,7 +810,7 @@ function AnnouncementForm({
                 <input
                   value={businessSearch}
                   onChange={(event) => setBusinessSearch(event.target.value)}
-                  placeholder="Search business name, email or district..."
+                  placeholder={amritStaticT("Search business name, email or district...")}
                   className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs outline-none focus:border-emerald-500"
                 />
               </div>
@@ -876,9 +859,7 @@ function AnnouncementForm({
               onClick={handleClose}
               disabled={isBusy}
               className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-            >
-              Cancel
-            </button>
+            >{amritStaticT("Cancel")}</button>
 
             <button
               type="submit"
@@ -890,14 +871,14 @@ function AnnouncementForm({
                 {uploadingImage
                   ? "Uploading image..."
                   : saving
-                    ? "Saving..."
+                    ? amritStaticT("Saving...")
                     : initialData?.id
-                      ? "Save Changes"
+                      ? amritStaticT("Save Changes")
                       : isScheduled
                         ? "Schedule Broadcast"
                         : form.status === "published"
                           ? "Publish Now"
-                          : "Save Draft"}
+                          : amritStaticT("Save Draft")}
               </span>
             </button>
           </div>
@@ -908,6 +889,7 @@ function AnnouncementForm({
 }
 
 export default function AdminAnnouncements() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [announcements, setAnnouncements] = useState([]);
   const [businesses, setBusinesses] = useState([]);
 
@@ -1226,7 +1208,7 @@ export default function AdminAnnouncements() {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search title or message..."
+                placeholder={amritStaticT("Search title or message...")}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
               />
             </div>
@@ -1234,12 +1216,12 @@ export default function AdminAnnouncements() {
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
-              aria-label="Filter by status"
+              aria-label={amritStaticT("Filter by status")}
               className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white"
             >
               {STATUSES.map((status) => (
                 <option key={status.value} value={status.value}>
-                  {status.label}
+                  {amritStaticT(status.label)}
                 </option>
               ))}
             </select>
@@ -1247,10 +1229,10 @@ export default function AdminAnnouncements() {
             <select
               value={typeFilter}
               onChange={(event) => setTypeFilter(event.target.value)}
-              aria-label="Filter by type"
+              aria-label={amritStaticT("Filter by type")}
               className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white"
             >
-              <option value="all">All Categories</option>
+              <option value="all">{amritStaticT("All Categories")}</option>
               {TYPES.map((type) => (
                 <option key={type.value} value={type.value}>
                   {type.label}
@@ -1348,7 +1330,7 @@ export default function AdminAnnouncements() {
                           type="button"
                           onClick={() => handleEdit(item)}
                           disabled={actionId === item.id}
-                          aria-label="Edit"
+                          aria-label={amritStaticT("Edit")}
                           className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-slate-700 hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50"
                         >
                           <Pencil size={13} />
@@ -1360,7 +1342,7 @@ export default function AdminAnnouncements() {
                               type="button"
                               onClick={() => handlePublish(item)}
                               disabled={actionId === item.id}
-                              aria-label="Publish"
+                              aria-label={amritStaticT("Publish")}
                               className="rounded-lg bg-emerald-50 p-1.5 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100 disabled:opacity-50"
                             >
                               <Send size={13} />
@@ -1372,7 +1354,7 @@ export default function AdminAnnouncements() {
                             type="button"
                             onClick={() => handleArchive(item)}
                             disabled={actionId === item.id}
-                            aria-label="Archive"
+                            aria-label={amritStaticT("Archive")}
                             className="rounded-lg bg-amber-50 p-1.5 text-amber-700 ring-1 ring-amber-200 hover:bg-amber-100 disabled:opacity-50"
                           >
                             <Archive size={13} />
@@ -1390,13 +1372,13 @@ export default function AdminAnnouncements() {
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
-                    <th className="px-5 py-3">Broadcast</th>
-                    <th className="px-5 py-3">Category</th>
-                    <th className="px-5 py-3">Audience</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3">Publish / Expiry</th>
-                    <th className="px-5 py-3">Reads</th>
-                    <th className="px-5 py-3 text-right">Actions</th>
+                    <th className="px-5 py-3">{amritStaticT("Broadcast")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Category")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Audience")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Status")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Publish / Expiry")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Reads")}</th>
+                    <th className="px-5 py-3 text-right">{amritStaticT("Actions")}</th>
                   </tr>
                 </thead>
 
@@ -1442,8 +1424,7 @@ export default function AdminAnnouncements() {
 
                           {item.audience_type === "selected" && (
                             <p className="mt-0.5 font-mono text-[11px] text-slate-500">
-                              {item.target_count} selected
-                            </p>
+                              {item.target_count}{" " + amritStaticT("selected")}</p>
                           )}
                         </td>
 
@@ -1473,7 +1454,7 @@ export default function AdminAnnouncements() {
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
-                              title="Edit"
+                              title={amritStaticT("Edit")}
                               onClick={() => handleEdit(item)}
                               disabled={actionId === item.id}
                               className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-emerald-700 disabled:opacity-50"
@@ -1485,7 +1466,7 @@ export default function AdminAnnouncements() {
                               item.status !== "archived" && (
                                 <button
                                   type="button"
-                                  title="Publish now"
+                                  title={amritStaticT("Publish now")}
                                   onClick={() => handlePublish(item)}
                                   disabled={actionId === item.id}
                                   className="rounded-lg p-2 text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-50"
@@ -1497,7 +1478,7 @@ export default function AdminAnnouncements() {
                             {item.status !== "archived" && (
                               <button
                                 type="button"
-                                title="Archive"
+                                title={amritStaticT("Archive")}
                                 onClick={() => handleArchive(item)}
                                 disabled={actionId === item.id}
                                 className="rounded-lg p-2 text-amber-700 transition hover:bg-amber-50 disabled:opacity-50"
@@ -1516,12 +1497,10 @@ export default function AdminAnnouncements() {
           </>
         )}
 
-        <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] font-medium text-slate-500">
-          Showing{" "}
+        <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] font-medium text-slate-500">{amritStaticT("Showing")}{" "}
           <strong className="font-mono text-slate-800">
             {filteredAnnouncements.length}
-          </strong>{" "}
-          of{" "}
+          </strong>{" "}{amritStaticT("of")}{" "}
           <strong className="font-mono text-slate-800">
             {announcements.length}
           </strong>{" "}

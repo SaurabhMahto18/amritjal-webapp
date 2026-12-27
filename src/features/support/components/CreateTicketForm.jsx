@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState, useCallback } from "react";
 import {
   X,
@@ -33,6 +34,7 @@ export default function CreateTicketForm({
   onSubmit,
   submitting = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
@@ -120,9 +122,7 @@ export default function CreateTicketForm({
               <h2
                 id="create-ticket-title"
                 className="truncate text-sm font-bold tracking-tight text-white sm:text-base"
-              >
-                Raise a Support Ticket
-              </h2>
+              >{amritStaticT("Raise a Support Ticket")}</h2>
               <p className="truncate text-[11px] text-slate-400">
                 Describe your issue for quick assistance
               </p>
@@ -133,7 +133,7 @@ export default function CreateTicketForm({
             type="button"
             onClick={handleClose}
             disabled={submitting}
-            aria-label="Close popup"
+            aria-label={amritStaticT("Close popup")}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-slate-300 transition hover:bg-white/20 hover:text-white disabled:opacity-50"
           >
             <X size={16} />
@@ -179,7 +179,7 @@ export default function CreateTicketForm({
                   maxLength={150}
                   value={form.subject}
                   onChange={(e) => updateField("subject", e.target.value)}
-                  placeholder="e.g. Payment mismatch, Wallet credit delay..."
+                  placeholder={amritStaticT("e.g. Payment mismatch, Wallet credit delay...")}
                   disabled={submitting}
                   aria-invalid={Boolean(errors.subject)}
                   className={`${inputClass} ${
@@ -199,8 +199,7 @@ export default function CreateTicketForm({
               {/* Category */}
               <div>
                 <label htmlFor="support-category" className={labelClass}>
-                  <span>
-                    Category <span className="text-rose-500">*</span>
+                  <span>{amritStaticT("Category") + " "}<span className="text-rose-500">*</span>
                   </span>
                 </label>
 
@@ -231,8 +230,7 @@ export default function CreateTicketForm({
               {/* Priority Pill Selector */}
               <div>
                 <span className={labelClass}>
-                  <span>
-                    Priority <span className="text-rose-500">*</span>
+                  <span>{amritStaticT("Priority") + " "}<span className="text-rose-500">*</span>
                   </span>
                 </span>
 
@@ -320,9 +318,7 @@ export default function CreateTicketForm({
               onClick={handleClose}
               disabled={submitting}
               className="inline-flex h-10 flex-1 items-center justify-center rounded-xl border border-slate-200/90 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:flex-initial"
-            >
-              Cancel
-            </button>
+            >{amritStaticT("Cancel")}</button>
 
             <button
               type="submit"

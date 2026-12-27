@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   CheckCircle2,
   AlertCircle,
@@ -35,6 +36,7 @@ export default function SmsWarning({
   children,
   onClose,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const config = VARIANT_CONFIG[type] || VARIANT_CONFIG.info;
   const { Icon } = config;
 
@@ -62,7 +64,7 @@ export default function SmsWarning({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Dismiss message"
+          aria-label={amritStaticT("Dismiss message")}
           className="rounded-lg p-1 opacity-60 transition hover:bg-black/5 hover:opacity-100"
         >
           <X className="h-4 w-4" />

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -131,6 +132,7 @@ function ActionButton({
 }
 
 export default function ProductsPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
 
   const [products, setProducts] = useState([]);
@@ -436,7 +438,7 @@ export default function ProductsPage() {
             <button
               type="button"
               onClick={() => setError("")}
-              aria-label="Dismiss error"
+              aria-label={amritStaticT("Dismiss error")}
             >
               <X size={15} />
             </button>
@@ -455,7 +457,7 @@ export default function ProductsPage() {
             <button
               type="button"
               onClick={() => setSuccess("")}
-              aria-label="Dismiss message"
+              aria-label={amritStaticT("Dismiss message")}
             >
               <X size={15} />
             </button>
@@ -465,33 +467,33 @@ export default function ProductsPage() {
         {/* SUMMARY METRICS */}
         <section className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
           <StatCard
-            title="Total Products"
+            title={amritStaticT("Total Products")}
             value={products.length}
-            subtitle="Products in catalog"
+            subtitle={amritStaticT("Products in catalog")}
             icon={Boxes}
             tone="indigo"
           />
 
           <StatCard
-            title="Total Stock"
+            title={amritStaticT("Total Stock")}
             value={totalStock}
-            subtitle="Units across products"
+            subtitle={amritStaticT("Units across products")}
             icon={Package}
             tone="sky"
           />
 
           <StatCard
-            title="Low / Out of Stock"
+            title={amritStaticT("Low / Out of Stock")}
             value={lowStockCount}
-            subtitle="Products with 10 units or fewer"
+            subtitle={amritStaticT("Products with 10 units or fewer")}
             icon={AlertCircle}
             tone="amber"
           />
 
           <StatCard
-            title="Inventory Cost"
+            title={amritStaticT("Inventory Cost")}
             value={currency(inventoryCost)}
-            subtitle="Estimated cost of current stock"
+            subtitle={amritStaticT("Estimated cost of current stock")}
             icon={Wallet}
             tone="emerald"
           />
@@ -519,7 +521,7 @@ export default function ProductsPage() {
                     id="product-modal-title"
                     className="text-sm font-extrabold text-white sm:text-base"
                   >
-                    {editingProduct ? "Edit Product" : "Add New Product"}
+                    {editingProduct ? amritStaticT("Edit Product") : amritStaticT("Add New Product")}
                   </h2>
 
                   <p className="mt-0.5 text-[11px] text-slate-300 sm:text-xs">
@@ -532,7 +534,7 @@ export default function ProductsPage() {
                   onClick={closeForm}
                   disabled={saving}
                   className="flex size-8 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-slate-200 transition hover:bg-white/20 disabled:opacity-50"
-                  aria-label="Close product form"
+                  aria-label={amritStaticT("Close product form")}
                 >
                   <X size={18} />
                 </button>
@@ -587,9 +589,7 @@ export default function ProductsPage() {
                   disabled={Boolean(deletingId)}
                   onClick={() => setDeleteTarget(null)}
                   className="h-10 flex-1 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-xs sm:text-sm font-bold text-[#20223A] hover:bg-slate-100 disabled:opacity-50"
-                >
-                  Cancel
-                </button>
+                >{amritStaticT("Cancel")}</button>
                 <button
                   type="button"
                   disabled={Boolean(deletingId)}
@@ -601,7 +601,7 @@ export default function ProductsPage() {
                   ) : (
                     <Trash2 size={15} />
                   )}
-                  <span>{deletingId ? "Deleting..." : "Delete Product"}</span>
+                  <span>{deletingId ? amritStaticT("Deleting...") : amritStaticT("Delete Product")}</span>
                 </button>
               </div>
             </section>
@@ -614,7 +614,7 @@ export default function ProductsPage() {
             {/* Quick Stock Filter Pills */}
             <div
               role="group"
-              aria-label="Filter by stock status"
+              aria-label={amritStaticT("Filter by stock status")}
               className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {[
@@ -654,8 +654,8 @@ export default function ProductsPage() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search product or SKU..."
-                  aria-label="Search products"
+                  placeholder={amritStaticT("Search product or SKU...")}
+                  aria-label={amritStaticT("Search products")}
                   className="h-10 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-9 pr-8 text-xs sm:text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
                 />
 
@@ -663,7 +663,7 @@ export default function ProductsPage() {
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    aria-label="Clear search"
+                    aria-label={amritStaticT("Clear search")}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-[#20223A]"
                   >
                     <X size={13} />
@@ -682,7 +682,7 @@ export default function ProductsPage() {
                 }`}
               >
                 <Filter size={15} />
-                <span>Category</span>
+                <span>{amritStaticT("Category")}</span>
                 {category !== "all" && (
                   <span className="size-1.5 rounded-full bg-indigo-600" />
                 )}
@@ -694,7 +694,7 @@ export default function ProductsPage() {
                 className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95"
               >
                 <Plus size={16} strokeWidth={2.5} />
-                <span>Add Product</span>
+                <span>{amritStaticT("Add Product")}</span>
               </button>
 
               {hasFilters && (
@@ -702,9 +702,7 @@ export default function ProductsPage() {
                   type="button"
                   onClick={clearFilters}
                   className="rounded-xl px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50"
-                >
-                  Reset
-                </button>
+                >{amritStaticT("Reset")}</button>
               )}
             </div>
           </div>
@@ -712,16 +710,14 @@ export default function ProductsPage() {
           {showFilters && (
             <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#F1EFEA] pt-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-[11px] font-bold text-slate-600">
-                  Product Category
-                </label>
+                <label className="mb-1.5 block text-[11px] font-bold text-slate-600">{amritStaticT("Product Category")}</label>
 
                 <select
                   value={category}
                   onChange={(event) => setCategory(event.target.value)}
                   className="h-10 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs sm:text-sm font-bold text-[#20223A] outline-none focus:border-indigo-500 focus:bg-white"
                 >
-                  <option value="all">All Categories</option>
+                  <option value="all">{amritStaticT("All Categories")}</option>
 
                   {Object.entries(categoryLabels).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -732,9 +728,7 @@ export default function ProductsPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[11px] font-bold text-slate-600">
-                  Stock Status
-                </label>
+                <label className="mb-1.5 block text-[11px] font-bold text-slate-600">{amritStaticT("Stock Status")}</label>
 
                 <select
                   value={stockFilter}
@@ -755,9 +749,7 @@ export default function ProductsPage() {
         <section className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] px-4 py-3.5 sm:px-5">
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">
-                Product Inventory
-              </h2>
+              <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">{amritStaticT("Product Inventory")}</h2>
 
               <p className="mt-0.5 text-[11px] text-slate-500">
                 Manage your products, pricing, and available stock.
@@ -772,7 +764,7 @@ export default function ProductsPage() {
                   className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
                 >
                   <ArrowDownToLine size={13} />
-                  <span>Export CSV</span>
+                  <span>{amritStaticT("Export CSV")}</span>
                 </button>
               )}
 
@@ -780,7 +772,7 @@ export default function ProductsPage() {
                 type="button"
                 onClick={loadProducts}
                 disabled={loading}
-                aria-label="Refresh products"
+                aria-label={amritStaticT("Refresh products")}
                 className="flex size-8 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
               >
                 <RefreshCw
@@ -790,7 +782,7 @@ export default function ProductsPage() {
               </button>
 
               <span className="rounded-full border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-0.5 text-[11px] font-bold text-slate-600 tabular-nums">
-                {visibleProducts.length} of {products.length}
+                {visibleProducts.length}{" " + amritStaticT("of") + " "}{products.length}
               </span>
             </div>
           </div>
@@ -802,9 +794,7 @@ export default function ProductsPage() {
                 size={28}
                 className="animate-spin text-indigo-600"
               />
-              <p className="text-sm font-bold text-[#20223A]">
-                Loading products...
-              </p>
+              <p className="text-sm font-bold text-[#20223A]">{amritStaticT("Loading products...")}</p>
             </div>
           ) : visibleProducts.length === 0 ? (
             <div className="flex flex-col items-center px-4 py-16 text-center">
@@ -812,9 +802,7 @@ export default function ProductsPage() {
                 <Package size={26} />
               </div>
 
-              <h3 className="text-base font-extrabold text-[#20223A]">
-                No products found
-              </h3>
+              <h3 className="text-base font-extrabold text-[#20223A]">{amritStaticT("No products found")}</h3>
 
               <p className="mt-1 max-w-sm text-xs sm:text-sm text-slate-500">
                 {hasFilters
@@ -827,9 +815,7 @@ export default function ProductsPage() {
                   type="button"
                   onClick={clearFilters}
                   className="mt-5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-indigo-700"
-                >
-                  Clear Filters
-                </button>
+                >{amritStaticT("Clear Filters")}</button>
               ) : (
                 <button
                   type="button"
@@ -837,7 +823,7 @@ export default function ProductsPage() {
                   className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-indigo-700"
                 >
                   <Plus size={16} />
-                  <span>Add Product</span>
+                  <span>{amritStaticT("Add Product")}</span>
                 </button>
               )}
             </div>
@@ -887,9 +873,7 @@ export default function ProductsPage() {
 
                       <div className="mt-3 grid grid-cols-3 divide-x divide-[#ECEAE2] rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] py-2 text-center">
                         <div className="min-w-0 px-1.5">
-                          <p className="text-[9px] font-semibold text-slate-500">
-                            Cost Price
-                          </p>
+                          <p className="text-[9px] font-semibold text-slate-500">{amritStaticT("Cost Price")}</p>
 
                           <p className="mt-0.5 truncate text-[11px] font-bold text-slate-600 tabular-nums">
                             {currency(product.costPrice)}
@@ -897,9 +881,7 @@ export default function ProductsPage() {
                         </div>
 
                         <div className="min-w-0 px-1.5">
-                          <p className="text-[9px] font-semibold text-slate-500">
-                            Selling Price
-                          </p>
+                          <p className="text-[9px] font-semibold text-slate-500">{amritStaticT("Selling Price")}</p>
 
                           <p className="mt-0.5 truncate text-[11px] font-extrabold text-indigo-700 tabular-nums">
                             {currency(product.sellingPrice)}
@@ -907,9 +889,7 @@ export default function ProductsPage() {
                         </div>
 
                         <div className="min-w-0 px-1.5">
-                          <p className="text-[9px] font-semibold text-slate-500">
-                            Stock
-                          </p>
+                          <p className="text-[9px] font-semibold text-slate-500">{amritStaticT("Stock")}</p>
 
                           <p className="mt-0.5 truncate text-[11px] font-extrabold text-[#20223A] tabular-nums">
                             {stock}{" "}
@@ -927,7 +907,7 @@ export default function ProductsPage() {
                           className="inline-flex h-8 items-center gap-1 rounded-xl px-2.5 text-[11px] font-extrabold text-indigo-700 transition hover:bg-indigo-50"
                         >
                           <Eye size={14} />
-                          <span>View details</span>
+                          <span>{amritStaticT("View details")}</span>
                         </button>
 
                         <div className="flex items-center gap-1.5">
@@ -968,13 +948,13 @@ export default function ProductsPage() {
                 <table className="w-full min-w-[900px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <th className="px-5 py-3.5">Product</th>
-                      <th className="px-5 py-3.5">Category</th>
-                      <th className="px-5 py-3.5 text-right">Cost Price</th>
-                      <th className="px-5 py-3.5 text-right">Price / Unit</th>
-                      <th className="px-5 py-3.5 text-right">Stock</th>
-                      <th className="px-5 py-3.5">Status</th>
-                      <th className="px-5 py-3.5 text-right">Actions</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Product")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Category")}</th>
+                      <th className="px-5 py-3.5 text-right">{amritStaticT("Cost Price")}</th>
+                      <th className="px-5 py-3.5 text-right">{amritStaticT("Price / Unit")}</th>
+                      <th className="px-5 py-3.5 text-right">{amritStaticT("Stock")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Status")}</th>
+                      <th className="px-5 py-3.5 text-right">{amritStaticT("Actions")}</th>
                     </tr>
                   </thead>
 
@@ -1047,14 +1027,14 @@ export default function ProductsPage() {
                                 onClick={() => openProductDetails(product)}
                               >
                                 <Eye size={14} />
-                                <span>View</span>
+                                <span>{amritStaticT("View")}</span>
                               </ActionButton>
 
                               <ActionButton
                                 onClick={() => startEdit(product)}
                               >
                                 <Pencil size={13} />
-                                <span>Edit</span>
+                                <span>{amritStaticT("Edit")}</span>
                               </ActionButton>
 
                               <button
@@ -1062,7 +1042,7 @@ export default function ProductsPage() {
                                 onClick={() => setDeleteTarget(product)}
                                 disabled={deletingId === product.id}
                                 aria-label={`Delete ${product.name}`}
-                                title="Delete product"
+                                title={amritStaticT("Delete product")}
                                 className="rounded-xl p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
                               >
                                 {deletingId === product.id ? (
@@ -1087,8 +1067,7 @@ export default function ProductsPage() {
 
           {!loading && visibleProducts.length > 0 && (
             <div className="flex flex-col gap-1.5 border-t border-[#F1EFEA] bg-[#FAF9F5] px-4 py-2.5 text-[11px] font-medium text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-              <span>
-                Showing {visibleProducts.length} of {products.length} products
+              <span>{amritStaticT("Showing") + " "}{visibleProducts.length}{" " + amritStaticT("of") + " "}{products.length} products
               </span>
 
               <span className="font-bold text-[#20223A] tabular-nums">

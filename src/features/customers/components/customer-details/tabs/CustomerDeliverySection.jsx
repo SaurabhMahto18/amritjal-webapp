@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   Pencil,
@@ -77,6 +78,7 @@ export default function CustomerDeliverySection({
   editDeliveryId = "",
   modalOnly = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingDelivery, setEditingDelivery] = useState(null);
 
@@ -474,13 +476,10 @@ export default function CustomerDeliverySection({
                   </span>
 
                   <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200 tabular-nums">
-                    {records.length} Entries
-                  </span>
+                    {records.length}{" " + amritStaticT("Entries")}</span>
                 </div>
 
-                <h2 className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white">
-                  Delivery History
-                </h2>
+                <h2 className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white">{amritStaticT("Delivery History")}</h2>
 
                 <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
                   {customer?.name || "Customer"} · Daily jar dispatch & empty return log
@@ -494,7 +493,7 @@ export default function CustomerDeliverySection({
                   className="inline-flex h-9 sm:h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-bold text-[#20223A] shadow-2xs transition hover:bg-indigo-50 active:scale-95"
                 >
                   <Plus size={15} aria-hidden="true" />
-                  <span>New Delivery</span>
+                  <span>{amritStaticT("New Delivery")}</span>
                 </button>
               )}
             </div>
@@ -504,19 +503,19 @@ export default function CustomerDeliverySection({
           {records.length > 0 && (
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
               <SummaryCard
-                label="Delivered"
+                label={amritStaticT("Delivered")}
                 value={summary.delivered}
                 icon={<Truck size={15} />}
                 tone="indigo"
               />
               <SummaryCard
-                label="Received"
+                label={amritStaticT("Received")}
                 value={summary.received}
                 icon={<Package size={15} />}
                 tone="emerald"
               />
               <SummaryCard
-                label="Total Value"
+                label={amritStaticT("Total Value")}
                 value={currency(summary.amount)}
                 icon={<IndianRupee size={15} />}
                 tone="amber"
@@ -540,16 +539,14 @@ export default function CustomerDeliverySection({
           {loading ? (
             <div className="flex items-center justify-center gap-2.5 rounded-2xl border border-[#E6E4DD] bg-white p-10 text-xs sm:text-sm font-bold text-[#20223A]">
               <LoaderCircle size={18} className="animate-spin text-indigo-600" />
-              <span>Loading delivery records...</span>
+              <span>{amritStaticT("Loading delivery records...")}</span>
             </div>
           ) : records.length === 0 ? (
             <div className="rounded-[20px] border border-dashed border-[#E6E4DD] bg-white px-4 py-12 text-center">
               <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
                 <CalendarDays size={24} />
               </div>
-              <h3 className="mt-3 text-sm font-extrabold text-[#20223A]">
-                No delivery records yet
-              </h3>
+              <h3 className="mt-3 text-sm font-extrabold text-[#20223A]">{amritStaticT("No delivery records yet")}</h3>
               <p className="mt-1 text-xs text-slate-500">
                 Record a delivery using New Delivery or from Monthly Card.
               </p>
@@ -595,7 +592,7 @@ export default function CustomerDeliverySection({
                           className="inline-flex h-8 items-center gap-1 rounded-xl border border-[#E6E4DD] bg-white px-2.5 text-[11px] font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95 disabled:opacity-40"
                         >
                           <Pencil size={12} />
-                          <span>Edit</span>
+                          <span>{amritStaticT("Edit")}</span>
                         </button>
                       </div>
                     </div>
@@ -629,12 +626,10 @@ export default function CustomerDeliverySection({
                                         "Product"}
                                     </p>
 
-                                    <p className="mt-0.5 text-[10px] font-medium text-slate-500 tabular-nums">
-                                      Delivered: {item.quantity || 0}
+                                    <p className="mt-0.5 text-[10px] font-medium text-slate-500 tabular-nums">{amritStaticT("Delivered:") + " "}{item.quantity || 0}
                                       <span className="mx-1">·</span>
                                       Received: {item.returned || 0}
-                                      <span className="mx-1">·</span>
-                                      Rate: {currency(item.unitPrice)}
+                                      <span className="mx-1">·</span>{amritStaticT("Rate:") + " "}{currency(item.unitPrice)}
                                     </p>
                                   </div>
                                 </div>
@@ -711,7 +706,7 @@ export default function CustomerDeliverySection({
                   type="button"
                   onClick={closeModal}
                   disabled={saving}
-                  aria-label="Close modal"
+                  aria-label={amritStaticT("Close modal")}
                   className="flex size-8 shrink-0 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-40"
                 >
                   <X size={19} />
@@ -787,7 +782,7 @@ export default function CustomerDeliverySection({
                       size={18}
                       className="animate-spin text-indigo-600"
                     />
-                    <span>Loading assigned products...</span>
+                    <span>{amritStaticT("Loading assigned products...")}</span>
                   </div>
                 ) : items.length === 0 ? (
                   <div className="rounded-2xl border border-amber-200/80 bg-amber-50 p-3.5 text-xs text-amber-900">
@@ -822,9 +817,7 @@ export default function CustomerDeliverySection({
                 )}
 
                 {/* Notes */}
-                <label className="block text-xs font-bold text-[#20223A]">
-                  Delivery Notes
-                  <textarea
+                <label className="block text-xs font-bold text-[#20223A]">{amritStaticT("Delivery Notes")}<textarea
                     rows={2}
                     value={notes}
                     onChange={(event) => setNotes(event.target.value)}
@@ -856,10 +849,10 @@ export default function CustomerDeliverySection({
                   )}
                   <span>
                     {saving
-                      ? "Saving..."
+                      ? amritStaticT("Saving...")
                       : editingDelivery
-                        ? "Update Delivery"
-                        : "Save Delivery"}
+                        ? amritStaticT("Update Delivery")
+                        : amritStaticT("Save Delivery")}
                   </span>
                 </button>
               </div>
@@ -905,6 +898,7 @@ function ProductGroup({
   adjustItem,
   defaultOpen = true,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [open, setOpen] = useState(defaultOpen);
 
   return (
@@ -948,13 +942,11 @@ function ProductGroup({
                               ? "border border-amber-200 bg-amber-50 text-amber-800"
                               : "border border-slate-200 bg-white text-slate-500"
                           }`}
-                        >
-                          Due: {previousDue}
+                        >{amritStaticT("Due:") + " "}{previousDue}
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-[10px] font-medium text-slate-500">
-                      Rate: {currency(item.unitPrice)} / unit
+                    <p className="mt-0.5 text-[10px] font-medium text-slate-500">{amritStaticT("Rate:") + " "}{currency(item.unitPrice)} / unit
                     </p>
                   </div>
 

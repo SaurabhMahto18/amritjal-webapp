@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -69,6 +70,7 @@ function formatReadableDate(dateStr) {
 }
 
 export default function DeliveryScheduleForm() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [businessId, setBusinessId] = useState(null);
   const [businessName, setBusinessName] = useState("Amrit Jal");
   const [existingAdditionalSettings, setExistingAdditionalSettings] = useState(
@@ -340,9 +342,7 @@ export default function DeliveryScheduleForm() {
     return (
       <section className="flex min-h-64 items-center justify-center rounded-[22px] border border-[#E6E4DD] bg-white p-8">
         <LoaderCircle size={20} className="animate-spin text-[#4F46E5]" />
-        <span className="ml-3 text-sm font-medium text-slate-500">
-          Loading delivery schedule...
-        </span>
+        <span className="ml-3 text-sm font-medium text-slate-500">{amritStaticT("Loading delivery schedule...")}</span>
       </section>
     );
   }
@@ -357,9 +357,7 @@ export default function DeliveryScheduleForm() {
               <CalendarDays size={21} />
             </div>
             <div>
-              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">
-                Delivery & Holiday Schedule
-              </h2>
+              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">{amritStaticT("Delivery & Holiday Schedule")}</h2>
               <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
                 Manage weekly operating days, route shift windows, cutoff times & holidays.
               </p>
@@ -370,7 +368,7 @@ export default function DeliveryScheduleForm() {
             <button
               type="button"
               onClick={loadSchedule}
-              title="Reload schedule"
+              title={amritStaticT("Reload schedule")}
               className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700"
             >
               <RefreshCw size={15} />
@@ -381,9 +379,7 @@ export default function DeliveryScheduleForm() {
               onClick={handleShareWhatsApp}
               className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200/80 transition hover:bg-emerald-600 hover:text-white"
             >
-              <Share2 size={14} />
-              Share Notice
-            </button>
+              <Share2 size={14} />{amritStaticT("Share Notice")}</button>
           </div>
         </div>
 
@@ -391,9 +387,7 @@ export default function DeliveryScheduleForm() {
         <div className="mt-6">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                1. Weekly Delivery Days
-              </h3>
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("1. Weekly Delivery Days")}</h3>
               <p className="mt-0.5 text-xs text-slate-500">
                 Tap any day to switch between Active Delivery and Weekly Off.
               </p>
@@ -424,7 +418,7 @@ export default function DeliveryScheduleForm() {
                       isActive ? "text-emerald-300" : "text-rose-400"
                     }`}
                   >
-                    {isActive ? "Open" : "Off"}
+                    {isActive ? amritStaticT("Open") : amritStaticT("Off")}
                   </span>
                 </button>
               );
@@ -434,9 +428,7 @@ export default function DeliveryScheduleForm() {
 
         {/* 2. Shift Windows & Same-Day Order Cutoff */}
         <div className="mt-6">
-          <h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            2. Delivery Shifts & Order Cutoff
-          </h3>
+          <h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("2. Delivery Shifts & Order Cutoff")}</h3>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* Morning Shift */}
@@ -585,9 +577,7 @@ export default function DeliveryScheduleForm() {
                 htmlFor="sameDayOrderCutoff"
                 className="flex items-center gap-1.5 text-xs font-bold text-[#20223A]"
               >
-                <Clock size={14} className="text-indigo-600" />
-                Same-Day Extra Jar Booking Cutoff
-              </label>
+                <Clock size={14} className="text-indigo-600" />{amritStaticT("Same-Day Extra Jar Booking Cutoff")}</label>
               <p className="mt-0.5 text-[11px] text-slate-500">
                 Orders placed after this time are scheduled for the next morning route.
               </p>
@@ -615,9 +605,7 @@ export default function DeliveryScheduleForm() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <CalendarOff size={17} className="text-amber-700" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">
-                3. Holiday & Plant Maintenance Dates
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">{amritStaticT("3. Holiday & Plant Maintenance Dates")}</h3>
             </div>
 
             <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-bold text-amber-900">
@@ -647,7 +635,7 @@ export default function DeliveryScheduleForm() {
               maxLength={100}
               value={newHolidayReason}
               onChange={(e) => setNewHolidayReason(e.target.value)}
-              placeholder="Holiday or maintenance reason (e.g. Holi / Plant Servicing)"
+              placeholder={amritStaticT("Holiday or maintenance reason (e.g. Holi / Plant Servicing)")}
               className={`${INPUT_CLASS} bg-white`}
             />
 
@@ -656,9 +644,7 @@ export default function DeliveryScheduleForm() {
               onClick={handleAddHoliday}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-amber-700"
             >
-              <Plus size={15} />
-              Add Date
-            </button>
+              <Plus size={15} />{amritStaticT("Add Date")}</button>
           </div>
 
           {schedule.holidays.length > 0 ? (
@@ -680,7 +666,7 @@ export default function DeliveryScheduleForm() {
                   <button
                     type="button"
                     onClick={() => handleRemoveHoliday(item.id)}
-                    aria-label="Remove holiday"
+                    aria-label={amritStaticT("Remove holiday")}
                     className="rounded-lg p-1.5 text-rose-500 transition hover:bg-rose-50"
                   >
                     <Trash2 size={14} />
@@ -708,12 +694,10 @@ export default function DeliveryScheduleForm() {
             >
               {copiedBroadcast ? (
                 <>
-                  <Check size={12} /> Copied
-                </>
+                  <Check size={12} />{" " + amritStaticT("Copied")}</>
               ) : (
                 <>
-                  <Copy size={12} /> Copy Text
-                </>
+                  <Copy size={12} />{" " + amritStaticT("Copy Text")}</>
               )}
             </button>
           </div>
@@ -759,7 +743,7 @@ export default function DeliveryScheduleForm() {
             ) : (
               <Save size={16} />
             )}
-            {saving ? "Saving..." : "Save Schedule"}
+            {saving ? amritStaticT("Saving...") : amritStaticT("Save Schedule")}
           </button>
         </div>
       </section>

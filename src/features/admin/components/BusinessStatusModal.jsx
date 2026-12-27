@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import {
   ShieldAlert,
@@ -27,6 +28,7 @@ export default function BusinessStatusModal({
   onClose,
   onSuccess,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -147,7 +149,7 @@ export default function BusinessStatusModal({
                 id="business-status-title"
                 className="truncate text-base font-bold tracking-tight text-white"
               >
-                {suspended ? "Reactivate Business" : "Suspend Business"}
+                {suspended ? amritStaticT("Reactivate Business") : amritStaticT("Suspend Business")}
               </h2>
               <p className="truncate text-xs text-slate-400">
                 {business.name}
@@ -159,7 +161,7 @@ export default function BusinessStatusModal({
             type="button"
             onClick={handleClose}
             disabled={loading}
-            aria-label="Close modal"
+            aria-label={amritStaticT("Close modal")}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white active:scale-95 disabled:opacity-50"
           >
             <X size={18} />
@@ -268,8 +270,7 @@ export default function BusinessStatusModal({
               {/* REASON TEXTAREA */}
               <label className="block">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-700">
-                    Suspension Reason <span className="text-rose-500">*</span>
+                  <span className="text-xs font-semibold text-slate-700">{amritStaticT("Suspension Reason") + " "}<span className="text-rose-500">*</span>
                   </span>
                   <span
                     className={`font-mono text-[11px] ${
@@ -346,12 +347,12 @@ export default function BusinessStatusModal({
                   {loading ? (
                     <>
                       <Loader2 size={14} className="animate-spin" />
-                      <span>Processing...</span>
+                      <span>{amritStaticT("Processing...")}</span>
                     </>
                   ) : suspended ? (
-                    "Confirm Reactivate"
+                    amritStaticT("Confirm Reactivate")
                   ) : (
-                    "Confirm Suspend"
+                    amritStaticT("Confirm Suspend")
                   )}
                 </button>
               </div>
@@ -364,9 +365,7 @@ export default function BusinessStatusModal({
                 onClick={handleClose}
                 disabled={loading}
                 className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50"
-              >
-                Cancel
-              </button>
+              >{amritStaticT("Cancel")}</button>
 
               <button
                 type="button"
@@ -386,7 +385,7 @@ export default function BusinessStatusModal({
                     : "bg-rose-600 hover:bg-rose-700"
                 }`}
               >
-                {suspended ? "Reactivate Business" : "Suspend Business"}
+                {suspended ? amritStaticT("Reactivate Business") : amritStaticT("Suspend Business")}
               </button>
             </div>
           )}

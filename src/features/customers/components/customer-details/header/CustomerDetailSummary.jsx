@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { UserRound } from "lucide-react";
 
 const amountFormatter = new Intl.NumberFormat("en-IN", {
@@ -56,6 +57,7 @@ export default function CustomerDetailSummary({
   pastDue = 0,
   currentDue = 0,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const customerName = customer?.name || "Unnamed Customer";
   const customerGroup = customer?.groupName || customer?.group || "Customer";
 
@@ -68,7 +70,7 @@ export default function CustomerDetailSummary({
 
   return (
     <section
-      aria-label="Customer account summary"
+      aria-label={amritStaticT("Customer account summary")}
       className="w-full rounded-2xl border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_22px_rgba(32,34,58,0.04)] font-sans text-[#20223A] sm:p-4"
     >
       <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">

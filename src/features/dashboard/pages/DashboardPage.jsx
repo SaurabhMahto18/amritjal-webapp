@@ -1,3 +1,5 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
+import { useLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -269,6 +271,7 @@ function CustomerCapacityMeter({
   unlimited = false,
   planName = "Current plan",
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const active = Math.max(0, Number(activeCount) || 0);
   const total = Math.max(active, Number(totalCount) || 0);
   const archived = Math.max(0, Number(archivedCount) || 0);
@@ -314,12 +317,10 @@ function CustomerCapacityMeter({
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-slate-600">
         <span className="inline-flex items-center gap-1">
           <span className="size-1.5 rounded-full bg-emerald-500" />
-          <strong className="font-bold text-emerald-700">{formatNumber(active)}</strong> Active
-        </span>
+          <strong className="font-bold text-emerald-700">{formatNumber(active)}</strong>{" " + amritStaticT("Active")}</span>
         <span className="inline-flex items-center gap-1">
           <span className="size-1.5 rounded-full bg-slate-400" />
-          <strong className="font-bold text-slate-800">{formatNumber(archived)}</strong> Archived
-        </span>
+          <strong className="font-bold text-slate-800">{formatNumber(archived)}</strong>{" " + amritStaticT("Archived")}</span>
         <span className="text-slate-400">· {planName}</span>
       </div>
     </div>
@@ -327,6 +328,7 @@ function CustomerCapacityMeter({
 }
 
 function AnnouncementBanner({ announcement, onOpen }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!announcement) return null;
 
   const imageUrl =
@@ -363,8 +365,7 @@ function AnnouncementBanner({ announcement, onOpen }) {
                 </span>
                 <p className="mt-1 truncate text-xs font-bold sm:text-sm">{title}</p>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold text-[#20223A] shadow-xs transition group-hover:bg-indigo-600 group-hover:text-white">
-                Details <ArrowRight size={11} />
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold text-[#20223A] shadow-xs transition group-hover:bg-indigo-600 group-hover:text-white">{amritStaticT("Details") + " "}<ArrowRight size={11} />
               </span>
             </div>
           </div>
@@ -383,8 +384,7 @@ function AnnouncementBanner({ announcement, onOpen }) {
                 )}
               </div>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-indigo-700 shadow-2xs ring-1 ring-indigo-100">
-              View <ArrowRight size={12} />
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-indigo-700 shadow-2xs ring-1 ring-indigo-100">{amritStaticT("View") + " "}<ArrowRight size={12} />
             </span>
           </div>
         )}
@@ -623,12 +623,13 @@ function DataTable({ columns, rows, loading, emptyMessage, mobileColumns, compac
 }
 
 function ExpenseCategoryList({ categories }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!categories.length) {
     return (
       <InfoPlaceholder
         icon={<Receipt size={24} />}
-        title="No expenses recorded"
-        description="Your expense categories will appear here."
+        title={amritStaticT("No expenses recorded")}
+        description={amritStaticT("Your expense categories will appear here.")}
       />
     );
   }
@@ -645,8 +646,7 @@ function ExpenseCategoryList({ categories }) {
                 {item.category}
               </p>
               <p className="mt-0.5 text-[10px] font-medium text-slate-500">
-                {item.transactionCount} transactions
-              </p>
+                {item.transactionCount}{" " + amritStaticT("transactions")}</p>
             </div>
             <p className="shrink-0 text-xs font-extrabold text-[#20223A] tabular-nums sm:text-sm">
               {currency(item.totalAmount)}
@@ -672,6 +672,8 @@ function ExpenseCategoryList({ categories }) {
 ========================================= */
 
 export default function DashboardPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("today");
@@ -1023,10 +1025,10 @@ export default function DashboardPage() {
               </div>
 
               <h1 className="mt-2 truncate text-lg font-extrabold tracking-tight text-white sm:text-2xl">
-                {getTimeGreeting()}, Welcome back
+                {t(getTimeGreeting())}, {t("Welcome back")}
               </h1>
               <p className="mt-0.5 text-[11px] text-slate-300 sm:text-xs">
-                {formatDate(summary?.today || new Date().toISOString())} · Daily water supply &amp; cashflow command center
+                {formatDate(summary?.today || new Date().toISOString())} · {t("Daily water supply & cashflow command center")}
               </p>
             </div>
 
@@ -1037,7 +1039,7 @@ export default function DashboardPage() {
                 className="hidden items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-bold text-white ring-1 ring-white/15 transition hover:bg-white/20 sm:inline-flex"
               >
                 <ClipboardList size={15} />
-                <span>Bulk Delivery</span>
+                <span>{t("Bulk Delivery")}</span>
               </button>
 
               <button
@@ -1046,7 +1048,7 @@ export default function DashboardPage() {
                 className="hidden items-center gap-1.5 rounded-xl bg-[#4F46E5] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA] sm:inline-flex"
               >
                 <FileText size={15} />
-                <span>Invoices</span>
+                <span>{t("Invoices")}</span>
               </button>
 
               
@@ -1061,10 +1063,10 @@ export default function DashboardPage() {
           >
             <AlertCircle size={19} className="mt-0.5 shrink-0" />
             <div>
-              <p className="font-semibold">Dashboard could not be loaded</p>
+              <p className="font-semibold">{t("Dashboard could not be loaded")}</p>
               <p className="mt-1">{error}</p>
               <button type="button" onClick={loadDashboard} className="mt-2 font-semibold underline">
-                Try again
+                {t("Try again")}
               </button>
             </div>
           </div>
@@ -1093,7 +1095,7 @@ export default function DashboardPage() {
                     </span>
                     <div className="min-w-0">
                       <span className="block truncate text-[10px] font-bold text-emerald-800">
-                        Collected today
+                        {t("Collected today")}
                       </span>
                       <strong className="block truncate text-sm font-extrabold text-[#20223A] tabular-nums">
                         {currency(summary?.todayCollection)}
@@ -1111,7 +1113,7 @@ export default function DashboardPage() {
                     </span>
                     <div className="min-w-0">
                       <span className="block truncate text-[10px] font-bold text-amber-800">
-                        Customer due
+                        {t("Customer due")}
                       </span>
                       <strong className="block truncate text-sm font-extrabold text-[#20223A] tabular-nums">
                         {currency(summary?.outstandingBalance)}
@@ -1123,7 +1125,7 @@ export default function DashboardPage() {
                 {/* Today Jar Circulation Mini Bar */}
                 <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] px-3 py-2 text-[11px]">
                   <span className="flex items-center gap-1.5 font-bold text-[#20223A]">
-                    <Droplets size={14} className="text-sky-600" /> Today Jars:
+                    <Droplets size={14} className="text-sky-600" /> {t("Today Jars:")}
                   </span>
                   <span className="font-semibold text-slate-600 tabular-nums">
                     <strong className="font-extrabold text-sky-700">
@@ -1132,9 +1134,7 @@ export default function DashboardPage() {
                     Del ·{" "}
                     <strong className="font-extrabold text-emerald-700">
                       {formatNumber(todayJarStats.returned)}
-                    </strong>{" "}
-                    Ret
-                  </span>
+                    </strong>{" "}{amritStaticT("Ret")}</span>
                 </div>
               </section>
 
@@ -1142,10 +1142,10 @@ export default function DashboardPage() {
               <section className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_24px_rgba(32,34,58,0.04)]">
                 <div className="mb-2.5 flex items-center justify-between px-0.5">
                   <h2 className="text-[13px] font-extrabold tracking-tight text-[#20223A]">
-                    Quick Create
+                    {t("Quick Create")}
                   </h2>
                   <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700">
-                    Tap to add
+                    {t("Tap to add")}
                   </span>
                 </div>
 
@@ -1177,7 +1177,7 @@ export default function DashboardPage() {
                           </span>
                         </span>
                         <span className="text-[10px] font-bold leading-3 text-[#20223A]">
-                          {item.label}
+                          {t(item.label)}
                         </span>
                       </button>
                     ))}
@@ -1229,7 +1229,7 @@ export default function DashboardPage() {
                   className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_6px_24px_rgba(32,34,58,0.04)]"
                 >
                   <h3 className="mb-2.5 px-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                    {group.groupTitle}
+                    {t(group.groupTitle)}
                   </h3>
                   <div className="grid grid-cols-3 gap-2">
                     {group.items.map((item) => {
@@ -1247,7 +1247,7 @@ export default function DashboardPage() {
                             <Icon size={17} strokeWidth={2} />
                           </span>
                           <span className="line-clamp-2 break-words text-[9.5px] font-bold leading-3 text-[#20223A]">
-                            {item.label}
+                            {t(item.label)}
                           </span>
                         </button>
                       );
@@ -1322,7 +1322,7 @@ export default function DashboardPage() {
                       </span>
                       <div className="min-w-0">
                         <span className="block truncate text-[10.5px] font-bold text-slate-500">
-                          {kpi.title}
+                          {t(kpi.title)}
                         </span>
                         <strong className="mt-0.5 block truncate text-[16px] font-extrabold leading-tight text-[#20223A] tabular-nums">
                           {kpi.value}
@@ -1353,8 +1353,7 @@ export default function DashboardPage() {
                       <p className="mt-0.5 text-sm font-extrabold text-[#20223A] tabular-nums">
                         {formatNumber(todayJarStats.delivered)} Delivered ·{" "}
                         <span className="text-emerald-700">
-                          {formatNumber(todayJarStats.returned)} Returned
-                        </span>
+                          {formatNumber(todayJarStats.returned)}{" " + amritStaticT("Returned")}</span>
                       </p>
                     </div>
                   </div>
@@ -1362,9 +1361,7 @@ export default function DashboardPage() {
                     type="button"
                     onClick={() => navigate("/jars")}
                     className="rounded-xl bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-800 transition hover:bg-sky-600 hover:text-white"
-                  >
-                    Jars
-                  </button>
+                  >{amritStaticT("Jars")}</button>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E4DD] bg-gradient-to-r from-indigo-50/40 via-white to-white px-4 py-3 shadow-2xs">
@@ -1388,9 +1385,7 @@ export default function DashboardPage() {
                     type="button"
                     onClick={() => navigate("/deliveries")}
                     className="rounded-xl bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-800 transition hover:bg-indigo-600 hover:text-white"
-                  >
-                    Log
-                  </button>
+                  >{amritStaticT("Log")}</button>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E4DD] bg-gradient-to-r from-emerald-50/40 via-white to-white px-4 py-3 shadow-2xs">
@@ -1404,8 +1399,7 @@ export default function DashboardPage() {
                       </p>
                       <p className="mt-0.5 text-sm font-extrabold text-[#20223A] tabular-nums">
                         {formatNumber(activeCustomersCount)}{" "}
-                        <span className="text-xs font-semibold text-slate-500">
-                          of {formatNumber(totalCustomersCount)} total
+                        <span className="text-xs font-semibold text-slate-500">{amritStaticT("of") + " "}{formatNumber(totalCustomersCount)} total
                         </span>
                       </p>
                     </div>
@@ -1414,9 +1408,7 @@ export default function DashboardPage() {
                     type="button"
                     onClick={() => navigate("/customers")}
                     className="rounded-xl bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 transition hover:bg-emerald-600 hover:text-white"
-                  >
-                    Directory
-                  </button>
+                  >{amritStaticT("Directory")}</button>
                 </div>
               </section>
 
@@ -1431,9 +1423,7 @@ export default function DashboardPage() {
                           <Truck size={16} />
                         </span>
                         <div>
-                          <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
-                            Today&apos;s delivery register
-                          </h2>
+                          <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">{amritStaticT("Today's delivery register")}</h2>
                           <p className="text-[10px] text-slate-500 sm:text-[11px]">
                             Latest delivery records · {formatDate(summary?.today)}
                           </p>
@@ -1469,8 +1459,7 @@ export default function DashboardPage() {
                             align: "right",
                             render: (row) => (
                               <span className="inline-flex rounded-lg bg-sky-50 px-2 py-0.5 text-[11px] font-bold text-sky-800 tabular-nums">
-                                {formatNumber(row.quantity)} jars
-                              </span>
+                                {formatNumber(row.quantity)}{" " + amritStaticT("jars")}</span>
                             ),
                           },
                           {
@@ -1510,9 +1499,7 @@ export default function DashboardPage() {
                               <BookOpen size={16} />
                             </span>
                             <div>
-                              <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
-                                Customer Dues &amp; Recovery Health
-                              </h2>
+                              <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">{amritStaticT("Customer Dues & Recovery Health")}</h2>
                               <p className="text-[10px] text-slate-500 sm:text-[11px]">
                                 Overall customer balance due across ledger accounts
                               </p>
@@ -1558,8 +1545,7 @@ export default function DashboardPage() {
                                 <span className="text-emerald-700">
                                   Collected: {currency(totalCollected)}
                                 </span>
-                                <span className="text-amber-800">
-                                  Due: {currency(totalDue)}
+                                <span className="text-amber-800">{amritStaticT("Due:") + " "}{currency(totalDue)}
                                 </span>
                               </div>
                               <div className="h-2.5 overflow-hidden rounded-full bg-amber-100/80 p-0.5">
@@ -1634,9 +1620,7 @@ export default function DashboardPage() {
                           <HandCoins size={16} />
                         </span>
                         <div>
-                          <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
-                            Recent payment activity
-                          </h2>
+                          <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">{amritStaticT("Recent payment activity")}</h2>
                           <p className="text-[10px] text-slate-500 sm:text-[11px]">
                             Today&apos;s latest customer collections
                           </p>
@@ -1683,8 +1667,8 @@ export default function DashboardPage() {
                       ) : (
                         <InfoPlaceholder
                           icon={<Wallet size={22} />}
-                          title="No payments today"
-                          description="New customer collections will appear here."
+                          title={amritStaticT("No payments today")}
+                          description={amritStaticT("New customer collections will appear here.")}
                         />
                       )}
                     </div>
@@ -1696,9 +1680,7 @@ export default function DashboardPage() {
                   <section className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
                     <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-indigo-50/30 px-4 py-3">
                       <div>
-                        <h3 className="text-[13px] font-extrabold tracking-tight text-[#20223A]">
-                          Quick actions
-                        </h3>
+                        <h3 className="text-[13px] font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Quick actions")}</h3>
                         <p className="text-[10px] text-slate-500">One-click daily entries</p>
                       </div>
                       <span className="flex size-7.5 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
@@ -1735,7 +1717,7 @@ export default function DashboardPage() {
                               <Icon size={14} />
                             </span>
                             <span className="truncate text-[11px] font-bold text-[#20223A]">
-                              {item.label}
+                              {t(item.label)}
                             </span>
                           </button>
                         );
@@ -1746,9 +1728,7 @@ export default function DashboardPage() {
                   <div className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
                     <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-violet-50/30 px-4 py-3">
                       <div>
-                        <h3 className="text-[13px] font-extrabold tracking-tight text-[#20223A]">
-                          Today&apos;s agenda
-                        </h3>
+                        <h3 className="text-[13px] font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Today's agenda")}</h3>
                         <p className="text-[10px] text-slate-500">
                           {events.length} events scheduled
                         </p>
@@ -1783,8 +1763,8 @@ export default function DashboardPage() {
                       ) : (
                         <InfoPlaceholder
                           icon={<CalendarDays size={21} />}
-                          title="Nothing scheduled today"
-                          description="Events you schedule will appear here."
+                          title={amritStaticT("Nothing scheduled today")}
+                          description={amritStaticT("Events you schedule will appear here.")}
                         />
                       )}
                       <button
@@ -1805,7 +1785,7 @@ export default function DashboardPage() {
                 <div className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
                   <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-amber-50/30 px-4 py-3">
                     <div>
-                      <h3 className="text-[13px] font-extrabold text-[#20223A]">Delivery shifts</h3>
+                      <h3 className="text-[13px] font-extrabold text-[#20223A]">{amritStaticT("Delivery shifts")}</h3>
                       <p className="text-[10px] text-slate-500">Morning &amp; evening routes</p>
                     </div>
                     <button
@@ -1813,22 +1793,20 @@ export default function DashboardPage() {
                       onClick={() => navigate("/routes")}
                       className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-800 transition hover:bg-indigo-600 hover:text-white"
                     >
-                      <span>Routes</span>
+                      <span>{amritStaticT("Routes")}</span>
                       <ArrowRight size={11} />
                     </button>
                   </div>
                   <div className="grid grid-cols-2 gap-2.5 p-4">
                     <div className="rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50/80 to-white p-3">
                       <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-amber-800">
-                        <Sun size={13} /> Morning
-                      </span>
+                        <Sun size={13} />{" " + amritStaticT("Morning")}</span>
                       <p className="mt-1.5 text-sm font-extrabold text-[#20223A]">Primary Route</p>
                       <p className="mt-0.5 text-[10px] text-slate-500">Daily water supply</p>
                     </div>
                     <div className="rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-indigo-50/80 to-white p-3">
                       <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-indigo-800">
-                        <Moon size={13} /> Evening
-                      </span>
+                        <Moon size={13} />{" " + amritStaticT("Evening")}</span>
                       <p className="mt-1.5 text-sm font-extrabold text-[#20223A]">Evening Route</p>
                       <p className="mt-0.5 text-[10px] text-slate-500">Secondary supply</p>
                     </div>
@@ -1838,7 +1816,7 @@ export default function DashboardPage() {
                 <div className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
                   <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-indigo-50/30 px-4 py-3">
                     <div>
-                      <h3 className="text-[13px] font-extrabold text-[#20223A]">Inventory watch</h3>
+                      <h3 className="text-[13px] font-extrabold text-[#20223A]">{amritStaticT("Inventory watch")}</h3>
                       <p className="text-[10px] text-slate-500">Active product pricing</p>
                     </div>
                     <button
@@ -1846,7 +1824,7 @@ export default function DashboardPage() {
                       onClick={() => navigate("/products")}
                       className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-800 transition hover:bg-indigo-600 hover:text-white"
                     >
-                      <span>Manage</span>
+                      <span>{amritStaticT("Manage")}</span>
                       <ArrowRight size={11} />
                     </button>
                   </div>
@@ -1868,8 +1846,8 @@ export default function DashboardPage() {
                     ) : (
                       <InfoPlaceholder
                         icon={<Package size={22} />}
-                        title="No products configured"
-                        description="Add your water jars and dispensers in Products."
+                        title={amritStaticT("No products configured")}
+                        description={amritStaticT("Add your water jars and dispensers in Products.")}
                       />
                     )}
                   </div>
@@ -1878,9 +1856,7 @@ export default function DashboardPage() {
                 <div className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
                   <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-emerald-50/30 px-4 py-3">
                     <div>
-                      <h3 className="text-[13px] font-extrabold text-[#20223A]">
-                        Communication &amp; alerts
-                      </h3>
+                      <h3 className="text-[13px] font-extrabold text-[#20223A]">{amritStaticT("Communication & alerts")}</h3>
                       <p className="text-[10px] text-slate-500">Reminders &amp; analytics</p>
                     </div>
                     <button
@@ -1888,7 +1864,7 @@ export default function DashboardPage() {
                       onClick={() => navigate("/whatsapp")}
                       className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800 transition hover:bg-emerald-600 hover:text-white"
                     >
-                      <span>WhatsApp</span>
+                      <span>{amritStaticT("WhatsApp")}</span>
                       <ArrowRight size={11} />
                     </button>
                   </div>
@@ -1954,12 +1930,8 @@ export default function DashboardPage() {
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[17px]">
-                          Financial overview
-                        </h2>
-                        <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700 ring-1 ring-indigo-100">
-                          Live
-                        </span>
+                        <h2 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[17px]">{amritStaticT("Financial overview")}</h2>
+                        <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700 ring-1 ring-indigo-100">{amritStaticT("Live")}</span>
                       </div>
                       <p className="mt-0.5 text-[10.5px] text-slate-500 sm:text-xs">
                         Cashflow, collections, expenses &amp; recovery health
@@ -1987,8 +1959,7 @@ export default function DashboardPage() {
                       }
                       className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-[11px] font-bold text-emerald-800 transition hover:bg-emerald-600 hover:text-white active:scale-95"
                     >
-                      <Plus size={13} /> Payment
-                    </button>
+                      <Plus size={13} />{" " + amritStaticT("Payment")}</button>
 
                     <button
                       type="button"
@@ -2003,8 +1974,7 @@ export default function DashboardPage() {
                       }
                       className="inline-flex items-center gap-1 rounded-xl bg-[#4F46E5] px-3 py-1.5 text-[11px] font-bold text-white shadow-2xs transition hover:bg-[#4338CA] active:scale-95"
                     >
-                      <Plus size={13} /> Expense
-                    </button>
+                      <Plus size={13} />{" " + amritStaticT("Expense")}</button>
                   </div>
                 </div>
 
@@ -2109,7 +2079,7 @@ export default function DashboardPage() {
                         </span>
                         <div className="min-w-0 flex-1">
                           <span className="block truncate text-[10px] font-bold text-slate-500">
-                            {item.label}
+                            {t(item.label)}
                           </span>
                           <strong className="block truncate text-[14px] font-extrabold leading-tight text-[#20223A] tabular-nums sm:text-[15px]">
                             {currency(item.value)}
@@ -2132,9 +2102,7 @@ export default function DashboardPage() {
                         <Receipt size={16} />
                       </span>
                       <div>
-                        <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
-                          Expenses by Category
-                        </h3>
+                        <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">{amritStaticT("Expenses by Category")}</h3>
                         <p className="text-[10px] text-slate-500 sm:text-[11px]">
                           Operational spend breakdown
                         </p>
@@ -2164,9 +2132,7 @@ export default function DashboardPage() {
                         <Package size={16} />
                       </span>
                       <div>
-                        <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
-                          Top Selling Products
-                        </h3>
+                        <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">{amritStaticT("Top Selling Products")}</h3>
                         <p className="text-[10px] text-slate-500 sm:text-[11px]">
                           Ranked by net delivered revenue
                         </p>
@@ -2218,8 +2184,7 @@ export default function DashboardPage() {
                                     <p className="truncate text-[13px] font-extrabold text-[#20223A]">
                                       {product.productName}
                                     </p>
-                                    <p className="mt-0.5 text-[10.5px] text-slate-500">
-                                      Delivered:{" "}
+                                    <p className="mt-0.5 text-[10.5px] text-slate-500">{amritStaticT("Delivered:")}{" "}
                                       <span className="font-bold text-slate-700">
                                         {formatNumber(product.netQuantity)} {product.unit}
                                       </span>
@@ -2248,8 +2213,8 @@ export default function DashboardPage() {
                     ) : (
                       <InfoPlaceholder
                         icon={<Package size={22} />}
-                        title="No product sales data"
-                        description="Product-wise sales will appear after delivery items are recorded."
+                        title={amritStaticT("No product sales data")}
+                        description={amritStaticT("Product-wise sales will appear after delivery items are recorded.")}
                       />
                     )}
                   </div>
@@ -2264,12 +2229,9 @@ export default function DashboardPage() {
                       <HandCoins size={16} />
                     </span>
                     <div>
-                      <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
-                        Today&apos;s Payment History
-                      </h3>
+                      <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">{amritStaticT("Today's Payment History")}</h3>
                       <p className="text-[10px] text-slate-500 sm:text-[11px]">
-                        Latest customer collections · {payments.length} entries
-                      </p>
+                        Latest customer collections · {payments.length}{" " + amritStaticT("entries")}</p>
                     </div>
                   </div>
 
@@ -2386,7 +2348,7 @@ export default function DashboardPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <span className="block truncate text-[10px] font-bold text-slate-500">
-                      {kpi.label}
+                      {t(kpi.label)}
                     </span>
                     <strong className="mt-0.5 block truncate text-[14px] font-extrabold leading-tight text-[#20223A] tabular-nums sm:text-[16px]">
                       {kpi.value}
@@ -2401,9 +2363,7 @@ export default function DashboardPage() {
               <section className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)] lg:col-span-7">
                 <div className="flex items-center justify-between gap-2 border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-indigo-50/30 px-4 py-3 sm:px-5">
                   <div>
-                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
-                      Plan &amp; account usage
-                    </h3>
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">{amritStaticT("Plan & account usage")}</h3>
                     <p className="text-[10px] text-slate-500 sm:text-[11px]">
                       Subscription capacity &amp; wallet overview
                     </p>
@@ -2437,8 +2397,7 @@ export default function DashboardPage() {
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-700 ring-1 ring-indigo-100 transition group-hover:scale-105">
                         <Wallet size={18} />
                       </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-indigo-800 ring-1 ring-indigo-100">
-                        History <ArrowRight size={11} />
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-indigo-800 ring-1 ring-indigo-100">{amritStaticT("History") + " "}<ArrowRight size={11} />
                       </span>
                     </div>
 
@@ -2459,9 +2418,7 @@ export default function DashboardPage() {
               <section className="flex flex-col justify-between overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)] lg:col-span-5">
                 <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-violet-50/30 px-4 py-3 sm:px-5">
                   <div>
-                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">
-                      Business activity
-                    </h3>
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[15px]">{amritStaticT("Business activity")}</h3>
                     <p className="text-[10px] text-slate-500 sm:text-[11px]">
                       Live events &amp; customer status
                     </p>
@@ -2482,17 +2439,13 @@ export default function DashboardPage() {
                       </strong>
                     </div>
                     <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-2.5 text-center">
-                      <span className="block text-[9.5px] font-bold text-emerald-700">
-                        Active
-                      </span>
+                      <span className="block text-[9.5px] font-bold text-emerald-700">{amritStaticT("Active")}</span>
                       <strong className="mt-1 block text-[18px] font-extrabold text-emerald-800 tabular-nums">
                         {formatNumber(activeCustomersCount)}
                       </strong>
                     </div>
                     <div className="rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-2.5 text-center">
-                      <span className="block text-[9.5px] font-bold text-slate-500">
-                        Archived
-                      </span>
+                      <span className="block text-[9.5px] font-bold text-slate-500">{amritStaticT("Archived")}</span>
                       <strong className="mt-1 block text-[18px] font-extrabold text-slate-700 tabular-nums">
                         {formatNumber(archivedCustomersCount)}
                       </strong>
@@ -2520,9 +2473,7 @@ export default function DashboardPage() {
                     <ChartNoAxesCombined size={17} />
                   </span>
                   <div>
-                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">
-                      Finance Snapshot
-                    </h3>
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">{amritStaticT("Finance Snapshot")}</h3>
                     <p className="text-[10px] text-slate-500 sm:text-[11px]">
                       Real-time cashflow, billing recovery &amp; expense pulse
                     </p>
@@ -2535,8 +2486,7 @@ export default function DashboardPage() {
                     onClick={() => navigate("/ledger")}
                     className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-[10.5px] font-bold text-[#20223A] shadow-2xs transition hover:border-indigo-300 hover:text-indigo-700"
                   >
-                    <BookOpen size={12} /> Full Ledger
-                  </button>
+                    <BookOpen size={12} />{" " + amritStaticT("Full Ledger")}</button>
                 </div>
               </div>
 
@@ -2610,8 +2560,7 @@ export default function DashboardPage() {
                           <div>
                             <div className="mb-1 flex items-center justify-between text-[11px]">
                               <span className="flex items-center gap-1.5 font-bold text-rose-800">
-                                <TrendingDown size={13} /> Expense
-                              </span>
+                                <TrendingDown size={13} />{" " + amritStaticT("Expense")}</span>
                               <span className="font-extrabold text-rose-950 tabular-nums">
                                 {currency(filteredProfitExpense)}
                               </span>
@@ -2642,7 +2591,7 @@ export default function DashboardPage() {
                           <select
                             value={paymentDateFilter}
                             onChange={(e) => setPaymentDateFilter(e.target.value)}
-                            aria-label="Payment date range"
+                            aria-label={amritStaticT("Payment date range")}
                             className="cursor-pointer bg-transparent text-white outline-none [&>option]:text-[#20223A]"
                           >
                             {DATE_FILTER_OPTIONS.map(([val, lbl]) => (
@@ -2726,8 +2675,7 @@ export default function DashboardPage() {
                               <span className="text-emerald-700">
                                 Paid: {currency(paidAmt)} ({Math.round(paidRatio)}%)
                               </span>
-                              <span className="text-rose-700">
-                                Due: {currency(dueAmt)}
+                              <span className="text-rose-700">{amritStaticT("Due:") + " "}{currency(dueAmt)}
                               </span>
                             </div>
                             <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-rose-100">
@@ -2776,9 +2724,7 @@ export default function DashboardPage() {
                           <span className="flex size-7 items-center justify-center rounded-lg bg-rose-100 text-rose-700">
                             <Receipt size={14} />
                           </span>
-                          <span className="text-[13px] font-extrabold text-[#20223A]">
-                            Expenses
-                          </span>
+                          <span className="text-[13px] font-extrabold text-[#20223A]">{amritStaticT("Expenses")}</span>
                         </div>
 
                         <MobileFilterSelect
@@ -2832,9 +2778,7 @@ export default function DashboardPage() {
                     <Package size={17} />
                   </span>
                   <div>
-                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">
-                      Delivery &amp; inventory
-                    </h3>
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">{amritStaticT("Delivery & inventory")}</h3>
                     <p className="text-[10px] text-slate-500 sm:text-[11px]">
                       Operational summary &amp; product catalog
                     </p>
@@ -2918,9 +2862,7 @@ export default function DashboardPage() {
                     <MessageCircle size={17} />
                   </span>
                   <div>
-                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">
-                      Customer Engagement &amp; Alerts
-                    </h3>
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">{amritStaticT("Customer Engagement & Alerts")}</h3>
                     <p className="text-[10px] text-slate-500 sm:text-[11px]">
                       Automated payment reminders, monthly cards &amp; broadcasts
                     </p>
@@ -2987,7 +2929,7 @@ export default function DashboardPage() {
                     <div className="mt-3 flex items-end justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-[13px] font-extrabold text-[#20223A]">
-                          {item.title}
+                          {t(item.title)}
                         </p>
                         <p className="mt-0.5 truncate text-[10.5px] text-slate-500">
                           {item.desc}
@@ -3011,9 +2953,7 @@ export default function DashboardPage() {
                     <Route size={17} />
                   </span>
                   <div>
-                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">
-                      Operations, Routes &amp; Ledger
-                    </h3>
+                    <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">{amritStaticT("Operations, Routes & Ledger")}</h3>
                     <p className="text-[10px] text-slate-500 sm:text-[11px]">
                       Route planning, jar circulation &amp; customer account books
                     </p>
@@ -3060,7 +3000,7 @@ export default function DashboardPage() {
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-[12px] font-extrabold text-[#20223A] sm:text-[13px]">
-                          {tool.title}
+                          {amritStaticT(tool.title)}
                         </p>
                         <p className="mt-0.5 truncate text-[10px] text-slate-500">
                           {tool.desc}
@@ -3080,9 +3020,7 @@ export default function DashboardPage() {
             <section className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_26px_rgba(32,34,58,0.04)]">
               <div className="flex items-center justify-between border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] via-white to-slate-50 px-4 py-3.5 sm:px-6">
                 <div>
-                  <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">
-                    Account Management
-                  </h3>
+                  <h3 className="text-[14px] font-extrabold tracking-tight text-[#20223A] sm:text-[16px]">{amritStaticT("Account Management")}</h3>
                   <p className="text-[10px] text-slate-500 sm:text-[11px]">
                     Core workspace directories, staff &amp; business preferences
                   </p>
@@ -3108,7 +3046,7 @@ export default function DashboardPage() {
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate text-[12px] font-extrabold text-[#20223A] sm:text-[13px]">
-                          {item.title}
+                          {t(item.title)}
                         </span>
                         <span className="mt-0.5 block truncate text-[10px] text-slate-500">
                           {item.desc}
@@ -3174,7 +3112,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedAnnouncement(null)}
-                    aria-label="Close announcement details"
+                    aria-label={amritStaticT("Close announcement details")}
                     className="flex size-8 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                   >
                     <span aria-hidden="true" className="text-xl leading-none">
@@ -3195,7 +3133,7 @@ export default function DashboardPage() {
                     onClick={() => setSelectedAnnouncement(null)}
                     className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-bold text-slate-600"
                   >
-                    Close
+                    {t("Close")}
                   </button>
                   <button
                     type="button"
@@ -3206,7 +3144,7 @@ export default function DashboardPage() {
                     }}
                     className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#25294D] px-4 text-[11px] font-bold text-white"
                   >
-                    All announcements <ArrowRight size={13} />
+                    {t("All announcements")} <ArrowRight size={13} />
                   </button>
                 </div>
               </div>
@@ -3235,20 +3173,20 @@ export default function DashboardPage() {
                   </span>
                   <div className="min-w-0">
                     <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-indigo-700">
-                      Quick create
+                      {t("Quick create")}
                     </p>
                     <h2
                       id="quick-create-title"
                       className="mt-0.5 truncate text-base font-bold text-[#20223A]"
                     >
-                      {quickCreate.label}
+                      {t(quickCreate.label)}
                     </h2>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setQuickCreate(null)}
-                  aria-label="Close create dialog"
+                  aria-label={amritStaticT("Close create dialog")}
                   className="flex size-8 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100"
                 >
                   <span aria-hidden="true" className="text-xl leading-none">
@@ -3267,7 +3205,7 @@ export default function DashboardPage() {
                   onClick={() => setQuickCreate(null)}
                   className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-bold text-slate-600"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button
                   type="button"
@@ -3278,7 +3216,7 @@ export default function DashboardPage() {
                   }}
                   className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#25294D] px-4 text-[11px] font-bold text-white"
                 >
-                  Continue <ArrowRight size={14} />
+                  {t("Continue")} <ArrowRight size={14} />
                 </button>
               </div>
             </section>
@@ -3287,7 +3225,7 @@ export default function DashboardPage() {
 
                 {/* PREMIUM DESKTOP FLOATING DOCK (AUTO-CENTERS ON SIDEBAR SQUEEZE) */}
         <div
-          aria-label="Workspace sections"
+          aria-label={amritStaticT("Workspace sections")}
           className={`pointer-events-none fixed bottom-2.5 left-0 right-0 z-30 hidden justify-center px-4 transition-[left] duration-200 ease-in-out md:flex ${
             sidebarCollapsed ? "lg:left-[76px]" : "lg:left-[264px]"
           }`}
@@ -3317,7 +3255,7 @@ export default function DashboardPage() {
                   >
                     {tab.icon}
                   </span>
-                  <span>{tab.label}</span>
+                  <span>{t(tab.label)}</span>
                   {isActive && (
                     <span className="size-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_#6ee7b7]" />
                   )}
@@ -3335,7 +3273,7 @@ export default function DashboardPage() {
 
         {/* COMPACT DARK FLOATING MOBILE BOTTOM BAR */}
         <nav
-          aria-label="Dashboard navigation"
+          aria-label={amritStaticT("Dashboard navigation")}
           className="fixed bottom-[max(env(safe-area-inset-bottom),10px)] left-1/2 z-40 w-[calc(100%-24px)] max-w-[390px] -translate-x-1/2 rounded-2xl border border-white/10 bg-[#13162B]/95 p-1.5 shadow-[0_14px_36px_rgba(10,12,26,0.42)] backdrop-blur-xl md:hidden"
         >
           <div className="grid grid-cols-3 gap-1">
@@ -3362,7 +3300,7 @@ export default function DashboardPage() {
                     size={16}
                     className={`transition-transform duration-200 ${isActive ? "scale-110" : ""}`}
                   />
-                  <span>{item.label}</span>
+                  <span>{t(item.label)}</span>
                 </button>
               );
             })}

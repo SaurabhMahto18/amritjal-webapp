@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../i18n/LanguageProvider";
 import { useRef, useState } from "react";
 import {
   AlertCircle,
@@ -59,6 +60,7 @@ const isConfirmed = (booking) =>
   String(booking?.status || "").toLowerCase() === "confirmed";
 
 function BookingCard({ booking, onEdit, onDelete, onConfirm }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [offset, setOffset] = useState(0);
   const [deleting, setDeleting] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -164,7 +166,7 @@ function BookingCard({ booking, onEdit, onDelete, onConfirm }) {
           type="button"
           onClick={handleDelete}
           disabled={deleting || confirming}
-          aria-label="Delete booking"
+          aria-label={amritStaticT("Delete booking")}
           className="flex h-full w-full flex-col items-center justify-center gap-1 text-white disabled:opacity-60"
         >
           {deleting ? (
@@ -173,7 +175,7 @@ function BookingCard({ booking, onEdit, onDelete, onConfirm }) {
             <Trash2 size={18} />
           )}
           <span className="text-[11px] font-bold">
-            {deleting ? "Deleting" : "Delete"}
+            {deleting ? amritStaticT("Deleting") : amritStaticT("Delete")}
           </span>
         </button>
       </div>
@@ -212,7 +214,7 @@ function BookingCard({ booking, onEdit, onDelete, onConfirm }) {
                   }`}
                 >
                   {confirmed && <CheckCircle2 size={11} />}
-                  {confirmed ? "Confirmed" : "Pending"}
+                  {confirmed ? "Confirmed" : amritStaticT("Pending")}
                 </span>
               </div>
 
@@ -258,7 +260,7 @@ function BookingCard({ booking, onEdit, onDelete, onConfirm }) {
                 className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-2.5 text-xs font-semibold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] disabled:opacity-50 touch-manipulation"
               >
                 <Pencil size={13} />
-                <span>Edit</span>
+                <span>{amritStaticT("Edit")}</span>
               </button>
 
               <button
@@ -273,7 +275,7 @@ function BookingCard({ booking, onEdit, onDelete, onConfirm }) {
                 ) : (
                   <Trash2 size={13} />
                 )}
-                <span>Delete</span>
+                <span>{amritStaticT("Delete")}</span>
               </button>
             </div>
           </div>
@@ -355,6 +357,7 @@ export default function EventBookingTab({
   onDeleteBooking,
   onConfirmBooking,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const groupedBookings = bookings.reduce((groups, booking) => {
     const date =
       booking.date ||
@@ -376,9 +379,7 @@ export default function EventBookingTab({
       {/* Compact Header Bar */}
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E3DC] bg-white px-3.5 py-3 shadow-2xs sm:px-5">
         <div>
-          <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">
-            Order Bookings
-          </h2>
+          <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">{amritStaticT("Order Bookings")}</h2>
           <p className="text-[11px] text-slate-500 sm:text-xs">
             {bookings.length} scheduled booking
             {bookings.length === 1 ? "" : "s"} for this event
@@ -399,7 +400,7 @@ export default function EventBookingTab({
       {loading ? (
         <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#E6E3DC] bg-white py-14 text-xs font-semibold text-slate-500 sm:text-sm">
           <LoaderCircle size={18} className="animate-spin text-[#4F46E5]" />
-          <span>Loading bookings...</span>
+          <span>{amritStaticT("Loading bookings...")}</span>
         </div>
       ) : dates.length ? (
         <div className="space-y-5">
@@ -435,9 +436,7 @@ export default function EventBookingTab({
             <Package size={28} />
           </span>
 
-          <h3 className="mt-3.5 text-sm font-extrabold text-[#20223A] sm:text-base">
-            No bookings added yet
-          </h3>
+          <h3 className="mt-3.5 text-sm font-extrabold text-[#20223A] sm:text-base">{amritStaticT("No bookings added yet")}</h3>
 
           <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">
             Create the first order booking to schedule water jars and staff for
@@ -459,7 +458,7 @@ export default function EventBookingTab({
       <button
         type="button"
         onClick={onAddBooking}
-        aria-label="Add booking"
+        aria-label={amritStaticT("Add booking")}
         className="fixed bottom-[calc(82px+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-12 items-center gap-1.5 rounded-full bg-[#4F46E5] px-4.5 text-xs font-bold text-white shadow-lg shadow-indigo-950/25 transition hover:bg-[#4338CA] active:scale-95 touch-manipulation sm:hidden"
       >
         <Plus size={18} strokeWidth={2.5} />

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Building2,
@@ -51,6 +52,7 @@ function FormField({ label, required = false, badge = null, children }) {
 }
 
 export default function BusinessProfileForm() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(INITIAL_FORM);
   const [businessId, setBusinessId] = useState(null);
 
@@ -229,9 +231,7 @@ export default function BusinessProfileForm() {
     return (
       <section className="flex min-h-[420px] items-center justify-center rounded-[22px] border border-[#E6E4DD] bg-white p-8">
         <div className="flex items-center gap-3 text-sm font-medium text-slate-500">
-          <LoaderCircle size={21} className="animate-spin text-[#4F46E5]" />
-          Loading agency profile...
-        </div>
+          <LoaderCircle size={21} className="animate-spin text-[#4F46E5]" />{amritStaticT("Loading agency profile...")}</div>
       </section>
     );
   }
@@ -246,9 +246,7 @@ export default function BusinessProfileForm() {
               <Building2 size={21} />
             </div>
             <div>
-              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">
-                Agency Profile
-              </h2>
+              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">{amritStaticT("Agency Profile")}</h2>
               <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
                 Your agency's brand identity, contact and tax registration details.
               </p>
@@ -268,7 +266,7 @@ export default function BusinessProfileForm() {
               {logoPreview ? (
                 <img
                   src={logoPreview}
-                  alt="Agency logo"
+                  alt={amritStaticT("Agency logo")}
                   className="size-full object-contain p-1.5"
                 />
               ) : (
@@ -284,9 +282,7 @@ export default function BusinessProfileForm() {
 
               <div className="mt-3 flex flex-wrap items-center gap-2.5">
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#25294D] px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-indigo-700">
-                  <Upload size={14} />
-                  Choose Logo
-                  <input
+                  <Upload size={14} />{amritStaticT("Choose Logo")}<input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     onChange={handleLogoChange}
@@ -301,9 +297,7 @@ export default function BusinessProfileForm() {
                     onClick={cancelLogoChange}
                     className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50"
                   >
-                    <X size={14} />
-                    Cancel
-                  </button>
+                    <X size={14} />{amritStaticT("Cancel")}</button>
                 )}
               </div>
 
@@ -323,12 +317,12 @@ export default function BusinessProfileForm() {
         {/* Agency Information Fields */}
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           {/* Agency Name */}
-          <FormField label="Agency Name" required>
+          <FormField label={amritStaticT("Agency Name")} required>
             <input
               type="text"
               value={form.name}
               onChange={(event) => updateField("name", event.target.value)}
-              placeholder="Enter agency name"
+              placeholder={amritStaticT("Enter agency name")}
               maxLength={120}
               required
               disabled={saving}
@@ -337,7 +331,7 @@ export default function BusinessProfileForm() {
           </FormField>
 
           {/* Contact Number */}
-          <FormField label="Contact Number">
+          <FormField label={amritStaticT("Contact Number")}>
             <input
               type="tel"
               value={form.phone}
@@ -351,7 +345,7 @@ export default function BusinessProfileForm() {
 
           {/* Address */}
           <div className="sm:col-span-2">
-            <FormField label="Business Address">
+            <FormField label={amritStaticT("Business Address")}>
               <textarea
                 rows={2}
                 value={form.address}
@@ -366,7 +360,7 @@ export default function BusinessProfileForm() {
 
           {/* GST */}
           <FormField
-            label="GST No"
+            label={amritStaticT("GST No")}
             badge={
               form.gstNumber.trim() && (
                 <span
@@ -396,7 +390,7 @@ export default function BusinessProfileForm() {
 
           {/* PAN */}
           <FormField
-            label="PAN No"
+            label={amritStaticT("PAN No")}
             badge={
               form.panNumber.trim() && (
                 <span
@@ -425,14 +419,14 @@ export default function BusinessProfileForm() {
           </FormField>
 
           {/* Registration */}
-          <FormField label="Registration No">
+          <FormField label={amritStaticT("Registration No")}>
             <input
               type="text"
               value={form.registrationNumber}
               onChange={(event) =>
                 updateField("registrationNumber", event.target.value)
               }
-              placeholder="Udyam / Trade license number"
+              placeholder={amritStaticT("Udyam / Trade license number")}
               maxLength={100}
               disabled={saving}
               className={INPUT_CLASS}
@@ -441,7 +435,7 @@ export default function BusinessProfileForm() {
 
           {/* Account Email */}
           <div>
-            <FormField label="Account Email">
+            <FormField label={amritStaticT("Account Email")}>
               <input
                 type="email"
                 value={form.email}
@@ -466,7 +460,7 @@ export default function BusinessProfileForm() {
               {logoPreview ? (
                 <img
                   src={logoPreview}
-                  alt="Preview"
+                  alt={amritStaticT("Preview")}
                   className="size-full object-contain p-1"
                 />
               ) : (
@@ -520,7 +514,7 @@ export default function BusinessProfileForm() {
             ) : (
               <Save size={16} />
             )}
-            {saving ? "Saving..." : "Save Agency Profile"}
+            {saving ? amritStaticT("Saving...") : amritStaticT("Save Agency Profile")}
           </button>
         </div>
       </section>

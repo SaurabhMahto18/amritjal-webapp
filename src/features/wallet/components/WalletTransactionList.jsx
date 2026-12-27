@@ -1,4 +1,6 @@
-﻿import { RefreshCw, Receipt, CalendarDays } from "lucide-react";
+﻿
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
+import { RefreshCw, Receipt, CalendarDays } from "lucide-react";
 import WalletTransactionItem from "./WalletTransactionItem";
 
 export default function WalletTransactionList({
@@ -7,11 +9,12 @@ export default function WalletTransactionList({
   error,
   onRetry,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center gap-2 px-4 py-12 text-center text-xs text-slate-500">
         <RefreshCw size={18} className="animate-spin text-indigo-600" />
-        <span>Loading wallet transactions...</span>
+        <span>{amritStaticT("Loading wallet transactions...")}</span>
       </div>
     );
   }
@@ -27,7 +30,7 @@ export default function WalletTransactionList({
             className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700"
           >
             <RefreshCw size={13} />
-            <span>Retry</span>
+            <span>{amritStaticT("Retry")}</span>
           </button>
         )}
       </div>
@@ -80,7 +83,7 @@ export default function WalletTransactionList({
             </div>
 
             <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-600">
-              {items.length} {items.length === 1 ? "entry" : "entries"}
+              {items.length} {items.length === 1 ? amritStaticT("entry") : amritStaticT("entries")}
             </span>
           </div>
 

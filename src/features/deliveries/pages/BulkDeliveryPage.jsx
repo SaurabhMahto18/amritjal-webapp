@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -139,6 +140,7 @@ function normalizeCustomerPlanRows(targetCustomers, plansByCustomer, products) {
 }
 
 export default function BulkDeliveryPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   useEffect(() => {
     const previousTitle = document.title;
     const descriptionMeta = document.querySelector('meta[name="description"]');
@@ -218,11 +220,12 @@ export default function BulkDeliveryPage() {
 
   useEffect(() => {
     let active = true;
+    const workspace = deliveryService.startBulkWorkspace();
     async function loadCustomers() {
       setCustomersLoading(true);
       setCustomersError("");
       try {
-        const data = await deliveryService.getCustomers();
+        const data = await workspace.customers;
         if (active) setCustomers(data || []);
       } catch (err) {
         if (active) setCustomersError(err?.message || "Unable to load customers.");
@@ -231,20 +234,12 @@ export default function BulkDeliveryPage() {
       }
     }
     loadCustomers();
-    return () => { active = false; };
-  }, []);
 
-  useEffect(() => {
-    let active = true;
     async function loadLookups() {
       setLoading(true);
       setLookupsError("");
       try {
-        const [productData, groupData, groupMapping] = await Promise.all([
-          deliveryService.getProducts(),
-          deliveryService.getGroups(),
-          deliveryService.getCustomerGroupMap(),
-        ]);
+        const [productData, groupData, groupMapping] = await workspace.lookups;
         if (!active) return;
         setProducts(productData || []);
         setGroups(groupData || []);
@@ -260,16 +255,12 @@ export default function BulkDeliveryPage() {
       }
     }
     loadLookups();
-    return () => { active = false; };
-  }, []);
 
-  useEffect(() => {
-    let active = true;
     async function loadDeliveries() {
       setDeliveriesLoading(true);
       setDeliveriesError("");
       try {
-        const data = await deliveryService.getAll();
+        const data = await workspace.deliveries;
         if (active) setDeliveries(data || []);
       } catch (err) {
         if (active) {
@@ -282,15 +273,11 @@ export default function BulkDeliveryPage() {
       }
     }
     loadDeliveries();
-    return () => { active = false; };
-  }, []);
 
-  useEffect(() => {
-    let active = true;
     async function loadCustomerBalances() {
       setBalancesLoading(true);
       try {
-        const balanceData = await deliveryService.getCustomerBalances();
+        const balanceData = await workspace.balances;
         if (active) setCustomerBalances(balanceData || {});
       } catch (err) {
         if (active) {
@@ -699,10 +686,7 @@ export default function BulkDeliveryPage() {
   }
 
   async function refreshSavedData() {
-    const [refreshed, updatedBalances] = await Promise.all([
-      deliveryService.getAll(),
-      deliveryService.getCustomerBalances(),
-    ]);
+    const [refreshed, updatedBalances] = await deliveryService.getBulkRefresh();
     setDeliveries(refreshed || []);
     setCustomerBalances(updatedBalances || {});
     setDirtyCells({});
@@ -959,9 +943,7 @@ export default function BulkDeliveryPage() {
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-bold text-[#20223A]">
-                    Monthly Register Controls
-                  </h2>
+                  <h2 className="text-sm font-bold text-[#20223A]">{amritStaticT("Monthly Register Controls")}</h2>
                   {hasUnsavedChanges && (
                     <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
                       Unsaved edits
@@ -992,7 +974,7 @@ export default function BulkDeliveryPage() {
                 }`}
               >
                 <Search size={15} />
-                <span>{filtersOpen ? "Hide Filters" : "Filters"}</span>
+                <span>{filtersOpen ? "Hide Filters" : amritStaticT("Filters")}</span>
                 {filtersOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </button>
 
@@ -1008,7 +990,7 @@ export default function BulkDeliveryPage() {
                   <Save size={15} />
                 )}
                 <span className="whitespace-nowrap">
-                  {saving ? "Saving..." : "Save All"}
+                  {saving ? amritStaticT("Saving...") : amritStaticT("Save All")}
                 </span>
               </button>
             </div>
@@ -1042,9 +1024,7 @@ export default function BulkDeliveryPage() {
               </label>
 
               <label className="block min-w-0">
-                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                  Delivery Shift
-                </span>
+                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">{amritStaticT("Delivery Shift")}</span>
                 <select
                   value={shift}
                   onChange={(event) => {
@@ -1056,23 +1036,21 @@ export default function BulkDeliveryPage() {
                   }}
                   className="h-10 w-full min-w-0 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-semibold text-[#20223A] outline-none focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 sm:text-sm"
                 >
-                  <option value="morning">Morning</option>
+                  <option value="morning">{amritStaticT("Morning")}</option>
                   <option value="afternoon">Afternoon</option>
-                  <option value="evening">Evening</option>
+                  <option value="evening">{amritStaticT("Evening")}</option>
                   <option value="night">Night</option>
                 </select>
               </label>
 
               <label className="block min-w-0">
-                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                  Customer Group
-                </span>
+                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">{amritStaticT("Customer Group")}</span>
                 <select
                   value={groupId}
                   onChange={(event) => setGroupId(event.target.value)}
                   className="h-10 w-full min-w-0 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-semibold text-[#20223A] outline-none focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 sm:text-sm"
                 >
-                  <option value="">All Groups</option>
+                  <option value="">{amritStaticT("All Groups")}</option>
                   {groups.map((group) => (
                     <option key={group.id} value={group.id}>
                       {group.name}
@@ -1082,19 +1060,17 @@ export default function BulkDeliveryPage() {
               </label>
 
               <label className="block min-w-0">
-                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                  Search Customer
-                </span>
+                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">{amritStaticT("Search Customer")}</span>
                 <div className="relative">
                   <Search
                     size={15}
                     className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                   />
                   <input
-                    aria-label="Search customers by name, phone, area or customer code"
+                    aria-label={amritStaticT("Search customers by name, phone, area or customer code")}
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Name, phone, area..."
+                    placeholder={amritStaticT("Name, phone, area...")}
                     className="h-10 w-full min-w-0 rounded-xl border border-[#E6E3DC] bg-white pl-9 pr-3 text-xs text-[#20223A] outline-none placeholder:text-slate-400 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 sm:text-sm"
                   />
                 </div>
@@ -1129,8 +1105,7 @@ export default function BulkDeliveryPage() {
                   }}
                   className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs font-semibold text-[#4F46E5] transition hover:bg-indigo-50"
                 >
-                  <RotateCcw size={13} /> Reset filters
-                </button>
+                  <RotateCcw size={13} />{" " + amritStaticT("Reset filters")}</button>
               </div>
             </div>
           )}
@@ -1165,7 +1140,7 @@ export default function BulkDeliveryPage() {
                 setError("");
                 setCustomersError("");
               }}
-              aria-label="Dismiss error"
+              aria-label={amritStaticT("Dismiss error")}
               className="shrink-0 text-rose-700 hover:text-rose-900"
             >
               <X size={16} />
@@ -1188,7 +1163,7 @@ export default function BulkDeliveryPage() {
             <button
               type="button"
               onClick={() => setSuccess("")}
-              aria-label="Dismiss success"
+              aria-label={amritStaticT("Dismiss success")}
               className="shrink-0 text-emerald-700 hover:text-emerald-900"
             >
               <X size={16} />
@@ -1200,14 +1175,12 @@ export default function BulkDeliveryPage() {
         {customersLoading ? (
           <div className="rounded-2xl border border-[#E6E3DC] bg-white p-14 text-center text-slate-500 shadow-2xs">
             <RefreshCw className="mx-auto mb-3 animate-spin text-[#4F46E5]" />
-            <p className="text-xs font-semibold sm:text-sm">
-              Loading customer monthly registers...
-            </p>
+            <p className="text-xs font-semibold sm:text-sm">{amritStaticT("Loading customer monthly registers...")}</p>
           </div>
         ) : !visibleCustomers.length ? (
           <div className="rounded-2xl border border-dashed border-[#E6E3DC] bg-white p-12 text-center">
             <Search className="mx-auto mb-3 text-slate-400" size={28} />
-            <h2 className="font-bold text-[#20223A]">No customers found</h2>
+            <h2 className="font-bold text-[#20223A]">{amritStaticT("No customers found")}</h2>
             <p className="mt-1 text-xs text-slate-500 sm:text-sm">
               Try changing the group or search filters.
             </p>
@@ -1278,9 +1251,7 @@ export default function BulkDeliveryPage() {
 
                       <div className="rounded-xl border border-[#E6E3DC] bg-white p-2.5">
                         <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">
-                          <IndianRupee size={12} className="text-rose-500" />
-                          Total Due
-                        </div>
+                          <IndianRupee size={12} className="text-rose-500" />{amritStaticT("Total Due")}</div>
                         <p className="mt-0.5 truncate text-base font-extrabold tabular-nums text-rose-600 sm:text-lg">
                           {balancesLoading ? "..." : `₹${formatMoney(due)}`}
                         </p>
@@ -1332,9 +1303,7 @@ export default function BulkDeliveryPage() {
                       <label
                         className="text-xs font-bold text-[#20223A]"
                         htmlFor={`other-product-${customerId}`}
-                      >
-                        + Add Product
-                      </label>
+                      >{amritStaticT("+ Add Product")}</label>
                       <select
                         id={`other-product-${customerId}`}
                         value=""
@@ -1383,22 +1352,18 @@ export default function BulkDeliveryPage() {
                         role="status"
                         className="flex items-center gap-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] p-5 text-xs font-medium text-slate-500 sm:text-sm"
                       >
-                        <RefreshCw size={15} className="animate-spin text-[#4F46E5]" />
-                        Loading assigned products...
-                      </div>
+                        <RefreshCw size={15} className="animate-spin text-[#4F46E5]" />{amritStaticT("Loading assigned products...")}</div>
                     ) : !registerLoading && !plans.length ? (
                       <div className="rounded-xl border border-dashed border-amber-200 bg-amber-50/80 p-4 text-xs font-medium text-amber-800 sm:text-sm">
                         No products assigned to this customer. Use{" "}
-                        <strong>+ Add Product</strong> above to add one.
+                        <strong>{amritStaticT("+ Add Product")}</strong> above to add one.
                       </div>
                     ) : registerLoading ? (
                       <div
                         role="status"
                         className="flex items-center gap-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] p-5 text-xs font-medium text-slate-500 sm:text-sm"
                       >
-                        <RefreshCw size={15} className="animate-spin text-[#4F46E5]" />
-                        Preparing monthly delivery entries...
-                      </div>
+                        <RefreshCw size={15} className="animate-spin text-[#4F46E5]" />{amritStaticT("Preparing monthly delivery entries...")}</div>
                     ) : (
                       <div
                         className="overflow-x-auto rounded-xl border border-[#E6E3DC] overscroll-x-contain touch-pan-x [scrollbar-width:thin]"
@@ -1435,9 +1400,7 @@ export default function BulkDeliveryPage() {
                               );
                             })}
 
-                            <div className="flex h-9 w-16 shrink-0 items-center justify-center border-b border-[#E6E3DC] bg-[#FAF9F5] text-[10px] font-bold uppercase text-slate-500">
-                              Total
-                            </div>
+                            <div className="flex h-9 w-16 shrink-0 items-center justify-center border-b border-[#E6E3DC] bg-[#FAF9F5] text-[10px] font-bold uppercase text-slate-500">{amritStaticT("Total")}</div>
                           </div>
 
                           {/* PRODUCT SECTIONS */}
@@ -1548,8 +1511,7 @@ export default function BulkDeliveryPage() {
           !customersLoading &&
           visibleCustomers.length > CUSTOMER_PAGE_SIZE && (
             <div className="flex flex-col gap-2.5 rounded-2xl border border-[#E6E3DC] bg-white p-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-4">
-              <p className="text-xs text-slate-500">
-                Showing{" "}
+              <p className="text-xs text-slate-500">{amritStaticT("Showing")}{" "}
                 <strong className="text-[#20223A]">
                   {(customerPage - 1) * CUSTOMER_PAGE_SIZE + 1}
                   {"–"}
@@ -1557,13 +1519,10 @@ export default function BulkDeliveryPage() {
                     customerPage * CUSTOMER_PAGE_SIZE,
                     visibleCustomers.length
                   )}
-                </strong>{" "}
-                of{" "}
+                </strong>{" "}{amritStaticT("of")}{" "}
                 <strong className="text-[#20223A]">
                   {visibleCustomers.length}
-                </strong>{" "}
-                customers
-                {plansLoading && " · Loading rate plans..."}
+                </strong>{" "}{amritStaticT("customers")}{plansLoading && " · Loading rate plans..."}
               </p>
 
               <div className="flex items-center gap-2">
@@ -1575,8 +1534,7 @@ export default function BulkDeliveryPage() {
                   disabled={customerPage <= 1}
                   className="inline-flex h-9.5 flex-1 items-center justify-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-3.5 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none sm:text-sm"
                 >
-                  <ChevronLeft size={15} /> Previous
-                </button>
+                  <ChevronLeft size={15} />{" " + amritStaticT("Previous")}</button>
 
                 <span className="min-w-16 text-center text-xs font-bold text-[#20223A]">
                   {customerPage} / {totalCustomerPages}
@@ -1591,8 +1549,7 @@ export default function BulkDeliveryPage() {
                   }
                   disabled={customerPage >= totalCustomerPages}
                   className="inline-flex h-9.5 flex-1 items-center justify-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-3.5 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none sm:text-sm"
-                >
-                  Next <ChevronRight size={15} />
+                >{amritStaticT("Next") + " "}<ChevronRight size={15} />
                 </button>
               </div>
             </div>
@@ -1608,9 +1565,7 @@ export default function BulkDeliveryPage() {
             disabled={saveDisabled}
             className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-4 text-sm font-bold text-white shadow-md transition hover:bg-[#4338CA]"
           >
-            <Save size={16} />
-            Save Monthly Changes
-          </button>
+            <Save size={16} />{amritStaticT("Save Monthly Changes")}</button>
         </div>
       )}
     </main>

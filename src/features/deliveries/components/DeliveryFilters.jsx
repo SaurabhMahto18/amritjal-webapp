@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { CalendarDays, RotateCcw, Search, X } from "lucide-react";
 
 export default function DeliveryFilters({
@@ -7,6 +8,7 @@ export default function DeliveryFilters({
   onDateChange,
   onReset,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const hasFilters = Boolean(search || date);
 
   return (
@@ -21,15 +23,15 @@ export default function DeliveryFilters({
           type="search"
           value={search}
           onChange={(event) => onSearchChange?.(event.target.value)}
-          placeholder="Search customer, phone, or notes..."
-          aria-label="Search deliveries"
+          placeholder={amritStaticT("Search customer, phone, or notes...")}
+          aria-label={amritStaticT("Search deliveries")}
           className="h-10 w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/70 pl-10 pr-8 text-xs text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-50 sm:h-10.5 sm:text-sm"
         />
         {search && (
           <button
             type="button"
             onClick={() => onSearchChange?.("")}
-            aria-label="Clear search"
+            aria-label={amritStaticT("Clear search")}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-[#20223A]"
           >
             <X size={14} />
@@ -48,7 +50,7 @@ export default function DeliveryFilters({
             type="date"
             value={date}
             onChange={(event) => onDateChange?.(event.target.value)}
-            aria-label="Filter by delivery date"
+            aria-label={amritStaticT("Filter by delivery date")}
             className="h-10 w-full rounded-xl border border-[#E6E3DC] bg-white pl-9 pr-2.5 text-xs font-semibold text-[#20223A] outline-none transition focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 sm:h-10.5 sm:text-sm"
           />
         </div>
@@ -64,7 +66,7 @@ export default function DeliveryFilters({
           }`}
         >
           <RotateCcw size={15} />
-          <span>Reset</span>
+          <span>{amritStaticT("Reset")}</span>
         </button>
       </div>
     </div>

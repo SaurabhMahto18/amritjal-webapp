@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState } from "react";
 import {
   UserPlus,
@@ -87,6 +88,7 @@ const steps = [
 ];
 
 export default function HowItWorksSection() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [activeStep, setActiveStep] = useState(0);
   const active = steps[activeStep];
   const ActiveIcon = active.icon;
@@ -113,34 +115,22 @@ export default function HowItWorksSection() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5">
               <Droplets size={14} className="text-[#39D0CB]" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#A8DAD8]">
-                How Amrit Jal works
-              </span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#A8DAD8]">{amritStaticT("How Amrit Jal works")}</span>
             </div>
 
             <h2
               id="how-it-works-heading"
               className="mt-4 max-w-2xl text-[30px] font-extrabold leading-[1.12] tracking-[-0.04em] text-white sm:text-[38px] lg:text-[44px]"
-            >
-              Run your water delivery business
-              <span className="block text-[#39D0CB]">
-                in five simple steps.
-              </span>
+            >{amritStaticT("Run your water delivery business")}<span className="block text-[#39D0CB]">{amritStaticT("in five simple steps.")}</span>
             </h2>
           </div>
 
           <div className="max-w-xl lg:justify-self-end">
-            <p className="text-xs leading-6 text-slate-300 sm:text-sm sm:leading-7">
-              Amrit Jal brings customer management, daily delivery tracking,
-              billing and business reports into one organised workspace.
-              Follow a simple workflow to manage everyday operations.
-            </p>
+            <p className="text-xs leading-6 text-slate-300 sm:text-sm sm:leading-7">{amritStaticT("Amrit Jal brings customer management, daily delivery tracking, billing and business reports into one organised workspace. Follow a simple workflow to manage everyday operations.")}</p>
             <a
               href="/signup"
               className="group mt-3 inline-flex min-h-9 items-center gap-2 text-xs font-bold text-[#55D8D2] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39D0CB] focus-visible:ring-offset-4 focus-visible:ring-offset-[#061522]"
-            >
-              Get started with Amrit Jal
-              <ArrowUpRight
+            >{amritStaticT("Get started with Amrit Jal")}<ArrowUpRight
                 size={15}
                 className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               />
@@ -182,8 +172,7 @@ export default function HowItWorksSection() {
                     className={`block text-[9px] font-extrabold uppercase tracking-[0.14em] ${
                       selected ? "text-[#59D9D2]" : "text-slate-500"
                     }`}
-                  >
-                    Step {step.number}
+                  >{amritStaticT("Step") + " "}{step.number}
                   </span>
                   <span className="mt-1 block text-xs font-bold leading-5 text-white sm:text-[13px]">
                     {step.title}
@@ -219,8 +208,7 @@ export default function HowItWorksSection() {
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#59D9D2]">
-                    Step {active.number}
+                  <span className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#59D9D2]">{amritStaticT("Step") + " "}{active.number}
                   </span>
                   <span className="rounded-full border border-[#1D7779]/40 bg-[#0D4148]/60 px-2 py-0.5 text-[9px] font-semibold text-[#A8DAD8]">
                     {active.detail}
@@ -254,9 +242,7 @@ export default function HowItWorksSection() {
           </div>
 
           <div className="flex items-center justify-between border-t border-white/[0.08] px-4 py-3 sm:px-5 lg:px-6">
-            <p className="text-[10px] font-medium text-slate-500">
-              Select any step above to explore the workflow.
-            </p>
+            <p className="text-[10px] font-medium text-slate-500">{amritStaticT("Select any step above to explore the workflow.")}</p>
             <span className="text-[10px] font-bold tracking-wider text-[#59D9D2]">
               {active.number} / 05
             </span>
@@ -270,21 +256,15 @@ export default function HowItWorksSection() {
               <Sparkles size={17} />
             </span>
             <div>
-              <h3 className="text-xs font-extrabold text-white sm:text-sm">
-                Ready to organise your water delivery business?
-              </h3>
-              <p className="mt-1 text-[10px] leading-5 text-slate-400">
-                Bring your everyday business workflow together with Amrit Jal.
-              </p>
+              <h3 className="text-xs font-extrabold text-white sm:text-sm">{amritStaticT("Ready to organise your water delivery business?")}</h3>
+              <p className="mt-1 text-[10px] leading-5 text-slate-400">{amritStaticT("Bring your everyday business workflow together with Amrit Jal.")}</p>
             </div>
           </div>
 
           <a
             href="/signup"
             className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#13A5A4] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#0F8D8E] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#39D0CB]/25"
-          >
-            Get Started
-            <ArrowRight size={15} />
+          >{amritStaticT("Get Started")}<ArrowRight size={15} />
           </a>
         </div>
       </div>

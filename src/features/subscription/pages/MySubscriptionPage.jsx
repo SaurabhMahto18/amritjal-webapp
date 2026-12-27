@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -53,6 +54,7 @@ function getStatusBadge(status) {
 }
 
 export default function MySubscriptionPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { data: subscription, loading, error } = useAsync(getMySubscription, []);
 
   const plan = subscription?.subscription_plans;
@@ -91,9 +93,7 @@ export default function MySubscriptionPage() {
             </span>
 
             <div>
-              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                My Subscription
-              </h1>
+              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">{amritStaticT("My Subscription")}</h1>
               <p className="text-[11px] text-slate-500">
                 Active membership pass, customer quota, and renewal dates
               </p>
@@ -113,9 +113,7 @@ export default function MySubscriptionPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/80 bg-white py-14 text-center shadow-2xs">
             <RefreshCw size={20} className="animate-spin text-indigo-600" />
-            <p className="text-xs font-semibold text-slate-600">
-              Loading current subscription...
-            </p>
+            <p className="text-xs font-semibold text-slate-600">{amritStaticT("Loading current subscription...")}</p>
           </div>
         ) : error ? (
           <div
@@ -132,9 +130,7 @@ export default function MySubscriptionPage() {
               <Crown size={22} />
             </div>
 
-            <h2 className="mt-3 text-base font-bold text-slate-900 sm:text-lg">
-              No active subscription found
-            </h2>
+            <h2 className="mt-3 text-base font-bold text-slate-900 sm:text-lg">{amritStaticT("No active subscription found")}</h2>
 
             <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
               Choose a plan to unlock customer management, automated billing,
@@ -159,9 +155,7 @@ export default function MySubscriptionPage() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
-                      <Sparkles size={11} />
-                      Current Plan
-                    </span>
+                      <Sparkles size={11} />{amritStaticT("Current Plan")}</span>
 
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${statusMeta.classes}`}
@@ -192,7 +186,7 @@ export default function MySubscriptionPage() {
                       ? "Lifetime"
                       : daysLeft > 0
                       ? `${daysLeft} Days`
-                      : "Expired"}
+                      : amritStaticT("Expired")}
                   </p>
                 </div>
               </div>
@@ -209,9 +203,7 @@ export default function MySubscriptionPage() {
                         <Users size={16} />
                       </span>
                       <div>
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                          Customer Capacity
-                        </h3>
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Customer Capacity")}</h3>
                         <p className="text-[11px] text-slate-400">
                           Active customers vs plan quota
                         </p>
@@ -229,7 +221,7 @@ export default function MySubscriptionPage() {
                     <p className="text-xl font-extrabold tabular-nums text-slate-900 sm:text-2xl">
                       {used.toLocaleString("en-IN")}
                       <span className="ml-1.5 text-xs font-semibold text-slate-400">
-                        / {limit ? Number(limit).toLocaleString("en-IN") : "Unlimited"}
+                        / {limit ? Number(limit).toLocaleString("en-IN") : amritStaticT("Unlimited")}
                       </span>
                     </p>
 
@@ -265,9 +257,7 @@ export default function MySubscriptionPage() {
                     <CalendarDays size={16} />
                   </span>
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Billing Period
-                    </h3>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Billing Period")}</h3>
                     <p className="text-[11px] text-slate-400">
                       Activation & expiry schedule
                     </p>
@@ -340,7 +330,7 @@ export default function MySubscriptionPage() {
                   className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:flex-initial"
                 >
                   <Receipt size={14} />
-                  <span>History</span>
+                  <span>{amritStaticT("History")}</span>
                 </Link>
 
                 <Link

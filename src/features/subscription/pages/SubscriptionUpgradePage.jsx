@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -28,6 +29,7 @@ import {
 import { dateText, money } from "./subscriptionUi";
 
 export default function SubscriptionUpgradePage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
 
   const [plans, setPlans] = useState([]);
@@ -209,9 +211,7 @@ export default function SubscriptionUpgradePage() {
             </Link>
 
             <div>
-              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                Upgrade or Renew
-              </h1>
+              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">{amritStaticT("Upgrade or Renew")}</h1>
               <p className="text-[11px] text-slate-500">
                 Compare plans or manage pending payment requests
               </p>
@@ -224,14 +224,14 @@ export default function SubscriptionUpgradePage() {
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
             >
               <Receipt size={14} />
-              <span>History</span>
+              <span>{amritStaticT("History")}</span>
             </Link>
 
             <button
               type="button"
               onClick={loadData}
               disabled={loading}
-              aria-label="Refresh plans"
+              aria-label={amritStaticT("Refresh plans")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
             >
               <RefreshCw
@@ -255,7 +255,7 @@ export default function SubscriptionUpgradePage() {
             <button
               type="button"
               onClick={() => setError("")}
-              aria-label="Dismiss error"
+              aria-label={amritStaticT("Dismiss error")}
             >
               <X size={14} />
             </button>
@@ -274,7 +274,7 @@ export default function SubscriptionUpgradePage() {
             <button
               type="button"
               onClick={() => setSuccess("")}
-              aria-label="Dismiss message"
+              aria-label={amritStaticT("Dismiss message")}
             >
               <X size={14} />
             </button>
@@ -290,8 +290,7 @@ export default function SubscriptionUpgradePage() {
                   <Clock size={16} />
                 </span>
                 <div>
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                    Pending Payment Request ({pendingPayments.length})
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-amber-400">{amritStaticT("Pending Payment Request (")}{pendingPayments.length})
                   </h2>
                   <p className="text-[11px] text-slate-400">
                     Edit UTR/method, re-upload proof, or delete before starting a
@@ -345,7 +344,7 @@ export default function SubscriptionUpgradePage() {
                       className="inline-flex h-8 items-center gap-1 rounded-lg bg-white/10 px-2.5 text-[11px] font-semibold text-indigo-300 transition hover:bg-white/20"
                     >
                       <UploadCloud size={12} />
-                      <span>Proof</span>
+                      <span>{amritStaticT("Proof")}</span>
                     </Link>
 
                     <button
@@ -354,14 +353,14 @@ export default function SubscriptionUpgradePage() {
                       className="inline-flex h-8 items-center gap-1 rounded-lg bg-indigo-600 px-2.5 text-[11px] font-semibold text-white transition hover:bg-indigo-500"
                     >
                       <Edit3 size={12} />
-                      <span>Edit</span>
+                      <span>{amritStaticT("Edit")}</span>
                     </button>
 
                     <button
                       type="button"
                       disabled={deletingId === payment.id}
                       onClick={() => handleDeletePending(payment)}
-                      aria-label="Delete pending payment"
+                      aria-label={amritStaticT("Delete pending payment")}
                       className="inline-flex h-8 items-center gap-1 rounded-lg border border-rose-400/30 bg-rose-500/15 px-2.5 text-[11px] font-semibold text-rose-300 transition hover:bg-rose-500/25 disabled:opacity-50"
                     >
                       {deletingId === payment.id ? (
@@ -369,7 +368,7 @@ export default function SubscriptionUpgradePage() {
                       ) : (
                         <Trash2 size={12} />
                       )}
-                      <span>Delete</span>
+                      <span>{amritStaticT("Delete")}</span>
                     </button>
                   </div>
                 </div>
@@ -385,9 +384,7 @@ export default function SubscriptionUpgradePage() {
               <Crown size={16} />
             </span>
             <div>
-              <h2 className="text-sm font-bold text-slate-900">
-                Available Subscription Plans
-              </h2>
+              <h2 className="text-sm font-bold text-slate-900">{amritStaticT("Available Subscription Plans")}</h2>
               <p className="text-[11px] text-slate-500">
                 Switch between monthly and yearly billing
               </p>
@@ -417,9 +414,7 @@ export default function SubscriptionUpgradePage() {
                           ? "bg-white/20 text-white"
                           : "bg-emerald-50 text-emerald-700"
                       }`}
-                    >
-                      2 Mo Free
-                    </span>
+                    >{amritStaticT("2 Mo Free")}</span>
                   )}
                 </button>
               );
@@ -439,9 +434,7 @@ export default function SubscriptionUpgradePage() {
           </div>
         ) : sortedPlans.length === 0 ? (
           <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-2xs">
-            <h2 className="text-sm font-bold text-slate-900">
-              No plans available
-            </h2>
+            <h2 className="text-sm font-bold text-slate-900">{amritStaticT("No plans available")}</h2>
             <p className="mt-1 text-xs text-slate-500">
               Please try again later.
             </p>
@@ -466,9 +459,7 @@ export default function SubscriptionUpgradePage() {
                   }`}
                 >
                   {popular && (
-                    <span className="absolute right-0 top-0 rounded-bl-xl bg-indigo-600 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">
-                      Most Popular
-                    </span>
+                    <span className="absolute right-0 top-0 rounded-bl-xl bg-indigo-600 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">{amritStaticT("Most Popular")}</span>
                   )}
 
                   <div className="flex-1">
@@ -489,15 +480,13 @@ export default function SubscriptionUpgradePage() {
                             {plan.name}
                           </h3>
                           {isCurrent && (
-                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                              Active
-                            </span>
+                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">{amritStaticT("Active")}</span>
                           )}
                         </div>
                         <p className="text-[11px] text-slate-400">
                           {plan.max_customers
                             ? `Up to ${plan.max_customers} customers`
-                            : "Custom capacity"}
+                            : amritStaticT("Custom capacity")}
                         </p>
                       </div>
                     </div>
@@ -510,16 +499,14 @@ export default function SubscriptionUpgradePage() {
                     {/* Price Box */}
                     <div className="mt-3 rounded-xl border border-slate-100 bg-[#faf8f5]/85 px-3 py-2.5">
                       {plan.is_custom ? (
-                        <p className="text-xl font-extrabold text-slate-900">
-                          Custom
-                        </p>
+                        <p className="text-xl font-extrabold text-slate-900">{amritStaticT("Custom")}</p>
                       ) : (
                         <div className="flex items-baseline gap-1">
                           <span className="text-2xl font-extrabold tabular-nums text-slate-900">
                             {money(price)}
                           </span>
                           <span className="text-[11px] text-slate-400">
-                            /{cycle === "yearly" ? "year" : "month"}
+                            /{cycle === "yearly" ? amritStaticT("year") : amritStaticT("month")}
                           </span>
                         </div>
                       )}
@@ -566,7 +553,7 @@ export default function SubscriptionUpgradePage() {
                   >
                     <span>
                       {plan.is_custom
-                        ? "Contact sales"
+                        ? amritStaticT("Contact sales")
                         : isCurrent
                         ? "Renew this plan"
                         : "Choose this plan"}
@@ -602,16 +589,14 @@ export default function SubscriptionUpgradePage() {
                 <h3
                   id="edit-pending-title"
                   className="text-xs font-bold uppercase tracking-wider sm:text-sm"
-                >
-                  Edit Pending Payment
-                </h3>
+                >{amritStaticT("Edit Pending Payment")}</h3>
               </div>
 
               <button
                 type="button"
                 disabled={savingEdit}
                 onClick={() => setEditingPayment(null)}
-                aria-label="Close modal"
+                aria-label={amritStaticT("Close modal")}
                 className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20"
               >
                 <X size={15} />
@@ -621,9 +606,7 @@ export default function SubscriptionUpgradePage() {
             <form onSubmit={handleSaveEdit} className="space-y-3.5 p-4">
               <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
                 <div>
-                  <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Payment Method
-                  </span>
+                  <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Payment Method")}</span>
                   <div className="grid grid-cols-2 gap-2">
                     {[
                       ["upi", "UPI"],
@@ -649,9 +632,7 @@ export default function SubscriptionUpgradePage() {
                   <label
                     htmlFor="edit-utr-input"
                     className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500"
-                  >
-                    UTR / Transaction Reference
-                  </label>
+                  >{amritStaticT("UTR / Transaction Reference")}</label>
                   <input
                     id="edit-utr-input"
                     type="text"
@@ -659,7 +640,7 @@ export default function SubscriptionUpgradePage() {
                     maxLength={120}
                     value={editRef}
                     onChange={(e) => setEditRef(e.target.value)}
-                    placeholder="Enter updated UTR or transaction ID"
+                    placeholder={amritStaticT("Enter updated UTR or transaction ID")}
                     className="h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 font-mono text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
                   />
                 </div>
@@ -671,9 +652,7 @@ export default function SubscriptionUpgradePage() {
                   disabled={savingEdit}
                   onClick={() => setEditingPayment(null)}
                   className="h-9 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
+                >{amritStaticT("Cancel")}</button>
 
                 <button
                   type="submit"
@@ -681,7 +660,7 @@ export default function SubscriptionUpgradePage() {
                   className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700 disabled:opacity-50"
                 >
                   {savingEdit && <Loader2 size={13} className="animate-spin" />}
-                  <span>Save Changes</span>
+                  <span>{amritStaticT("Save Changes")}</span>
                 </button>
               </div>
             </form>

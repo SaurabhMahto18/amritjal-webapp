@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { AlertTriangle, Download, FileWarning } from "lucide-react";
 
@@ -7,6 +8,7 @@ function escapeCsvValue(value) {
 }
 
 export default function ImportErrorReport({ validation }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const errorRows = (validation?.rows || []).filter(
     (row) => !row.valid
   );
@@ -60,9 +62,7 @@ export default function ImportErrorReport({ validation }) {
           </div>
 
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              Import Error Report
-            </h2>
+            <h2 className="text-lg font-bold text-slate-900">{amritStaticT("Import Error Report")}</h2>
 
             <p className="mt-1 text-sm text-slate-500">
               Review the rows that failed validation before importing.
@@ -76,9 +76,7 @@ export default function ImportErrorReport({ validation }) {
             onClick={downloadReport}
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
-            <Download size={16} />
-            Download CSV
-          </button>
+            <Download size={16} />{amritStaticT("Download CSV")}</button>
         )}
       </div>
 
@@ -103,8 +101,7 @@ export default function ImportErrorReport({ validation }) {
                 className="rounded-xl border border-rose-200 bg-rose-50/50 p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-semibold text-slate-900">
-                    File Row {row.rowNumber}
+                  <h3 className="font-semibold text-slate-900">{amritStaticT("File Row") + " "}{row.rowNumber}
                   </h3>
 
                   <span className="rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-700">

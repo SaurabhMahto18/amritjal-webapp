@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { memo, useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -38,6 +39,7 @@ const inputClass =
   "h-11 w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 text-xs sm:text-sm font-bold text-[#20223A] outline-none transition-all duration-200 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-60";
 
 function QuantityControl({ value, onChange, disabled = false }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const quantity = Number(value) || 0;
 
   function decrease() {
@@ -55,7 +57,7 @@ function QuantityControl({ value, onChange, disabled = false }) {
         disabled={disabled || quantity <= 0}
         onClick={decrease}
         className="flex h-full w-9 shrink-0 items-center justify-center text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700 active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
-        aria-label="Decrease delivered quantity"
+        aria-label={amritStaticT("Decrease delivered quantity")}
       >
         <Minus size={14} strokeWidth={2.3} aria-hidden="true" />
       </button>
@@ -69,7 +71,7 @@ function QuantityControl({ value, onChange, disabled = false }) {
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
         className="h-full min-w-0 flex-1 border-x border-[#E6E4DD] bg-white text-center text-xs sm:text-sm font-extrabold text-[#20223A] tabular-nums outline-none disabled:bg-slate-50"
-        aria-label="Delivered quantity"
+        aria-label={amritStaticT("Delivered quantity")}
       />
 
       <button
@@ -77,7 +79,7 @@ function QuantityControl({ value, onChange, disabled = false }) {
         disabled={disabled}
         onClick={increase}
         className="flex h-full w-9 shrink-0 items-center justify-center text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700 active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
-        aria-label="Increase delivered quantity"
+        aria-label={amritStaticT("Increase delivered quantity")}
       >
         <Plus size={14} strokeWidth={2.3} aria-hidden="true" />
       </button>
@@ -86,6 +88,7 @@ function QuantityControl({ value, onChange, disabled = false }) {
 }
 
 function ProductCard({ item, quantity, onQuantityChange, disabled }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const price = Number(item.unitPrice || 0);
   const selectedQuantity = Math.max(0, Number(quantity) || 0);
   const isSelected = selectedQuantity > 0;
@@ -115,8 +118,7 @@ function ProductCard({ item, quantity, onQuantityChange, disabled }) {
             {item.productName || "Unnamed Product"}
           </h4>
 
-          <p className="mt-0.5 text-[11px] font-medium text-slate-500 tabular-nums">
-            Rate: <strong className="font-bold text-[#20223A]">{money(price)}</strong> / unit
+          <p className="mt-0.5 text-[11px] font-medium text-slate-500 tabular-nums">{amritStaticT("Rate:") + " "}<strong className="font-bold text-[#20223A]">{money(price)}</strong> / unit
           </p>
         </div>
 
@@ -155,9 +157,7 @@ function ProductCard({ item, quantity, onQuantityChange, disabled }) {
                   type="button"
                   onClick={() => onQuantityChange("0")}
                   className="rounded-md px-1.5 py-0.5 text-[10px] font-bold text-rose-600 hover:bg-rose-50"
-                >
-                  Clear
-                </button>
+                >{amritStaticT("Clear")}</button>
               )}
             </div>
           )}
@@ -180,6 +180,7 @@ function OpeningDeliverySection({
   onSave,
   saving = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [deliveryDate, setDeliveryDate] = useState(getToday);
   const [shift, setShift] = useState("Morning");
   const [quantities, setQuantities] = useState({});
@@ -342,18 +343,14 @@ function OpeningDeliverySection({
               </span>
 
               {isArchived && (
-                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">
-                  Archived
-                </span>
+                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">{amritStaticT("Archived")}</span>
               )}
             </div>
 
             <h2
               id="opening-delivery-title"
               className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
-            >
-              Opening Delivery
-            </h2>
+            >{amritStaticT("Opening Delivery")}</h2>
             <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
               Record previously delivered jars or products to track empty returns.
             </p>
@@ -368,9 +365,7 @@ function OpeningDeliverySection({
         {activeAssignments.length > 0 && (
           <div className="relative mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-black/20 p-2.5 sm:p-3">
             <div className="min-w-0 px-1">
-              <p className="truncate text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Products
-              </p>
+              <p className="truncate text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Products")}</p>
               <p className="mt-0.5 text-sm sm:text-lg font-extrabold text-white tabular-nums">
                 {selectedProductsCount}{" "}
                 <span className="text-[11px] font-medium text-slate-400">
@@ -409,9 +404,7 @@ function OpeningDeliverySection({
               className="text-indigo-600"
               aria-hidden="true"
             />
-            <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-              01. Delivery Date & Shift
-            </h3>
+            <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("01. Delivery Date & Shift")}</h3>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -438,8 +431,7 @@ function OpeningDeliverySection({
 
             {/* Shift */}
             <fieldset disabled={isArchived || saving} className="min-w-0">
-              <legend className="mb-1.5 block text-[11px] sm:text-xs font-bold text-[#20223A]">
-                Select Shift <span className="text-rose-500">*</span>
+              <legend className="mb-1.5 block text-[11px] sm:text-xs font-bold text-[#20223A]">{amritStaticT("Select Shift") + " "}<span className="text-rose-500">*</span>
               </legend>
 
               <div className="grid grid-cols-3 gap-2">
@@ -476,9 +468,7 @@ function OpeningDeliverySection({
                 className="text-indigo-600"
                 aria-hidden="true"
               />
-              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-                02. Assigned Products
-              </h3>
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("02. Assigned Products")}</h3>
             </div>
 
             <div className="flex items-center gap-2">
@@ -490,14 +480,13 @@ function OpeningDeliverySection({
                   className="inline-flex items-center gap-1 rounded-lg border border-[#E6E4DD] bg-[#FAF9F5] px-2.5 py-1 text-[11px] font-bold text-slate-600 transition hover:bg-slate-100 hover:text-[#20223A]"
                 >
                   <RotateCcw size={12} aria-hidden="true" />
-                  <span>Reset</span>
+                  <span>{amritStaticT("Reset")}</span>
                 </button>
               )}
 
               {activeAssignments.length > 0 && (
                 <span className="rounded-full border border-indigo-200/70 bg-indigo-50 px-2.5 py-0.5 text-[10px] sm:text-xs font-extrabold text-indigo-800">
-                  {selectedProductsCount} Selected
-                </span>
+                  {selectedProductsCount}{" " + amritStaticT("Selected")}</span>
               )}
             </div>
           </div>
@@ -602,9 +591,7 @@ function OpeningDeliverySection({
           <div className="sticky bottom-2 z-20 rounded-2xl border border-[#E6E4DD] bg-white/95 p-3 shadow-lg backdrop-blur-xs sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
             <div className="flex items-center justify-between gap-3">
               <div className="sm:hidden">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Selected
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Selected")}</p>
                 <p className="text-xs font-extrabold text-[#20223A] tabular-nums">
                   {totalQuantity} units ({money(estimatedValue)})
                 </p>
@@ -622,12 +609,12 @@ function OpeningDeliverySection({
                       className="animate-spin"
                       aria-hidden="true"
                     />
-                    <span>Saving...</span>
+                    <span>{amritStaticT("Saving...")}</span>
                   </>
                 ) : (
                   <>
                     <Truck size={16} aria-hidden="true" />
-                    <span>Save Opening Delivery</span>
+                    <span>{amritStaticT("Save Opening Delivery")}</span>
                   </>
                 )}
               </button>

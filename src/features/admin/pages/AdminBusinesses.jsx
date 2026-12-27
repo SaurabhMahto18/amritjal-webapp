@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -167,6 +168,7 @@ function KpiCard({
 }
 
 export default function AdminBusinesses() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [businesses, setBusinesses] = useState([]);
   const [accessStatuses, setAccessStatuses] = useState({});
 
@@ -442,14 +444,14 @@ export default function AdminBusinesses() {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search name, email, phone, city..."
+                placeholder={amritStaticT("Search name, email, phone, city...")}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  aria-label="Clear search"
+                  aria-label={amritStaticT("Clear search")}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
                   <X size={14} />
@@ -460,19 +462,19 @@ export default function AdminBusinesses() {
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
-              aria-label="Filter by account status"
+              aria-label={amritStaticT("Filter by account status")}
               className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white"
             >
               <option value="all">All Account Statuses</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-              <option value="archived">Archived</option>
+              <option value="active">{amritStaticT("Active")}</option>
+              <option value="inactive">{amritStaticT("Inactive")}</option>
+              <option value="archived">{amritStaticT("Archived")}</option>
             </select>
 
             <select
               value={accessFilter}
               onChange={(event) => setAccessFilter(event.target.value)}
-              aria-label="Filter by platform access"
+              aria-label={amritStaticT("Filter by platform access")}
               className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white"
             >
               <option value="all">All Access States</option>
@@ -483,8 +485,7 @@ export default function AdminBusinesses() {
 
           {hasFilters && (
             <div className="flex items-center justify-between border-t border-slate-100 pt-2">
-              <span className="text-[11px] text-slate-400">
-                Showing {filteredBusinesses.length} matching account(s)
+              <span className="text-[11px] text-slate-400">{amritStaticT("Showing") + " "}{filteredBusinesses.length} matching account(s)
               </span>
               <button
                 type="button"
@@ -494,9 +495,7 @@ export default function AdminBusinesses() {
                   setAccessFilter("all");
                 }}
                 className="text-xs font-semibold text-emerald-600 hover:text-emerald-800"
-              >
-                Reset filters
-              </button>
+              >{amritStaticT("Reset filters")}</button>
             </div>
           )}
         </div>
@@ -505,9 +504,7 @@ export default function AdminBusinesses() {
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/60 px-4 py-2.5 sm:px-5">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700">
-              Business Directory
-            </h2>
+            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Business Directory")}</h2>
             <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200/80">
               {filteredBusinesses.length}
             </span>
@@ -639,7 +636,7 @@ export default function AdminBusinesses() {
                         }`}
                       >
                         <ShieldCheck size={12} />
-                        <span>Manage Access</span>
+                        <span>{amritStaticT("Manage Access")}</span>
                       </button>
                     </div>
                   </div>
@@ -652,13 +649,13 @@ export default function AdminBusinesses() {
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
-                    <th className="px-5 py-3">Business</th>
-                    <th className="px-5 py-3">Contact</th>
-                    <th className="px-5 py-3">Location</th>
-                    <th className="px-5 py-3">Account</th>
-                    <th className="px-5 py-3">HQ Access</th>
-                    <th className="px-5 py-3">Registered</th>
-                    <th className="px-5 py-3 text-right">Action</th>
+                    <th className="px-5 py-3">{amritStaticT("Business")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Contact")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Location")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Account")}</th>
+                    <th className="px-5 py-3">{amritStaticT("HQ Access")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Registered")}</th>
+                    <th className="px-5 py-3 text-right">{amritStaticT("Action")}</th>
                   </tr>
                 </thead>
 
@@ -747,7 +744,7 @@ export default function AdminBusinesses() {
                             className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#090D16] px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500 hover:text-slate-950 active:scale-95"
                           >
                             <ShieldCheck size={13} />
-                            <span>Manage Access</span>
+                            <span>{amritStaticT("Manage Access")}</span>
                           </button>
                         </td>
                       </tr>
@@ -760,12 +757,10 @@ export default function AdminBusinesses() {
         )}
 
         {/* Footer */}
-        <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] font-medium text-slate-500">
-          Showing{" "}
+        <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 text-[11px] font-medium text-slate-500">{amritStaticT("Showing")}{" "}
           <strong className="font-mono text-slate-800">
             {filteredBusinesses.length}
-          </strong>{" "}
-          of{" "}
+          </strong>{" "}{amritStaticT("of")}{" "}
           <strong className="font-mono text-slate-800">
             {businesses.length}
           </strong>{" "}

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import {
   LockKeyhole,
@@ -35,6 +36,7 @@ function PasswordField({
   error,
   badge = null,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
@@ -68,7 +70,7 @@ function PasswordField({
           type="button"
           onClick={onToggle}
           className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-200/60 hover:text-[#20223A]"
-          aria-label={visible ? "Hide password" : "Show password"}
+          aria-label={visible ? amritStaticT("Hide password") : amritStaticT("Show password")}
         >
           {visible ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>
@@ -80,6 +82,7 @@ function PasswordField({
 }
 
 export default function UpdatePasswordForm() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(INITIAL_FORM);
 
   const [visible, setVisible] = useState({
@@ -322,9 +325,7 @@ export default function UpdatePasswordForm() {
             </div>
 
             <div>
-              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">
-                Update Password
-              </h2>
+              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">{amritStaticT("Update Password")}</h2>
 
               <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
                 Change the password used to access your Amrit Jal account.
@@ -385,9 +386,7 @@ export default function UpdatePasswordForm() {
                   onClick={handleGenerateStrongPassword}
                   className="inline-flex items-center gap-1 rounded-lg border border-[#E6E4DD] bg-[#FAF9F5] px-2.5 py-1 text-[11px] font-bold text-indigo-700 transition hover:border-indigo-300 hover:bg-indigo-50"
                 >
-                  <Wand2 size={12} />
-                  Generate Strong
-                </button>
+                  <Wand2 size={12} />{amritStaticT("Generate Strong")}</button>
               }
             />
 
@@ -450,8 +449,7 @@ export default function UpdatePasswordForm() {
               badge={
                 passwordsMatch && (
                   <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                    <CheckCircle2 size={11} /> Passwords match
-                  </span>
+                    <CheckCircle2 size={11} />{" " + amritStaticT("Passwords match")}</span>
                 )
               }
             />
@@ -498,9 +496,7 @@ export default function UpdatePasswordForm() {
                 disabled={loading}
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E6E4DD] bg-white px-4 py-2.5 text-xs font-bold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50"
               >
-                <RefreshCw size={15} />
-                Reset
-              </button>
+                <RefreshCw size={15} />{amritStaticT("Reset")}</button>
 
               <button
                 type="submit"
@@ -513,7 +509,7 @@ export default function UpdatePasswordForm() {
                   <Save size={16} />
                 )}
 
-                {loading ? "Updating..." : "Update Password"}
+                {loading ? amritStaticT("Updating...") : amritStaticT("Update Password")}
               </button>
             </div>
           </div>

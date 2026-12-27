@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -204,6 +205,7 @@ function LostJarCard({ label, value, setter, rate, field, saving }) {
 // ========================================
 
 export default function InvoiceEditPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { invoiceId } = useParams();
   const navigate = useNavigate();
 
@@ -797,9 +799,7 @@ export default function InvoiceEditPage() {
       <main className="flex min-h-[70dvh] items-center justify-center bg-[#FAF9F5] px-4">
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#E6E3DC] bg-white px-8 py-8 shadow-2xs">
           <LoaderCircle size={26} className="animate-spin text-[#4F46E5]" />
-          <p className="text-xs font-bold text-[#20223A]">
-            Loading invoice details...
-          </p>
+          <p className="text-xs font-bold text-[#20223A]">{amritStaticT("Loading invoice details...")}</p>
         </div>
       </main>
     );
@@ -812,9 +812,7 @@ export default function InvoiceEditPage() {
           <div className="flex items-start gap-3">
             <AlertCircle className="mt-0.5 shrink-0 text-rose-600" size={22} />
             <div className="min-w-0 flex-1">
-              <h2 className="text-sm font-extrabold text-[#20223A]">
-                Unable to load invoice
-              </h2>
+              <h2 className="text-sm font-extrabold text-[#20223A]">{amritStaticT("Unable to load invoice")}</h2>
               <p className="mt-1.5 text-xs text-rose-700 sm:text-sm">
                 {loadError || "Invoice not found."}
               </p>
@@ -825,7 +823,7 @@ export default function InvoiceEditPage() {
                   className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white"
                 >
                   <RefreshCw size={14} />
-                  <span>Retry</span>
+                  <span>{amritStaticT("Retry")}</span>
                 </button>
                 <Link
                   to="/invoices"
@@ -874,8 +872,7 @@ export default function InvoiceEditPage() {
             </Link>
 
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-extrabold tracking-tight sm:text-lg">
-                Edit {invoiceNumber}
+              <h1 className="truncate text-sm font-extrabold tracking-tight sm:text-lg">{amritStaticT("Edit") + " "}{invoiceNumber}
               </h1>
               <p className="hidden truncate text-xs text-indigo-200 sm:block">
                 Add/remove items, update dates, lost jar charges and discount
@@ -937,8 +934,7 @@ export default function InvoiceEditPage() {
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
             <label className="min-w-0">
-              <span className={labelClass}>
-                Invoice Date <span className="text-rose-600">*</span>
+              <span className={labelClass}>{amritStaticT("Invoice Date") + " "}<span className="text-rose-600">*</span>
               </span>
               <input
                 type="date"
@@ -951,8 +947,7 @@ export default function InvoiceEditPage() {
             </label>
 
             <label className="min-w-0">
-              <span className={labelClass}>
-                Billing From <span className="text-rose-600">*</span>
+              <span className={labelClass}>{amritStaticT("Billing From") + " "}<span className="text-rose-600">*</span>
               </span>
               <input
                 type="date"
@@ -966,8 +961,7 @@ export default function InvoiceEditPage() {
             </label>
 
             <label className="col-span-2 min-w-0 sm:col-span-1">
-              <span className={labelClass}>
-                Billing To <span className="text-rose-600">*</span>
+              <span className={labelClass}>{amritStaticT("Billing To") + " "}<span className="text-rose-600">*</span>
               </span>
               <input
                 type="date"
@@ -1067,7 +1061,7 @@ export default function InvoiceEditPage() {
                     <CheckCircle2 size={14} />
                     <span>
                       {allLinesSelected
-                        ? "Deselect All"
+                        ? amritStaticT("Deselect All")
                         : `Select All (${deliveryLines.length})`}
                     </span>
                   </button>
@@ -1097,16 +1091,16 @@ export default function InvoiceEditPage() {
                             checked={allLinesSelected}
                             onChange={selectAllLines}
                             disabled={saving || isVoided}
-                            aria-label="Select all items"
+                            aria-label={amritStaticT("Select all items")}
                             className="size-4 accent-[#4F46E5]"
                           />
                         </th>
-                        <th className="w-36 px-3 py-3">Date</th>
-                        <th className="px-3 py-3">Description</th>
-                        <th className="w-24 px-3 py-3 text-right">Jars</th>
-                        <th className="w-28 px-3 py-3 text-right">Rate (₹)</th>
-                        <th className="w-28 px-3 py-3 text-right">Amount</th>
-                        <th className="w-14 px-3 py-3 text-center">Remove</th>
+                        <th className="w-36 px-3 py-3">{amritStaticT("Date")}</th>
+                        <th className="px-3 py-3">{amritStaticT("Description")}</th>
+                        <th className="w-24 px-3 py-3 text-right">{amritStaticT("Jars")}</th>
+                        <th className="w-28 px-3 py-3 text-right">{amritStaticT("Rate (₹)")}</th>
+                        <th className="w-28 px-3 py-3 text-right">{amritStaticT("Amount")}</th>
+                        <th className="w-14 px-3 py-3 text-center">{amritStaticT("Remove")}</th>
                       </tr>
                     </thead>
 
@@ -1168,7 +1162,7 @@ export default function InvoiceEditPage() {
                                     e.target.value
                                   )
                                 }
-                                placeholder="Item description"
+                                placeholder={amritStaticT("Item description")}
                                 className="h-9 w-full rounded-lg border border-[#E6E3DC] bg-white px-2.5 text-sm font-bold text-[#20223A] outline-none focus:border-[#4F46E5] disabled:bg-slate-50"
                               />
                             </td>
@@ -1218,8 +1212,8 @@ export default function InvoiceEditPage() {
                                 type="button"
                                 disabled={saving || isVoided}
                                 onClick={() => removeLine(line.id)}
-                                title="Remove item"
-                                aria-label="Remove item"
+                                title={amritStaticT("Remove item")}
+                                aria-label={amritStaticT("Remove item")}
                                 className="inline-flex size-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/70 text-rose-600 transition hover:bg-rose-600 hover:text-white disabled:opacity-40"
                               >
                                 <Trash2 size={14} />
@@ -1272,7 +1266,7 @@ export default function InvoiceEditPage() {
                               type="button"
                               disabled={saving || isVoided}
                               onClick={() => removeLine(line.id)}
-                              aria-label="Remove item"
+                              aria-label={amritStaticT("Remove item")}
                               className="flex size-7 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600"
                             >
                               <Trash2 size={13} />
@@ -1291,16 +1285,14 @@ export default function InvoiceEditPage() {
                                 e.target.value
                               )
                             }
-                            placeholder="Description"
+                            placeholder={amritStaticT("Description")}
                             className="h-8.5 w-full rounded-lg border border-[#E6E3DC] bg-white px-2.5 text-xs font-bold text-[#20223A]"
                           />
                         </div>
 
                         <div className="mt-2 grid grid-cols-2 gap-2">
                           <label>
-                            <span className="text-[10px] font-bold uppercase text-slate-400">
-                              Jars
-                            </span>
+                            <span className="text-[10px] font-bold uppercase text-slate-400">{amritStaticT("Jars")}</span>
                             <input
                               type="number"
                               min="1"
@@ -1319,9 +1311,7 @@ export default function InvoiceEditPage() {
                           </label>
 
                           <label>
-                            <span className="text-[10px] font-bold uppercase text-slate-400">
-                              Rate (₹)
-                            </span>
+                            <span className="text-[10px] font-bold uppercase text-slate-400">{amritStaticT("Rate (₹)")}</span>
                             <input
                               type="number"
                               min="0"
@@ -1351,27 +1341,21 @@ export default function InvoiceEditPage() {
           {activeDeliveryLines.length > 0 && (
             <div className="grid grid-cols-3 gap-2 border-t border-[#E6E3DC] bg-[#FAF9F5] p-3.5 sm:px-6">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Selected
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Selected")}</p>
                 <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#20223A]">
                   {activeDeliveryLines.length}
                 </p>
               </div>
 
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Total Jars
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Total Jars")}</p>
                 <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#4F46E5]">
                   {totalJars}
                 </p>
               </div>
 
               <div className="min-w-0 text-right sm:text-left">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Subtotal
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Subtotal")}</p>
                 <p className="mt-0.5 truncate text-sm font-extrabold tabular-nums text-emerald-700">
                   {currency(subtotal)}
                 </p>
@@ -1512,7 +1496,7 @@ export default function InvoiceEditPage() {
               </div>
 
               <div className="flex justify-between gap-2 text-emerald-700">
-                <span>Discount</span>
+                <span>{amritStaticT("Discount")}</span>
                 <strong className="tabular-nums">
                   − {currency(discountAmount)}
                 </strong>
@@ -1544,11 +1528,8 @@ export default function InvoiceEditPage() {
           </div>
 
           <div className="mt-3.5">
-            <label htmlFor="editInvoiceNotes" className={labelClass}>
-              Invoice Notes{" "}
-              <span className="font-normal lowercase text-slate-400">
-                (optional)
-              </span>
+            <label htmlFor="editInvoiceNotes" className={labelClass}>{amritStaticT("Invoice Notes")}{" "}
+              <span className="font-normal lowercase text-slate-400">{amritStaticT("(optional)")}</span>
             </label>
 
             <textarea
@@ -1571,9 +1552,7 @@ export default function InvoiceEditPage() {
           <section className="min-w-0 space-y-2 overflow-hidden">
             <div className="flex items-center gap-2 px-1">
               <FileText size={16} className="text-[#4F46E5]" />
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A] sm:text-sm">
-                Live Invoice Preview
-              </h2>
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A] sm:text-sm">{amritStaticT("Live Invoice Preview")}</h2>
             </div>
 
             <div className="min-w-0 max-w-full overflow-x-auto rounded-2xl border border-[#E6E3DC] bg-white">
@@ -1622,9 +1601,7 @@ export default function InvoiceEditPage() {
             <Link
               to={`/invoices/${invoiceId}`}
               className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white px-5 text-sm font-semibold text-[#20223A] transition hover:bg-[#FAF9F5]"
-            >
-              Cancel
-            </Link>
+            >{amritStaticT("Cancel")}</Link>
 
             <button
               type="submit"
@@ -1634,12 +1611,12 @@ export default function InvoiceEditPage() {
               {saving ? (
                 <>
                   <LoaderCircle size={18} className="animate-spin" />
-                  <span>Updating Invoice...</span>
+                  <span>{amritStaticT("Updating Invoice...")}</span>
                 </>
               ) : (
                 <>
                   <Save size={18} />
-                  <span>Save Changes</span>
+                  <span>{amritStaticT("Save Changes")}</span>
                 </>
               )}
             </button>
@@ -1664,9 +1641,7 @@ export default function InvoiceEditPage() {
             onClick={() => navigate(`/invoices/${invoiceId}`)}
             disabled={saving}
             className="inline-flex min-h-10.5 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white px-3.5 text-xs font-semibold text-[#20223A] disabled:opacity-50 touch-manipulation"
-          >
-            Cancel
-          </button>
+          >{amritStaticT("Cancel")}</button>
 
           <button
             type="submit"
@@ -1677,12 +1652,12 @@ export default function InvoiceEditPage() {
             {saving ? (
               <>
                 <LoaderCircle size={15} className="animate-spin" />
-                <span>Saving...</span>
+                <span>{amritStaticT("Saving...")}</span>
               </>
             ) : (
               <>
                 <Save size={15} />
-                <span>Save Changes</span>
+                <span>{amritStaticT("Save Changes")}</span>
               </>
             )}
           </button>

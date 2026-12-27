@@ -1,8 +1,10 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 export default function BusinessStatusBadge({
   suspended = false,
   size = "md",
   dark = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const isSmall = size === "sm";
 
   const sizeClasses = isSmall
@@ -46,7 +48,7 @@ export default function BusinessStatusBadge({
           }`}
         />
       </span>
-      <span>Active</span>
+      <span>{amritStaticT("Active")}</span>
     </span>
   );
 }

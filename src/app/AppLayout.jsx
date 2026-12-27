@@ -126,13 +126,10 @@ export default function AppLayout() {
     return () => window.removeEventListener("amrit-jal-open-sidebar", handleOpenSidebar);
   }, []);
 
+  const toggleSidebar = useCallback(() => setSidebarCollapsed(old => !old), []);
   useEffect(() => {
-    const handleSidebarToggle = (event) => {
-      setSidebarCollapsed(Boolean(event.detail?.collapsed));
-    };
-    window.addEventListener("amrit-jal-sidebar-collapsed", handleSidebarToggle);
-    return () => window.removeEventListener("amrit-jal-sidebar-collapsed", handleSidebarToggle);
-  }, []);
+    try { localStorage.setItem(COLLAPSE_STORAGE_KEY, String(sidebarCollapsed)); } catch { /* Keep in-session state if storage is disabled. */ }
+  }, [sidebarCollapsed]);
 
   useEffect(() => {
     let active = true;
@@ -213,6 +210,7 @@ export default function AppLayout() {
         setRecordHeader({
           key: recordKey,
           title: resolvedTitle || String(recordName).trim() || detailRoute.fallback,
+          isRecordName: Boolean(resolvedTitle || String(recordName).trim()),
         });
       } catch (error) {
         console.error(`Unable to load ${detailRoute.type} header name:`, error);
@@ -260,17 +258,18 @@ export default function AppLayout() {
   return (
     <div
       style={{ "--sidebar-width": sidebarCollapsed ? "76px" : "264px" }}
-      className="min-h-screen bg-[#F3F5F8] lg:flex"
+      className="amrit-owner-workspace min-h-screen bg-[#F3F5F8] lg:flex"
     >
       {/* Desktop navigation (silk-smooth 500ms glide) */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden h-dvh w-[var(--sidebar-width)] overflow-hidden will-change-[width] transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] print:hidden lg:block">
-        <Sidebar onNavigate={closeMobileMenu} onLogout={handleLogout} />
+      <aside className="amrit-desktop-sidebar fixed inset-y-0 left-0 z-40 hidden h-dvh w-[var(--sidebar-width)] overflow-hidden print:hidden lg:block">
+        <Sidebar onNavigate={closeMobileMenu} onLogout={handleLogout} collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} />
       </aside>
 
       {/* Main content area (locked in exact frame sync via --sidebar-width) */}
-      <div className="min-w-0 flex-1 will-change-[margin-left] transition-[margin-left] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:ml-[var(--sidebar-width)]">
+      <div className="amrit-workspace-content min-w-0 flex-1 lg:ml-[var(--sidebar-width)]">
         <Topbar
           pageTitle={pageTitle}
+          translatePageTitle={!(detailRoute && recordHeader.key === recordKey && recordHeader.isRecordName)}
           agencyName={agencyName}
           userName={userName}
           userRole={userRole}
@@ -297,7 +296,7 @@ export default function AppLayout() {
           />
 
           <aside className="absolute inset-y-0 left-0 h-dvh w-[264px] max-w-[85vw] overflow-hidden shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
-            <Sidebar onNavigate={closeMobileMenu} onLogout={handleLogout} />
+            <Sidebar onNavigate={closeMobileMenu} onLogout={handleLogout} mobile collapsed={false} />
           </aside>
 
           <button

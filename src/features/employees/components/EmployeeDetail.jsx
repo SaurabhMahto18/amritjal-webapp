@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -20,6 +21,7 @@ export default function EmployeeDetail({
   onEdit,
   employeesPath = "/employees",
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!employee) {
     return (
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-center text-xs font-medium text-slate-500 shadow-2xs sm:text-sm">
@@ -74,7 +76,7 @@ export default function EmployeeDetail({
             className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
           >
             <Edit3 size={13} />
-            <span>Edit Employee</span>
+            <span>{amritStaticT("Edit Employee")}</span>
           </button>
         ) : (
           <Link
@@ -82,7 +84,7 @@ export default function EmployeeDetail({
             className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
           >
             <Edit3 size={13} />
-            <span>Edit Employee</span>
+            <span>{amritStaticT("Edit Employee")}</span>
           </Link>
         )}
       </div>
@@ -121,7 +123,7 @@ export default function EmployeeDetail({
                       isActive ? "bg-emerald-400" : "bg-rose-400"
                     }`}
                   />
-                  {isActive ? "Active" : "Inactive"}
+                  {isActive ? amritStaticT("Active") : amritStaticT("Inactive")}
                 </span>
               </div>
 
@@ -153,9 +155,7 @@ export default function EmployeeDetail({
           <div className="grid grid-cols-3 gap-2 border-t border-white/10 pt-3 text-xs lg:flex lg:shrink-0 lg:items-center lg:gap-3 lg:border-t-0 lg:pt-0">
             <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
               <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                <Calendar size={10} className="shrink-0 text-indigo-400" />
-                Joined
-              </span>
+                <Calendar size={10} className="shrink-0 text-indigo-400" />{amritStaticT("Joined")}</span>
               <p className="mt-0.5 truncate font-bold text-white">
                 {employee.joining_date || "—"}
               </p>
@@ -173,9 +173,7 @@ export default function EmployeeDetail({
 
             <div className="min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 py-2 lg:max-w-[200px]">
               <span className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                <MapPin size={10} className="shrink-0 text-indigo-400" />
-                Address
-              </span>
+                <MapPin size={10} className="shrink-0 text-indigo-400" />{amritStaticT("Address")}</span>
               <p className="mt-0.5 truncate font-semibold text-slate-200">
                 {employee.address || "Not added"}
               </p>

@@ -15,8 +15,8 @@ async function getCurrentUser() {
   return user;
 }
 
-async function getCurrentBusiness() {
-  const user = await getCurrentUser();
+async function getCurrentBusiness(verifiedUser = null) {
+  const user = verifiedUser || await getCurrentUser();
 
   const { data, error } = await supabase
     .from("businesses")
@@ -71,10 +71,8 @@ export async function updateBusinessProfile(name) {
 }
 
 export async function getAgencyProfile() {
-  const [user, business] = await Promise.all([
-    getCurrentUser(),
-    getCurrentBusiness(),
-  ]);
+  const user = await getCurrentUser();
+  const business = await getCurrentBusiness(user);
 
   const { data: settings, error } = await supabase
     .from("business_invoice_settings")

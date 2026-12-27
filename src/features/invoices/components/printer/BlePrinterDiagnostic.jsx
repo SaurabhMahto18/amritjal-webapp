@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../i18n/LanguageProvider";
 
 import { useState } from "react";
 import {
@@ -14,6 +15,7 @@ import {
 import { inspectBlePrinter } from "../../services/printer/blePrinterDiagnostics.js";
 
 export default function BlePrinterDiagnostic() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState(null);
   const [error, setError] = useState("");
@@ -66,9 +68,7 @@ export default function BlePrinterDiagnostic() {
         </div>
 
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-bold text-gray-900">
-            BLE Printer Diagnostics
-          </h2>
+          <h2 className="text-lg font-bold text-gray-900">{amritStaticT("BLE Printer Diagnostics")}</h2>
 
           <p className="mt-1 text-sm text-gray-500">
             Discover your thermal printer's Bluetooth
@@ -89,9 +89,7 @@ export default function BlePrinterDiagnostic() {
         </div>
 
         <div className="rounded-xl bg-stone-50 p-3">
-          <p className="text-xs text-gray-500">
-            Paper Width
-          </p>
+          <p className="text-xs text-gray-500">{amritStaticT("Paper Width")}</p>
           <p className="mt-1 font-semibold text-gray-900">
             80 mm
           </p>
@@ -107,14 +105,10 @@ export default function BlePrinterDiagnostic() {
       >
         {loading ? (
           <>
-            <LoaderCircle className="animate-spin" size={19} />
-            Inspecting Printer...
-          </>
+            <LoaderCircle className="animate-spin" size={19} />{amritStaticT("Inspecting Printer...")}</>
         ) : (
           <>
-            <Search size={19} />
-            Select & Inspect BLE Printer
-          </>
+            <Search size={19} />{amritStaticT("Select & Inspect BLE Printer")}</>
         )}
       </button>
 
@@ -167,9 +161,7 @@ export default function BlePrinterDiagnostic() {
 
           {/* WRITABLE CHARACTERISTICS */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-gray-900">
-              Writable Characteristics
-            </h3>
+            <h3 className="font-semibold text-gray-900">{amritStaticT("Writable Characteristics")}</h3>
 
             {writable.length === 0 ? (
               <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
@@ -213,7 +205,7 @@ export default function BlePrinterDiagnostic() {
                         ? "bg-green-100 text-green-700"
                         : "bg-gray-100 text-gray-500"
                     }`}>
-                      Write: {item.write ? "Yes" : "No"}
+                      Write: {item.write ? amritStaticT("Yes") : amritStaticT("No")}
                     </span>
 
                     <span className={`rounded-full px-2.5 py-1 text-xs ${
@@ -222,7 +214,7 @@ export default function BlePrinterDiagnostic() {
                         : "bg-gray-100 text-gray-500"
                     }`}>
                       Write Without Response: {
-                        item.writeWithoutResponse ? "Yes" : "No"
+                        item.writeWithoutResponse ? amritStaticT("Yes") : amritStaticT("No")
                       }
                     </span>
                   </div>
@@ -284,14 +276,10 @@ export default function BlePrinterDiagnostic() {
           >
             {copied ? (
               <>
-                <CheckCircle2 size={18} />
-                Report Copied
-              </>
+                <CheckCircle2 size={18} />{amritStaticT("Report Copied")}</>
             ) : (
               <>
-                <Copy size={18} />
-                Copy Complete Diagnostic Report
-              </>
+                <Copy size={18} />{amritStaticT("Copy Complete Diagnostic Report")}</>
             )}
           </button>
 
@@ -301,9 +289,7 @@ export default function BlePrinterDiagnostic() {
             disabled={loading}
             className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 disabled:opacity-50"
           >
-            <RefreshCw size={16} />
-            Inspect Another Printer
-          </button>
+            <RefreshCw size={16} />{amritStaticT("Inspect Another Printer")}</button>
         </div>
       )}
 

@@ -18,8 +18,6 @@ const MOVEMENTS = [
   "adjustment",
 ];
 
-const businessIdCache = new Map();
-
 const toNumber = (value) => {
   const number = Number(value);
   return Number.isFinite(number) ? number : 0;
@@ -59,26 +57,17 @@ async function getBusinessContext() {
     throw new Error("Please log in to manage jar inventory.");
   }
 
-  let businessId = businessIdCache.get(user.id);
+  const { data, error } = await supabase
+    .from(BUSINESSES)
+    .select("id")
+    .eq("owner_id", user.id)
+    .maybeSingle();
 
-  if (!businessId) {
-    const { data, error } = await supabase
-      .from(BUSINESSES)
-      .select("id")
-      .eq("owner_id", user.id)
-      .maybeSingle();
-
-    if (error) throw error;
-
-    if (!data) {
-      throw new Error(
-        "Business account not found. Set up your business first."
-      );
-    }
-
-    businessId = data.id;
-    businessIdCache.set(user.id, businessId);
+  if (error) throw error;
+  if (!data) {
+    throw new Error("Business account not found. Set up your business first.");
   }
+  const businessId = data.id;
 
   return { user, businessId };
 }
@@ -420,6 +409,10 @@ function notify() {
 
 async function getProducts() {
   const { businessId } = await getBusinessContext();
+  return fetchProducts(businessId);
+}
+
+async function fetchProducts(businessId) {
 
   const { data, error } = await supabase
     .from(PRODUCTS)
@@ -434,6 +427,10 @@ async function getProducts() {
 
 async function getCustomers() {
   const { businessId } = await getBusinessContext();
+  return fetchCustomers(businessId);
+}
+
+async function fetchCustomers(businessId) {
 
   const { data, error } = await supabase
     .from(CUSTOMERS)
@@ -452,6 +449,10 @@ async function getCustomers() {
 
 async function getEmployees() {
   const { businessId } = await getBusinessContext();
+  return fetchEmployees(businessId);
+}
+
+async function fetchEmployees(businessId) {
 
   const { data, error } = await supabase
     .from(EMPLOYEES)
@@ -468,6 +469,17 @@ async function getTransactions() {
   const { businessId } = await getBusinessContext();
 
   return fetchTransactions(businessId);
+}
+
+async function getWorkspace() {
+  const { businessId } = await getBusinessContext();
+  const [transactions, products, customers, employees] = await Promise.all([
+    fetchTransactions(businessId),
+    fetchProducts(businessId),
+    fetchCustomers(businessId),
+    fetchEmployees(businessId),
+  ]);
+  return [transactions, products, customers, employees, buildSummary(transactions, products)];
 }
 
 async function getInventorySummary() {
@@ -689,6 +701,7 @@ export const jarService = {
   getEmployees,
   getTransactions,
   getInventorySummary,
+  getWorkspace,
   getCustomerJarBalance,
   getCustomerBalances,
   createTransaction,

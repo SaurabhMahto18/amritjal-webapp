@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -44,6 +45,7 @@ const paymentMethods = [
 ];
 
 export default function PaymentCreatePage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
 
   const [customers, setCustomers] = useState([]);
@@ -241,9 +243,7 @@ export default function PaymentCreatePage() {
                 <Sparkles size={10} aria-hidden="true" />
                 Collection Entry
               </span>
-              <h1 className="mt-1 text-lg sm:text-2xl font-extrabold tracking-tight text-white">
-                Record Payment
-              </h1>
+              <h1 className="mt-1 text-lg sm:text-2xl font-extrabold tracking-tight text-white">{amritStaticT("Record Payment")}</h1>
               <p className="mt-0.5 text-xs text-slate-300">
                 Amrit Jal · Log a customer collection & generate receipt
               </p>
@@ -273,9 +273,7 @@ export default function PaymentCreatePage() {
               </span>
 
               <div>
-                <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">
-                  Payment Details
-                </h2>
+                <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">{amritStaticT("Payment Details")}</h2>
                 <p className="mt-0.5 text-xs text-slate-500">
                   Select customer, enter amount collected, and choose payment mode.
                 </p>
@@ -285,21 +283,18 @@ export default function PaymentCreatePage() {
 
           <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-7">
             <div className="sm:col-span-2">
-              <label htmlFor="customerSearch" className={fieldLabel}>
-                Find Customer
-              </label>
+              <label htmlFor="customerSearch" className={fieldLabel}>{amritStaticT("Find Customer")}</label>
 
               <input
                 id="customerSearch"
                 type="search"
                 value={customerSearch}
                 onChange={(event) => setCustomerSearch(event.target.value)}
-                placeholder="Search by customer name or phone..."
+                placeholder={amritStaticT("Search by customer name or phone...")}
                 className={`${inputClass} mb-3.5`}
               />
 
-              <label htmlFor="customerId" className={fieldLabel}>
-                Customer <span className="text-rose-600">*</span>
+              <label htmlFor="customerId" className={fieldLabel}>{amritStaticT("Customer") + " "}<span className="text-rose-600">*</span>
               </label>
 
               <div className="relative">
@@ -320,8 +315,8 @@ export default function PaymentCreatePage() {
                 >
                   <option value="">
                     {loadingCustomers
-                      ? "Loading customers..."
-                      : "Select a customer"}
+                      ? amritStaticT("Loading customers...")
+                      : amritStaticT("Select a customer")}
                   </option>
 
                   {filteredCustomers.map((customer) => (
@@ -352,8 +347,7 @@ export default function PaymentCreatePage() {
 
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <label htmlFor="amount" className="text-xs font-extrabold text-[#20223A]">
-                  Amount (₹) <span className="text-rose-600">*</span>
+                <label htmlFor="amount" className="text-xs font-extrabold text-[#20223A]">{amritStaticT("Amount (₹)") + " "}<span className="text-rose-600">*</span>
                 </label>
 
                 {customerDue > 0 && (
@@ -361,8 +355,7 @@ export default function PaymentCreatePage() {
                     type="button"
                     onClick={() => updateField("amount", String(customerDue))}
                     className="text-[11px] font-extrabold text-indigo-700 hover:underline"
-                  >
-                    Settle Full Due ({currency(customerDue)})
+                  >{amritStaticT("Settle Full Due (")}{currency(customerDue)})
                   </button>
                 )}
               </div>
@@ -406,8 +399,7 @@ export default function PaymentCreatePage() {
             </div>
 
             <div>
-              <label htmlFor="date" className={fieldLabel}>
-                Payment Date <span className="text-rose-600">*</span>
+              <label htmlFor="date" className={fieldLabel}>{amritStaticT("Payment Date") + " "}<span className="text-rose-600">*</span>
               </label>
 
               <div className="relative">
@@ -433,8 +425,7 @@ export default function PaymentCreatePage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className={fieldLabel}>
-                Payment Mode <span className="text-rose-600">*</span>
+              <label className={fieldLabel}>{amritStaticT("Payment Mode") + " "}<span className="text-rose-600">*</span>
               </label>
 
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -460,7 +451,7 @@ export default function PaymentCreatePage() {
                             selected ? "text-indigo-700" : "text-slate-400"
                           }
                         />
-                        <span>{method.label}</span>
+                        <span>{amritStaticT(method.label)}</span>
                         {selected && (
                           <CheckCircle2
                             size={15}
@@ -481,9 +472,8 @@ export default function PaymentCreatePage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="referenceNo" className={fieldLabel}>
-                Transaction / Reference No.{" "}
-                <span className="font-normal text-slate-400">(Optional)</span>
+              <label htmlFor="referenceNo" className={fieldLabel}>{amritStaticT("Transaction / Reference No.")}{" "}
+                <span className="font-normal text-slate-400">{amritStaticT("(Optional)")}</span>
               </label>
 
               <div className="relative">
@@ -499,7 +489,7 @@ export default function PaymentCreatePage() {
                   onChange={(event) =>
                     updateField("referenceNo", event.target.value)
                   }
-                  placeholder="UPI transaction ID, UTR, or cheque number..."
+                  placeholder={amritStaticT("UPI transaction ID, UTR, or cheque number...")}
                   className={`${inputClass} pl-9`}
                 />
               </div>
@@ -507,9 +497,8 @@ export default function PaymentCreatePage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="notes" className={fieldLabel}>
-                Notes{" "}
-                <span className="font-normal text-slate-400">(Optional)</span>
+              <label htmlFor="notes" className={fieldLabel}>{amritStaticT("Notes")}{" "}
+                <span className="font-normal text-slate-400">{amritStaticT("(Optional)")}</span>
               </label>
 
               <textarea
@@ -577,9 +566,7 @@ export default function PaymentCreatePage() {
               onClick={() => navigate("/payments")}
               disabled={saving}
               className="h-11 rounded-xl border border-[#E6E4DD] bg-white px-5 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-100 disabled:opacity-50"
-            >
-              Cancel
-            </button>
+            >{amritStaticT("Cancel")}</button>
 
             <button
               type="submit"
@@ -591,7 +578,7 @@ export default function PaymentCreatePage() {
               ) : (
                 <Save size={16} />
               )}
-              <span>{saving ? "Saving Payment..." : "Save Payment"}</span>
+              <span>{saving ? amritStaticT("Saving Payment...") : amritStaticT("Save Payment")}</span>
             </button>
           </div>
         </form>

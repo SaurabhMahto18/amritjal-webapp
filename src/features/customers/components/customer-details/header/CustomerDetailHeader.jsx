@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import {
   CalendarDays,
   CreditCard,
@@ -99,6 +100,7 @@ export default function CustomerDetailHeader({
   pastDue = 0,
   currentDue = 0,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!customer) return null;
 
   const editPath = `/customers/${customer.id}/edit`;
@@ -115,7 +117,7 @@ export default function CustomerDetailHeader({
       {/* Account summary belongs to the Details tab only */}
       {activeTab === "overview" && (
         <section
-          aria-label="Customer account summary"
+          aria-label={amritStaticT("Customer account summary")}
           className="w-full min-w-0 rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-5"
         >
           <div className="mb-2.5 flex items-center justify-between gap-2.5 sm:mb-3.5 sm:gap-3">
@@ -129,9 +131,7 @@ export default function CustomerDetailHeader({
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-[13px] sm:text-base font-extrabold tracking-tight text-[#20223A]">
-                    Account Summary
-                  </h2>
+                  <h2 className="text-[13px] sm:text-base font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Account Summary")}</h2>
                   {hasAdvance && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 tabular-nums">
                       <CircleCheck size={11} aria-hidden="true" />
@@ -201,7 +201,7 @@ export default function CustomerDetailHeader({
 
       {/* Mobile: fixed icon-only primary navigation. Tablet/Desktop: inline icon + label tabs */}
       <nav
-        aria-label="Customer sections"
+        aria-label={amritStaticT("Customer sections")}
         className="fixed inset-x-0 bottom-0 z-[100] w-full border-t border-[#E6E4DD] bg-white/95 px-1.5 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] shadow-[0_-8px_24px_rgba(32,34,58,0.1)] backdrop-blur-md sm:static sm:overflow-x-auto sm:rounded-2xl sm:border sm:border-[#E6E4DD] sm:bg-white sm:p-1.5 sm:shadow-[0_6px_22px_rgba(32,34,58,0.04)] sm:backdrop-blur-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <div className="grid grid-cols-7 items-center gap-1 sm:flex sm:w-full sm:min-w-max sm:gap-1 sm:rounded-xl sm:bg-[#FAF9F5] sm:p-1">

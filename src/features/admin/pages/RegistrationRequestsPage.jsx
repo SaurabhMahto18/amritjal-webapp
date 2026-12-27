@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
@@ -243,6 +244,7 @@ function ActionModal({
   onConfirm,
   processing,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!request || !action) return null;
 
   const isApprove = action === "approve";
@@ -281,7 +283,7 @@ function ActionModal({
                   HQ Verification
                 </p>
                 <h2 className="text-base font-bold text-white sm:text-lg">
-                  {isApprove ? "Approve Registration?" : "Reject Registration?"}
+                  {isApprove ? amritStaticT("Approve Registration?") : amritStaticT("Reject Registration?")}
                 </h2>
               </div>
             </div>
@@ -290,7 +292,7 @@ function ActionModal({
               type="button"
               onClick={onClose}
               disabled={processing}
-              aria-label="Close modal"
+              aria-label={amritStaticT("Close modal")}
               className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:bg-white/15 hover:text-white disabled:opacity-50"
             >
               <X size={17} />
@@ -322,8 +324,7 @@ function ActionModal({
               <label
                 htmlFor="rejection-reason"
                 className="mb-1.5 block text-xs font-bold text-slate-700"
-              >
-                Rejection Reason <span className="text-rose-500">*</span>
+              >{amritStaticT("Rejection Reason") + " "}<span className="text-rose-500">*</span>
               </label>
 
               <textarea
@@ -348,9 +349,7 @@ function ActionModal({
               disabled={processing}
               onClick={onClose}
               className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm"
-            >
-              Cancel
-            </button>
+            >{amritStaticT("Cancel")}</button>
 
             <button
               type="button"
@@ -369,10 +368,10 @@ function ActionModal({
               )}
 
               {processing
-                ? "Processing…"
+                ? amritStaticT("Processing…")
                 : isApprove
-                ? "Confirm Approval"
-                : "Confirm Rejection"}
+                ? amritStaticT("Confirm Approval")
+                : amritStaticT("Confirm Rejection")}
             </button>
           </div>
         </div>
@@ -386,6 +385,7 @@ function ActionModal({
 // ======================================
 
 function RequestDetailsModal({ request, onClose }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!request) return null;
 
   return (
@@ -408,15 +408,13 @@ function RequestDetailsModal({ request, onClose }) {
               <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                 Registration Dossier
               </p>
-              <h2 className="mt-0.5 text-lg font-bold text-white sm:text-xl">
-                Application Overview
-              </h2>
+              <h2 className="mt-0.5 text-lg font-bold text-white sm:text-xl">{amritStaticT("Application Overview")}</h2>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close details"
+              aria-label={amritStaticT("Close details")}
               className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:bg-white/15 hover:text-white"
             >
               <X size={17} />
@@ -491,9 +489,7 @@ function RequestDetailsModal({ request, onClose }) {
 
             {request.rejection_reason && (
               <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-rose-700">
-                  Rejection Reason
-                </p>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-rose-700">{amritStaticT("Rejection Reason")}</p>
                 <p className="mt-1.5 text-xs leading-relaxed text-rose-800 sm:text-sm">
                   {request.rejection_reason}
                 </p>
@@ -505,9 +501,7 @@ function RequestDetailsModal({ request, onClose }) {
             type="button"
             onClick={onClose}
             className="mt-5 min-h-10 w-full rounded-xl bg-[#090D16] py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 sm:text-sm"
-          >
-            Close Details
-          </button>
+          >{amritStaticT("Close Details")}</button>
         </div>
       </div>
     </div>
@@ -542,6 +536,7 @@ function DetailRow({ icon: Icon, label, value, breakAll, mono = false }) {
 // ======================================
 
 export default function RegistrationRequestsPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [requests, setRequests] = useState([]);
 
   const [loading, setLoading] = useState(true);
@@ -723,7 +718,7 @@ export default function RegistrationRequestsPage() {
 
   return (
     <section
-      aria-label="Business registration requests"
+      aria-label={amritStaticT("Business registration requests")}
       className="w-full min-w-0 space-y-4 sm:space-y-5"
     >
       {/* Keyframe animations */}
@@ -755,7 +750,7 @@ export default function RegistrationRequestsPage() {
           <button
             type="button"
             onClick={() => setSuccess("")}
-            aria-label="Dismiss message"
+            aria-label={amritStaticT("Dismiss message")}
             className="rounded-lg p-1 text-emerald-700/70 hover:bg-emerald-100"
           >
             <X size={15} />
@@ -773,7 +768,7 @@ export default function RegistrationRequestsPage() {
           <button
             type="button"
             onClick={() => setError("")}
-            aria-label="Dismiss error"
+            aria-label={amritStaticT("Dismiss error")}
             className="rounded-lg p-1 text-rose-700/70 hover:bg-rose-100"
           >
             <X size={15} />
@@ -784,10 +779,10 @@ export default function RegistrationRequestsPage() {
       {/* KPI ROW (1st card Obsidian hero, next 3 crisp white with emerald ring when active) */}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
-          title="Loaded Applications"
+          title={amritStaticT("Loaded Applications")}
           value={stats.total}
           icon={Users}
-          description="All registration requests"
+          description={amritStaticT("All registration requests")}
           heroDark
           active={activeFilter === "all"}
           onClick={() => setActiveFilter("all")}
@@ -795,11 +790,11 @@ export default function RegistrationRequestsPage() {
         />
 
         <StatCard
-          title="Pending Review"
+          title={amritStaticT("Pending Review")}
           value={stats.pending}
           icon={Clock3}
           tone="amber"
-          description="Awaiting HQ approval"
+          description={amritStaticT("Awaiting HQ approval")}
           active={activeFilter === "pending"}
           onClick={() =>
             setActiveFilter((prev) => (prev === "pending" ? "all" : "pending"))
@@ -808,11 +803,11 @@ export default function RegistrationRequestsPage() {
         />
 
         <StatCard
-          title="Approved"
+          title={amritStaticT("Approved")}
           value={stats.approved}
           icon={CheckCircle2}
           tone="emerald"
-          description="Active business workspaces"
+          description={amritStaticT("Active business workspaces")}
           active={activeFilter === "approved"}
           onClick={() =>
             setActiveFilter((prev) =>
@@ -823,11 +818,11 @@ export default function RegistrationRequestsPage() {
         />
 
         <StatCard
-          title="Rejected"
+          title={amritStaticT("Rejected")}
           value={stats.rejected}
           icon={XCircle}
           tone="rose"
-          description="Declined by HQ admin"
+          description={amritStaticT("Declined by HQ admin")}
           active={activeFilter === "rejected"}
           onClick={() =>
             setActiveFilter((prev) =>
@@ -853,8 +848,8 @@ export default function RegistrationRequestsPage() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search business name, applicant email, or request ID..."
-              aria-label="Search registration requests"
+              placeholder={amritStaticT("Search business name, applicant email, or request ID...")}
+              aria-label={amritStaticT("Search registration requests")}
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
             />
           </div>
@@ -863,7 +858,7 @@ export default function RegistrationRequestsPage() {
             <select
               value={activeFilter}
               onChange={(event) => setActiveFilter(event.target.value)}
-              aria-label="Filter by request status"
+              aria-label={amritStaticT("Filter by request status")}
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
             >
               <option value="all">All Application Statuses</option>
@@ -875,8 +870,7 @@ export default function RegistrationRequestsPage() {
         </div>
 
         <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-          <p>
-            Showing{" "}
+          <p>{amritStaticT("Showing")}{" "}
             <strong className="font-bold text-slate-900">
               {filteredRequests.length}
             </strong>{" "}
@@ -891,9 +885,7 @@ export default function RegistrationRequestsPage() {
                 setActiveFilter("all");
               }}
               className="font-bold text-emerald-700 transition hover:text-emerald-800"
-            >
-              Reset filters
-            </button>
+            >{amritStaticT("Reset filters")}</button>
           )}
         </div>
       </div>
@@ -906,9 +898,7 @@ export default function RegistrationRequestsPage() {
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-              Registration Directory
-            </h2>
+            <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Registration Directory")}</h2>
             <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-600">
               {filteredRequests.length}
             </span>
@@ -926,18 +916,14 @@ export default function RegistrationRequestsPage() {
         {loading ? (
           <div className="flex min-h-[240px] flex-col items-center justify-center p-6">
             <Loader2 size={26} className="animate-spin text-emerald-600" />
-            <p className="mt-3 text-xs font-medium text-slate-500">
-              Loading registration requests…
-            </p>
+            <p className="mt-3 text-xs font-medium text-slate-500">{amritStaticT("Loading registration requests…")}</p>
           </div>
         ) : filteredRequests.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-5 py-12 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#090D16] text-emerald-400">
               <ClipboardList size={22} />
             </div>
-            <h3 className="mt-3.5 text-sm font-bold text-slate-900">
-              No matching applications
-            </h3>
+            <h3 className="mt-3.5 text-sm font-bold text-slate-900">{amritStaticT("No matching applications")}</h3>
             <p className="mt-1 max-w-xs text-xs text-slate-500">
               Try adjusting your search query or status filter.
             </p>
@@ -949,9 +935,7 @@ export default function RegistrationRequestsPage() {
                   setActiveFilter("all");
                 }}
                 className="mt-3.5 rounded-xl bg-[#090D16] px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
-              >
-                Reset filters
-              </button>
+              >{amritStaticT("Reset filters")}</button>
             )}
           </div>
         ) : (
@@ -984,15 +968,13 @@ export default function RegistrationRequestsPage() {
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] text-slate-400">
-                      <span>Submitted {formatDate(request.created_at)}</span>
+                      <span>{amritStaticT("Submitted") + " "}{formatDate(request.created_at)}</span>
                       <button
                         type="button"
                         onClick={() => setDetailsRequest(request)}
                         className="inline-flex items-center gap-1 font-bold text-slate-700 hover:text-emerald-700"
                       >
-                        <Eye size={13} />
-                        Details
-                      </button>
+                        <Eye size={13} />{amritStaticT("Details")}</button>
                     </div>
 
                     {isPending && (
@@ -1003,9 +985,7 @@ export default function RegistrationRequestsPage() {
                           onClick={() => openActionModal(request, "reject")}
                           className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-50"
                         >
-                          <X size={14} />
-                          Reject
-                        </button>
+                          <X size={14} />{amritStaticT("Reject")}</button>
 
                         <button
                           type="button"
@@ -1013,9 +993,7 @@ export default function RegistrationRequestsPage() {
                           onClick={() => openActionModal(request, "approve")}
                           className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl bg-[#090D16] px-3 py-2 text-xs font-bold text-white transition hover:bg-slate-800 disabled:opacity-50"
                         >
-                          <Check size={14} className="text-emerald-400" />
-                          Approve
-                        </button>
+                          <Check size={14} className="text-emerald-400" />{amritStaticT("Approve")}</button>
                       </div>
                     )}
                   </article>
@@ -1028,11 +1006,11 @@ export default function RegistrationRequestsPage() {
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <tr>
-                    <th className="px-5 py-3.5">Business</th>
-                    <th className="px-4 py-3.5">Applicant</th>
-                    <th className="px-4 py-3.5">Status</th>
-                    <th className="px-4 py-3.5">Submitted</th>
-                    <th className="px-5 py-3.5 text-right">Action</th>
+                    <th className="px-5 py-3.5">{amritStaticT("Business")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Applicant")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Status")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Submitted")}</th>
+                    <th className="px-5 py-3.5 text-right">{amritStaticT("Action")}</th>
                   </tr>
                 </thead>
 
@@ -1086,9 +1064,7 @@ export default function RegistrationRequestsPage() {
                               onClick={() => setDetailsRequest(request)}
                               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                             >
-                              <Eye size={13} />
-                              Details
-                            </button>
+                              <Eye size={13} />{amritStaticT("Details")}</button>
 
                             {isPending && (
                               <>
@@ -1100,9 +1076,7 @@ export default function RegistrationRequestsPage() {
                                   }
                                   className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-50"
                                 >
-                                  <X size={13} />
-                                  Reject
-                                </button>
+                                  <X size={13} />{amritStaticT("Reject")}</button>
 
                                 <button
                                   type="button"
@@ -1115,9 +1089,7 @@ export default function RegistrationRequestsPage() {
                                   <ShieldCheck
                                     size={13}
                                     className="text-emerald-400"
-                                  />
-                                  Approve
-                                </button>
+                                  />{amritStaticT("Approve")}</button>
                               </>
                             )}
                           </div>
@@ -1129,12 +1101,10 @@ export default function RegistrationRequestsPage() {
               </table>
             </div>
 
-            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400 sm:px-5">
-              Showing{" "}
+            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400 sm:px-5">{amritStaticT("Showing")}{" "}
               <strong className="font-semibold text-slate-700">
                 {filteredRequests.length}
-              </strong>{" "}
-              of {requests.length} registration requests
+              </strong>{" "}{amritStaticT("of") + " "}{requests.length} registration requests
             </div>
           </>
         )}

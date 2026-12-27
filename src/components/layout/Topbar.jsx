@@ -1,3 +1,6 @@
+import LanguageToggle from "../common/LanguageToggle";
+import ThemeToggle from "../common/ThemeToggle";
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
@@ -27,6 +30,7 @@ function getInitials(value = "") {
 
 export default function Topbar({
   pageTitle = "Dashboard",
+  translatePageTitle = true,
   agencyName = "Amrit Jal Agency",
   userName = "User",
   userRole = "Agency Owner",
@@ -38,13 +42,15 @@ export default function Topbar({
   onProfile,
   onLogout,
 }) {
+  const { t, locale, pageTitle: localizeTitle } = useLanguage();
+  const localizedTitle = translatePageTitle ? localizeTitle(pageTitle) : pageTitle;
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
 
   const isNotDashboard =
     showBack || String(pageTitle).trim().toLowerCase() !== "dashboard";
 
-  const formattedDate = new Date().toLocaleDateString("en-GB", {
+  const formattedDate = new Date().toLocaleDateString(locale, {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -111,8 +117,8 @@ export default function Topbar({
               <button
                 type="button"
                 onClick={handleBackClick}
-                aria-label="Go back"
-                title="Go back"
+                aria-label={t("Go back")}
+                title={t("Go back")}
                 tabIndex={isNotDashboard ? 0 : -1}
                 className="flex size-9.5 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.08] text-slate-100 transition hover:bg-white/15 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 sm:rounded-xl sm:border-slate-200/90 sm:bg-[#FAF8F5] sm:text-slate-700 sm:hover:border-indigo-300 sm:hover:bg-indigo-50 sm:hover:text-indigo-600"
               >
@@ -124,7 +130,7 @@ export default function Topbar({
             <button
               type="button"
               onClick={onOpenMenu}
-              aria-label="Open navigation"
+              aria-label={t("Open navigation")}
               className="mr-2.5 flex size-9.5 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.08] text-slate-100 transition hover:bg-white/15 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 sm:mr-3 sm:rounded-xl sm:border-slate-200/90 sm:bg-[#FAF8F5] sm:text-slate-700 sm:hover:border-indigo-300 sm:hover:bg-indigo-50 sm:hover:text-indigo-600 lg:hidden"
             >
               <Menu size={18} strokeWidth={2.1} />
@@ -139,7 +145,7 @@ export default function Topbar({
             <div className="min-w-0 flex-1 pr-1 sm:hidden">
               <div className="flex items-center gap-1.5">
                 <h1 className="truncate text-[14px] font-extrabold tracking-tight text-white">
-                  {isNotDashboard ? pageTitle : agencyName}
+                  {isNotDashboard ? localizedTitle : agencyName}
                 </h1>
                 <span className="relative flex size-2 shrink-0">
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
@@ -167,12 +173,12 @@ export default function Topbar({
                 </span>
                 <ChevronRight size={12} className="shrink-0 text-slate-300" />
                 <span className="rounded-md bg-[#FAF8F5] px-1.5 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200/70">
-                  Workspace
+                  {t("Workspace")}
                 </span>
               </div>
 
               <h1 className="mt-0.5 truncate text-[20px] font-black leading-tight tracking-tight text-[#161822] lg:text-[22px]">
-                {pageTitle}
+                {localizedTitle}
               </h1>
             </div>
           </div>
@@ -191,7 +197,7 @@ export default function Topbar({
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                   <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
                 </span>
-                Live
+                {t("Live")}
               </span>
             </div>
 
@@ -200,7 +206,7 @@ export default function Topbar({
               <button
                 type="button"
                 onClick={() => setProfileOpen((open) => !open)}
-                aria-label="Open account menu"
+                aria-label={t("Open account menu")}
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
                 className={`group flex items-center text-left transition active:scale-95 sm:active:scale-100 ${
@@ -210,14 +216,14 @@ export default function Topbar({
                 }`}
               >
                 {/* Mobile Avatar / Logo */}
-                <span className="flex size-9.5 items-center justify-center overflow-hidden rounded-2xl text-xs font-extrabold sm:hidden">
+                <span className="flex size-9.5 items-center justify-center overflow-hidden rounded-full text-xs font-extrabold sm:hidden">
                   {profileLoading ? (
                     <span className="size-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />
                   ) : businessLogo ? (
                     <img
                       src={businessLogo}
                       alt=""
-                      className="size-full bg-white object-contain p-0.5"
+                      className="amrit-business-logo size-full rounded-full bg-white object-contain"
                     />
                   ) : (
                     <UserRound size={17} strokeWidth={2.1} />
@@ -226,7 +232,7 @@ export default function Topbar({
 
                 {/* Desktop Avatar / Logo */}
                 <span
-                  className={`hidden size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl text-xs font-extrabold tracking-wide ring-1 transition sm:flex ${
+                  className={`hidden size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-extrabold tracking-wide ring-1 transition sm:flex ${
                     profileOpen
                       ? "bg-white text-indigo-600 ring-white/40"
                       : "bg-white text-indigo-700 ring-slate-200/80"
@@ -238,7 +244,7 @@ export default function Topbar({
                     <img
                       src={businessLogo}
                       alt={`${agencyName} logo`}
-                      className="size-full bg-white object-contain p-0.5"
+                      className="amrit-business-logo size-full rounded-full bg-white object-contain"
                     />
                   ) : (
                     getInitials(userName)
@@ -259,7 +265,7 @@ export default function Topbar({
                       profileOpen ? "text-indigo-100" : "text-slate-500"
                     }`}
                   >
-                    {userRole}
+                    {t(userRole)}
                   </span>
                 </span>
 
@@ -282,12 +288,12 @@ export default function Topbar({
                   {/* SOFT GRADIENT HEADER CARD */}
                   <div className="relative border-b border-slate-100 bg-gradient-to-br from-indigo-50/90 via-[#FAF8F5] to-white px-4 pb-4 pt-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-13 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-indigo-100 bg-white text-sm font-black text-indigo-700 shadow-sm">
+                      <div className="flex size-13 shrink-0 items-center justify-center overflow-hidden rounded-full border border-indigo-100 bg-white text-sm font-black text-indigo-700 shadow-sm">
                         {businessLogo ? (
                           <img
                             src={businessLogo}
                             alt=""
-                            className="size-full object-contain p-1"
+                            className="amrit-business-logo size-full rounded-full bg-white object-contain"
                           />
                         ) : (
                           getInitials(userName)
@@ -297,7 +303,7 @@ export default function Topbar({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[9.5px] font-extrabold text-emerald-700 ring-1 ring-emerald-200/70">
-                            <ShieldCheck size={10} /> Verified
+                            <ShieldCheck size={10} /> {t("Verified")}
                           </span>
                         </div>
                         <p className="mt-1 truncate text-[15px] font-black tracking-tight text-[#161822]">
@@ -311,16 +317,20 @@ export default function Topbar({
 
                     {/* ROLE & WORKSPACE PILL STRIP */}
                     <div className="mt-3 flex items-center justify-between rounded-xl border border-slate-200/70 bg-white/90 px-3 py-1.5 text-[10.5px]">
-                      <span className="font-semibold text-slate-400">Account Role</span>
+                      <span className="font-semibold text-slate-400">{t("Account Role")}</span>
                       <span className="inline-flex items-center gap-1 font-extrabold text-indigo-600">
                         <Sparkles size={11} />
-                        {userRole}
+                        {t(userRole)}
                       </span>
                     </div>
                   </div>
 
                   {/* ACTION MENU ITEMS */}
                   <div className="space-y-1.5 p-2.5">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <LanguageToggle compact className="min-w-0 flex-1" />
+                      <ThemeToggle compact />
+                    </div>
                     <button
                       type="button"
                       role="menuitem"
@@ -333,10 +343,10 @@ export default function Topbar({
 
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-extrabold text-slate-900">
-                          My Profile &amp; Shop
+                          {t("My Profile & Shop")}
                         </p>
                         <p className="text-[10px] text-slate-500">
-                          Manage agency details &amp; preferences
+                          {t("Manage agency details & preferences")}
                         </p>
                       </div>
 
@@ -358,10 +368,10 @@ export default function Topbar({
 
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-extrabold text-rose-600">
-                          Sign Out
+                          {t("Sign Out")}
                         </p>
                         <p className="text-[10px] text-slate-400">
-                          Close active workspace session
+                          {t("Close active workspace session")}
                         </p>
                       </div>
                     </button>

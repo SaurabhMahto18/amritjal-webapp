@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -97,6 +98,7 @@ const STATUS_META = {
 };
 
 export default function SubscriptionPaymentStatusPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const paymentId = params.get("paymentId");
@@ -243,13 +245,11 @@ export default function SubscriptionPaymentStatusPage() {
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-indigo-600 shadow-2xs transition hover:bg-indigo-50/50"
             >
               <ArrowLeft size={14} />
-              <span>History</span>
+              <span>{amritStaticT("History")}</span>
             </Link>
 
             <div>
-              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                Payment Status
-              </h1>
+              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">{amritStaticT("Payment Status")}</h1>
               <p className="text-[11px] text-slate-500">
                 Verification progress & transaction receipt
               </p>
@@ -260,14 +260,14 @@ export default function SubscriptionPaymentStatusPage() {
             type="button"
             onClick={loadPayment}
             disabled={loading}
-            aria-label="Refresh payment status"
+            aria-label={amritStaticT("Refresh payment status")}
             className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-50"
           >
             <RefreshCw
               size={14}
               className={loading ? "animate-spin text-indigo-600" : ""}
             />
-            <span className="hidden sm:inline">Refresh</span>
+            <span className="hidden sm:inline">{amritStaticT("Refresh")}</span>
           </button>
         </header>
 
@@ -284,7 +284,7 @@ export default function SubscriptionPaymentStatusPage() {
             <button
               type="button"
               onClick={() => setSuccess("")}
-              aria-label="Dismiss message"
+              aria-label={amritStaticT("Dismiss message")}
             >
               <X size={14} />
             </button>
@@ -295,9 +295,7 @@ export default function SubscriptionPaymentStatusPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white py-14 text-center shadow-2xs">
             <RefreshCw size={22} className="animate-spin text-indigo-600" />
-            <p className="text-xs font-semibold text-slate-600">
-              Loading payment status...
-            </p>
+            <p className="text-xs font-semibold text-slate-600">{amritStaticT("Loading payment status...")}</p>
           </div>
         ) : error && !payment ? (
           /* Error Card */
@@ -316,7 +314,7 @@ export default function SubscriptionPaymentStatusPage() {
               className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
             >
               <RefreshCw size={13} />
-              <span>Try again</span>
+              <span>{amritStaticT("Try again")}</span>
             </button>
           </div>
         ) : payment ? (
@@ -334,7 +332,7 @@ export default function SubscriptionPaymentStatusPage() {
                 <button
                   type="button"
                   onClick={() => setError("")}
-                  aria-label="Dismiss error"
+                  aria-label={amritStaticT("Dismiss error")}
                 >
                   <X size={14} />
                 </button>
@@ -397,7 +395,7 @@ export default function SubscriptionPaymentStatusPage() {
                           done ? "text-white" : "text-slate-400"
                         }`}
                       >
-                        {s.label}
+                        {amritStaticT(s.label)}
                       </span>
                     </div>
                   );
@@ -438,7 +436,7 @@ export default function SubscriptionPaymentStatusPage() {
                     className="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200/90 bg-[#faf8f5] px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-600"
                   >
                     <UploadCloud size={13} />
-                    <span>Proof</span>
+                    <span>{amritStaticT("Proof")}</span>
                   </Link>
 
                   <button
@@ -447,7 +445,7 @@ export default function SubscriptionPaymentStatusPage() {
                     className="inline-flex h-8 items-center gap-1 rounded-xl bg-indigo-600 px-3 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
                   >
                     <Edit3 size={13} />
-                    <span>Edit</span>
+                    <span>{amritStaticT("Edit")}</span>
                   </button>
 
                   <button
@@ -461,7 +459,7 @@ export default function SubscriptionPaymentStatusPage() {
                     ) : (
                       <Trash2 size={13} />
                     )}
-                    <span>Delete</span>
+                    <span>{amritStaticT("Delete")}</span>
                   </button>
                 </div>
               </section>
@@ -487,9 +485,7 @@ export default function SubscriptionPaymentStatusPage() {
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
                     <Receipt size={14} />
                   </span>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Transaction Details
-                  </h3>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Transaction Details")}</h3>
                 </div>
 
                 <button
@@ -513,9 +509,7 @@ export default function SubscriptionPaymentStatusPage() {
 
               <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-slate-100 bg-[#faf8f5]/80 p-3 text-xs sm:gap-3.5 sm:p-3.5">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    UTR / Reference
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("UTR / Reference")}</p>
                   <p className="mt-0.5 break-all font-bold text-slate-900">
                     {payment.reference_no || "—"}
                   </p>
@@ -531,36 +525,28 @@ export default function SubscriptionPaymentStatusPage() {
                 </div>
 
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Payment Method
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Payment Method")}</p>
                   <p className="mt-0.5 font-bold capitalize text-slate-900">
                     {String(payment.payment_method || "—").replaceAll("_", " ")}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Billing Cycle
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Billing Cycle")}</p>
                   <p className="mt-0.5 font-bold capitalize text-slate-900">
                     {payment.billing_cycle || "—"}
                   </p>
                 </div>
 
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Payment ID
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Payment ID")}</p>
                   <p className="mt-0.5 truncate font-mono text-[11px] font-semibold text-slate-700">
                     {payment.id}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Last Updated
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Last Updated")}</p>
                   <p className="mt-0.5 font-bold text-slate-900">
                     {dateText(payment.updated_at)}
                   </p>
@@ -575,7 +561,7 @@ export default function SubscriptionPaymentStatusPage() {
                 className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700"
               >
                 <CreditCard size={14} />
-                <span>Payment History</span>
+                <span>{amritStaticT("Payment History")}</span>
               </Link>
 
               <Link
@@ -583,7 +569,7 @@ export default function SubscriptionPaymentStatusPage() {
                 className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-4 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
               >
                 <Crown size={14} className="text-indigo-600" />
-                <span>My Subscription</span>
+                <span>{amritStaticT("My Subscription")}</span>
               </Link>
 
               {rawStatus === "rejected" && (
@@ -621,16 +607,14 @@ export default function SubscriptionPaymentStatusPage() {
                 <h3
                   id="status-edit-pending-title"
                   className="text-xs font-bold uppercase tracking-wider sm:text-sm"
-                >
-                  Edit Pending Payment
-                </h3>
+                >{amritStaticT("Edit Pending Payment")}</h3>
               </div>
 
               <button
                 type="button"
                 disabled={savingEdit}
                 onClick={() => setEditOpen(false)}
-                aria-label="Close modal"
+                aria-label={amritStaticT("Close modal")}
                 className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20"
               >
                 <X size={15} />
@@ -640,9 +624,7 @@ export default function SubscriptionPaymentStatusPage() {
             <form onSubmit={handleSaveEdit} className="space-y-3.5 p-4">
               <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
                 <div>
-                  <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Payment Method
-                  </span>
+                  <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Payment Method")}</span>
                   <div className="grid grid-cols-2 gap-2">
                     {[
                       ["upi", "UPI"],
@@ -668,9 +650,7 @@ export default function SubscriptionPaymentStatusPage() {
                   <label
                     htmlFor="status-edit-utr"
                     className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500"
-                  >
-                    UTR / Transaction Reference
-                  </label>
+                  >{amritStaticT("UTR / Transaction Reference")}</label>
                   <input
                     id="status-edit-utr"
                     type="text"
@@ -678,7 +658,7 @@ export default function SubscriptionPaymentStatusPage() {
                     maxLength={120}
                     value={editRef}
                     onChange={(e) => setEditRef(e.target.value)}
-                    placeholder="Enter updated UTR or transaction ID"
+                    placeholder={amritStaticT("Enter updated UTR or transaction ID")}
                     className="h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 font-mono text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
                   />
                 </div>
@@ -690,9 +670,7 @@ export default function SubscriptionPaymentStatusPage() {
                   disabled={savingEdit}
                   onClick={() => setEditOpen(false)}
                   className="h-9 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
+                >{amritStaticT("Cancel")}</button>
 
                 <button
                   type="submit"
@@ -700,7 +678,7 @@ export default function SubscriptionPaymentStatusPage() {
                   className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700 disabled:opacity-50"
                 >
                   {savingEdit && <Loader2 size={13} className="animate-spin" />}
-                  <span>Save Changes</span>
+                  <span>{amritStaticT("Save Changes")}</span>
                 </button>
               </div>
             </form>

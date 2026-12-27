@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import {
   Search,
@@ -18,6 +19,7 @@ export default function TicketList({
   loading = false,
   onSelectTicket,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
@@ -80,17 +82,14 @@ export default function TicketList({
       {/* Header Strip */}
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
         <div>
-          <h2 className="text-sm font-bold tracking-tight text-slate-900">
-            Support Tickets
-          </h2>
-          <p className="text-[11px] text-slate-500">
-            Showing {filteredTickets.length} of {list.length} requests
+          <h2 className="text-sm font-bold tracking-tight text-slate-900">{amritStaticT("Support Tickets")}</h2>
+          <p className="text-[11px] text-slate-500">{amritStaticT("Showing") + " "}{filteredTickets.length}{" " + amritStaticT("of") + " "}{list.length} requests
           </p>
         </div>
 
         <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-600">
           <MessageSquare size={12} />
-          <span>{list.length} Total</span>
+          <span>{list.length}{" " + amritStaticT("Total")}</span>
         </span>
       </div>
 
@@ -105,7 +104,7 @@ export default function TicketList({
               : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50"
           }`}
         >
-          <span>All</span>
+          <span>{amritStaticT("All")}</span>
           <span
             className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
               statusFilter === "all"
@@ -163,8 +162,8 @@ export default function TicketList({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search ID, subject, or details..."
-            aria-label="Search support tickets"
+            placeholder={amritStaticT("Search ID, subject, or details...")}
+            aria-label={amritStaticT("Search support tickets")}
             className="h-9 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 pl-8 pr-8 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
           />
 
@@ -172,7 +171,7 @@ export default function TicketList({
             <button
               type="button"
               onClick={() => setSearch("")}
-              aria-label="Clear search"
+              aria-label={amritStaticT("Clear search")}
               className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-200 hover:text-slate-700"
             >
               <X size={12} />
@@ -183,7 +182,7 @@ export default function TicketList({
         <select
           value={priorityFilter}
           onChange={(event) => setPriorityFilter(event.target.value)}
-          aria-label="Filter by priority"
+          aria-label={amritStaticT("Filter by priority")}
           className="h-9 w-32 shrink-0 rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 sm:w-40"
         >
           <option value="all">All Priorities</option>
@@ -198,8 +197,8 @@ export default function TicketList({
           <button
             type="button"
             onClick={clearFilters}
-            title="Reset filters"
-            aria-label="Reset filters"
+            title={amritStaticT("Reset filters")}
+            aria-label={amritStaticT("Reset filters")}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
           >
             <RotateCcw size={13} />
@@ -214,9 +213,7 @@ export default function TicketList({
             <Loader2 size={19} className="animate-spin" />
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-800">
-              Loading your support tickets
-            </p>
+            <p className="text-xs font-bold text-slate-800">{amritStaticT("Loading your support tickets")}</p>
             <p className="mt-0.5 text-[11px] text-slate-500">
               Please wait a moment...
             </p>
@@ -230,8 +227,8 @@ export default function TicketList({
 
           <h3 className="mt-3 text-xs font-bold text-slate-800">
             {list.length === 0
-              ? "No support tickets yet"
-              : "No matching tickets found"}
+              ? amritStaticT("No support tickets yet")
+              : amritStaticT("No matching tickets found")}
           </h3>
 
           <p className="mt-1 max-w-xs text-[11px] leading-relaxed text-slate-500">
@@ -246,9 +243,7 @@ export default function TicketList({
               onClick={clearFilters}
               className="mt-3 inline-flex items-center gap-1 rounded-full bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
             >
-              <X size={12} />
-              Reset all filters
-            </button>
+              <X size={12} />{amritStaticT("Reset all filters")}</button>
           )}
         </div>
       ) : (

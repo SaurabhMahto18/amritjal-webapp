@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import {
   CalendarDays,
@@ -57,6 +58,7 @@ export default function LedgerFilters({
   resultCount,
   loading = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [localFilters, setLocalFilters] = useState({
     ...DEFAULT_FILTERS,
     ...filters,
@@ -130,8 +132,8 @@ export default function LedgerFilters({
             type="search"
             value={localFilters.search}
             onChange={(event) => updateFilter("search", event.target.value)}
-            placeholder="Search customer, description, ref..."
-            aria-label="Search ledger transactions"
+            placeholder={amritStaticT("Search customer, description, ref...")}
+            aria-label={amritStaticT("Search ledger transactions")}
             disabled={loading}
             className="h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/70 pl-9 pr-8 text-xs font-medium text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-50 disabled:bg-slate-50 sm:h-10 sm:text-sm"
           />
@@ -139,7 +141,7 @@ export default function LedgerFilters({
           {localFilters.search && (
             <button
               type="button"
-              aria-label="Clear search"
+              aria-label={amritStaticT("Clear search")}
               onClick={() => updateFilter("search", "")}
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-[#20223A]"
             >
@@ -160,7 +162,7 @@ export default function LedgerFilters({
           }`}
         >
           <SlidersHorizontal size={14} />
-          <span>Filters</span>
+          <span>{amritStaticT("Filters")}</span>
           {activeAdvancedCount > 0 && (
             <span className="flex size-4 items-center justify-center rounded-full bg-[#4F46E5] text-[10px] font-extrabold text-white">
               {activeAdvancedCount}
@@ -178,8 +180,8 @@ export default function LedgerFilters({
           <button
             type="button"
             onClick={resetFilters}
-            title="Reset all filters"
-            aria-label="Reset all filters"
+            title={amritStaticT("Reset all filters")}
+            aria-label={amritStaticT("Reset all filters")}
             className="flex size-9.5 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 sm:size-10"
           >
             <RotateCcw size={14} />
@@ -204,7 +206,7 @@ export default function LedgerFilters({
                     : "border-[#E6E3DC] bg-[#FAF9F5]/60 text-slate-600 hover:border-indigo-200 hover:bg-white hover:text-[#20223A]"
                 }`}
               >
-                {option.label}
+                {amritStaticT(option.label)}
               </button>
             );
           })}
@@ -212,7 +214,7 @@ export default function LedgerFilters({
 
         {typeof resultCount === "number" && (
           <span className="hidden shrink-0 text-[11px] font-bold text-slate-400 sm:inline">
-            {loading ? "Updating..." : `${resultCount} entries`}
+            {loading ? amritStaticT("Updating...") : `${resultCount} entries`}
           </span>
         )}
       </div>
@@ -253,9 +255,7 @@ export default function LedgerFilters({
               <label
                 htmlFor="ledger-type"
                 className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#20223A]"
-              >
-                Entry Type
-              </label>
+              >{amritStaticT("Entry Type")}</label>
               <select
                 id="ledger-type"
                 value={localFilters.type}
@@ -265,7 +265,7 @@ export default function LedgerFilters({
               >
                 {TRANSACTION_TYPES.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.label}
+                    {amritStaticT(option.label)}
                   </option>
                 ))}
               </select>
@@ -277,7 +277,7 @@ export default function LedgerFilters({
                 className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#20223A]"
               >
                 <CalendarDays size={11} className="text-[#4F46E5]" />
-                <span>From Date</span>
+                <span>{amritStaticT("From Date")}</span>
               </label>
               <input
                 id="ledger-from-date"
@@ -298,7 +298,7 @@ export default function LedgerFilters({
                 className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#20223A]"
               >
                 <CalendarDays size={11} className="text-[#4F46E5]" />
-                <span>To Date</span>
+                <span>{amritStaticT("To Date")}</span>
               </label>
               <input
                 id="ledger-to-date"

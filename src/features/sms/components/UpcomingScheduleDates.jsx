@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { CalendarDays, Clock3, CalendarOff } from "lucide-react";
 
 import {
@@ -9,6 +10,7 @@ export default function UpcomingScheduleDates({
   reminder,
   count = 4,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const dates = generateScheduleDates(reminder, {
     count,
   });
@@ -21,14 +23,11 @@ export default function UpcomingScheduleDates({
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0F1423] text-indigo-400">
             <CalendarDays size={14} />
           </span>
-          <h3 className="text-xs font-bold tracking-wider text-slate-800 uppercase">
-            Upcoming Schedule Dates
-          </h3>
+          <h3 className="text-xs font-bold tracking-wider text-slate-800 uppercase">{amritStaticT("Upcoming Schedule Dates")}</h3>
         </div>
 
         {reminder?.enabled && dates.length > 0 && (
-          <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-[#4F46E5]">
-            Next {dates.length} runs
+          <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-[#4F46E5]">{amritStaticT("Next") + " "}{dates.length} runs
           </span>
         )}
       </div>
@@ -76,9 +75,7 @@ export default function UpcomingScheduleDates({
                 </div>
 
                 {isNext && (
-                  <span className="shrink-0 rounded bg-[#4F46E5] px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white uppercase">
-                    Next
-                  </span>
+                  <span className="shrink-0 rounded bg-[#4F46E5] px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-white uppercase">{amritStaticT("Next")}</span>
                 )}
               </div>
             );

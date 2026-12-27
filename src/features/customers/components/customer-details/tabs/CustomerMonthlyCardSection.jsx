@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import CustomerDeliverySection from "./CustomerDeliverySection";
 import {
@@ -134,6 +135,7 @@ export default function CustomerMonthlyCardSection({
   onDeleteDelivery,
   onRefresh,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [month, setMonth] = useState(getCurrentMonth);
   const [dayFilter, setDayFilter] = useState("all");
   const [expandedDates, setExpandedDates] = useState(() => new Set());
@@ -436,7 +438,7 @@ export default function CustomerMonthlyCardSection({
             className="inline-flex h-9 sm:h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-bold text-[#20223A] shadow-2xs transition hover:bg-indigo-50 active:scale-95"
           >
             <ArrowDownToLine size={14} aria-hidden="true" />
-            <span>Export CSV</span>
+            <span>{amritStaticT("Export CSV")}</span>
           </button>
         </div>
 
@@ -445,7 +447,7 @@ export default function CustomerMonthlyCardSection({
           <button
             type="button"
             onClick={() => changeMonth(shiftMonth(month, -1))}
-            aria-label="Previous month"
+            aria-label={amritStaticT("Previous month")}
             className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
           >
             <ChevronLeft size={17} />
@@ -458,7 +460,7 @@ export default function CustomerMonthlyCardSection({
               type="month"
               value={month}
               onChange={(event) => changeMonth(event.target.value)}
-              aria-label="Select month"
+              aria-label={amritStaticT("Select month")}
               className="h-9 min-w-0 w-full bg-transparent text-xs sm:text-sm font-bold text-white outline-none [color-scheme:dark]"
             />
           </div>
@@ -466,7 +468,7 @@ export default function CustomerMonthlyCardSection({
           <button
             type="button"
             onClick={() => changeMonth(shiftMonth(month, 1))}
-            aria-label="Next month"
+            aria-label={amritStaticT("Next month")}
             className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
           >
             <ChevronRight size={17} />
@@ -475,8 +477,8 @@ export default function CustomerMonthlyCardSection({
           <button
             type="button"
             onClick={() => changeMonth(getCurrentMonth())}
-            aria-label="Current month"
-            title="Jump to current month"
+            aria-label={amritStaticT("Current month")}
+            title={amritStaticT("Jump to current month")}
             className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-indigo-200 transition hover:bg-white/20 active:scale-95"
           >
             <RotateCcw size={14} />
@@ -488,9 +490,7 @@ export default function CustomerMonthlyCardSection({
       <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
         <div className="rounded-2xl border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_20px_rgba(32,34,58,0.035)] sm:p-4">
           <div className="flex items-center justify-between gap-1.5">
-            <p className="truncate text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Delivered
-            </p>
+            <p className="truncate text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Delivered")}</p>
             <span className="flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
               <Truck size={15} />
             </span>
@@ -503,9 +503,7 @@ export default function CustomerMonthlyCardSection({
 
         <div className="rounded-2xl border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_20px_rgba(32,34,58,0.035)] sm:p-4">
           <div className="flex items-center justify-between gap-1.5">
-            <p className="truncate text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Received
-            </p>
+            <p className="truncate text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Received")}</p>
             <span className="flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
               <Package size={15} />
             </span>
@@ -536,9 +534,7 @@ export default function CustomerMonthlyCardSection({
       <section className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#F1EFEA] px-3.5 py-3 sm:px-5">
           <div>
-            <h3 className="text-sm sm:text-base font-extrabold text-[#20223A]">
-              Daily Delivery Report
-            </h3>
+            <h3 className="text-sm sm:text-base font-extrabold text-[#20223A]">{amritStaticT("Daily Delivery Report")}</h3>
             <p className="mt-0.5 text-[11px] text-slate-500">
               Tap any date row to view items, add delivery, or edit entries
             </p>
@@ -547,7 +543,7 @@ export default function CustomerMonthlyCardSection({
           {/* Day Filter Pills */}
           <div
             role="group"
-            aria-label="Filter calendar days"
+            aria-label={amritStaticT("Filter calendar days")}
             className="flex items-center gap-1 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1"
           >
             {[
@@ -572,7 +568,7 @@ export default function CustomerMonthlyCardSection({
                       : "text-slate-600 hover:text-[#20223A]"
                   }`}
                 >
-                  <span>{tab.label}</span>
+                  <span>{amritStaticT(tab.label)}</span>
                   <span
                     className={`rounded-full px-1.5 text-[9px] tabular-nums ${
                       active
@@ -616,12 +612,12 @@ export default function CustomerMonthlyCardSection({
           <>
             {/* Table heading */}
             <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)_repeat(3,minmax(0,0.48fr))_auto] items-center gap-1 border-b border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-2.5 text-[9px] font-bold uppercase tracking-wider text-slate-500 sm:px-4 sm:text-[10px]">
-              <span>Date</span>
-              <span className="text-center">Shift</span>
+              <span>{amritStaticT("Date")}</span>
+              <span className="text-center">{amritStaticT("Shift")}</span>
               <span className="text-center">DLVD</span>
               <span className="text-center">RCVD</span>
               <span className="text-center">Bal</span>
-              <span className="text-center">Action</span>
+              <span className="text-center">{amritStaticT("Action")}</span>
             </div>
 
             <div className="divide-y divide-[#F1EFEA]">
@@ -701,7 +697,7 @@ export default function CustomerMonthlyCardSection({
                         <button
                           type="button"
                           onClick={() => handleAdd(date)}
-                          title="Add delivery"
+                          title={amritStaticT("Add delivery")}
                           aria-label={`Add delivery ${formatDate(date)}`}
                           className="flex size-7 items-center justify-center rounded-lg text-indigo-700 transition hover:bg-indigo-50 active:scale-90"
                         >
@@ -713,7 +709,7 @@ export default function CustomerMonthlyCardSection({
                             onClick={() =>
                               handleEdit(date, entries[0]?.deliveryId)
                             }
-                            title="Edit delivery"
+                            title={amritStaticT("Edit delivery")}
                             aria-label={`Edit delivery ${formatDate(date)}`}
                             className="flex size-7 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 active:scale-90"
                           >
@@ -724,7 +720,7 @@ export default function CustomerMonthlyCardSection({
                         <button
                           type="button"
                           onClick={() => toggleDate(date)}
-                          aria-label={expanded ? "Collapse day" : "Expand day"}
+                          aria-label={expanded ? amritStaticT("Collapse day") : amritStaticT("Expand day")}
                           aria-expanded={expanded}
                           className="flex size-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100"
                         >
@@ -754,7 +750,7 @@ export default function CustomerMonthlyCardSection({
                               className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-2xs hover:bg-indigo-700 disabled:opacity-40"
                             >
                               <Plus size={12} />
-                              <span>Add delivery</span>
+                              <span>{amritStaticT("Add delivery")}</span>
                             </button>
                           </div>
                         ) : (
@@ -808,8 +804,8 @@ export default function CustomerMonthlyCardSection({
                                         handleEdit(date, item.deliveryId)
                                       }
                                       disabled={!onEditDelivery}
-                                      title="Edit delivery"
-                                      aria-label="Edit delivery"
+                                      title={amritStaticT("Edit delivery")}
+                                      aria-label={amritStaticT("Edit delivery")}
                                       className="flex size-7 items-center justify-center rounded-lg text-indigo-700 transition hover:bg-indigo-50 disabled:opacity-40"
                                     >
                                       <Pencil size={13} />
@@ -823,8 +819,8 @@ export default function CustomerMonthlyCardSection({
                                       disabled={
                                         !onDeleteDelivery || !item.deliveryId
                                       }
-                                      title="Delete delivery"
-                                      aria-label="Delete delivery"
+                                      title={amritStaticT("Delete delivery")}
+                                      aria-label={amritStaticT("Delete delivery")}
                                       className="flex size-7 items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50 disabled:opacity-40"
                                     >
                                       <Trash2 size={14} />
@@ -863,8 +859,7 @@ export default function CustomerMonthlyCardSection({
               <span>{monthRange}</span>
 
               <span className="font-bold text-[#20223A]">
-                {monthlyTransactions.length} transactions
-              </span>
+                {monthlyTransactions.length}{" " + amritStaticT("transactions")}</span>
             </div>
           </>
         )}
@@ -912,9 +907,7 @@ export default function CustomerMonthlyCardSection({
                 <h3
                   id="delete-delivery-title"
                   className="text-base font-extrabold text-[#20223A]"
-                >
-                  Delete Delivery Record?
-                </h3>
+                >{amritStaticT("Delete Delivery Record?")}</h3>
 
                 <p className="mt-0.5 text-xs leading-5 text-slate-500">
                   Are you sure you want to delete this delivery entry?
@@ -925,7 +918,7 @@ export default function CustomerMonthlyCardSection({
                 type="button"
                 onClick={closeDeleteConfirmation}
                 disabled={deleting}
-                aria-label="Close dialog"
+                aria-label={amritStaticT("Close dialog")}
                 className="rounded-xl p-1.5 text-slate-400 transition hover:bg-white hover:text-[#20223A] disabled:opacity-40"
               >
                 <X size={18} />
@@ -937,9 +930,7 @@ export default function CustomerMonthlyCardSection({
               <div className="rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] p-3.5">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Delivery date
-                    </p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Delivery date")}</p>
 
                     <p className="mt-1 text-xs sm:text-sm font-extrabold text-[#20223A]">
                       {formatFullDate(deleteTarget.date)}
@@ -947,9 +938,7 @@ export default function CustomerMonthlyCardSection({
                   </div>
 
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Shift
-                    </p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Shift")}</p>
 
                     <p className="mt-1 text-xs sm:text-sm font-extrabold text-[#20223A]">
                       {deleteTarget.shift}
@@ -958,9 +947,7 @@ export default function CustomerMonthlyCardSection({
                 </div>
 
                 <div className="mt-3 border-t border-[#ECEAE2] pt-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Product
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Product")}</p>
 
                   <p className="mt-1 text-xs sm:text-sm font-extrabold text-[#20223A]">
                     {deleteTarget.productName}
@@ -997,9 +984,7 @@ export default function CustomerMonthlyCardSection({
                 onClick={closeDeleteConfirmation}
                 disabled={deleting}
                 className="flex-1 rounded-xl border border-[#E6E4DD] bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-50 disabled:opacity-50"
-              >
-                Cancel
-              </button>
+              >{amritStaticT("Cancel")}</button>
 
               <button
                 type="button"
@@ -1010,12 +995,12 @@ export default function CustomerMonthlyCardSection({
                 {deleting ? (
                   <>
                     <LoaderCircle size={15} className="animate-spin" />
-                    <span>Deleting...</span>
+                    <span>{amritStaticT("Deleting...")}</span>
                   </>
                 ) : (
                   <>
                     <Trash2 size={15} />
-                    <span>Delete Delivery</span>
+                    <span>{amritStaticT("Delete Delivery")}</span>
                   </>
                 )}
               </button>

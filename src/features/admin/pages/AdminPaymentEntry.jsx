@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -105,6 +106,7 @@ const initialForm = {
 };
 
 export default function AdminPaymentEntry() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
 
   const [form, setForm] = useState(initialForm);
@@ -327,7 +329,7 @@ export default function AdminPaymentEntry() {
 
   return (
     <section
-      aria-label="Record manual subscription payment"
+      aria-label={amritStaticT("Record manual subscription payment")}
       className="w-full min-w-0 space-y-4 pb-20 sm:space-y-5 lg:pb-6"
     >
       {/* Keyframe animations */}
@@ -369,7 +371,7 @@ export default function AdminPaymentEntry() {
           <button
             type="button"
             onClick={() => setError("")}
-            aria-label="Dismiss error"
+            aria-label={amritStaticT("Dismiss error")}
             className="rounded-lg p-1 text-rose-700/70 hover:bg-rose-100"
           >
             <X size={14} />
@@ -395,9 +397,7 @@ export default function AdminPaymentEntry() {
                 <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                   Transaction Settled
                 </p>
-                <h2 className="mt-0.5 text-sm font-bold text-white sm:text-base">
-                  Payment Recorded & Verified
-                </h2>
+                <h2 className="mt-0.5 text-sm font-bold text-white sm:text-base">{amritStaticT("Payment Recorded & Verified")}</h2>
                 <p className="mt-0.5 text-xs text-slate-300">
                   {result.status === "active"
                     ? "The business subscription is now live and active."
@@ -418,9 +418,7 @@ export default function AdminPaymentEntry() {
 
           <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-3.5 text-xs sm:grid-cols-4">
             <div className="rounded-xl border border-white/[0.06] bg-white/[0.04] p-2.5">
-              <p className="font-mono text-[10px] uppercase text-slate-400">
-                Payment ID
-              </p>
+              <p className="font-mono text-[10px] uppercase text-slate-400">{amritStaticT("Payment ID")}</p>
               <p className="mt-0.5 truncate font-mono font-bold text-emerald-300">
                 {result.payment_id}
               </p>
@@ -474,14 +472,10 @@ export default function AdminPaymentEntry() {
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#090D16] font-mono text-xs font-bold text-emerald-400">
                   1
                 </span>
-                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-800">
-                  Business & Subscription Plan
-                </h2>
+                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-800">{amritStaticT("Business & Subscription Plan")}</h2>
               </div>
 
-              <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[10px] font-bold text-indigo-700">
-                Step 1 of 2
-              </span>
+              <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[10px] font-bold text-indigo-700">{amritStaticT("Step 1 of 2")}</span>
             </div>
 
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -511,8 +505,7 @@ export default function AdminPaymentEntry() {
               <div>
                 <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700">
                   <Package size={13} className="text-emerald-600" />
-                  <span>
-                    Subscription Plan <span className="text-rose-500">*</span>
+                  <span>{amritStaticT("Subscription Plan") + " "}<span className="text-rose-500">*</span>
                   </span>
                 </label>
 
@@ -543,7 +536,7 @@ export default function AdminPaymentEntry() {
                         {plan.name} —{" "}
                         {plan.max_customers
                           ? `${plan.max_customers} customers`
-                          : "Custom"}
+                          : amritStaticT("Custom")}
                         {unavailable ? " (Unavailable)" : ""}
                       </option>
                     );
@@ -554,8 +547,7 @@ export default function AdminPaymentEntry() {
 
             {/* BILLING CYCLE SEGMENTED CARDS */}
             <div className="mt-4">
-              <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                Billing Cycle <span className="text-rose-500">*</span>
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">{amritStaticT("Billing Cycle") + " "}<span className="text-rose-500">*</span>
               </label>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -569,9 +561,7 @@ export default function AdminPaymentEntry() {
                   }`}
                 >
                   <div>
-                    <p className="text-xs font-bold text-slate-900 sm:text-sm">
-                      Monthly
-                    </p>
+                    <p className="text-xs font-bold text-slate-900 sm:text-sm">{amritStaticT("Monthly")}</p>
                     <p className="text-[11px] text-slate-500">1 month access</p>
                   </div>
                   <span
@@ -594,9 +584,7 @@ export default function AdminPaymentEntry() {
                 >
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <p className="text-xs font-bold text-slate-900 sm:text-sm">
-                        Yearly
-                      </p>
+                      <p className="text-xs font-bold text-slate-900 sm:text-sm">{amritStaticT("Yearly")}</p>
                       <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[9px] font-bold text-indigo-700 ring-1 ring-indigo-200/70">
                         12 MONTHS
                       </span>
@@ -620,7 +608,7 @@ export default function AdminPaymentEntry() {
             {checkingSubscription && (
               <div className="mt-3.5 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500">
                 <Loader2 size={14} className="animate-spin text-emerald-600" />
-                <span>Checking current business subscription…</span>
+                <span>{amritStaticT("Checking current business subscription…")}</span>
               </div>
             )}
 
@@ -637,14 +625,14 @@ export default function AdminPaymentEntry() {
 
                 <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
                   <div>
-                    <p className="text-[10px] text-slate-500">Current Plan</p>
+                    <p className="text-[10px] text-slate-500">{amritStaticT("Current Plan")}</p>
                     <p className="truncate font-bold text-slate-900">
                       {currentSubscription.subscription_plans?.name || "Unknown"}
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-[10px] text-slate-500">Cycle</p>
+                    <p className="text-[10px] text-slate-500">{amritStaticT("Cycle")}</p>
                     <p className="font-semibold capitalize text-slate-900">
                       {currentSubscription.billing_cycle}
                     </p>
@@ -671,9 +659,7 @@ export default function AdminPaymentEntry() {
                 <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#090D16] font-mono text-xs font-bold text-emerald-400">
                   2
                 </span>
-                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-800">
-                  Payment Verification Details
-                </h2>
+                <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-800">{amritStaticT("Payment Verification Details")}</h2>
               </div>
 
               <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
@@ -683,8 +669,7 @@ export default function AdminPaymentEntry() {
 
             {/* PAYMENT METHOD PILLS */}
             <div className="mb-4">
-              <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                Payment Mode <span className="text-rose-500">*</span>
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">{amritStaticT("Payment Mode") + " "}<span className="text-rose-500">*</span>
               </label>
 
               <div className="grid grid-cols-4 gap-2">
@@ -707,7 +692,7 @@ export default function AdminPaymentEntry() {
                         size={15}
                         className={active ? method.accent : "text-slate-400"}
                       />
-                      <span>{method.label}</span>
+                      <span>{amritStaticT(method.label)}</span>
                     </button>
                   );
                 })}
@@ -728,7 +713,7 @@ export default function AdminPaymentEntry() {
                   step="0.01"
                   value={form.amount}
                   readOnly
-                  placeholder="Auto-filled"
+                  placeholder={amritStaticT("Auto-filled")}
                   className="h-11 w-full rounded-xl border border-slate-200 bg-slate-100/90 px-3 font-mono text-xs font-bold text-slate-900 outline-none sm:text-sm"
                 />
               </div>
@@ -736,8 +721,7 @@ export default function AdminPaymentEntry() {
               <div>
                 <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700">
                   <Calendar size={13} className="text-indigo-600" />
-                  <span>
-                    Payment Date <span className="text-rose-500">*</span>
+                  <span>{amritStaticT("Payment Date") + " "}<span className="text-rose-500">*</span>
                   </span>
                 </label>
 
@@ -760,7 +744,7 @@ export default function AdminPaymentEntry() {
                 <input
                   value={form.referenceNo}
                   onChange={(e) => updateField("referenceNo", e.target.value)}
-                  placeholder="UPI Ref / UTR No."
+                  placeholder={amritStaticT("UPI Ref / UTR No.")}
                   className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 font-mono text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
                 />
               </div>
@@ -813,14 +797,14 @@ export default function AdminPaymentEntry() {
 
             <div className="relative mt-4 space-y-2.5 border-t border-white/10 pt-3.5 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400">Business</span>
+                <span className="text-slate-400">{amritStaticT("Business")}</span>
                 <span className="max-w-[175px] truncate font-bold text-white">
                   {selectedBusiness?.name || "Not selected"}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400">Plan</span>
+                <span className="text-slate-400">{amritStaticT("Plan")}</span>
                 <span className="font-bold text-emerald-400">
                   {selectedPlan?.name || "Not selected"}
                 </span>
@@ -835,7 +819,7 @@ export default function AdminPaymentEntry() {
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400">Mode</span>
+                <span className="text-slate-400">{amritStaticT("Mode")}</span>
                 <span className="rounded bg-white/10 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-slate-200">
                   {form.paymentMethod.replace("_", " ")}
                 </span>
@@ -856,12 +840,12 @@ export default function AdminPaymentEntry() {
                 {saving ? (
                   <>
                     <Loader2 size={15} className="animate-spin" />
-                    <span>Recording…</span>
+                    <span>{amritStaticT("Recording…")}</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle2 size={15} />
-                    <span>Verify & Record Payment</span>
+                    <span>{amritStaticT("Verify & Record Payment")}</span>
                   </>
                 )}
               </button>
@@ -870,9 +854,7 @@ export default function AdminPaymentEntry() {
                 type="button"
                 onClick={() => navigate("/admin/revenue")}
                 className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
-              >
-                Cancel
-              </button>
+              >{amritStaticT("Cancel")}</button>
             </div>
           </div>
         </aside>
@@ -881,9 +863,7 @@ export default function AdminPaymentEntry() {
       {/* MOBILE STICKY BOTTOM SETTLEMENT BAR (< lg) */}
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-slate-800 bg-[#090D16]/95 px-4 py-3 text-white backdrop-blur-md lg:hidden">
         <div className="min-w-0">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-            Total Payable
-          </p>
+          <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">{amritStaticT("Total Payable")}</p>
           <p className="truncate font-mono text-base font-extrabold text-emerald-400">
             {selectedPrice !== null && selectedPrice !== undefined
               ? formatPrice(animatedPayable)
@@ -902,7 +882,7 @@ export default function AdminPaymentEntry() {
           ) : (
             <CheckCircle2 size={14} />
           )}
-          <span>{saving ? "Recording…" : "Verify & Record"}</span>
+          <span>{saving ? amritStaticT("Recording…") : amritStaticT("Verify & Record")}</span>
         </button>
       </div>
     </section>

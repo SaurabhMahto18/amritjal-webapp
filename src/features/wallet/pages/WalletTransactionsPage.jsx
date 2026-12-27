@@ -1,4 +1,6 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -28,6 +30,7 @@ const formatCurrency = (amount) =>
   }).format(Number(amount) || 0);
 
 export default function WalletTransactionsPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { transactions, loading, error, refresh } = useWalletTransactions();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
 
@@ -211,8 +214,7 @@ export default function WalletTransactionsPage() {
                 {loading ? "—" : formatCurrency(netVolume)}
               </p>
               <p className="mt-0.5 text-[11px] text-slate-400">
-                {filteredTransactions.length} of {transactions?.length || 0} entries
-              </p>
+                {filteredTransactions.length}{" " + amritStaticT("of") + " "}{transactions?.length || 0}{" " + amritStaticT("entries")}</p>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -220,8 +222,8 @@ export default function WalletTransactionsPage() {
                 type="button"
                 onClick={refresh}
                 disabled={loading}
-                aria-label="Refresh wallet transactions"
-                title="Refresh"
+                aria-label={amritStaticT("Refresh wallet transactions")}
+                title={amritStaticT("Refresh")}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-slate-300 transition hover:bg-white/20 hover:text-white disabled:opacity-50"
               >
                 <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
@@ -241,9 +243,8 @@ export default function WalletTransactionsPage() {
         {/* Active Filter Banner */}
         {activeFilterCount > 0 && (
           <div className="flex items-center justify-between gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-3.5 py-2 text-xs text-indigo-900">
-            <span>
-              Showing <strong>{filteredTransactions.length}</strong> filtered{" "}
-              {filteredTransactions.length === 1 ? "entry" : "entries"}
+            <span>{amritStaticT("Showing") + " "}<strong>{filteredTransactions.length}</strong> filtered{" "}
+              {filteredTransactions.length === 1 ? amritStaticT("entry") : amritStaticT("entries")}
             </span>
             <button
               type="button"
@@ -251,7 +252,7 @@ export default function WalletTransactionsPage() {
               className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline"
             >
               <X size={13} />
-              <span>Clear filters</span>
+              <span>{amritStaticT("Clear filters")}</span>
             </button>
           </div>
         )}

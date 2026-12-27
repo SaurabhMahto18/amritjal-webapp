@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { IndianRupee, TrendingUp, Wallet } from "lucide-react";
 
@@ -14,6 +15,7 @@ export default function RevenueSummary({
   outstandingAmount = 0,
   loading = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const summaries = [
     {
       title: "Total Revenue",
@@ -46,7 +48,7 @@ export default function RevenueSummary({
 
   return (
     <section
-      aria-label="Revenue summary"
+      aria-label={amritStaticT("Revenue summary")}
       className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3"
     >
       {summaries.map((summary) => {
@@ -65,7 +67,7 @@ export default function RevenueSummary({
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold tracking-wide text-slate-500 sm:text-sm">
-                  {summary.title}
+                  {amritStaticT(summary.title)}
                 </p>
 
                 {loading ? (

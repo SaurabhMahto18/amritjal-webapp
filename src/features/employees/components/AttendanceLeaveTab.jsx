@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -127,6 +128,7 @@ const inputClass =
   "mt-1 h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 sm:text-sm";
 
 export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const initialDate = localToday();
   const [attendance, setAttendance] = useState([]);
   const [leaves, setLeaves] = useState([]);
@@ -311,7 +313,7 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
           <button
             type="button"
             onClick={() => setSuccess("")}
-            aria-label="Dismiss message"
+            aria-label={amritStaticT("Dismiss message")}
             className="text-emerald-600 hover:text-emerald-800"
           >
             <X size={14} />
@@ -333,8 +335,7 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
                 <p className="mt-1 text-2xl font-extrabold tabular-nums tracking-tight text-slate-900">
                   {counts.present}{" "}
                   <span className="text-sm font-semibold text-slate-400">
-                    / {totalMonthDays} days
-                  </span>
+                    / {totalMonthDays}{" " + amritStaticT("days")}</span>
                 </p>
               </div>
 
@@ -392,9 +393,7 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
           {/* Compact Attendance Statement Card */}
           <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
             <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Monthly Breakdown
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Monthly Breakdown")}</h3>
               <span className="text-[11px] font-semibold text-slate-400">
                 {month}
               </span>
@@ -466,7 +465,7 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
 
             <input
               type="month"
-              aria-label="Select month"
+              aria-label={amritStaticT("Select month")}
               value={month}
               onChange={(event) => onMonthChange?.(event.target.value)}
               className="h-8 rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-2.5 text-xs font-semibold text-slate-800 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
@@ -546,7 +545,7 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
             {/* Selected Date Inspector Bar */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-[#faf8f5] px-3 py-2.5 sm:mt-4">
               <div className="flex items-center gap-2 text-xs">
-                <span className="text-slate-500">Selected:</span>
+                <span className="text-slate-500">{amritStaticT("Selected:")}</span>
                 <strong className="font-bold text-slate-900">
                   {formatDate(selectedDate)}
                 </strong>
@@ -569,9 +568,7 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
                     setActiveModal("attendance");
                   }}
                   className="text-xs font-semibold text-indigo-600 hover:underline"
-                >
-                  Edit
-                </button>
+                >{amritStaticT("Edit")}</button>
               </div>
             </div>
           </div>
@@ -604,8 +601,8 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
                     className="text-xs font-bold uppercase tracking-wider sm:text-sm"
                   >
                     {activeModal === "attendance"
-                      ? "Mark Attendance"
-                      : "Add Employee Leave"}
+                      ? amritStaticT("Mark Attendance")
+                      : amritStaticT("Add Employee Leave")}
                   </h3>
                   <p className="text-[10px] text-slate-400">
                     {activeModal === "attendance"
@@ -619,7 +616,7 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
                 type="button"
                 onClick={() => !busy && setActiveModal(null)}
                 disabled={busy}
-                aria-label="Close"
+                aria-label={amritStaticT("Close")}
                 className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20 disabled:opacity-50"
               >
                 <X size={15} />
@@ -668,13 +665,11 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
                     </div>
 
                     <label className="block">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        Notes (Optional)
-                      </span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Notes (Optional)")}</span>
                       <input
                         value={notes}
                         onChange={(event) => setNotes(event.target.value)}
-                        placeholder="Late arrival, shift note..."
+                        placeholder={amritStaticT("Late arrival, shift note...")}
                         className={inputClass}
                       />
                     </label>
@@ -686,9 +681,7 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
                       disabled={busy}
                       onClick={() => setActiveModal(null)}
                       className="h-9 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      Cancel
-                    </button>
+                    >{amritStaticT("Cancel")}</button>
 
                     <button
                       type="submit"
@@ -698,8 +691,8 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
                       {busy && <Loader2 size={14} className="animate-spin" />}
                       <span>
                         {selectedRecord
-                          ? "Update Attendance"
-                          : "Save Attendance"}
+                          ? amritStaticT("Update Attendance")
+                          : amritStaticT("Save Attendance")}
                       </span>
                     </button>
                   </div>
@@ -719,26 +712,22 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
                         <option value="casual">Casual Leave</option>
                         <option value="sick">Sick Leave</option>
                         <option value="unpaid">Unpaid Leave</option>
-                        <option value="other">Other</option>
+                        <option value="other">{amritStaticT("Other")}</option>
                       </select>
                     </label>
 
                     <label className="block">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        Reason
-                      </span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Reason")}</span>
                       <input
                         value={reason}
                         onChange={(event) => setReason(event.target.value)}
-                        placeholder="Leave reason"
+                        placeholder={amritStaticT("Leave reason")}
                         className={inputClass}
                       />
                     </label>
 
                     <label className="block">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        From
-                      </span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("From")}</span>
                       <input
                         required
                         type="date"
@@ -749,9 +738,7 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
                     </label>
 
                     <label className="block">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        To
-                      </span>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("To")}</span>
                       <input
                         required
                         type="date"
@@ -769,9 +756,7 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
                       disabled={busy}
                       onClick={() => setActiveModal(null)}
                       className="h-9 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      Cancel
-                    </button>
+                    >{amritStaticT("Cancel")}</button>
 
                     <button
                       type="submit"
@@ -783,7 +768,7 @@ export default function AttendanceLeaveTab({ employee, month, onMonthChange }) {
                       ) : (
                         <Plus size={14} />
                       )}
-                      <span>Save Leave</span>
+                      <span>{amritStaticT("Save Leave")}</span>
                     </button>
                   </div>
                 </form>

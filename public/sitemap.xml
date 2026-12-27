@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <url>
-    <loc>https://amritjalapp.vercel.app/</loc>
-  </url>
-  <url>
-    <loc>https://amritjalapp.vercel.app/privacy-policy</loc>
-  </url>
-  <url>
-    <loc>https://amritjalapp.vercel.app/terms</loc>
-  </url>
-  <url>
-    <loc>https://amritjalapp.vercel.app/tools</loc>
-  </url>
+  <url><loc>https://amritjalapp.vercel.app/</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/features</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/pricing</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/how-it-works</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/dashboard-preview</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/tools</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/tools/home-water-expense</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/tools/tds-calculator</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/tools/jar-delivery-profit</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/tools/water-ph-calculator</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/solutions/water-jar-suppliers</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/solutions/water-distribution</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/solutions/delivery-management</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/solutions/billing-invoices</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/solutions/customer-management</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/privacy-policy</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/terms</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/about</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/contact</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/help</loc></url>
+  <url><loc>https://amritjalapp.vercel.app/guides</loc></url>
 </urlset>

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState } from "react";
 import {
   Save,
@@ -57,6 +58,7 @@ export default function ExpenseForm({
   initialData = {},
   submitLabel = "Save Expense",
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(() => ({
     ...initialValues,
     ...initialData,
@@ -167,7 +169,7 @@ export default function ExpenseForm({
             disabled={saving}
             value={form.title}
             onChange={handleChange}
-            placeholder="e.g. Diesel refill, Staff salary, Shop rent"
+            placeholder={amritStaticT("e.g. Diesel refill, Staff salary, Shop rent")}
             className={`${inputClass} pl-9`}
           />
         </div>
@@ -177,8 +179,7 @@ export default function ExpenseForm({
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         <div>
           <label htmlFor="expense-category" className={labelClass}>
-            <span>
-              Category <span className="text-rose-500">*</span>
+            <span>{amritStaticT("Category") + " "}<span className="text-rose-500">*</span>
             </span>
           </label>
           <select
@@ -192,7 +193,7 @@ export default function ExpenseForm({
           >
             {CATEGORIES.map((category) => (
               <option key={category.value} value={category.value}>
-                {category.label}
+                {amritStaticT(category.label)}
               </option>
             ))}
           </select>
@@ -200,8 +201,7 @@ export default function ExpenseForm({
 
         <div>
           <label htmlFor="expense-amount" className={labelClass}>
-            <span>
-              Amount (₹) <span className="text-rose-500">*</span>
+            <span>{amritStaticT("Amount (₹)") + " "}<span className="text-rose-500">*</span>
             </span>
           </label>
           <div className="relative">
@@ -255,8 +255,7 @@ export default function ExpenseForm({
       {/* Payment Mode Pill Selector */}
       <fieldset>
         <legend className={labelClass}>
-          <span>
-            Payment Mode <span className="text-rose-500">*</span>
+          <span>{amritStaticT("Payment Mode") + " "}<span className="text-rose-500">*</span>
           </span>
         </legend>
 
@@ -281,7 +280,7 @@ export default function ExpenseForm({
                 ) : (
                   <CreditCard size={13} className="text-slate-400" />
                 )}
-                <span>{method.label}</span>
+                <span>{amritStaticT(method.label)}</span>
               </button>
             );
           })}
@@ -291,11 +290,8 @@ export default function ExpenseForm({
       {/* Notes */}
       <div>
         <label htmlFor="expense-notes" className={labelClass}>
-          <span>
-            Notes{" "}
-            <span className="font-normal lowercase text-slate-400">
-              (optional)
-            </span>
+          <span>{amritStaticT("Notes")}{" "}
+            <span className="font-normal lowercase text-slate-400">{amritStaticT("(optional)")}</span>
           </span>
           <span className="font-normal lowercase text-slate-400">
             {form.notes.length}/1000
@@ -331,7 +327,7 @@ export default function ExpenseForm({
             className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:flex-initial"
           >
             <X size={15} />
-            <span>Cancel</span>
+            <span>{amritStaticT("Cancel")}</span>
           </button>
         )}
 
@@ -343,7 +339,7 @@ export default function ExpenseForm({
           {saving ? (
             <>
               <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              <span>Saving...</span>
+              <span>{amritStaticT("Saving...")}</span>
             </>
           ) : (
             <>

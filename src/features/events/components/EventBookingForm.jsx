@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -92,6 +93,7 @@ export default function EventBookingForm({
   onCancel,
   submitLabel,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const customerId = event?.customerId || event?.customer_id || "";
   const eventDate = event?.startOn || event?.start_on || today();
   const eventRate = event?.ratePerJar ?? event?.rate_per_jar ?? null;
@@ -577,9 +579,7 @@ export default function EventBookingForm({
         {/* Section 1: Staff & Schedule */}
         <section className="rounded-2xl border border-[#E6E3DC] bg-white p-3.5 shadow-2xs sm:p-4">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">
-              1. Staff & Schedule
-            </h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">{amritStaticT("1. Staff & Schedule")}</h3>
             {customer && (
               <span className="truncate text-[11px] font-semibold text-[#4F46E5]">
                 {customer.name}
@@ -590,8 +590,7 @@ export default function EventBookingForm({
           <div className="space-y-3">
             {/* Employee Select */}
             <div>
-              <label htmlFor="event-booking-employee" className={labelClass}>
-                Assigned Staff / Driver <span className="text-rose-600">*</span>
+              <label htmlFor="event-booking-employee" className={labelClass}>{amritStaticT("Assigned Staff / Driver") + " "}<span className="text-rose-600">*</span>
               </label>
 
               <div className="relative">
@@ -610,7 +609,7 @@ export default function EventBookingForm({
                 >
                   <option value="">
                     {loadingEmployees
-                      ? "Loading employees..."
+                      ? amritStaticT("Loading employees...")
                       : employeeOptions.length
                       ? "Select employee"
                       : "No employees found"}
@@ -642,8 +641,7 @@ export default function EventBookingForm({
             {/* Date & Time */}
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <div className="min-w-0">
-                <label htmlFor="event-booking-date" className={labelClass}>
-                  Booking Date <span className="text-rose-600">*</span>
+                <label htmlFor="event-booking-date" className={labelClass}>{amritStaticT("Booking Date") + " "}<span className="text-rose-600">*</span>
                 </label>
 
                 <div className="relative">
@@ -663,8 +661,7 @@ export default function EventBookingForm({
               </div>
 
               <div className="min-w-0">
-                <label htmlFor="event-booking-time" className={labelClass}>
-                  Booking Time <span className="text-rose-600">*</span>
+                <label htmlFor="event-booking-time" className={labelClass}>{amritStaticT("Booking Time") + " "}<span className="text-rose-600">*</span>
                 </label>
 
                 <div className="relative">
@@ -690,9 +687,7 @@ export default function EventBookingForm({
         <section className="space-y-2.5">
           <div className="flex items-center justify-between gap-2 px-0.5">
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">
-                2. Booking Products
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">{amritStaticT("2. Booking Products")}</h3>
               <p className="text-[11px] text-slate-500">
                 Set jar quantities, rates, and returns
               </p>
@@ -705,15 +700,13 @@ export default function EventBookingForm({
               className="inline-flex min-h-9.5 items-center gap-1.5 rounded-xl bg-[#20223A] px-3 text-xs font-bold text-white shadow-2xs transition hover:bg-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 touch-manipulation"
             >
               <Plus size={15} />
-              <span>Add Product</span>
+              <span>{amritStaticT("Add Product")}</span>
             </button>
           </div>
 
           {loadingProducts && (
             <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#E6E3DC] bg-white p-5 text-xs font-medium text-slate-500 sm:text-sm">
-              <LoaderCircle size={17} className="animate-spin text-[#4F46E5]" />
-              Loading customer products...
-            </div>
+              <LoaderCircle size={17} className="animate-spin text-[#4F46E5]" />{amritStaticT("Loading customer products...")}</div>
           )}
 
           {!loadingProducts && customerId && assignedProducts.length === 0 && (
@@ -731,9 +724,7 @@ export default function EventBookingForm({
                 disabled={!availableProducts.length}
                 className="flex min-h-16 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[#4F46E5]/50 bg-indigo-50/50 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-50 disabled:opacity-40 sm:text-sm"
               >
-                <Plus size={18} />
-                Add your first product
-              </button>
+                <Plus size={18} />{amritStaticT("Add your first product")}</button>
             )}
 
           <div className="space-y-3">
@@ -758,7 +749,7 @@ export default function EventBookingForm({
                         onChange={(e) =>
                           changeRowProduct(row.productId, e.target.value)
                         }
-                        aria-label="Select product"
+                        aria-label={amritStaticT("Select product")}
                         className="h-9 w-full truncate rounded-lg border border-[#E6E3DC] bg-white px-2 text-xs font-bold text-[#20223A] outline-none focus:border-[#4F46E5] sm:text-sm"
                       >
                         {assignedProducts.map((p) => {
@@ -793,9 +784,7 @@ export default function EventBookingForm({
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {/* Rate Per Unit */}
                       <div>
-                        <label className="mb-1 block text-[11px] font-bold text-slate-500">
-                          Rate Per Unit (₹)
-                        </label>
+                        <label className="mb-1 block text-[11px] font-bold text-slate-500">{amritStaticT("Rate Per Unit (₹)")}</label>
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
@@ -806,7 +795,7 @@ export default function EventBookingForm({
                                 Math.max(0, Number(row.unitPrice) - 1)
                               )
                             }
-                            aria-label="Decrease price"
+                            aria-label={amritStaticT("Decrease price")}
                             className="flex size-[42px] shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] active:scale-95 touch-manipulation"
                           >
                             <Minus size={15} />
@@ -838,7 +827,7 @@ export default function EventBookingForm({
                                 Number(row.unitPrice) + 1
                               )
                             }
-                            aria-label="Increase price"
+                            aria-label={amritStaticT("Increase price")}
                             className="flex size-[42px] shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] active:scale-95 touch-manipulation"
                           >
                             <Plus size={15} />
@@ -848,16 +837,14 @@ export default function EventBookingForm({
 
                       {/* Quantity */}
                       <div>
-                        <label className="mb-1 block text-[11px] font-bold text-slate-500">
-                          Booking Quantity
-                        </label>
+                        <label className="mb-1 block text-[11px] font-bold text-slate-500">{amritStaticT("Booking Quantity")}</label>
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() =>
                               changeNumber(row.productId, "quantity", -1)
                             }
-                            aria-label="Decrease quantity"
+                            aria-label={amritStaticT("Decrease quantity")}
                             className="flex size-[42px] shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] active:scale-95 touch-manipulation"
                           >
                             <Minus size={15} />
@@ -885,7 +872,7 @@ export default function EventBookingForm({
                             onClick={() =>
                               changeNumber(row.productId, "quantity", 1)
                             }
-                            aria-label="Increase quantity"
+                            aria-label={amritStaticT("Increase quantity")}
                             className="flex size-[42px] shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] active:scale-95 touch-manipulation"
                           >
                             <Plus size={15} />
@@ -923,7 +910,7 @@ export default function EventBookingForm({
                             onClick={() =>
                               changeNumber(row.productId, "returned", -1)
                             }
-                            aria-label="Decrease returned jars"
+                            aria-label={amritStaticT("Decrease returned jars")}
                             className="flex size-9 items-center justify-center rounded-lg border border-[#E6E3DC] bg-white text-[#20223A] hover:bg-indigo-50 touch-manipulation"
                           >
                             <Minus size={14} />
@@ -951,7 +938,7 @@ export default function EventBookingForm({
                             onClick={() =>
                               changeNumber(row.productId, "returned", 1)
                             }
-                            aria-label="Increase returned jars"
+                            aria-label={amritStaticT("Increase returned jars")}
                             className="flex size-9 items-center justify-center rounded-lg border border-[#E6E3DC] bg-white text-[#20223A] hover:bg-indigo-50 touch-manipulation"
                           >
                             <Plus size={14} />
@@ -981,9 +968,7 @@ export default function EventBookingForm({
               onClick={() => addProduct(availableProducts[0])}
               className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#4F46E5]/50 bg-indigo-50/40 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-50 sm:text-sm"
             >
-              <Plus size={16} />
-              Add Another Product
-            </button>
+              <Plus size={16} />{amritStaticT("Add Another Product")}</button>
           )}
         </section>
 
@@ -1016,7 +1001,7 @@ export default function EventBookingForm({
           className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-4 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50 touch-manipulation sm:text-sm"
         >
           <RotateCcw size={15} />
-          <span>{onCancel ? "Cancel" : "Reset"}</span>
+          <span>{onCancel ? amritStaticT("Cancel") : amritStaticT("Reset")}</span>
         </button>
 
         <button
@@ -1032,7 +1017,7 @@ export default function EventBookingForm({
           {saving ? (
             <>
               <LoaderCircle size={16} className="animate-spin" />
-              <span>Saving...</span>
+              <span>{amritStaticT("Saving...")}</span>
             </>
           ) : (
             <>

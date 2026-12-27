@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useMemo } from "react";
 import {
   MessageSquareText,
@@ -7,6 +8,7 @@ import {
 } from "lucide-react";
 
 export default function SupportStats({ tickets = [] }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const stats = useMemo(() => {
     const list = Array.isArray(tickets) ? tickets : [];
 
@@ -78,7 +80,7 @@ export default function SupportStats({ tickets = [] }) {
           >
             <div className="min-w-0">
               <p className="truncate text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                {item.label}
+                {amritStaticT(item.label)}
               </p>
               <p
                 className={`mt-1 text-lg font-extrabold tabular-nums leading-none sm:text-xl ${item.valueColor}`}

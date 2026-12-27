@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -109,19 +110,19 @@ function AmountRow({ label, value, valueClass = "" }) {
 }
 
 function LoadingState() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <main className="flex min-h-[70dvh] items-center justify-center bg-[#FAF9F5] px-4">
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#E6E3DC] bg-white px-8 py-8 shadow-2xs">
         <LoaderCircle size={26} className="animate-spin text-[#4F46E5]" />
-        <p className="text-xs font-bold text-[#20223A]">
-          Loading invoice details...
-        </p>
+        <p className="text-xs font-bold text-[#20223A]">{amritStaticT("Loading invoice details...")}</p>
       </div>
     </main>
   );
 }
 
 function ErrorState({ error, onRetry }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <main className="min-h-[70dvh] bg-[#FAF9F5] p-4 sm:p-6">
       <div className="mx-auto max-w-2xl rounded-2xl border border-rose-200 bg-white p-5 shadow-2xs sm:p-6">
@@ -129,9 +130,7 @@ function ErrorState({ error, onRetry }) {
           <AlertCircle className="mt-0.5 shrink-0 text-rose-600" size={22} />
 
           <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-extrabold text-[#20223A]">
-              Unable to load invoice
-            </h2>
+            <h2 className="text-sm font-extrabold text-[#20223A]">{amritStaticT("Unable to load invoice")}</h2>
             <p className="mt-1.5 break-words text-xs leading-5 text-rose-700 sm:text-sm">
               {error}
             </p>
@@ -143,7 +142,7 @@ function ErrorState({ error, onRetry }) {
                 className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white hover:bg-[#4338CA]"
               >
                 <RefreshCw size={14} />
-                <span>Try Again</span>
+                <span>{amritStaticT("Try Again")}</span>
               </button>
 
               <Link
@@ -162,6 +161,7 @@ function ErrorState({ error, onRetry }) {
 }
 
 function PrintOptions({ invoiceId, disabled }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
@@ -213,7 +213,7 @@ function PrintOptions({ invoiceId, disabled }) {
         <>
           <button
             type="button"
-            aria-label="Close print options"
+            aria-label={amritStaticT("Close print options")}
             onClick={() => setOpen(false)}
             className="fixed inset-0 z-40 cursor-default"
           />
@@ -296,6 +296,7 @@ function SectionHeader({ icon: Icon, title, subtitle, tone = "indigo", right }) 
 // ========================================
 
 export default function InvoiceDetailPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { invoiceId } = useParams();
   const navigate = useNavigate();
 
@@ -593,18 +594,14 @@ export default function InvoiceDetailPage() {
           {/* 3-Column Financial Summary Strip */}
           <div className="grid grid-cols-3 rounded-b-2xl border-t border-white/10 bg-white/5">
             <div className="min-w-0 px-3 py-3 sm:px-6 sm:py-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-200">
-                Total
-              </p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-200">{amritStaticT("Total")}</p>
               <p className="mt-1 break-words text-sm font-extrabold tabular-nums text-white sm:text-xl">
                 {formatCurrency(total)}
               </p>
             </div>
 
             <div className="min-w-0 border-l border-white/10 px-3 py-3 sm:px-6 sm:py-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-200">
-                Received
-              </p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-200">{amritStaticT("Received")}</p>
               <p className="mt-1 break-words text-sm font-extrabold tabular-nums text-emerald-400 sm:text-xl">
                 {formatCurrency(paid)}
               </p>
@@ -616,7 +613,7 @@ export default function InvoiceDetailPage() {
                   hasAdvance ? "text-emerald-300" : "text-amber-300"
                 }`}
               >
-                {hasAdvance ? "Advance Paid" : "Balance Due"}
+                {hasAdvance ? amritStaticT("Advance Paid") : amritStaticT("Balance Due")}
               </p>
               <p
                 className={`mt-1 break-words text-sm font-extrabold tabular-nums sm:text-xl ${
@@ -644,7 +641,7 @@ export default function InvoiceDetailPage() {
                   {customer?.phone && (
                     <a
                       href={`tel:${customer.phone}`}
-                      aria-label="Call customer"
+                      aria-label={amritStaticT("Call customer")}
                       className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-2.5 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
                     >
                       <Phone size={13} />
@@ -660,11 +657,11 @@ export default function InvoiceDetailPage() {
                       )}.`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="WhatsApp customer"
+                      aria-label={amritStaticT("WhatsApp customer")}
                       className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100"
                     >
                       <MessageCircle size={13} />
-                      <span className="hidden sm:inline">WhatsApp</span>
+                      <span className="hidden sm:inline">{amritStaticT("WhatsApp")}</span>
                     </a>
                   )}
                 </div>
@@ -761,7 +758,7 @@ export default function InvoiceDetailPage() {
                 <Package size={17} />
               </div>
               <div className="min-w-0">
-                <h2 className={sectionTitleClass}>Invoice Items</h2>
+                <h2 className={sectionTitleClass}>{amritStaticT("Invoice Items")}</h2>
                 <p className="text-[11px] text-slate-500">
                   Billed deliveries and extra charges
                 </p>
@@ -769,7 +766,7 @@ export default function InvoiceDetailPage() {
             </div>
 
             <span className="shrink-0 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-[#4F46E5] ring-1 ring-indigo-200/70">
-              {items.length} item{items.length === 1 ? "" : "s"}
+              {items.length}{" " + amritStaticT("item")}{items.length === 1 ? "" : "s"}
             </span>
           </div>
 
@@ -808,8 +805,7 @@ export default function InvoiceDetailPage() {
                           {toNumber(item.quantity)}
                         </strong>
                       </span>
-                      <span>
-                        Rate:{" "}
+                      <span>{amritStaticT("Rate:")}{" "}
                         <strong className="text-[#20223A]">
                           {formatCurrency(item.rate)}
                         </strong>
@@ -824,11 +820,11 @@ export default function InvoiceDetailPage() {
                 <table className="w-full min-w-[650px] text-left text-sm">
                   <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
-                      <th className="px-5 py-3.5">Date</th>
-                      <th className="px-4 py-3.5">Description</th>
-                      <th className="px-4 py-3.5 text-right">Quantity</th>
-                      <th className="px-4 py-3.5 text-right">Rate</th>
-                      <th className="px-5 py-3.5 text-right">Amount</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Date")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Description")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Quantity")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Rate")}</th>
+                      <th className="px-5 py-3.5 text-right">{amritStaticT("Amount")}</th>
                     </tr>
                   </thead>
 
@@ -866,7 +862,7 @@ export default function InvoiceDetailPage() {
         <section className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
           {/* NOTES */}
           <div className={`${cardClass} p-4 sm:p-5`}>
-            <h2 className={sectionTitleClass}>Invoice Notes</h2>
+            <h2 className={sectionTitleClass}>{amritStaticT("Invoice Notes")}</h2>
             <p className="mt-2 whitespace-pre-wrap break-words rounded-xl border border-[#E6E3DC]/70 bg-[#FAF9F5] p-3.5 text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">
               {invoice.notes || "No additional notes for this invoice."}
             </p>

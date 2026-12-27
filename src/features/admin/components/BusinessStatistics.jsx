@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import {
   Users,
@@ -156,6 +157,7 @@ export default function BusinessStatistics({
   activity,
   loading = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const totalCustomers = Number(customers?.total ?? 0);
   const activeCustomers = Number(customers?.active ?? 0);
   const activeRatio =
@@ -224,9 +226,7 @@ export default function BusinessStatistics({
       {/* SECTION 1: CUSTOMER STATISTICS */}
       <div>
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Customer Statistics
-          </h2>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Customer Statistics")}</h2>
 
           {!loading && totalCustomers > 0 && (
             <div className="flex items-center gap-2">
@@ -264,9 +264,7 @@ export default function BusinessStatistics({
       {/* SECTION 2: BUSINESS ACTIVITY */}
       <div className="border-t border-slate-100 pt-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Business Activity
-          </h2>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Business Activity")}</h2>
           <span className="text-[11px] font-medium text-slate-400">
             Lifetime volume
           </span>

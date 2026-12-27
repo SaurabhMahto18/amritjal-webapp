@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useEffect, useRef } from "react";
 import {
   UserRound,
@@ -88,6 +89,7 @@ export default function CustomerDetailSidebar({
   onChange,
   items = MENU_ITEMS,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navRef = useRef(null);
 
   // Smoothly scroll the active item into view on mobile/tablet horizontal strip
@@ -107,13 +109,11 @@ export default function CustomerDetailSidebar({
 
   return (
     <aside
-      aria-label="Customer settings navigation"
+      aria-label={amritStaticT("Customer settings navigation")}
       className="w-full min-w-0 overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)] font-sans text-[#20223A]"
     >
       <div className="border-b border-[#F1EFEA] bg-[#FAF9F5]/70 px-3.5 py-2.5 sm:px-5 sm:py-3.5">
-        <h2 className="text-xs sm:text-sm font-extrabold tracking-tight text-[#20223A]">
-          Customer Settings
-        </h2>
+        <h2 className="text-xs sm:text-sm font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Customer Settings")}</h2>
         <p className="mt-0.5 hidden text-[11px] text-slate-500 lg:block">
           Manage profile, pricing & preferences
         </p>
@@ -122,7 +122,7 @@ export default function CustomerDetailSidebar({
       {/* Mobile/Tablet: compact horizontal pill strip. Desktop (lg+): vertical animated list */}
       <nav
         ref={navRef}
-        aria-label="Customer settings"
+        aria-label={amritStaticT("Customer settings")}
         className="flex gap-1.5 overflow-x-auto overscroll-x-contain p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:p-3 lg:flex-col lg:gap-0 lg:overflow-visible lg:p-0 lg:divide-y lg:divide-[#F1EFEA]"
         style={{ WebkitOverflowScrolling: "touch" }}
       >

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { adminPlanService } from "../services/adminPlanService";
 import {
@@ -167,6 +168,7 @@ function KpiCard({
 }
 
 function Notice({ notice, onClose }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!notice) return null;
 
   const success = notice.type === "success";
@@ -186,7 +188,7 @@ function Notice({ notice, onClose }) {
       <button
         type="button"
         onClick={onClose}
-        aria-label="Dismiss"
+        aria-label={amritStaticT("Dismiss")}
         className="rounded-md p-0.5 hover:bg-black/5"
       >
         <X size={15} />
@@ -196,6 +198,7 @@ function Notice({ notice, onClose }) {
 }
 
 export default function AdminPlans() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -514,9 +517,7 @@ export default function AdminPlans() {
         <div className="flex flex-col gap-3 border-b border-slate-100 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700">
-              Configured Tiers
-            </h2>
+            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Configured Tiers")}</h2>
             <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
               {filteredPlans.length}
             </span>
@@ -533,9 +534,7 @@ export default function AdminPlans() {
                     ? "bg-[#090D16] text-emerald-300 shadow-2xs"
                     : "text-slate-600"
                 }`}
-              >
-                Monthly
-              </button>
+              >{amritStaticT("Monthly")}</button>
               <button
                 type="button"
                 onClick={() => setBillingPreview("yearly")}
@@ -544,9 +543,7 @@ export default function AdminPlans() {
                     ? "bg-[#090D16] text-emerald-300 shadow-2xs"
                     : "text-slate-600"
                 }`}
-              >
-                Yearly
-              </button>
+              >{amritStaticT("Yearly")}</button>
             </div>
 
             <div className="relative flex-1 sm:w-56 sm:flex-initial">
@@ -557,7 +554,7 @@ export default function AdminPlans() {
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search plan or code..."
+                placeholder={amritStaticT("Search plan or code...")}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white"
               />
             </div>
@@ -565,13 +562,13 @@ export default function AdminPlans() {
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
-              aria-label="Filter by status"
+              aria-label={amritStaticT("Filter by status")}
               className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 outline-none focus:border-emerald-500 focus:bg-white"
             >
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-              <option value="custom">Custom</option>
+              <option value="all">{amritStaticT("All Status")}</option>
+              <option value="active">{amritStaticT("Active")}</option>
+              <option value="inactive">{amritStaticT("Inactive")}</option>
+              <option value="custom">{amritStaticT("Custom")}</option>
             </select>
           </div>
         </div>
@@ -596,9 +593,7 @@ export default function AdminPlans() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#090D16] text-emerald-400">
               <Layers size={22} />
             </div>
-            <h3 className="mt-3 text-sm font-bold text-slate-800">
-              No plans found
-            </h3>
+            <h3 className="mt-3 text-sm font-bold text-slate-800">{amritStaticT("No plans found")}</h3>
             <p className="mt-1 text-xs text-slate-500">
               Try another search term or reset your status filter.
             </p>
@@ -641,7 +636,7 @@ export default function AdminPlans() {
                                   : "bg-slate-400"
                               }`}
                             />
-                            {plan.is_active ? "Active" : "Inactive"}
+                            {plan.is_active ? amritStaticT("Active") : amritStaticT("Inactive")}
                           </span>
                         </div>
 
@@ -664,7 +659,7 @@ export default function AdminPlans() {
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600">
                         <Users size={12} className="text-emerald-600" />
                         {isCustom
-                          ? "Custom capacity"
+                          ? amritStaticT("Custom capacity")
                           : `${Number(plan.max_customers).toLocaleString(
                               "en-IN"
                             )} customers`}
@@ -677,7 +672,7 @@ export default function AdminPlans() {
                           className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 active:scale-95"
                         >
                           <Pencil size={12} />
-                          <span>Edit</span>
+                          <span>{amritStaticT("Edit")}</span>
                         </button>
 
                         <button
@@ -693,8 +688,8 @@ export default function AdminPlans() {
                           {statusBusy === plan.id
                             ? "..."
                             : plan.is_active
-                              ? "Disable"
-                              : "Enable"}
+                              ? amritStaticT("Disable")
+                              : amritStaticT("Enable")}
                         </button>
                       </div>
                     </div>
@@ -708,12 +703,12 @@ export default function AdminPlans() {
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
-                    <th className="px-5 py-3">Plan</th>
-                    <th className="px-5 py-3">Capacity</th>
-                    <th className="px-5 py-3">Monthly</th>
-                    <th className="px-5 py-3">Yearly</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3 text-right">Actions</th>
+                    <th className="px-5 py-3">{amritStaticT("Plan")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Capacity")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Monthly")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Yearly")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Status")}</th>
+                    <th className="px-5 py-3 text-right">{amritStaticT("Actions")}</th>
                   </tr>
                 </thead>
 
@@ -768,7 +763,7 @@ export default function AdminPlans() {
                                 : "bg-slate-400"
                             }`}
                           />
-                          {plan.is_active ? "Active" : "Inactive"}
+                          {plan.is_active ? amritStaticT("Active") : amritStaticT("Inactive")}
                         </span>
                       </td>
 
@@ -780,7 +775,7 @@ export default function AdminPlans() {
                             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 active:scale-95"
                           >
                             <Pencil size={13} />
-                            <span>Edit</span>
+                            <span>{amritStaticT("Edit")}</span>
                           </button>
 
                           <button
@@ -794,10 +789,10 @@ export default function AdminPlans() {
                             }`}
                           >
                             {statusBusy === plan.id
-                              ? "Updating..."
+                              ? amritStaticT("Updating...")
                               : plan.is_active
-                                ? "Deactivate"
-                                : "Activate"}
+                                ? amritStaticT("Deactivate")
+                                : amritStaticT("Activate")}
                           </button>
                         </div>
                       </td>
@@ -848,8 +843,8 @@ export default function AdminPlans() {
                   className="mt-0.5 text-sm font-bold text-white sm:text-base"
                 >
                   {editingPlan
-                    ? "Edit Subscription Plan"
-                    : "Create Subscription Plan"}
+                    ? amritStaticT("Edit Subscription Plan")
+                    : amritStaticT("Create Subscription Plan")}
                 </h2>
               </div>
 
@@ -857,7 +852,7 @@ export default function AdminPlans() {
                 type="button"
                 disabled={saving}
                 onClick={closeEditor}
-                aria-label="Close"
+                aria-label={amritStaticT("Close")}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white"
               >
                 <X size={18} />
@@ -870,18 +865,18 @@ export default function AdminPlans() {
             >
               <div className="space-y-4 p-4 sm:p-6">
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  <Field label="Plan Name">
+                  <Field label={amritStaticT("Plan Name")}>
                     <input
                       required
                       value={form.name}
                       onChange={(event) => updateForm("name", event.target.value)}
-                      placeholder="e.g. Growth Starter"
+                      placeholder={amritStaticT("e.g. Growth Starter")}
                       className={INPUT_CLASS}
                     />
                   </Field>
 
                   <Field
-                    label="Plan Code"
+                    label={amritStaticT("Plan Code")}
                     hint={
                       editingPlan
                         ? "Existing codes cannot be changed."
@@ -898,7 +893,7 @@ export default function AdminPlans() {
                     />
                   </Field>
 
-                  <Field label="Monthly Price (₹)">
+                  <Field label={amritStaticT("Monthly Price (₹)")}>
                     <input
                       type="number"
                       min="0"
@@ -908,12 +903,12 @@ export default function AdminPlans() {
                       onChange={(event) =>
                         updateForm("price_monthly", event.target.value)
                       }
-                      placeholder={form.is_custom ? "Custom" : "59"}
+                      placeholder={form.is_custom ? amritStaticT("Custom") : "59"}
                       className={`${INPUT_CLASS} font-mono`}
                     />
                   </Field>
 
-                  <Field label="Yearly Price (₹)">
+                  <Field label={amritStaticT("Yearly Price (₹)")}>
                     <input
                       type="number"
                       min="0"
@@ -923,14 +918,14 @@ export default function AdminPlans() {
                       onChange={(event) =>
                         updateForm("price_yearly", event.target.value)
                       }
-                      placeholder={form.is_custom ? "Custom" : "590"}
+                      placeholder={form.is_custom ? amritStaticT("Custom") : "590"}
                       className={`${INPUT_CLASS} font-mono`}
                     />
                   </Field>
 
                   <div className="sm:col-span-2">
                     <Field
-                      label="Maximum Active Customers"
+                      label={amritStaticT("Maximum Active Customers")}
                       hint="Custom plans support negotiated customer limits."
                     >
                       <input
@@ -942,7 +937,7 @@ export default function AdminPlans() {
                         onChange={(event) =>
                           updateForm("max_customers", event.target.value)
                         }
-                        placeholder={form.is_custom ? "Custom" : "100"}
+                        placeholder={form.is_custom ? amritStaticT("Custom") : "100"}
                         className={`${INPUT_CLASS} font-mono`}
                       />
                     </Field>
@@ -1004,9 +999,7 @@ export default function AdminPlans() {
                   disabled={saving}
                   onClick={closeEditor}
                   className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
+                >{amritStaticT("Cancel")}</button>
 
                 <button
                   type="submit"
@@ -1016,12 +1009,12 @@ export default function AdminPlans() {
                   {saving ? (
                     <>
                       <Loader2 size={14} className="animate-spin" />
-                      <span>Saving...</span>
+                      <span>{amritStaticT("Saving...")}</span>
                     </>
                   ) : (
                     <>
                       <Check size={14} />
-                      <span>{editingPlan ? "Save Changes" : "Create Plan"}</span>
+                      <span>{editingPlan ? amritStaticT("Save Changes") : "Create Plan"}</span>
                     </>
                   )}
                 </button>

@@ -1,29 +1,34 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { ShieldCheck, Lock } from "lucide-react";
+import AppStatePage from "../../../components/common/AppStatePage";
+import { useLanguage } from "../../../i18n/LanguageProvider";
+import { isAdminAuthorizationError } from "../../../components/common/appState";
 import { supabase } from "../../../lib/supabase";
 import { verifyPlatformAdmin } from "../services/adminService";
 
 export default function ProtectedAdminRoute() {
+  const { t } = useLanguage();
   const location = useLocation();
 
   const [status, setStatus] = useState("checking");
+  const [retryVersion, setRetryVersion] = useState(0);
 
   useEffect(() => {
     let mounted = true;
+    let latestRequest = 0;
 
     async function verifyAccess() {
+      const request = ++latestRequest;
       try {
         const result = await verifyPlatformAdmin();
 
-        if (!mounted) return;
+        if (!mounted || request !== latestRequest) return;
 
         setStatus(result.isAdmin ? "authorized" : "unauthorized");
       } catch (error) {
-        console.error("Admin route verification:", error);
-
-        if (mounted) {
-          setStatus("unauthorized");
+        if (mounted && request === latestRequest) {
+          setStatus(isAdminAuthorizationError(error) ? "unauthorized" : "verification-error");
         }
       }
     }
@@ -35,6 +40,7 @@ export default function ProtectedAdminRoute() {
     } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
         if (mounted) {
+          ++latestRequest;
           setStatus("unauthorized");
         }
       }
@@ -51,7 +57,7 @@ export default function ProtectedAdminRoute() {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [retryVersion]);
 
   if (status === "checking") {
     return (
@@ -76,15 +82,15 @@ export default function ProtectedAdminRoute() {
           <div className="mt-4 space-y-1">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
               <Lock size={10} />
-              <span>Amrit Jal Security</span>
+              <span>{t("Amrit Jal Security")}</span>
             </div>
 
             <h1 className="pt-1 text-sm font-bold tracking-tight text-white sm:text-base">
-              Verifying Admin Access
+              {t("Verifying Admin Access")}
             </h1>
 
             <p className="text-[11px] leading-relaxed text-slate-400 sm:text-xs">
-              Checking platform administrator permissions...
+              {t("Checking platform administrator permissions...")}
             </p>
           </div>
 
@@ -105,6 +111,19 @@ export default function ProtectedAdminRoute() {
         state={{
           error: "Please sign in with an authorised platform admin account.",
           from: location.pathname,
+        }}
+      />
+    );
+  }
+
+  // Only a verified administrator may reach the outlet, on every attempt.
+  if (status !== "authorized") {
+    return (
+      <AppStatePage
+        kind="admin-access"
+        onRetry={() => {
+          setStatus("checking");
+          setRetryVersion((version) => version + 1);
         }}
       />
     );

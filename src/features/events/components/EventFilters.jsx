@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { CalendarDays, Filter, RotateCcw } from "lucide-react";
 
 const statusOptions = [
@@ -54,6 +55,7 @@ function ChipGroup({ title, options, value, onChange }) {
 }
 
 export default function EventFilters({ filters, setFilters, onClear }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const set = (key, value) => {
     setFilters((previous) => ({
       ...previous,
@@ -79,9 +81,7 @@ export default function EventFilters({ filters, setFilters, onClear }) {
           </div>
 
           <div className="min-w-0">
-            <h2 className="text-xs font-extrabold uppercase tracking-wide text-[#20223A] sm:text-sm">
-              Advanced Filters
-            </h2>
+            <h2 className="text-xs font-extrabold uppercase tracking-wide text-[#20223A] sm:text-sm">{amritStaticT("Advanced Filters")}</h2>
             <p className="hidden text-xs text-slate-500 sm:block">
               Filter events by date range, approval status, timing, or payment.
             </p>
@@ -91,8 +91,7 @@ export default function EventFilters({ filters, setFilters, onClear }) {
         {activeFilterCount > 0 && (
           <div className="flex shrink-0 items-center gap-2">
             <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-[#4F46E5] ring-1 ring-indigo-200/70">
-              {activeFilterCount} active
-            </span>
+              {activeFilterCount}{" " + amritStaticT("active")}</span>
 
             <button
               type="button"
@@ -100,7 +99,7 @@ export default function EventFilters({ filters, setFilters, onClear }) {
               className="inline-flex min-h-8 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-2.5 text-[11px] font-bold text-[#20223A] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 touch-manipulation sm:px-3 sm:text-xs"
             >
               <RotateCcw size={12} />
-              <span>Reset</span>
+              <span>{amritStaticT("Reset")}</span>
             </button>
           </div>
         )}
@@ -117,11 +116,9 @@ export default function EventFilters({ filters, setFilters, onClear }) {
 
           <div className="grid grid-cols-2 gap-2.5">
             <label className="min-w-0">
-              <span className="mb-1 block text-[10px] font-semibold text-slate-400 sm:text-xs">
-                From
-              </span>
+              <span className="mb-1 block text-[10px] font-semibold text-slate-400 sm:text-xs">{amritStaticT("From")}</span>
               <input
-                aria-label="Event date from"
+                aria-label={amritStaticT("Event date from")}
                 type="date"
                 value={filters.from || ""}
                 max={filters.to || undefined}
@@ -131,11 +128,9 @@ export default function EventFilters({ filters, setFilters, onClear }) {
             </label>
 
             <label className="min-w-0">
-              <span className="mb-1 block text-[10px] font-semibold text-slate-400 sm:text-xs">
-                To
-              </span>
+              <span className="mb-1 block text-[10px] font-semibold text-slate-400 sm:text-xs">{amritStaticT("To")}</span>
               <input
-                aria-label="Event date to"
+                aria-label={amritStaticT("Event date to")}
                 type="date"
                 value={filters.to || ""}
                 min={filters.from || undefined}

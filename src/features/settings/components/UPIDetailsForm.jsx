@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import {
   QrCode,
@@ -48,6 +49,7 @@ function Field({ label, hint, badge = null, children }) {
 }
 
 export default function UPIDetailsForm() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const fileInputRef = useRef(null);
 
   const [form, setForm] = useState(INITIAL_FORM);
@@ -456,9 +458,7 @@ export default function UPIDetailsForm() {
     return (
       <section className="flex min-h-64 items-center justify-center rounded-[22px] border border-[#E6E4DD] bg-white p-8">
         <div className="flex items-center gap-3 text-sm font-medium text-slate-500">
-          <LoaderCircle size={20} className="animate-spin text-[#4F46E5]" />
-          Loading UPI details...
-        </div>
+          <LoaderCircle size={20} className="animate-spin text-[#4F46E5]" />{amritStaticT("Loading UPI details...")}</div>
       </section>
     );
   }
@@ -474,9 +474,7 @@ export default function UPIDetailsForm() {
             </div>
 
             <div>
-              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">
-                UPI & QR Payment Details
-              </h2>
+              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">{amritStaticT("UPI & QR Payment Details")}</h2>
               <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
                 Configure instant UPI ID and QR code for customer invoices.
               </p>
@@ -490,9 +488,7 @@ export default function UPIDetailsForm() {
                 onClick={handleShareWhatsApp}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 py-2 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
               >
-                <Share2 size={14} />
-                Share UPI
-              </button>
+                <Share2 size={14} />{amritStaticT("Share UPI")}</button>
               <a
                 href={upiDeepLink}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800 transition hover:bg-indigo-600 hover:text-white"
@@ -506,7 +502,7 @@ export default function UPIDetailsForm() {
 
         {/* Merchant Name */}
         <div className="mt-5">
-          <Field label="Merchant / Business Name">
+          <Field label={amritStaticT("Merchant / Business Name")}>
             <div className="flex items-center gap-3 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] px-3.5 py-3">
               <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white text-indigo-700 shadow-2xs ring-1 ring-indigo-100">
                 <Building2 size={15} />
@@ -525,7 +521,7 @@ export default function UPIDetailsForm() {
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           <div className="sm:col-span-2">
             <Field
-              label="UPI ID"
+              label={amritStaticT("UPI ID")}
               hint="Format: businessname@bank (tap a suffix below to quick-fill)"
               badge={
                 isUpiValid && (
@@ -554,14 +550,10 @@ export default function UPIDetailsForm() {
                 >
                   {copyState ? (
                     <>
-                      <Check size={15} className="text-emerald-600" />
-                      Copied
-                    </>
+                      <Check size={15} className="text-emerald-600" />{amritStaticT("Copied")}</>
                   ) : (
                     <>
-                      <Copy size={15} />
-                      Copy
-                    </>
+                      <Copy size={15} />{amritStaticT("Copy")}</>
                   )}
                 </button>
               </div>
@@ -589,7 +581,7 @@ export default function UPIDetailsForm() {
           </div>
 
           <Field
-            label="UPI Mobile Number"
+            label={amritStaticT("UPI Mobile Number")}
             hint="Optional · 10-digit Indian mobile number"
           >
             <div className="relative">
@@ -608,7 +600,7 @@ export default function UPIDetailsForm() {
                     event.target.value.replace(/\D/g, "").slice(0, 10)
                   )
                 }
-                placeholder="Enter 10-digit UPI mobile"
+                placeholder={amritStaticT("Enter 10-digit UPI mobile")}
                 className={`${INPUT_CLASS} pl-10 font-mono`}
               />
             </div>
@@ -624,9 +616,7 @@ export default function UPIDetailsForm() {
         {/* QR Upload & Live Invoice QR Card Preview */}
         <div className="mt-7 border-t border-[#F1EFEA] pt-6">
           <div>
-            <h3 className="text-sm font-bold text-[#20223A] sm:text-base">
-              Payment QR Code
-            </h3>
+            <h3 className="text-sm font-bold text-[#20223A] sm:text-base">{amritStaticT("Payment QR Code")}</h3>
             <p className="mt-0.5 text-xs text-slate-500">
               Upload your business UPI QR code to display on customer bills.
             </p>
@@ -673,13 +663,10 @@ export default function UPIDetailsForm() {
                 disabled={saving}
                 className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#25294D] px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-50"
               >
-                <Upload size={15} />
-                Choose QR Image
-              </button>
+                <Upload size={15} />{amritStaticT("Choose QR Image")}</button>
 
               {selectedQr && (
-                <p className="mt-3 max-w-full break-all text-xs font-semibold text-indigo-700">
-                  Selected: {selectedQr.name}
+                <p className="mt-3 max-w-full break-all text-xs font-semibold text-indigo-700">{amritStaticT("Selected:") + " "}{selectedQr.name}
                 </p>
               )}
 
@@ -690,9 +677,7 @@ export default function UPIDetailsForm() {
                   disabled={saving}
                   className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 hover:text-rose-700"
                 >
-                  <Trash2 size={14} />
-                  Remove QR
-                </button>
+                  <Trash2 size={14} />{amritStaticT("Remove QR")}</button>
               )}
 
               {errors.qr && (
@@ -712,7 +697,7 @@ export default function UPIDetailsForm() {
                 {qrPreview ? (
                   <img
                     src={qrPreview}
-                    alt="Payment QR code preview"
+                    alt={amritStaticT("Payment QR code preview")}
                     className="size-full object-contain p-2"
                   />
                 ) : (
@@ -768,7 +753,7 @@ export default function UPIDetailsForm() {
             ) : (
               <Save size={16} />
             )}
-            {saving ? "Saving..." : "Save UPI Details"}
+            {saving ? amritStaticT("Saving...") : amritStaticT("Save UPI Details")}
           </button>
         </div>
       </section>

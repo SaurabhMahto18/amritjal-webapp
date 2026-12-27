@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import {
   Mail,
@@ -36,6 +37,7 @@ const contacts = [
 ];
 
 export default function ContactSection() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <section
       id="contact"
@@ -48,30 +50,22 @@ export default function ContactSection() {
         <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#087E80]">
-              <Headphones size={15} />
-              Contact & Support
-            </div>
+              <Headphones size={15} />{amritStaticT("Contact & Support")}</div>
 
             <h2
               id="contact-heading"
               className="text-3xl font-black tracking-tight text-[#071B2D] sm:text-4xl"
-            >
-              We're here to{" "}
-              <span className="text-[#087E80]">help you.</span>
+            >{amritStaticT("We're here to")}{" "}
+              <span className="text-[#087E80]">{amritStaticT("help you.")}</span>
             </h2>
 
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
-              Have a question or need assistance? Get in touch with
-              the Amrit Jal support team.
-            </p>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">{amritStaticT("Have a question or need assistance? Get in touch with the Amrit Jal support team.")}</p>
           </div>
 
           <a
             href="mailto:care.amritjal@gmail.com"
             className="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl bg-[#071B2D] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#087E80]"
-          >
-            Contact Us
-            <ArrowUpRight size={16} />
+          >{amritStaticT("Contact Us")}<ArrowUpRight size={16} />
           </a>
         </div>
 
@@ -91,13 +85,11 @@ export default function ContactSection() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-sm font-bold text-[#071B2D]">
-                      {item.title}
+                      {amritStaticT(item.title)}
                     </h3>
 
                     {!item.available && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold text-slate-400">
-                        SOON
-                      </span>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold text-slate-400">{amritStaticT("SOON")}</span>
                     )}
                   </div>
 
@@ -147,13 +139,9 @@ export default function ContactSection() {
 
         {/* SMALL FOOTNOTE */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
-          <p className="text-[11px] text-slate-400">
-            Official support availability will be announced soon.
-          </p>
+          <p className="text-[11px] text-slate-400">{amritStaticT("Official support availability will be announced soon.")}</p>
 
-          <span className="text-[10px] font-bold tracking-wider text-[#087E80]">
-            AMRIT JAL · SUPPORT
-          </span>
+          <span className="text-[10px] font-bold tracking-wider text-[#087E80]">{amritStaticT("AMRIT JAL · SUPPORT")}</span>
         </div>
       </div>
     </section>

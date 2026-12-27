@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -116,6 +117,7 @@ function Badge({ type }) {
 }
 
 export default function JarManagementPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [transactions, setTransactions] = useState([]);
   const [products, setProducts] = useState([]);
   const [customers, setCustomers] = useState([]);
@@ -141,13 +143,7 @@ export default function JarManagementPage() {
     setError("");
     try {
       const [tx, productRows, customerRows, employeeRows, inventory] =
-        await Promise.all([
-          jarService.getTransactions(),
-          jarService.getProducts(),
-          jarService.getCustomers(),
-          jarService.getEmployees(),
-          jarService.getInventorySummary(),
-        ]);
+        await jarService.getWorkspace();
       setTransactions(tx);
       setProducts(productRows);
       setCustomers(customerRows);
@@ -402,89 +398,6 @@ export default function JarManagementPage() {
   return (
     <main className="min-h-full bg-[#FAF9F5] px-2.5 py-3 pb-24 text-[#20223A] sm:px-5 sm:py-5 md:pb-8 lg:px-8">
       <div className="mx-auto max-w-[1600px] space-y-3.5 sm:space-y-4">
-        {/* Compact Action Bar */}
-        <header className="flex flex-col gap-2.5 rounded-2xl border border-[#E6E3DC] bg-white p-3 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:p-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] ring-1 ring-indigo-100 sm:size-11">
-              <Package size={20} />
-            </span>
-            <div className="min-w-0">
-              <h1 className="truncate text-base font-extrabold tracking-tight text-[#20223A] sm:text-xl">
-                Jar Management
-              </h1>
-              <p className="truncate text-[11px] text-slate-500 sm:text-xs">
-                Warehouse stock, employee transfers & customer jar tracking
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <select
-              value={selectedProduct}
-              onChange={(e) => {
-                setSelectedProduct(e.target.value);
-                setShowReconcile(false);
-              }}
-              aria-label="Filter by product"
-              className="min-h-[42px] min-w-0 flex-1 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/80 px-2.5 text-xs font-bold text-[#20223A] outline-none transition focus:border-[#4F46E5] focus:bg-white sm:w-48 sm:flex-initial sm:text-sm"
-            >
-              <option value="all">All products ({products.length})</option>
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              onClick={() => void loadData()}
-              disabled={loading}
-              aria-label="Refresh inventory"
-              title="Refresh"
-              className="flex size-[42px] shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50 touch-manipulation"
-            >
-              <RefreshCw
-                size={16}
-                className={loading ? "animate-spin text-[#4F46E5]" : ""}
-              />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowReconcile(true);
-                setShowForm(false);
-                setPhysicalStock(
-                  productSummary
-                    ? String(Math.max(0, productSummary.available))
-                    : ""
-                );
-              }}
-              className={`inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition touch-manipulation sm:px-3.5 sm:text-sm ${
-                showReconcile
-                  ? "border-indigo-200 bg-indigo-50 text-[#4F46E5]"
-                  : "border-[#E6E3DC] bg-white text-[#20223A] hover:bg-[#FAF9F5]"
-              }`}
-            >
-              <SlidersHorizontal size={15} />
-              <span>Reconcile</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowForm(true);
-                setShowReconcile(false);
-              }}
-              className="hidden min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#4338CA] md:inline-flex"
-            >
-              <PackagePlus size={16} />
-              <span>Record Movement</span>
-            </button>
-          </div>
-        </header>
-
         {/* Alerts */}
         {error && (
           <div
@@ -496,7 +409,7 @@ export default function JarManagementPage() {
             <button
               type="button"
               onClick={() => setError("")}
-              aria-label="Dismiss error"
+              aria-label={amritStaticT("Dismiss error")}
               className="text-rose-700 hover:text-rose-900"
             >
               <X size={16} />
@@ -514,7 +427,7 @@ export default function JarManagementPage() {
             <button
               type="button"
               onClick={() => setSuccess("")}
-              aria-label="Dismiss success"
+              aria-label={amritStaticT("Dismiss success")}
               className="text-emerald-700 hover:text-emerald-900"
             >
               <X size={16} />
@@ -573,6 +486,73 @@ export default function JarManagementPage() {
             tone="amber"
           />
         </section>
+
+        {/* Inventory actions, below KPI summary; shared topbar already supplies title. */}
+          <div data-jar-actions className="flex flex-wrap items-center justify-end gap-2">
+            <select
+              value={selectedProduct}
+              onChange={(e) => {
+                setSelectedProduct(e.target.value);
+                setShowReconcile(false);
+              }}
+              aria-label={amritStaticT("Filter by product")}
+              className="min-h-[42px] min-w-[125px] flex-1 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/80 px-2.5 text-xs font-bold text-[#20223A] outline-none transition focus:border-[#4F46E5] focus:bg-white sm:w-48 sm:flex-initial sm:text-sm"
+            >
+              <option value="all">{amritStaticT("All products")} ({products.length})</option>
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={() => void loadData()}
+              disabled={loading}
+              aria-label={amritStaticT("Refresh inventory")}
+              title={amritStaticT("Refresh")}
+              className="flex size-[42px] shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50 touch-manipulation"
+            >
+              <RefreshCw
+                size={16}
+                className={loading ? "animate-spin text-[#4F46E5]" : ""}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowReconcile(true);
+                setShowForm(false);
+                setPhysicalStock(
+                  productSummary
+                    ? String(Math.max(0, productSummary.available))
+                    : ""
+                );
+              }}
+              className={`inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition touch-manipulation sm:px-3.5 sm:text-sm ${
+                showReconcile
+                  ? "border-indigo-200 bg-indigo-50 text-[#4F46E5]"
+                  : "border-[#E6E3DC] bg-white text-[#20223A] hover:bg-[#FAF9F5]"
+              }`}
+            >
+              <SlidersHorizontal size={15} />
+              <span>{amritStaticT("Reconcile")}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowForm(true);
+                setShowReconcile(false);
+              }}
+              className="hidden min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#4338CA] md:inline-flex"
+            >
+              <PackagePlus size={16} />
+              <span>{amritStaticT("Record Movement")}</span>
+            </button>
+          </div>
 
         {/* Product Stock Cards (Swipeable Carousel on Mobile, Grid on Desktop) */}
         <section className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
@@ -692,7 +672,7 @@ export default function JarManagementPage() {
                   }`}
                 >
                   <Filter size={13} />
-                  <span>Filters</span>
+                  <span>{amritStaticT("Filters")}</span>
                   {activeTxFilterCount > 0 && (
                     <span className="rounded-full bg-[#4F46E5] px-1.5 py-0.2 text-[10px] font-bold text-white">
                       {activeTxFilterCount}
@@ -713,7 +693,7 @@ export default function JarManagementPage() {
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <Download size={14} />
-                  <span className="hidden sm:inline">Export CSV</span>
+                  <span className="hidden sm:inline">{amritStaticT("Export CSV")}</span>
                   <span className="sm:hidden">CSV</span>
                 </button>
               </div>
@@ -755,7 +735,7 @@ export default function JarManagementPage() {
                 </select>
 
                 <label className="relative">
-                  <span className="sr-only">From date</span>
+                  <span className="sr-only">{amritStaticT("From date")}</span>
                   <CalendarDays
                     size={14}
                     className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -769,7 +749,7 @@ export default function JarManagementPage() {
                 </label>
 
                 <label className="relative">
-                  <span className="sr-only">To date</span>
+                  <span className="sr-only">{amritStaticT("To date")}</span>
                   <CalendarDays
                     size={14}
                     className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -787,12 +767,10 @@ export default function JarManagementPage() {
 
             {hasFilters && (
               <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>
-                  Showing{" "}
+                <span>{amritStaticT("Showing")}{" "}
                   <strong className="text-[#20223A]">
                     {visibleTransactions.length}
-                  </strong>{" "}
-                  of {transactions.length} movements
+                  </strong>{" "}{amritStaticT("of") + " "}{transactions.length} movements
                 </span>
                 <button
                   type="button"
@@ -801,17 +779,15 @@ export default function JarManagementPage() {
                     setSelectedProduct("all");
                   }}
                   className="font-bold text-[#4F46E5] hover:underline"
-                >
-                  Clear filters
-                </button>
+                >{amritStaticT("Clear filters")}</button>
               </div>
             )}
           </div>
 
-          {loading ? (
-            <div className="flex items-center justify-center gap-2 py-14 text-xs font-medium text-slate-500 sm:text-sm">
+          {loading && summary === null ? (
+            <div role="status" aria-live="polite" className="amrit-section-loader flex items-center justify-center gap-2 py-8 text-xs font-medium text-slate-500 sm:text-sm">
               <LoaderCircle size={20} className="animate-spin text-[#4F46E5]" />
-              Loading inventory...
+              {amritStaticT("Loading inventory...")}
             </div>
           ) : !visibleTransactions.length ? (
             <div className="px-5 py-14 text-center">
@@ -862,9 +838,7 @@ export default function JarManagementPage() {
                           <p className="text-base font-extrabold tabular-nums text-[#20223A]">
                             {tx.quantity}
                           </p>
-                          <p className="text-[9px] font-bold uppercase text-slate-400">
-                            jars
-                          </p>
+                          <p className="text-[9px] font-bold uppercase text-slate-400">{amritStaticT("jars")}</p>
                         </div>
 
                         <button
@@ -905,13 +879,13 @@ export default function JarManagementPage() {
                 <table className="w-full min-w-[920px] text-left text-sm">
                   <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-xs font-bold uppercase tracking-wider text-slate-500">
                     <tr>
-                      <th className="px-4 py-3.5">Date</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Date")}</th>
                       <th className="px-4 py-3.5">Movement</th>
-                      <th className="px-4 py-3.5">Product</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Product")}</th>
                       <th className="px-4 py-3.5">Customer / Employee</th>
-                      <th className="px-4 py-3.5">Quantity</th>
-                      <th className="px-4 py-3.5">Notes</th>
-                      <th className="px-4 py-3.5 text-right">Action</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Quantity")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Notes")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Action")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E6E3DC]/70">
@@ -966,8 +940,7 @@ export default function JarManagementPage() {
             </>
           )}
 
-          <div className="border-t border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3 text-xs font-medium text-slate-500">
-            Showing{" "}
+          <div className="border-t border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3 text-xs font-medium text-slate-500">{amritStaticT("Showing")}{" "}
             <strong className="text-[#20223A]">
               {visibleTransactions.length}
             </strong>{" "}
@@ -1089,8 +1062,7 @@ export default function JarManagementPage() {
                     <p className="mt-0.5 text-xs text-slate-500">
                       Recorded warehouse stock:{" "}
                       <strong className="text-[#20223A]">
-                        {productSummary?.available ?? 0} jars
-                      </strong>
+                        {productSummary?.available ?? 0}{" " + amritStaticT("jars")}</strong>
                     </p>
                   </div>
 
@@ -1129,9 +1101,7 @@ export default function JarManagementPage() {
                       onClick={() => setShowReconcile(false)}
                       disabled={submitting}
                       className="min-h-[44px] flex-1 rounded-xl border border-[#E6E3DC] bg-white px-4 text-xs font-semibold text-[#20223A] hover:bg-[#FAF9F5] sm:text-sm"
-                    >
-                      Cancel
-                    </button>
+                    >{amritStaticT("Cancel")}</button>
                     <button
                       type="submit"
                       disabled={submitting || loading || physicalStock === ""}

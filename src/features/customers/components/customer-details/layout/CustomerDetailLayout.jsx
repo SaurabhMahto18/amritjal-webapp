@@ -6,7 +6,7 @@ export default function CustomerDetailLayout({
   const hasSidebar = Boolean(sidebar);
 
   return (
-    <main className="min-h-screen w-full overflow-x-clip bg-[#FAF9F5] px-2.5 py-3 font-sans text-[#20223A] antialiased sm:px-5 sm:py-5 lg:px-8 lg:py-6">
+    <main className="amrit-customer-detail-page min-h-screen w-full overflow-x-clip bg-[#FAF9F5] px-2.5 py-3 font-sans text-[#20223A] antialiased sm:px-5 sm:py-5 lg:px-8 lg:py-6">
       <div className="mx-auto flex w-full max-w-[1520px] min-w-0 flex-col gap-3 sm:gap-4 lg:gap-5">
         {header && (
           <div className="w-full min-w-0">

@@ -55,6 +55,20 @@ export default defineConfig({
           "**/*.{js,css,html,ico,png,svg,webp,woff2}",
         ],
 
+        // Rarely used export libraries load only when requested, not at PWA install.
+        // Hashed same-origin bundles are cached after the first successful export.
+        globIgnores: ["**/assets/pdf-vendor-*.js", "**/assets/spreadsheet-vendor-*.js"],
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && /^\/assets\/(?:pdf-vendor|spreadsheet-vendor)-[^/]+\.js$/.test(url.pathname),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "amritjal-export-bundles",
+              expiration: { maxEntries: 6, maxAgeSeconds: 30 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
         cleanupOutdatedCaches: true,
 
         // Allow larger JavaScript bundles in PWA precache.
@@ -88,7 +102,7 @@ export default defineConfig({
             {
               name: "pdf-vendor",
               test:
-                /node_modules[\\/](jspdf|jspdf-autotable|html2canvas)[\\/]/,
+                /node_modules[\\/](jspdf|jspdf-autotable|html2canvas|html2canvas-pro)[\\/]/,
               priority: 20,
             },
             {

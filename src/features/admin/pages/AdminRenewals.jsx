@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { adminRenewalService } from "../services/adminRenewalService";
 
@@ -414,6 +415,7 @@ function StatusBadge({ status }) {
 // =====================================================
 
 export default function AdminRenewals() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [renewals, setRenewals] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
 
@@ -593,7 +595,7 @@ export default function AdminRenewals() {
 
   return (
     <section
-      aria-label="Renewal management"
+      aria-label={amritStaticT("Renewal management")}
       className="w-full min-w-0 space-y-4 sm:space-y-5"
     >
       {/* Keyframe animations */}
@@ -619,7 +621,7 @@ export default function AdminRenewals() {
             type="button"
             onClick={() => setNotice(null)}
             className="rounded-lg p-1 text-rose-700/70 transition hover:bg-rose-100"
-            aria-label="Dismiss error"
+            aria-label={amritStaticT("Dismiss error")}
           >
             <Icon name="x" className="h-4 w-4" />
           </button>
@@ -629,7 +631,7 @@ export default function AdminRenewals() {
       {/* TOP 4 KPI ROW (1st Card Obsidian Hero + 3 Crisp White Cards) */}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
-          label="Total Renewals"
+          label={amritStaticT("Total Renewals")}
           value={metrics.total}
           detail="All recorded entries"
           icon="calendar"
@@ -643,7 +645,7 @@ export default function AdminRenewals() {
         />
 
         <StatCard
-          label="Pending Activation"
+          label={amritStaticT("Pending Activation")}
           value={metrics.pending}
           detail="Queued for start date"
           icon="clock"
@@ -659,7 +661,7 @@ export default function AdminRenewals() {
         />
 
         <StatCard
-          label="Activated"
+          label={amritStaticT("Activated")}
           value={metrics.active}
           detail="Live & applied plans"
           icon="check"
@@ -675,7 +677,7 @@ export default function AdminRenewals() {
         />
 
         <StatCard
-          label="Expiring (30d)"
+          label={amritStaticT("Expiring (30d)")}
           value={allExpiring30d.length}
           detail="Active plans due soon"
           icon="users"
@@ -695,7 +697,7 @@ export default function AdminRenewals() {
           {/* Segmented Switcher */}
           <div
             role="tablist"
-            aria-label="Renewal views"
+            aria-label={amritStaticT("Renewal views")}
             className="grid grid-cols-2 gap-1.5 sm:flex"
           >
             <button
@@ -760,8 +762,8 @@ export default function AdminRenewals() {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search business, plan, payment…"
-                aria-label="Search renewals"
+                placeholder={amritStaticT("Search business, plan, payment…")}
+                aria-label={amritStaticT("Search renewals")}
                 className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
               />
             </div>
@@ -770,7 +772,7 @@ export default function AdminRenewals() {
               <select
                 value={statusFilter}
                 onChange={(event) => setStatusFilter(event.target.value)}
-                aria-label="Filter renewal status"
+                aria-label={amritStaticT("Filter renewal status")}
                 className="h-10 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white sm:text-sm"
               >
                 {FILTERS.map((filter) => (
@@ -812,8 +814,7 @@ export default function AdminRenewals() {
         )}
 
         <div className="flex items-center justify-between text-xs text-slate-500">
-          <p>
-            Showing{" "}
+          <p>{amritStaticT("Showing")}{" "}
             <strong className="font-bold text-slate-900">
               {activeRows.length}
             </strong>{" "}
@@ -829,9 +830,7 @@ export default function AdminRenewals() {
                 setExpiryWindow("30");
               }}
               className="font-bold text-emerald-700 transition hover:text-emerald-800"
-            >
-              Reset filters
-            </button>
+            >{amritStaticT("Reset filters")}</button>
           )}
         </div>
       </div>
@@ -847,9 +846,7 @@ export default function AdminRenewals() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3.5 sm:px-5">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                Renewal Audit Ledger
-              </h2>
+              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Renewal Audit Ledger")}</h2>
               <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
                 {filteredRenewals.length}
               </span>
@@ -873,7 +870,7 @@ export default function AdminRenewals() {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Icon name="download" className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Export CSV</span>
+                <span>{amritStaticT("Export CSV")}</span>
               </button>
             </div>
           </div>
@@ -892,9 +889,7 @@ export default function AdminRenewals() {
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#090D16] text-emerald-400">
                 <Icon name="calendar" className="h-5 w-5" />
               </div>
-              <h3 className="mt-3.5 text-sm font-bold text-slate-900">
-                No renewal records found
-              </h3>
+              <h3 className="mt-3.5 text-sm font-bold text-slate-900">{amritStaticT("No renewal records found")}</h3>
               <p className="mt-1 max-w-xs text-xs text-slate-500">
                 Renewal records appear automatically when subscription payments
                 are processed.
@@ -907,9 +902,7 @@ export default function AdminRenewals() {
                     setStatusFilter("all");
                   }}
                   className="mt-3.5 rounded-xl bg-[#090D16] px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
-                >
-                  Reset filters
-                </button>
+                >{amritStaticT("Reset filters")}</button>
               )}
             </div>
           ) : (
@@ -981,12 +974,10 @@ export default function AdminRenewals() {
             </div>
           )}
 
-          <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400 sm:px-5">
-            Showing{" "}
+          <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400 sm:px-5">{amritStaticT("Showing")}{" "}
             <strong className="font-semibold text-slate-700">
               {filteredRenewals.length}
-            </strong>{" "}
-            of {renewals.length} renewal entries
+            </strong>{" "}{amritStaticT("of") + " "}{renewals.length} renewal entries
           </div>
         </div>
       )}
@@ -1000,9 +991,7 @@ export default function AdminRenewals() {
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs sm:px-5">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-amber-500" />
-              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                Actionable Expiration Watchlist
-              </h2>
+              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Actionable Expiration Watchlist")}</h2>
               <span className="rounded-md bg-amber-50 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-800 ring-1 ring-amber-200/80">
                 {upcomingRenewals.length}
               </span>
@@ -1026,7 +1015,7 @@ export default function AdminRenewals() {
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Icon name="download" className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Export CSV</span>
+                <span>{amritStaticT("Export CSV")}</span>
               </button>
             </div>
           </div>
@@ -1045,9 +1034,7 @@ export default function AdminRenewals() {
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
                 <Icon name="check" className="h-5 w-5" />
               </div>
-              <h3 className="mt-3.5 text-sm font-bold text-slate-900">
-                No upcoming expirations in this window
-              </h3>
+              <h3 className="mt-3.5 text-sm font-bold text-slate-900">{amritStaticT("No upcoming expirations in this window")}</h3>
               <p className="mt-1 max-w-xs text-xs text-slate-500">
                 All active business subscriptions in this timeframe are in good
                 standing.
@@ -1156,7 +1143,7 @@ export default function AdminRenewals() {
                         <span>
                           {wasReminded
                             ? "Reminder Sent · Send Again"
-                            : "Send WhatsApp Reminder"}
+                            : amritStaticT("Send WhatsApp Reminder")}
                         </span>
                       </a>
                     </div>

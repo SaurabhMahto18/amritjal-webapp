@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -6,6 +7,7 @@ import { ShieldAlert, LogOut, LoaderCircle } from "lucide-react";
 import { useAuthContext } from "../providers/AuthProvider";
 
 export default function SuspendedBusinessPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { businessAccess, signOut } = useAuthContext();
 
   const navigate = useNavigate();
@@ -53,9 +55,7 @@ export default function SuspendedBusinessPage() {
           Business Access Restricted
         </p>
 
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">
-          Account Suspended
-        </h1>
+        <h1 className="mt-2 text-2xl font-bold text-slate-900">{amritStaticT("Account Suspended")}</h1>
 
         <p className="mt-3 text-sm leading-6 text-slate-600">
           Access to this business account has been temporarily suspended
@@ -65,9 +65,7 @@ export default function SuspendedBusinessPage() {
         {/* BUSINESS DETAILS */}
         {businessAccess?.businessName && (
           <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left">
-            <p className="text-xs font-medium text-slate-500">
-              Business
-            </p>
+            <p className="text-xs font-medium text-slate-500">{amritStaticT("Business")}</p>
 
             <p className="mt-1 break-words font-semibold text-slate-900">
               {businessAccess.businessName}
@@ -78,9 +76,7 @@ export default function SuspendedBusinessPage() {
         {/* SUSPENSION REASON */}
         {businessAccess?.suspensionReason && (
           <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-4 text-left">
-            <p className="text-xs font-semibold text-red-700">
-              Suspension Reason
-            </p>
+            <p className="text-xs font-semibold text-red-700">{amritStaticT("Suspension Reason")}</p>
 
             <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-red-800">
               {businessAccess.suspensionReason}
@@ -116,14 +112,10 @@ export default function SuspendedBusinessPage() {
               <LoaderCircle
                 size={18}
                 className="animate-spin"
-              />
-              Signing Out...
-            </>
+              />{amritStaticT("Signing Out...")}</>
           ) : (
             <>
-              <LogOut size={17} />
-              Sign Out
-            </>
+              <LogOut size={17} />{amritStaticT("Sign Out")}</>
           )}
         </button>
 

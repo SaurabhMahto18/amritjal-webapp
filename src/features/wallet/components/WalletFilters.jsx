@@ -1,4 +1,6 @@
-﻿import { useState } from "react";
+﻿
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
+import { useState } from "react";
 import {
   Search,
   SlidersHorizontal,
@@ -21,6 +23,7 @@ const inputClass =
   "h-9 w-full min-w-0 rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-2.5 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10";
 
 export default function WalletFilters({ onSearch }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -77,9 +80,7 @@ export default function WalletFilters({ onSearch }) {
               ? "bg-indigo-600 text-white shadow-2xs"
               : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50"
           }`}
-        >
-          All
-        </button>
+        >{amritStaticT("All")}</button>
 
         <button
           type="button"
@@ -116,8 +117,8 @@ export default function WalletFilters({ onSearch }) {
         />
         <input
           type="search"
-          placeholder="Search key or note..."
-          aria-label="Search transaction key"
+          placeholder={amritStaticT("Search key or note...")}
+          aria-label={amritStaticT("Search transaction key")}
           value={filters.key}
           onChange={(e) => handleSearchChange(e.target.value)}
           className={`${inputClass} pl-8`}
@@ -149,8 +150,8 @@ export default function WalletFilters({ onSearch }) {
           <button
             type="button"
             onClick={reset}
-            title="Reset all filters"
-            aria-label="Reset all filters"
+            title={amritStaticT("Reset all filters")}
+            aria-label={amritStaticT("Reset all filters")}
             className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
           >
             <RotateCcw size={13} />
@@ -177,7 +178,7 @@ export default function WalletFilters({ onSearch }) {
               <button
                 type="button"
                 onClick={() => setDropdownOpen(false)}
-                aria-label="Close filters"
+                aria-label={amritStaticT("Close filters")}
                 className="text-slate-400 hover:text-slate-700"
               >
                 <X size={14} />
@@ -186,15 +187,13 @@ export default function WalletFilters({ onSearch }) {
 
             {/* Amount Range */}
             <div>
-              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Amount (₹)
-              </label>
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">{amritStaticT("Amount (₹)")}</label>
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="number"
                   min="0"
                   inputMode="decimal"
-                  placeholder="Min ₹"
+                  placeholder={amritStaticT("Min ₹")}
                   value={filters.min}
                   onChange={(e) => update("min", e.target.value)}
                   className={`${inputClass} tabular-nums`}
@@ -203,7 +202,7 @@ export default function WalletFilters({ onSearch }) {
                   type="number"
                   min="0"
                   inputMode="decimal"
-                  placeholder="Max ₹"
+                  placeholder={amritStaticT("Max ₹")}
                   value={filters.max}
                   onChange={(e) => update("max", e.target.value)}
                   className={`${inputClass} tabular-nums`}
@@ -213,13 +212,11 @@ export default function WalletFilters({ onSearch }) {
 
             {/* Date Range */}
             <div>
-              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Date Range
-              </label>
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">{amritStaticT("Date Range")}</label>
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="date"
-                  aria-label="From date"
+                  aria-label={amritStaticT("From date")}
                   value={filters.from}
                   max={filters.to || undefined}
                   onChange={(e) => update("from", e.target.value)}
@@ -227,7 +224,7 @@ export default function WalletFilters({ onSearch }) {
                 />
                 <input
                   type="date"
-                  aria-label="To date"
+                  aria-label={amritStaticT("To date")}
                   value={filters.to}
                   min={filters.from || undefined}
                   onChange={(e) => update("to", e.target.value)}
@@ -242,15 +239,11 @@ export default function WalletFilters({ onSearch }) {
                 type="button"
                 onClick={reset}
                 className="h-8 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
-              >
-                Reset
-              </button>
+              >{amritStaticT("Reset")}</button>
               <button
                 type="submit"
                 className="h-8 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
-              >
-                Apply
-              </button>
+              >{amritStaticT("Apply")}</button>
             </div>
           </form>
         </>

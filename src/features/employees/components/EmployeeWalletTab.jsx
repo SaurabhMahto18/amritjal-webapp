@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowDownLeft,
@@ -53,6 +54,7 @@ function Field({ label, children }) {
 }
 
 export default function EmployeeWalletTab({ employee, month }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(blank);
   const [directionFilter, setDirectionFilter] = useState("all");
@@ -227,7 +229,7 @@ export default function EmployeeWalletTab({ employee, month }) {
           <button
             type="button"
             onClick={() => setSuccess("")}
-            aria-label="Dismiss"
+            aria-label={amritStaticT("Dismiss")}
             className="text-emerald-600 hover:text-emerald-800"
           >
             <X size={14} />
@@ -255,7 +257,7 @@ export default function EmployeeWalletTab({ employee, month }) {
                 </p>
                 <p className="mt-1 text-[11px] text-slate-500">
                   Lifetime balance · {rows.length}{" "}
-                  {rows.length === 1 ? "entry" : "entries"}
+                  {rows.length === 1 ? amritStaticT("entry") : amritStaticT("entries")}
                 </p>
               </div>
 
@@ -289,9 +291,7 @@ export default function EmployeeWalletTab({ employee, month }) {
           {/* Compact Monthly Movement Statement */}
           <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
             <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Monthly Movement
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Monthly Movement")}</h3>
               <span className="text-[11px] font-semibold text-slate-400">
                 {month}
               </span>
@@ -366,15 +366,15 @@ export default function EmployeeWalletTab({ employee, month }) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search wallet entries..."
-                aria-label="Search wallet transactions"
+                placeholder={amritStaticT("Search wallet entries...")}
+                aria-label={amritStaticT("Search wallet transactions")}
                 className="h-8 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 pl-8 pr-7 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="Clear search"
+                  aria-label={amritStaticT("Clear search")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                 >
                   <X size={12} />
@@ -442,12 +442,12 @@ export default function EmployeeWalletTab({ employee, month }) {
                 <table className="w-full min-w-[640px] text-left text-xs">
                   <thead className="border-b border-slate-100 bg-[#faf8f5]/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
-                      <th className="px-4 py-3">Date</th>
-                      <th className="px-4 py-3">Type</th>
-                      <th className="px-4 py-3">Description</th>
-                      <th className="px-4 py-3">Method</th>
-                      <th className="px-4 py-3 text-right">Amount</th>
-                      <th className="px-4 py-3 text-right">Balance</th>
+                      <th className="px-4 py-3">{amritStaticT("Date")}</th>
+                      <th className="px-4 py-3">{amritStaticT("Type")}</th>
+                      <th className="px-4 py-3">{amritStaticT("Description")}</th>
+                      <th className="px-4 py-3">{amritStaticT("Method")}</th>
+                      <th className="px-4 py-3 text-right">{amritStaticT("Amount")}</th>
+                      <th className="px-4 py-3 text-right">{amritStaticT("Balance")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -469,7 +469,7 @@ export default function EmployeeWalletTab({ employee, month }) {
                                   : "border-rose-200/80 bg-rose-50 text-rose-700"
                               }`}
                             >
-                              {credit ? "Credit" : "Debit"}
+                              {credit ? amritStaticT("Credit") : amritStaticT("Debit")}
                             </span>
                           </td>
                           <td className="px-4 py-3 text-slate-600">
@@ -540,9 +540,7 @@ export default function EmployeeWalletTab({ employee, month }) {
                   <h3
                     id="wallet-entry-title"
                     className="text-xs font-bold uppercase tracking-wider sm:text-sm"
-                  >
-                    Add Wallet Entry
-                  </h3>
+                  >{amritStaticT("Add Wallet Entry")}</h3>
                   <p className="text-[10px] text-slate-400">
                     Record money movement for this employee
                   </p>
@@ -553,7 +551,7 @@ export default function EmployeeWalletTab({ employee, month }) {
                 type="button"
                 onClick={closeModal}
                 disabled={busy}
-                aria-label="Close"
+                aria-label={amritStaticT("Close")}
                 className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20 disabled:opacity-50"
               >
                 <X size={15} />
@@ -611,7 +609,7 @@ export default function EmployeeWalletTab({ employee, month }) {
                   </p>
                 </div>
 
-                <Field label="Amount (₹) *">
+                <Field label={amritStaticT("Amount (₹) *")}>
                   <input
                     autoFocus
                     type="number"
@@ -620,13 +618,13 @@ export default function EmployeeWalletTab({ employee, month }) {
                     required
                     value={form.amount}
                     onChange={(e) => change("amount", e.target.value)}
-                    placeholder="Enter amount"
+                    placeholder={amritStaticT("Enter amount")}
                     className={inputClass}
                   />
                 </Field>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Transaction Date *">
+                  <Field label={amritStaticT("Transaction Date *")}>
                     <input
                       type="date"
                       required
@@ -638,7 +636,7 @@ export default function EmployeeWalletTab({ employee, month }) {
                     />
                   </Field>
 
-                  <Field label="Payment Method *">
+                  <Field label={amritStaticT("Payment Method *")}>
                     <select
                       required
                       value={form.payment_method}
@@ -647,19 +645,19 @@ export default function EmployeeWalletTab({ employee, month }) {
                       }
                       className={inputClass}
                     >
-                      <option value="cash">Cash</option>
+                      <option value="cash">{amritStaticT("Cash")}</option>
                       <option value="upi">UPI</option>
-                      <option value="bank_transfer">Bank Transfer</option>
-                      <option value="other">Other</option>
+                      <option value="bank_transfer">{amritStaticT("Bank Transfer")}</option>
+                      <option value="other">{amritStaticT("Other")}</option>
                     </select>
                   </Field>
                 </div>
 
-                <Field label="Description (Optional)">
+                <Field label={amritStaticT("Description (Optional)")}>
                   <input
                     value={form.description}
                     onChange={(e) => change("description", e.target.value)}
-                    placeholder="e.g. Advance, fuel, incentive..."
+                    placeholder={amritStaticT("e.g. Advance, fuel, incentive...")}
                     className={inputClass}
                   />
                 </Field>
@@ -673,7 +671,7 @@ export default function EmployeeWalletTab({ employee, month }) {
                   className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                 >
                   <RotateCcw size={14} />
-                  <span>Reset</span>
+                  <span>{amritStaticT("Reset")}</span>
                 </button>
 
                 <button
@@ -687,7 +685,7 @@ export default function EmployeeWalletTab({ employee, month }) {
                     <CheckCircle2 size={15} />
                   )}
                   <span>
-                    {busy ? "Saving..." : `Save ${isCredit ? "Credit" : "Debit"}`}
+                    {busy ? amritStaticT("Saving...") : `Save ${isCredit ? "Credit" : "Debit"}`}
                   </span>
                 </button>
               </div>

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   Search,
@@ -206,6 +207,7 @@ export default function CustomerInvoicesSection({
   onInvoiceClick,
   onQuickPayClick,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [fromDate, setFromDate] = useState("");
@@ -452,16 +454,13 @@ export default function CustomerInvoicesSection({
                 </span>
 
                 <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200 tabular-nums">
-                  {filteredInvoices.length} Invoices
-                </span>
+                  {filteredInvoices.length}{" " + amritStaticT("Invoices")}</span>
               </div>
 
               <h2
                 id="customer-invoices-heading"
                 className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
-              >
-                Invoices & Billing
-              </h2>
+              >{amritStaticT("Invoices & Billing")}</h2>
 
               <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
                 Billing statements, paid amounts & advance balance for{" "}
@@ -479,7 +478,7 @@ export default function CustomerInvoicesSection({
               className="inline-flex h-9 sm:h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-bold text-[#20223A] shadow-2xs transition hover:bg-indigo-50 active:scale-95"
             >
               <ArrowDownToLine size={14} aria-hidden="true" />
-              <span>Export CSV</span>
+              <span>{amritStaticT("Export CSV")}</span>
             </button>
           )}
         </div>
@@ -509,33 +508,33 @@ export default function CustomerInvoicesSection({
       {/* 3-COLUMN SUMMARY METRICS (AUTO SWITCHES DUE TO ADVANCE) */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
         <SummaryCard
-          title="Total Billed"
+          title={amritStaticT("Total Billed")}
           value={currency(totals.total)}
           icon={<FileText size={17} aria-hidden="true" />}
-          subtitle="Filtered invoice sum"
+          subtitle={amritStaticT("Filtered invoice sum")}
           tone="indigo"
         />
         <SummaryCard
-          title="Amount Paid"
+          title={amritStaticT("Amount Paid")}
           value={currency(totals.paid)}
           icon={<Wallet size={17} aria-hidden="true" />}
-          subtitle="Total settled amount"
+          subtitle={amritStaticT("Total settled amount")}
           tone="emerald"
         />
         {hasNetAdvance ? (
           <SummaryCard
-            title="Advance Paid"
+            title={amritStaticT("Advance Paid")}
             value={currency(netAdvanceAmount)}
             icon={<CircleCheck size={17} aria-hidden="true" />}
-            subtitle="Extra credit balance"
+            subtitle={amritStaticT("Extra credit balance")}
             tone="emerald"
           />
         ) : (
           <SummaryCard
-            title="Pending Due"
+            title={amritStaticT("Pending Due")}
             value={currency(netPendingDue)}
             icon={<IndianRupee size={17} aria-hidden="true" />}
-            subtitle="Remaining unpaid balance"
+            subtitle={amritStaticT("Remaining unpaid balance")}
             tone="rose"
           />
         )}
@@ -547,7 +546,7 @@ export default function CustomerInvoicesSection({
           {/* Status Pill Switcher */}
           <div
             role="group"
-            aria-label="Filter invoices by payment status"
+            aria-label={amritStaticT("Filter invoices by payment status")}
             className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {[
@@ -569,7 +568,7 @@ export default function CustomerInvoicesSection({
                       : "text-slate-600 hover:text-[#20223A]"
                   }`}
                 >
-                  <span>{tab.label}</span>
+                  <span>{amritStaticT(tab.label)}</span>
                   <span
                     className={`rounded-full px-1.5 py-0.2 text-[10px] tabular-nums ${
                       active
@@ -596,15 +595,15 @@ export default function CustomerInvoicesSection({
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search invoice #..."
-                aria-label="Search invoices"
+                placeholder={amritStaticT("Search invoice #...")}
+                aria-label={amritStaticT("Search invoices")}
                 className="h-10 w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-9 pr-8 text-xs sm:text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  aria-label="Clear search"
+                  aria-label={amritStaticT("Clear search")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-200/60 hover:text-[#20223A]"
                 >
                   <X size={13} />
@@ -633,11 +632,11 @@ export default function CustomerInvoicesSection({
               <button
                 type="button"
                 onClick={resetFilters}
-                title="Reset all filters"
+                title={amritStaticT("Reset all filters")}
                 className="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-[#20223A]"
               >
                 <RotateCcw size={14} aria-hidden="true" />
-                <span className="hidden sm:inline">Reset</span>
+                <span className="hidden sm:inline">{amritStaticT("Reset")}</span>
               </button>
             )}
           </div>
@@ -646,9 +645,7 @@ export default function CustomerInvoicesSection({
         {/* Collapsible Date Range Drawer */}
         {showFilters && (
           <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#F1EFEA] pt-3 sm:grid-cols-2">
-            <label className="block text-[11px] font-bold text-slate-600">
-              From Date
-              <input
+            <label className="block text-[11px] font-bold text-slate-600">{amritStaticT("From Date")}<input
                 type="date"
                 value={fromDate}
                 max={toDate || undefined}
@@ -657,9 +654,7 @@ export default function CustomerInvoicesSection({
               />
             </label>
 
-            <label className="block text-[11px] font-bold text-slate-600">
-              To Date
-              <input
+            <label className="block text-[11px] font-bold text-slate-600">{amritStaticT("To Date")}<input
                 type="date"
                 value={toDate}
                 min={fromDate || undefined}
@@ -678,7 +673,7 @@ export default function CustomerInvoicesSection({
           className="flex items-center justify-center gap-2.5 rounded-[20px] border border-[#E6E4DD] bg-white p-12 text-xs sm:text-sm font-bold text-[#20223A]"
         >
           <span className="size-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
-          <span>Loading invoices...</span>
+          <span>{amritStaticT("Loading invoices...")}</span>
         </div>
       ) : error ? (
         <div
@@ -699,7 +694,7 @@ export default function CustomerInvoicesSection({
             <FileText size={26} aria-hidden="true" />
           </span>
           <h3 className="mt-4 text-base font-extrabold text-[#20223A]">
-            {settledInvoices.length ? "No matching invoices" : "No invoices yet"}
+            {settledInvoices.length ? amritStaticT("No matching invoices") : amritStaticT("No invoices yet")}
           </h3>
           <p className="mt-1 max-w-sm text-xs sm:text-sm text-slate-500">
             {settledInvoices.length
@@ -713,7 +708,7 @@ export default function CustomerInvoicesSection({
               className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-indigo-700"
             >
               <X size={15} aria-hidden="true" />
-              <span>Clear Filters</span>
+              <span>{amritStaticT("Clear Filters")}</span>
             </button>
           )}
         </div>
@@ -723,15 +718,12 @@ export default function CustomerInvoicesSection({
           <section className="hidden min-w-0 overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)] lg:block">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] px-5 py-3.5">
               <div>
-                <h3 className="text-base font-extrabold text-[#20223A]">
-                  Invoice History
-                </h3>
+                <h3 className="text-base font-extrabold text-[#20223A]">{amritStaticT("Invoice History")}</h3>
                 <p className="mt-0.5 text-[11px] text-slate-500">
                   Click any invoice row to open full itemized details
                 </p>
               </div>
-              <span className="rounded-full border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-0.5 text-[11px] font-bold text-slate-600 tabular-nums">
-                Showing {filteredInvoices.length} of {settledInvoices.length}
+              <span className="rounded-full border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-0.5 text-[11px] font-bold text-slate-600 tabular-nums">{amritStaticT("Showing") + " "}{filteredInvoices.length}{" " + amritStaticT("of") + " "}{settledInvoices.length}
               </span>
             </div>
 
@@ -739,13 +731,13 @@ export default function CustomerInvoicesSection({
               <table className="w-full min-w-[920px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="px-5 py-3.5">Invoice Ref</th>
-                    <th className="px-5 py-3.5">Billing Period</th>
-                    <th className="px-5 py-3.5 text-right">Invoice Amount</th>
-                    <th className="px-5 py-3.5 text-right">Paid</th>
-                    <th className="px-5 py-3.5 text-right">Due / Advance</th>
-                    <th className="px-5 py-3.5 text-center">Status</th>
-                    <th className="px-5 py-3.5 text-right">Action</th>
+                    <th className="px-5 py-3.5">{amritStaticT("Invoice Ref")}</th>
+                    <th className="px-5 py-3.5">{amritStaticT("Billing Period")}</th>
+                    <th className="px-5 py-3.5 text-right">{amritStaticT("Invoice Amount")}</th>
+                    <th className="px-5 py-3.5 text-right">{amritStaticT("Paid")}</th>
+                    <th className="px-5 py-3.5 text-right">{amritStaticT("Due / Advance")}</th>
+                    <th className="px-5 py-3.5 text-center">{amritStaticT("Status")}</th>
+                    <th className="px-5 py-3.5 text-right">{amritStaticT("Action")}</th>
                   </tr>
                 </thead>
 
@@ -803,8 +795,7 @@ export default function CustomerInvoicesSection({
                         <td className="px-5 py-3.5 text-right text-xs font-extrabold tabular-nums">
                           {advance > 0 ? (
                             <span className="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700 ring-1 ring-emerald-200/70">
-                              +{currency(advance)} Adv
-                            </span>
+                              +{currency(advance)}{" " + amritStaticT("Adv")}</span>
                           ) : due > 0 ? (
                             <span className="text-rose-600">
                               {currency(due)}
@@ -828,7 +819,7 @@ export default function CustomerInvoicesSection({
                             }}
                             className="inline-flex items-center gap-1 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 py-1.5 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40"
                           >
-                            <span>View</span>
+                            <span>{amritStaticT("View")}</span>
                             <ChevronRight size={14} aria-hidden="true" />
                           </button>
                         </td>
@@ -915,8 +906,8 @@ export default function CustomerInvoicesSection({
                         }}
                         title={
                           status === "Paid"
-                            ? "Invoice Paid · View Details"
-                            : "Record Payment / View Invoice"
+                            ? amritStaticT("Invoice Paid · View Details")
+                            : amritStaticT("Record Payment / View Invoice")
                         }
                         aria-label={`Invoice ${invoiceRef} actions`}
                         className={`flex size-11 shrink-0 items-center justify-center rounded-2xl border transition active:scale-95 ${

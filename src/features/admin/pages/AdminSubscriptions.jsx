@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 import { adminSubscriptionService } from "../services/adminSubscriptionService";
@@ -201,6 +202,7 @@ function useAnimatedNumber(target, duration = 450) {
 }
 
 export default function AdminSubscriptions() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [subscriptions, setSubscriptions] = useState([]);
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -588,7 +590,7 @@ export default function AdminSubscriptions() {
 
   return (
     <section
-      aria-label="Subscription and payment management"
+      aria-label={amritStaticT("Subscription and payment management")}
       className="w-full min-w-0 space-y-4 sm:space-y-5"
     >
       {/* Keyframe animations */}
@@ -629,7 +631,7 @@ export default function AdminSubscriptions() {
             type="button"
             onClick={() => setMessage("")}
             className="rounded-lg p-1 text-current/70 transition hover:bg-black/5"
-            aria-label="Dismiss message"
+            aria-label={amritStaticT("Dismiss message")}
           >
             <FiX size={15} />
           </button>
@@ -640,7 +642,7 @@ export default function AdminSubscriptions() {
       <div className="hq-fade-up flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:px-3.5">
         <div
           role="tablist"
-          aria-label="Subscription views"
+          aria-label={amritStaticT("Subscription views")}
           className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto"
         >
           <button
@@ -655,7 +657,7 @@ export default function AdminSubscriptions() {
             }`}
           >
             <FiCreditCard size={15} />
-            <span>Subscriptions</span>
+            <span>{amritStaticT("Subscriptions")}</span>
             <span
               className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
                 activeTab === "subscriptions"
@@ -709,9 +711,9 @@ export default function AdminSubscriptions() {
           {/* KPI ROW (1st Card Obsidian Hero + 4 Crisp White Contrast Cards) */}
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-5">
             <StatCard
-              label="Total Plans"
+              label={amritStaticT("Total Plans")}
               value={metrics.total}
-              description="All accounts"
+              description={amritStaticT("All accounts")}
               icon={<FiCreditCard />}
               heroDark
               active={statusFilter === "all"}
@@ -719,9 +721,9 @@ export default function AdminSubscriptions() {
               delay={0}
             />
             <StatCard
-              label="Active"
+              label={amritStaticT("Active")}
               value={metrics.active}
-              description="Live billing"
+              description={amritStaticT("Live billing")}
               icon={<FiCheckCircle />}
               accent="emerald"
               active={statusFilter === "active"}
@@ -731,9 +733,9 @@ export default function AdminSubscriptions() {
               delay={40}
             />
             <StatCard
-              label="Trialing"
+              label={amritStaticT("Trialing")}
               value={metrics.trialing}
-              description="Evaluation"
+              description={amritStaticT("Evaluation")}
               icon={<FiClock />}
               accent="indigo"
               active={statusFilter === "trialing"}
@@ -745,9 +747,9 @@ export default function AdminSubscriptions() {
               delay={80}
             />
             <StatCard
-              label="Complimentary"
+              label={amritStaticT("Complimentary")}
               value={metrics.complimentary}
-              description="Admin granted"
+              description={amritStaticT("Admin granted")}
               icon={<FiGift />}
               accent="amber"
               active={statusFilter === "complimentary"}
@@ -759,9 +761,9 @@ export default function AdminSubscriptions() {
               delay={120}
             />
             <StatCard
-              label="Expired"
+              label={amritStaticT("Expired")}
               value={metrics.expired}
-              description="Needs renewal"
+              description={amritStaticT("Needs renewal")}
               icon={<FiAlertCircle />}
               accent="rose"
               active={statusFilter === "expired"}
@@ -798,9 +800,7 @@ export default function AdminSubscriptions() {
               <p className="text-lg font-extrabold tabular-nums tracking-tight text-emerald-700 sm:text-2xl">
                 {animatedTotalCustomers.toLocaleString("en-IN")}
               </p>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                customers
-              </p>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("customers")}</p>
             </div>
           </div>
 
@@ -813,9 +813,7 @@ export default function AdminSubscriptions() {
             <div className="flex flex-col gap-3 border-b border-slate-100 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                  Subscription Directory
-                </h2>
+                <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Subscription Directory")}</h2>
                 <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
                   {filteredSubscriptions.length}
                 </span>
@@ -835,8 +833,8 @@ export default function AdminSubscriptions() {
                     type="search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search business, email, phone, plan…"
-                    aria-label="Search subscriptions"
+                    placeholder={amritStaticT("Search business, email, phone, plan…")}
+                    aria-label={amritStaticT("Search subscriptions")}
                     className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
                   />
                 </div>
@@ -847,9 +845,7 @@ export default function AdminSubscriptions() {
                     onClick={() => setStatusFilter("all")}
                     className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-emerald-700 transition hover:bg-slate-50"
                   >
-                    <FiX size={13} />
-                    Reset
-                  </button>
+                    <FiX size={13} />{amritStaticT("Reset")}</button>
                 )}
               </div>
             </div>
@@ -868,9 +864,7 @@ export default function AdminSubscriptions() {
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#090D16] text-emerald-400">
                   <FiSearch size={20} />
                 </div>
-                <h3 className="mt-3.5 text-sm font-bold text-slate-900">
-                  No matching subscriptions
-                </h3>
+                <h3 className="mt-3.5 text-sm font-bold text-slate-900">{amritStaticT("No matching subscriptions")}</h3>
                 <p className="mt-1 max-w-xs text-xs text-slate-500">
                   Adjust your search query or clear active status filters.
                 </p>
@@ -882,9 +876,7 @@ export default function AdminSubscriptions() {
                       setStatusFilter("all");
                     }}
                     className="mt-3.5 rounded-xl bg-[#090D16] px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
-                  >
-                    Reset all filters
-                  </button>
+                  >{amritStaticT("Reset all filters")}</button>
                 )}
               </div>
             ) : (
@@ -912,9 +904,7 @@ export default function AdminSubscriptions() {
 
                       <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200/70 bg-slate-50/80 p-2 text-center">
                         <div>
-                          <p className="font-mono text-[10px] font-bold uppercase text-slate-400">
-                            Plan
-                          </p>
+                          <p className="font-mono text-[10px] font-bold uppercase text-slate-400">{amritStaticT("Plan")}</p>
                           <p className="mt-0.5 truncate text-xs font-bold text-indigo-700">
                             {item.subscription_plans?.name || "Unknown"}
                           </p>
@@ -933,22 +923,19 @@ export default function AdminSubscriptions() {
                           </p>
                         </div>
                         <div>
-                          <p className="font-mono text-[10px] font-bold uppercase text-slate-400">
-                            Access
-                          </p>
+                          <p className="font-mono text-[10px] font-bold uppercase text-slate-400">{amritStaticT("Access")}</p>
                           <p className="mt-0.5 truncate text-xs font-semibold text-slate-700">
                             {isOverrideActive(item)
                               ? "Full Override"
                               : item.is_complimentary
-                              ? "Complimentary"
-                              : "Standard"}
+                              ? amritStaticT("Complimentary")
+                              : amritStaticT("Standard")}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] capitalize text-slate-500">
-                          Cycle:{" "}
+                        <span className="text-[11px] capitalize text-slate-500">{amritStaticT("Cycle:")}{" "}
                           <strong className="font-semibold text-slate-700">
                             {item.billing_cycle || "monthly"}
                           </strong>
@@ -959,9 +946,7 @@ export default function AdminSubscriptions() {
                           onClick={() => openEditor(item)}
                           className="inline-flex items-center gap-1.5 rounded-xl bg-[#090D16] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
                         >
-                          <FiEdit3 size={13} className="text-emerald-400" />
-                          Manage Plan
-                          <FiChevronRight size={13} />
+                          <FiEdit3 size={13} className="text-emerald-400" />{amritStaticT("Manage Plan")}<FiChevronRight size={13} />
                         </button>
                       </div>
                     </article>
@@ -973,13 +958,13 @@ export default function AdminSubscriptions() {
                   <table className="w-full text-left text-sm">
                     <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       <tr>
-                        <th className="px-5 py-3.5">Business</th>
-                        <th className="px-4 py-3.5">Plan</th>
-                        <th className="px-4 py-3.5">Customers</th>
-                        <th className="px-4 py-3.5">Limit</th>
-                        <th className="px-4 py-3.5">Status</th>
-                        <th className="px-4 py-3.5">Access</th>
-                        <th className="px-5 py-3.5 text-right">Action</th>
+                        <th className="px-5 py-3.5">{amritStaticT("Business")}</th>
+                        <th className="px-4 py-3.5">{amritStaticT("Plan")}</th>
+                        <th className="px-4 py-3.5">{amritStaticT("Customers")}</th>
+                        <th className="px-4 py-3.5">{amritStaticT("Limit")}</th>
+                        <th className="px-4 py-3.5">{amritStaticT("Status")}</th>
+                        <th className="px-4 py-3.5">{amritStaticT("Access")}</th>
+                        <th className="px-5 py-3.5 text-right">{amritStaticT("Action")}</th>
                       </tr>
                     </thead>
 
@@ -1025,7 +1010,7 @@ export default function AdminSubscriptions() {
                           </td>
 
                           <td className="px-4 py-3.5 font-semibold tabular-nums text-slate-700">
-                            {isOverrideActive(item) ? "Unlimited" : getLimit(item)}
+                            {isOverrideActive(item) ? amritStaticT("Unlimited") : getLimit(item)}
                           </td>
 
                           <td className="px-4 py-3.5">
@@ -1040,13 +1025,9 @@ export default function AdminSubscriptions() {
                               </span>
                             ) : item.is_complimentary ? (
                               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700">
-                                <FiGift size={13} />
-                                Complimentary
-                              </span>
+                                <FiGift size={13} />{amritStaticT("Complimentary")}</span>
                             ) : (
-                              <span className="text-xs text-slate-400">
-                                Standard
-                              </span>
+                              <span className="text-xs text-slate-400">{amritStaticT("Standard")}</span>
                             )}
                           </td>
 
@@ -1056,9 +1037,7 @@ export default function AdminSubscriptions() {
                               onClick={() => openEditor(item)}
                               className="inline-flex items-center gap-1.5 rounded-xl bg-[#090D16] px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-slate-800"
                             >
-                              <FiEdit3 size={13} className="text-emerald-400" />
-                              Manage Plan
-                            </button>
+                              <FiEdit3 size={13} className="text-emerald-400" />{amritStaticT("Manage Plan")}</button>
                           </td>
                         </tr>
                       ))}
@@ -1068,12 +1047,10 @@ export default function AdminSubscriptions() {
               </>
             )}
 
-            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400 sm:px-5">
-              Showing{" "}
+            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400 sm:px-5">{amritStaticT("Showing")}{" "}
               <strong className="font-semibold text-slate-700">
                 {filteredSubscriptions.length}
-              </strong>{" "}
-              of {subscriptions.length} subscriptions
+              </strong>{" "}{amritStaticT("of") + " "}{subscriptions.length} subscriptions
             </div>
           </div>
         </>
@@ -1130,7 +1107,7 @@ export default function AdminSubscriptions() {
                   type="button"
                   onClick={closePaymentReview}
                   disabled={reviewingPayment}
-                  aria-label="Close payment review"
+                  aria-label={amritStaticT("Close payment review")}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/15 hover:text-white disabled:opacity-50"
                 >
                   <FiX size={17} />
@@ -1156,26 +1133,20 @@ export default function AdminSubscriptions() {
               {/* Payment Summary Strip */}
               <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 text-xs sm:grid-cols-3 sm:p-4 sm:text-sm">
                 <div>
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Amount
-                  </p>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Amount")}</p>
                   <p className="mt-1 text-base font-extrabold tabular-nums text-emerald-700 sm:text-lg">
                     ₹
                     {Number(selectedPayment.amount || 0).toLocaleString("en-IN")}
                   </p>
                 </div>
                 <div>
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    UTR / Reference
-                  </p>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("UTR / Reference")}</p>
                   <p className="mt-1 break-all font-mono text-xs font-bold text-slate-900">
                     {selectedPayment.reference_no || "—"}
                   </p>
                 </div>
                 <div className="col-span-2 sm:col-span-1">
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Status
-                  </p>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Status")}</p>
                   <div className="mt-1">
                     <StatusBadge status={selectedPayment.payment_status} />
                   </div>
@@ -1205,7 +1176,7 @@ export default function AdminSubscriptions() {
                 ) : proofUrl ? (
                   <img
                     src={proofUrl}
-                    alt="Subscription payment proof"
+                    alt={amritStaticT("Subscription payment proof")}
                     className="mt-3 max-h-80 w-full rounded-xl border border-slate-200 bg-white object-contain"
                   />
                 ) : (
@@ -1220,15 +1191,13 @@ export default function AdminSubscriptions() {
                   <label
                     htmlFor="payment-rejection-reason"
                     className="mb-1.5 block text-xs font-bold text-slate-700"
-                  >
-                    Rejection Reason (required if rejecting)
-                  </label>
+                  >{amritStaticT("Rejection Reason (required if rejecting)")}</label>
                   <input
                     id="payment-rejection-reason"
                     type="text"
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
-                    placeholder="e.g., UTR not matched or amount mismatch"
+                    placeholder={amritStaticT("e.g., UTR not matched or amount mismatch")}
                     className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-rose-400 focus:bg-white focus:ring-3 focus:ring-rose-500/15 sm:text-sm"
                   />
                 </div>
@@ -1241,9 +1210,7 @@ export default function AdminSubscriptions() {
                 onClick={closePaymentReview}
                 disabled={reviewingPayment}
                 className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm"
-              >
-                Close
-              </button>
+              >{amritStaticT("Close")}</button>
 
               {selectedPayment.payment_status === "pending" && (
                 <>
@@ -1253,7 +1220,7 @@ export default function AdminSubscriptions() {
                     disabled={reviewingPayment || !rejectionReason.trim()}
                     className="min-h-10 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
                   >
-                    {reviewingPayment ? "Processing…" : "Reject Payment"}
+                    {reviewingPayment ? amritStaticT("Processing…") : amritStaticT("Reject Payment")}
                   </button>
 
                   <button
@@ -1263,8 +1230,8 @@ export default function AdminSubscriptions() {
                     className="min-h-10 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 disabled:opacity-50 sm:text-sm"
                   >
                     {reviewingPayment
-                      ? "Processing…"
-                      : "Approve & Activate Plan"}
+                      ? amritStaticT("Processing…")
+                      : amritStaticT("Approve & Activate Plan")}
                   </button>
                 </>
               )}
@@ -1323,7 +1290,7 @@ export default function AdminSubscriptions() {
                   type="button"
                   onClick={closeEditor}
                   disabled={saving}
-                  aria-label="Close subscription editor"
+                  aria-label={amritStaticT("Close subscription editor")}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/15 hover:text-white disabled:opacity-50"
                 >
                   <FiX size={17} />
@@ -1344,7 +1311,7 @@ export default function AdminSubscriptions() {
 
               {/* Plan & Status Fields */}
               <div className="grid gap-3.5 sm:grid-cols-2">
-                <Field label="Subscription Plan" required>
+                <Field label={amritStaticT("Subscription Plan")} required>
                   <select
                     required
                     value={form.plan_id}
@@ -1356,7 +1323,7 @@ export default function AdminSubscriptions() {
                       <option key={plan.id} value={plan.id}>
                         {plan.name} (
                         {plan.max_customers === null
-                          ? "Unlimited"
+                          ? amritStaticT("Unlimited")
                           : `${Number(plan.max_customers).toLocaleString(
                               "en-IN"
                             )} customers`}
@@ -1366,7 +1333,7 @@ export default function AdminSubscriptions() {
                   </select>
                 </Field>
 
-                <Field label="Status">
+                <Field label={amritStaticT("Status")}>
                   <select
                     value={form.status}
                     onChange={(e) => updateField("status", e.target.value)}
@@ -1380,7 +1347,7 @@ export default function AdminSubscriptions() {
                   </select>
                 </Field>
 
-                <Field label="Billing Cycle">
+                <Field label={amritStaticT("Billing Cycle")}>
                   <select
                     value={form.billing_cycle}
                     onChange={(e) =>
@@ -1388,13 +1355,13 @@ export default function AdminSubscriptions() {
                     }
                     className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
                   >
-                    <option value="monthly">Monthly</option>
-                    <option value="yearly">Yearly</option>
-                    <option value="custom">Custom</option>
+                    <option value="monthly">{amritStaticT("Monthly")}</option>
+                    <option value="yearly">{amritStaticT("Yearly")}</option>
+                    <option value="custom">{amritStaticT("Custom")}</option>
                   </select>
                 </Field>
 
-                <Field label="Custom Customer Limit">
+                <Field label={amritStaticT("Custom Customer Limit")}>
                   <input
                     type="number"
                     min="0"
@@ -1403,7 +1370,7 @@ export default function AdminSubscriptions() {
                     onChange={(e) =>
                       updateField("custom_customer_limit", e.target.value)
                     }
-                    placeholder="Use default plan limit"
+                    placeholder={amritStaticT("Use default plan limit")}
                     className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
                   />
                 </Field>
@@ -1441,7 +1408,7 @@ export default function AdminSubscriptions() {
               {/* Audit & Expiration */}
               <div className="grid gap-3.5 sm:grid-cols-2">
                 <Field
-                  label="Access Reason"
+                  label={amritStaticT("Access Reason")}
                   required={form.full_access_override}
                 >
                   <input
@@ -1451,12 +1418,12 @@ export default function AdminSubscriptions() {
                     onChange={(e) =>
                       updateField("grant_reason", e.target.value)
                     }
-                    placeholder="Reason for complimentary or override access"
+                    placeholder={amritStaticT("Reason for complimentary or override access")}
                     className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
                   />
                 </Field>
 
-                <Field label="Override Expiration">
+                <Field label={amritStaticT("Override Expiration")}>
                   <div className="relative">
                     <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
                       <FiCalendar size={14} />
@@ -1480,9 +1447,7 @@ export default function AdminSubscriptions() {
                 onClick={closeEditor}
                 disabled={saving}
                 className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm"
-              >
-                Cancel
-              </button>
+              >{amritStaticT("Cancel")}</button>
 
               <button
                 type="submit"
@@ -1490,7 +1455,7 @@ export default function AdminSubscriptions() {
                 className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 disabled:opacity-50 sm:text-sm"
               >
                 <FiSave size={15} />
-                {saving ? "Saving Changes…" : "Save Changes"}
+                {saving ? amritStaticT("Saving Changes…") : amritStaticT("Save Changes")}
               </button>
             </footer>
           </form>
@@ -1510,12 +1475,13 @@ function PaymentManagementPanel({
   totalRevenue,
   onReview,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* KPI Row: 1st Card Obsidian Hero + 2 Crisp White Contrast Cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard
-          label="Verified Revenue"
+          label={amritStaticT("Verified Revenue")}
           value={totalRevenue}
           isCurrency
           description={`${successfulPayments.length} approved payments`}
@@ -1524,17 +1490,17 @@ function PaymentManagementPanel({
           delay={0}
         />
         <StatCard
-          label="Pending Approval"
+          label={amritStaticT("Pending Approval")}
           value={pendingPayments.length}
-          description="Awaiting proof check"
+          description={amritStaticT("Awaiting proof check")}
           icon={<FiClock />}
           accent="amber"
           delay={45}
         />
         <StatCard
-          label="Total Submissions"
+          label={amritStaticT("Total Submissions")}
           value={payments.length}
-          description="All payment attempts"
+          description={amritStaticT("All payment attempts")}
           icon={<FiCreditCard />}
           accent="indigo"
           delay={90}
@@ -1549,9 +1515,7 @@ function PaymentManagementPanel({
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-              Payment Verifications
-            </h2>
+            <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Payment Verifications")}</h2>
             <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
               {payments.length}
             </span>
@@ -1605,8 +1569,8 @@ function PaymentManagementPanel({
                     }`}
                   >
                     {payment.payment_status === "pending"
-                      ? "Review & Approve Proof"
-                      : "View Payment Proof"}
+                      ? amritStaticT("Review & Approve Proof")
+                      : amritStaticT("View Payment Proof")}
                   </button>
                 </article>
               ))}
@@ -1617,13 +1581,13 @@ function PaymentManagementPanel({
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <tr>
-                    <th className="px-5 py-3.5">Business</th>
-                    <th className="px-4 py-3.5">Plan</th>
-                    <th className="px-4 py-3.5">Amount</th>
-                    <th className="px-4 py-3.5">UTR / Ref</th>
-                    <th className="px-4 py-3.5">Submitted</th>
-                    <th className="px-4 py-3.5">Status</th>
-                    <th className="px-5 py-3.5 text-right">Action</th>
+                    <th className="px-5 py-3.5">{amritStaticT("Business")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Plan")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Amount")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("UTR / Ref")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Submitted")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Status")}</th>
+                    <th className="px-5 py-3.5 text-right">{amritStaticT("Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -1673,8 +1637,8 @@ function PaymentManagementPanel({
                           }`}
                         >
                           {payment.payment_status === "pending"
-                            ? "Review Proof"
-                            : "View Proof"}
+                            ? amritStaticT("Review Proof")
+                            : amritStaticT("View Proof")}
                         </button>
                       </td>
                     </tr>

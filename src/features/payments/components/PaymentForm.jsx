@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   Banknote,
@@ -72,6 +73,7 @@ export default function PaymentForm({
   submitting = false,
   error = "",
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState({
     customerId: initialValues.customerId || "",
     employeeId: initialValues.employeeId || "",
@@ -231,9 +233,7 @@ export default function PaymentForm({
       {/* Section 1: Customer & Receiver */}
       <section className="space-y-4 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/60 p-4 sm:p-5">
         <div className="flex items-center justify-between border-b border-[#E6E3DC] pb-2.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">
-            1. Payer & Collector
-          </h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">{amritStaticT("1. Payer & Collector")}</h3>
           <span className="text-[11px] font-medium text-slate-400">
             Required fields marked *
           </span>
@@ -242,8 +242,7 @@ export default function PaymentForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {/* Customer */}
           <div>
-            <label htmlFor="payment-customer" className={labelClass}>
-              Customer <span className="text-red-600">*</span>
+            <label htmlFor="payment-customer" className={labelClass}>{amritStaticT("Customer") + " "}<span className="text-red-600">*</span>
             </label>
 
             <div className="relative">
@@ -262,7 +261,7 @@ export default function PaymentForm({
                 className={`${inputClass} pl-10`}
                 disabled={submitting}
               >
-                <option value="">Select a customer</option>
+                <option value="">{amritStaticT("Select a customer")}</option>
                 {customers.map((customer) => (
                   <option key={customer.id} value={customer.id}>
                     {customer.name}
@@ -283,11 +282,8 @@ export default function PaymentForm({
 
           {/* Received By */}
           <div>
-            <label htmlFor="payment-employee" className={labelClass}>
-              Received By{" "}
-              <span className="font-normal lowercase text-slate-400">
-                (optional)
-              </span>
+            <label htmlFor="payment-employee" className={labelClass}>{amritStaticT("Received By")}{" "}
+              <span className="font-normal lowercase text-slate-400">{amritStaticT("(optional)")}</span>
             </label>
 
             <div className="relative">
@@ -327,9 +323,7 @@ export default function PaymentForm({
       {/* Section 2: Amount, Date & Mode */}
       <section className="space-y-4 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/60 p-4 sm:p-5">
         <div className="flex items-center justify-between border-b border-[#E6E3DC] pb-2.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">
-            2. Amount & Payment Mode
-          </h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">{amritStaticT("2. Amount & Payment Mode")}</h3>
           {form.amount !== "" && Number(form.amount) > 0 && (
             <span className="rounded-lg bg-emerald-50 px-2.5 py-0.5 text-xs font-bold tabular-nums text-emerald-700 ring-1 ring-emerald-200/70">
               {formatCurrency(form.amount)}
@@ -340,8 +334,7 @@ export default function PaymentForm({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {/* Amount */}
           <div>
-            <label htmlFor="payment-amount" className={labelClass}>
-              Amount (₹) <span className="text-red-600">*</span>
+            <label htmlFor="payment-amount" className={labelClass}>{amritStaticT("Amount (₹)") + " "}<span className="text-red-600">*</span>
             </label>
 
             <div className="relative">
@@ -375,8 +368,7 @@ export default function PaymentForm({
                   disabled={submitting}
                   onClick={() => updateField("amount", String(customerDue))}
                   className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
-                >
-                  Due: ₹{customerDue}
+                >{amritStaticT("Due: ₹")}{customerDue}
                 </button>
               )}
               {QUICK_AMOUNTS.map((preset) => (
@@ -395,8 +387,7 @@ export default function PaymentForm({
 
           {/* Date */}
           <div>
-            <label htmlFor="payment-date" className={labelClass}>
-              Payment Date <span className="text-red-600">*</span>
+            <label htmlFor="payment-date" className={labelClass}>{amritStaticT("Payment Date") + " "}<span className="text-red-600">*</span>
             </label>
 
             <div className="relative">
@@ -423,8 +414,7 @@ export default function PaymentForm({
 
         {/* Payment Mode */}
         <fieldset>
-          <legend className={labelClass}>
-            Payment Mode <span className="text-red-600">*</span>
+          <legend className={labelClass}>{amritStaticT("Payment Mode") + " "}<span className="text-red-600">*</span>
           </legend>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -450,7 +440,7 @@ export default function PaymentForm({
                   ) : (
                     <Icon size={16} className="shrink-0 text-slate-400" />
                   )}
-                  <span className="truncate">{method.label}</span>
+                  <span className="truncate">{amritStaticT(method.label)}</span>
                 </button>
               );
             })}
@@ -463,19 +453,14 @@ export default function PaymentForm({
       {/* Section 3: Reference & Notes */}
       <section className="space-y-4 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/60 p-4 sm:p-5">
         <div className="border-b border-[#E6E3DC] pb-2.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">
-            3. Additional Details
-          </h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">{amritStaticT("3. Additional Details")}</h3>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {/* Reference No */}
           <div>
-            <label htmlFor="payment-reference" className={labelClass}>
-              Reference / UTR No.{" "}
-              <span className="font-normal lowercase text-slate-400">
-                (optional)
-              </span>
+            <label htmlFor="payment-reference" className={labelClass}>{amritStaticT("Reference / UTR No.")}{" "}
+              <span className="font-normal lowercase text-slate-400">{amritStaticT("(optional)")}</span>
             </label>
 
             <div className="relative">
@@ -492,7 +477,7 @@ export default function PaymentForm({
                 onChange={(event) =>
                   updateField("referenceNo", event.target.value)
                 }
-                placeholder="UPI ID, cheque no., etc."
+                placeholder={amritStaticT("UPI ID, cheque no., etc.")}
                 aria-invalid={Boolean(fieldErrors.referenceNo)}
                 className={`${inputClass} pl-10`}
                 disabled={submitting}
@@ -505,11 +490,8 @@ export default function PaymentForm({
           {/* Notes */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label htmlFor="payment-notes" className={`${labelClass} mb-0`}>
-                Notes{" "}
-                <span className="font-normal lowercase text-slate-400">
-                  (optional)
-                </span>
+              <label htmlFor="payment-notes" className={`${labelClass} mb-0`}>{amritStaticT("Notes")}{" "}
+                <span className="font-normal lowercase text-slate-400">{amritStaticT("(optional)")}</span>
               </label>
               <span className="text-[11px] text-slate-400">
                 {form.notes.length}/500
@@ -537,9 +519,7 @@ export default function PaymentForm({
       {selectedCustomer && (
         <div className="rounded-2xl border border-[#20223A]/15 bg-[#20223A] p-4 text-white shadow-sm sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-200">
-              Payment Summary
-            </p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-200">{amritStaticT("Payment Summary")}</p>
             <span className="rounded-lg bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-indigo-100">
               {selectedMethodObj?.label || "Cash"}
             </span>
@@ -574,9 +554,7 @@ export default function PaymentForm({
             onClick={onCancel}
             disabled={submitting}
             className="rounded-xl border border-[#E6E3DC] bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-[#FAF9F5] disabled:opacity-50"
-          >
-            Cancel
-          </button>
+          >{amritStaticT("Cancel")}</button>
         )}
 
         <button
@@ -589,7 +567,7 @@ export default function PaymentForm({
           ) : (
             <Save size={17} />
           )}
-          {submitting ? "Saving..." : submitLabel}
+          {submitting ? amritStaticT("Saving...") : submitLabel}
         </button>
       </div>
     </form>

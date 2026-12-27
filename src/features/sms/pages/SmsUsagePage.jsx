@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   Send,
@@ -130,6 +131,7 @@ const CATEGORY_PILLS = [
 ];
 
 export default function SmsUsagePage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [dateRange, setDateRange] = useState("7d");
   const [channelFilter, setChannelFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -379,9 +381,7 @@ export default function SmsUsagePage() {
             </div>
             <p className="mt-3 text-2xl font-extrabold text-white sm:text-3xl">
               4,820{" "}
-              <span className="text-xs font-medium text-emerald-400">
-                active
-              </span>
+              <span className="text-xs font-medium text-emerald-400">{amritStaticT("active")}</span>
             </p>
           </div>
         </div>
@@ -394,9 +394,7 @@ export default function SmsUsagePage() {
               <div>
                 <div className="flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-emerald-400" />
-                  <h2 className="text-sm font-bold text-white">
-                    7-Day Dispatch Velocity
-                  </h2>
+                  <h2 className="text-sm font-bold text-white">{amritStaticT("7-Day Dispatch Velocity")}</h2>
                 </div>
                 <p className="mt-0.5 text-xs text-slate-400">
                   Daily WhatsApp Business vs. SMS message volume
@@ -405,9 +403,7 @@ export default function SmsUsagePage() {
 
               <div className="flex items-center gap-4 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                  WhatsApp
-                </span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />{amritStaticT("WhatsApp")}</span>
                 <span className="flex items-center gap-1.5 text-slate-300">
                   <span className="h-2.5 w-2.5 rounded-full bg-indigo-400" />
                   SMS
@@ -464,9 +460,7 @@ export default function SmsUsagePage() {
             <div>
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900">
-                    Channel Share
-                  </h2>
+                  <h2 className="text-sm font-bold text-slate-900">{amritStaticT("Channel Share")}</h2>
                   <p className="text-xs text-slate-500">
                     Gateway split across active logs
                   </p>
@@ -488,7 +482,7 @@ export default function SmsUsagePage() {
                           : "text-slate-500 hover:text-slate-800"
                       }`}
                     >
-                      {range.label}
+                      {amritStaticT(range.label)}
                     </button>
                   ))}
                 </div>
@@ -567,7 +561,7 @@ export default function SmsUsagePage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search customer, phone number, message ID, or alert type..."
+                placeholder={amritStaticT("Search customer, phone number, message ID, or alert type...")}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pr-4 pl-10 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/15 focus:outline-none"
               />
             </div>
@@ -579,7 +573,7 @@ export default function SmsUsagePage() {
                 className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 focus:border-[#4F46E5] focus:outline-none"
               >
                 <option value="all">All Channels</option>
-                <option value="whatsapp">WhatsApp</option>
+                <option value="whatsapp">{amritStaticT("WhatsApp")}</option>
                 <option value="sms">SMS</option>
               </select>
 
@@ -588,10 +582,10 @@ export default function SmsUsagePage() {
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 focus:border-[#4F46E5] focus:outline-none"
               >
-                <option value="all">All Statuses</option>
-                <option value="delivered">Delivered</option>
-                <option value="read">Read</option>
-                <option value="failed">Failed</option>
+                <option value="all">{amritStaticT("All Statuses")}</option>
+                <option value="delivered">{amritStaticT("Delivered")}</option>
+                <option value="read">{amritStaticT("Read")}</option>
+                <option value="failed">{amritStaticT("Failed")}</option>
               </select>
 
               {stats.failed > 0 && (
@@ -605,7 +599,7 @@ export default function SmsUsagePage() {
                     className={`h-4 w-4 ${bulkRetrying ? "animate-spin" : ""}`}
                   />
                   {bulkRetrying
-                    ? "Retrying..."
+                    ? amritStaticT("Retrying...")
                     : `Retry Failed (${stats.failed})`}
                 </button>
               )}
@@ -624,9 +618,7 @@ export default function SmsUsagePage() {
                   }}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
                 >
-                  <RotateCcw className="h-4 w-4" />
-                  Clear
-                </button>
+                  <RotateCcw className="h-4 w-4" />{amritStaticT("Clear")}</button>
               )}
 
               <button
@@ -634,9 +626,7 @@ export default function SmsUsagePage() {
                 onClick={handleExportCsv}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#0F1423] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
-                <Download className="h-4 w-4 text-emerald-400" />
-                Export CSV
-              </button>
+                <Download className="h-4 w-4 text-emerald-400" />{amritStaticT("Export CSV")}</button>
             </div>
           </div>
 
@@ -690,12 +680,12 @@ export default function SmsUsagePage() {
                 <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
                   <tr>
                     <th className="px-5 py-3.5">ID</th>
-                    <th className="px-5 py-3.5">Customer</th>
-                    <th className="px-5 py-3.5">Channel</th>
-                    <th className="px-5 py-3.5">Message Summary</th>
-                    <th className="px-5 py-3.5">Status</th>
-                    <th className="px-5 py-3.5">Sent At</th>
-                    <th className="px-5 py-3.5 text-right">Actions</th>
+                    <th className="px-5 py-3.5">{amritStaticT("Customer")}</th>
+                    <th className="px-5 py-3.5">{amritStaticT("Channel")}</th>
+                    <th className="px-5 py-3.5">{amritStaticT("Message Summary")}</th>
+                    <th className="px-5 py-3.5">{amritStaticT("Status")}</th>
+                    <th className="px-5 py-3.5">{amritStaticT("Sent At")}</th>
+                    <th className="px-5 py-3.5 text-right">{amritStaticT("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -766,7 +756,7 @@ export default function SmsUsagePage() {
                                   retryingId === log.id ? "animate-spin" : ""
                                 }`}
                               />
-                              {retryingId === log.id ? "Sending..." : "Retry"}
+                              {retryingId === log.id ? amritStaticT("Sending...") : amritStaticT("Retry")}
                             </button>
                           ) : (
                             <span className="px-1.5 text-xs font-medium text-slate-400">
@@ -777,7 +767,7 @@ export default function SmsUsagePage() {
                           <button
                             type="button"
                             onClick={() => setSelectedLog(log)}
-                            title="Inspect Message Payload"
+                            title={amritStaticT("Inspect Message Payload")}
                             className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900"
                           >
                             <Eye className="h-3.5 w-3.5" />
@@ -832,13 +822,13 @@ export default function SmsUsagePage() {
               {/* Metadata Grid */}
               <div className="grid grid-cols-3 gap-2.5 text-xs">
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                  <span className="text-slate-400">Channel</span>
+                  <span className="text-slate-400">{amritStaticT("Channel")}</span>
                   <p className="mt-0.5 font-bold text-slate-900">
                     {selectedLog.channel}
                   </p>
                 </div>
                 <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                  <span className="text-slate-400">Status</span>
+                  <span className="text-slate-400">{amritStaticT("Status")}</span>
                   <p
                     className={`mt-0.5 font-bold ${
                       selectedLog.status === "Failed"
@@ -870,14 +860,10 @@ export default function SmsUsagePage() {
                   >
                     {copiedId ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        Copied
-                      </>
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />{amritStaticT("Copied")}</>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5" />
-                        Copy Text
-                      </>
+                        <Copy className="h-3.5 w-3.5" />{amritStaticT("Copy Text")}</>
                     )}
                   </button>
                 </div>
@@ -904,9 +890,7 @@ export default function SmsUsagePage() {
                 type="button"
                 onClick={() => setSelectedLog(null)}
                 className="rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-700"
-              >
-                Done
-              </button>
+              >{amritStaticT("Done")}</button>
             </div>
           </div>
         </div>

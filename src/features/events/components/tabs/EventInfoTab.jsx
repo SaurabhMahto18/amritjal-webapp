@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
@@ -141,6 +142,7 @@ export default function EventInfoTab({
   customers = [],
   onUpdated,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { updateEvent, refresh } = useEvents();
 
   const [form, setForm] = useState(EMPTY_FORM);
@@ -443,9 +445,7 @@ export default function EventInfoTab({
             <Sparkles size={17} />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-extrabold text-[#20223A] sm:text-base">
-              Customer & Event Details
-            </h2>
+            <h2 className="truncate text-sm font-extrabold text-[#20223A] sm:text-base">{amritStaticT("Customer & Event Details")}</h2>
             <p className="truncate text-[11px] text-slate-500">
               View or edit customer contact, schedule dates, venue & jar rate
             </p>
@@ -492,7 +492,7 @@ export default function EventInfoTab({
                   }`}
                 >
                   <UserCheck size={12} />
-                  <span>Registered</span>
+                  <span>{amritStaticT("Registered")}</span>
                 </button>
                 <button
                   type="button"
@@ -542,7 +542,7 @@ export default function EventInfoTab({
               </div>
 
               {form.customerType === "existing" && (
-                <Field label="Linked Registered Customer *">
+                <Field label={amritStaticT("Linked Registered Customer *")}>
                   <select
                     value={form.customerId}
                     onChange={(e) => handleCustomerSelect(e.target.value)}
@@ -563,12 +563,12 @@ export default function EventInfoTab({
 
               {/* Editable Customer Name & Mobile */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label="Customer Name *">
+                <Field label={amritStaticT("Customer Name *")}>
                   <div className="relative">
                     <input
                       value={form.customerName}
                       onChange={(e) => update("customerName", e.target.value)}
-                      placeholder="Enter customer name"
+                      placeholder={amritStaticT("Enter customer name")}
                       autoComplete="name"
                       disabled={saving}
                       required
@@ -581,7 +581,7 @@ export default function EventInfoTab({
                   </div>
                 </Field>
 
-                <Field label="Mobile Number *">
+                <Field label={amritStaticT("Mobile Number *")}>
                   <div className="relative">
                     <input
                       type="tel"
@@ -594,7 +594,7 @@ export default function EventInfoTab({
                           e.target.value.replace(/\D/g, "").slice(0, 10)
                         )
                       }
-                      placeholder="10-digit mobile number"
+                      placeholder={amritStaticT("10-digit mobile number")}
                       autoComplete="tel"
                       disabled={saving}
                       required
@@ -609,7 +609,7 @@ export default function EventInfoTab({
               </div>
 
               {/* Editable Customer Address */}
-              <Field label="Customer Address">
+              <Field label={amritStaticT("Customer Address")}>
                 <AddressInput
                   value={form.customerAddress}
                   onChange={(value) => update("customerAddress", value)}
@@ -644,11 +644,11 @@ export default function EventInfoTab({
             subtitle="Update event title, dates, and delivery location"
           >
             <div className="space-y-3">
-              <Field label="Event Name *">
+              <Field label={amritStaticT("Event Name *")}>
                 <input
                   value={form.eventName}
                   onChange={(e) => update("eventName", e.target.value)}
-                  placeholder="Enter event name"
+                  placeholder={amritStaticT("Enter event name")}
                   maxLength={100}
                   disabled={saving}
                   required
@@ -711,7 +711,7 @@ export default function EventInfoTab({
                 </label>
 
                 {!form.sameAsCustomerAddress ? (
-                  <Field label="Event Venue Address *">
+                  <Field label={amritStaticT("Event Venue Address *")}>
                     <AddressInput
                       value={form.eventAddress}
                       onChange={(value) => update("eventAddress", value)}
@@ -734,7 +734,7 @@ export default function EventInfoTab({
             title="3. Event Jar Rate"
             subtitle="Set default per-jar billing rate for this event"
           >
-            <Field label="Rate Per Jar (₹)">
+            <Field label={amritStaticT("Rate Per Jar (₹)")}>
               <div className="relative">
                 <IndianRupee
                   size={15}
@@ -747,7 +747,7 @@ export default function EventInfoTab({
                   inputMode="decimal"
                   value={form.ratePerJar}
                   onChange={(e) => update("ratePerJar", e.target.value)}
-                  placeholder="Enter rate per jar"
+                  placeholder={amritStaticT("Enter rate per jar")}
                   disabled={saving}
                   className={`${inputClass} pl-9 text-base font-extrabold tabular-nums`}
                 />
@@ -788,12 +788,12 @@ export default function EventInfoTab({
             {saving ? (
               <>
                 <LoaderCircle size={17} className="animate-spin" />
-                <span>Updating Event...</span>
+                <span>{amritStaticT("Updating Event...")}</span>
               </>
             ) : (
               <>
                 <Save size={17} />
-                <span>Save Customer & Event Details</span>
+                <span>{amritStaticT("Save Customer & Event Details")}</span>
               </>
             )}
           </button>

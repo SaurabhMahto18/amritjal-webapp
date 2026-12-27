@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -78,6 +79,7 @@ const formatPrice = (price) => {
 };
 
 function PricingCard({ plan, billingCycle, selected, onClick }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const isYearly = billingCycle === "yearly";
   const isCustom = plan.id === "scale";
   const isFree = plan.monthly === 0;
@@ -96,14 +98,11 @@ function PricingCard({ plan, billingCycle, selected, onClick }) {
     >
       {selected && (
         <span className="absolute -top-3 left-7 inline-flex items-center gap-1.5 rounded-full bg-[#087E80] px-4 py-1.5 text-[10px] font-extrabold tracking-[0.12em] text-white shadow-lg">
-          <Sparkles size={12} /> SELECTED PLAN
-        </span>
+          <Sparkles size={12} />{" " + amritStaticT("SELECTED PLAN")}</span>
       )}
 
       {plan.popular && (
-        <span className="absolute right-5 top-5 rounded-full border border-[#E9D98A] bg-[#FFF8D9] px-3 py-1.5 text-[10px] font-extrabold tracking-[0.08em] text-[#806B18]">
-          MOST POPULAR
-        </span>
+        <span className="absolute right-5 top-5 rounded-full border border-[#E9D98A] bg-[#FFF8D9] px-3 py-1.5 text-[10px] font-extrabold tracking-[0.08em] text-[#806B18]">{amritStaticT("MOST POPULAR")}</span>
       )}
 
       <div className="flex items-center gap-4 pr-2">
@@ -119,7 +118,7 @@ function PricingCard({ plan, billingCycle, selected, onClick }) {
           <span className="mt-1 block text-sm font-medium text-slate-500">
             {typeof plan.customers === "number"
               ? `${plan.customers.toLocaleString("en-IN")} customer limit`
-              : "Flexible customer limit"}
+              : amritStaticT("Flexible customer limit")}
           </span>
         </span>
       </div>
@@ -131,16 +130,15 @@ function PricingCard({ plan, billingCycle, selected, onClick }) {
           </span>
           {!isCustom && !isFree && (
             <span className="text-sm font-medium text-slate-500">
-              / {isYearly ? "year" : "month"}
+              / {isYearly ? amritStaticT("year") : amritStaticT("month")}
             </span>
           )}
-          {isFree && <span className="text-sm font-medium text-slate-500">/ forever</span>}
+          {isFree && <span className="text-sm font-medium text-slate-500">{amritStaticT("/ forever")}</span>}
         </div>
 
         {isYearly && !isCustom && !isFree && (
           <p className="mt-3 inline-flex rounded-full bg-[#E5F3EC] px-3 py-1.5 text-xs font-bold text-[#087E80]">
-            {formatPrice(Math.round(plan.yearly / 12))} per month, billed yearly
-          </p>
+            {formatPrice(Math.round(plan.yearly / 12))}{" " + amritStaticT("per month, billed yearly")}</p>
         )}
         <p className="mt-4 min-h-[48px] text-sm leading-6 text-slate-600">
           {plan.description}
@@ -148,9 +146,7 @@ function PricingCard({ plan, billingCycle, selected, onClick }) {
       </div>
 
       <div className="mt-6">
-        <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-slate-400">
-          What's included
-        </p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-slate-400">{amritStaticT("What's included")}</p>
         <div className="mt-3 space-y-3">
           <div className="flex items-start gap-3">
             <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#E7F4EF] text-[#087E80]">
@@ -159,23 +155,21 @@ function PricingCard({ plan, billingCycle, selected, onClick }) {
             <span className="text-sm font-semibold leading-6 text-[#344340]">
               {typeof plan.customers === "number"
                 ? `Manage up to ${plan.customers.toLocaleString("en-IN")} customers`
-                : "Custom customer capacity"}
+                : amritStaticT("Custom customer capacity")}
             </span>
           </div>
           <div className="flex items-start gap-3">
             <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#E7F4EF] text-[#087E80]">
               <Check size={14} strokeWidth={3} />
             </span>
-            <span className="text-sm font-semibold leading-6 text-[#344340]">
-              Water delivery business management
-            </span>
+            <span className="text-sm font-semibold leading-6 text-[#344340]">{amritStaticT("Water delivery business management")}</span>
           </div>
           <div className="flex items-start gap-3">
             <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[#E7F4EF] text-[#087E80]">
               <Check size={14} strokeWidth={3} />
             </span>
             <span className="text-sm font-semibold leading-6 text-[#344340]">
-              {isCustom ? "Talk to our team about your requirements" : isFree ? "No subscription charge" : "Monthly or yearly billing options"}
+              {isCustom ? amritStaticT("Talk to our team about your requirements") : isFree ? amritStaticT("No subscription charge") : amritStaticT("Monthly or yearly billing options")}
             </span>
           </div>
         </div>
@@ -187,7 +181,7 @@ function PricingCard({ plan, billingCycle, selected, onClick }) {
             ? "bg-[#087E80] text-white shadow-[0_8px_20px_rgba(8,126,128,0.18)]"
             : "bg-[#EAF2EE] text-[#1D4842] group-hover:bg-[#DDEDE6]"
         }`}>
-          {isCustom ? "Contact Sales" : isFree ? "Start for Free" : "Choose Plan"}
+          {isCustom ? amritStaticT("Contact Sales") : isFree ? amritStaticT("Start for Free") : amritStaticT("Choose Plan")}
           <ArrowRight size={17} />
         </span>
       </div>
@@ -196,6 +190,7 @@ function PricingCard({ plan, billingCycle, selected, onClick }) {
 }
 
 export default function PricingSection() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [billingCycle, setBillingCycle] = useState("monthly");
   const [activeIndex, setActiveIndex] = useState(2);
   const trackRef = useRef(null);
@@ -268,47 +263,40 @@ export default function PricingSection() {
       <div className="mx-auto max-w-[1440px]">
         <header className="mx-auto max-w-3xl px-5 text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#D6E8DF] bg-white px-4 py-2 text-[10px] font-extrabold tracking-[0.15em] text-[#087E80] shadow-sm sm:text-xs">
-            <Droplets size={15} /> PRICING FOR WATER BUSINESSES
-          </span>
-          <h2 id="pricing-heading" className="mt-5 text-3xl font-black tracking-tight text-[#202B2A] sm:text-4xl lg:text-5xl">
-            Simple plans. <span className="text-[#087E80]">Room to grow.</span>
+            <Droplets size={15} />{" " + amritStaticT("PRICING FOR WATER BUSINESSES")}</span>
+          <h2 id="pricing-heading" className="mt-5 text-3xl font-black tracking-tight text-[#202B2A] sm:text-4xl lg:text-5xl">{amritStaticT("Simple plans.") + " "}<span className="text-[#087E80]">{amritStaticT("Room to grow.")}</span>
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-            Choose an Amrit Jal plan based on your customer base and the needs of your water delivery business.
-          </p>
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">{amritStaticT("Choose an Amrit Jal plan based on your customer base and the needs of your water delivery business.")}</p>
         </header>
 
         <div className="mt-6 flex justify-center px-4 sm:mt-10">
-          <div role="group" aria-label="Select billing cycle" className="inline-flex items-center gap-1 rounded-2xl border border-[#E0E9E3] bg-white p-1.5 shadow-sm">
+          <div role="group" aria-label={amritStaticT("Select billing cycle")} className="inline-flex items-center gap-1 rounded-2xl border border-[#E0E9E3] bg-white p-1.5 shadow-sm">
             <button
               type="button"
               aria-pressed={billingCycle === "monthly"}
               onClick={() => setBillingCycle("monthly")}
               className={`rounded-xl px-5 py-3 text-sm font-bold transition ${billingCycle === "monthly" ? "bg-[#087E80] text-white shadow-sm" : "text-slate-500 hover:text-[#202B2A]"}`}
-            >
-              Monthly
-            </button>
+            >{amritStaticT("Monthly")}</button>
             <button
               type="button"
               aria-pressed={billingCycle === "yearly"}
               onClick={() => setBillingCycle("yearly")}
               className={`flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition ${billingCycle === "yearly" ? "bg-[#087E80] text-white shadow-sm" : "text-slate-500 hover:text-[#202B2A]"}`}
-            >
-              Yearly <span className="rounded-full bg-[#E5F3EC] px-2 py-1 text-[10px] font-extrabold text-[#087E80]">Save 2 months</span>
+            >{amritStaticT("Yearly") + " "}<span className="rounded-full bg-[#E5F3EC] px-2 py-1 text-[10px] font-extrabold text-[#087E80]">{amritStaticT("Save 2 months")}</span>
             </button>
           </div>
         </div>
 
         <div className="mx-auto mt-10 flex max-w-6xl items-center justify-between px-5 sm:px-8">
           <div>
-            <p className="text-sm font-extrabold text-[#202B2A]">Explore plans</p>
-            <p className="mt-1 text-xs text-slate-500">Plan {activeIndex + 1} of {plans.length}</p>
+            <p className="text-sm font-extrabold text-[#202B2A]">{amritStaticT("Explore plans")}</p>
+            <p className="mt-1 text-xs text-slate-500">{amritStaticT("Plan") + " "}{activeIndex + 1}{" " + amritStaticT("of") + " "}{plans.length}</p>
           </div>
           <div className="flex gap-2">
-            <button type="button" onClick={() => moveToPlan(activeIndex - 1)} disabled={activeIndex === 0} aria-label="Previous plan" className="flex size-11 items-center justify-center rounded-full border border-[#DCE7E0] bg-white text-[#24433E] transition hover:border-[#087E80] hover:text-[#087E80] disabled:opacity-30">
+            <button type="button" onClick={() => moveToPlan(activeIndex - 1)} disabled={activeIndex === 0} aria-label={amritStaticT("Previous plan")} className="flex size-11 items-center justify-center rounded-full border border-[#DCE7E0] bg-white text-[#24433E] transition hover:border-[#087E80] hover:text-[#087E80] disabled:opacity-30">
               <ArrowLeft size={18} />
             </button>
-            <button type="button" onClick={() => moveToPlan(activeIndex + 1)} disabled={activeIndex === plans.length - 1} aria-label="Next plan" className="flex size-11 items-center justify-center rounded-full border border-[#DCE7E0] bg-white text-[#24433E] transition hover:border-[#087E80] hover:text-[#087E80] disabled:opacity-30">
+            <button type="button" onClick={() => moveToPlan(activeIndex + 1)} disabled={activeIndex === plans.length - 1} aria-label={amritStaticT("Next plan")} className="flex size-11 items-center justify-center rounded-full border border-[#DCE7E0] bg-white text-[#24433E] transition hover:border-[#087E80] hover:text-[#087E80] disabled:opacity-30">
               <ArrowRight size={18} />
             </button>
           </div>
@@ -316,7 +304,7 @@ export default function PricingSection() {
 
         <div
           ref={trackRef}
-          aria-label="Available pricing plans"
+          aria-label={amritStaticT("Available pricing plans")}
           className="mt-7 flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto overflow-y-visible px-[max(20px,calc((100%-310px)/2))] pb-10 pt-5 sm:gap-7 sm:px-[max(32px,calc((100%-340px)/2))]"
           style={{ scrollbarWidth: "none", WebkitOverflowScrolling: "touch" }}
         >
@@ -338,7 +326,7 @@ export default function PricingSection() {
           ))}
         </div>
 
-        <div className="flex items-center justify-center gap-2" aria-label="Choose a pricing plan">
+        <div className="flex items-center justify-center gap-2" aria-label={amritStaticT("Choose a pricing plan")}>
           {plans.map((plan, index) => (
             <button
               key={plan.id}
@@ -354,30 +342,29 @@ export default function PricingSection() {
         <div className="mx-auto mt-9 max-w-2xl px-5">
           <div className="flex flex-col items-center justify-between gap-4 rounded-3xl border border-[#DCE8E0] bg-white p-5 text-center shadow-sm sm:flex-row sm:p-6 sm:text-left">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Your selected plan</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{amritStaticT("Your selected plan")}</p>
               <h3 className="mt-1 text-xl font-extrabold text-[#202B2A]">{activePlan.name}</h3>
               <p className="mt-1 text-sm text-slate-500">
                 {typeof activePlan.customers === "number"
                   ? `Up to ${activePlan.customers.toLocaleString("en-IN")} customers`
-                  : "Custom customer capacity"}
+                  : amritStaticT("Custom customer capacity")}
               </p>
             </div>
             {activePlan.id === "scale" ? (
-              <a href="#contact" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#087E80] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#06696B]">
-                Contact Sales <ArrowRight size={17} />
+              <a href="#contact" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#087E80] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#06696B]">{amritStaticT("Contact Sales") + " "}<ArrowRight size={17} />
               </a>
             ) : (
               <Link to="/signup" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#087E80] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#06696B]">
-                {activePlan.monthly === 0 ? "Start for Free" : "Choose Plan"} <ArrowRight size={17} />
+                {activePlan.monthly === 0 ? amritStaticT("Start for Free") : amritStaticT("Choose Plan")} <ArrowRight size={17} />
               </Link>
             )}
           </div>
         </div>
 
         <div className="mt-9 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4 text-xs font-medium text-slate-500">
-          <span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-[#087E80]" /> Transparent pricing</span>
-          <span className="inline-flex items-center gap-2"><Users size={16} className="text-[#087E80]" /> Customer-based plans</span>
-          <span className="inline-flex items-center gap-2"><Headset size={16} className="text-[#087E80]" /> Custom business support</span>
+          <span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-[#087E80]" />{" " + amritStaticT("Transparent pricing")}</span>
+          <span className="inline-flex items-center gap-2"><Users size={16} className="text-[#087E80]" />{" " + amritStaticT("Customer-based plans")}</span>
+          <span className="inline-flex items-center gap-2"><Headset size={16} className="text-[#087E80]" />{" " + amritStaticT("Custom business support")}</span>
         </div>
       </div>
 

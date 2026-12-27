@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -82,6 +83,7 @@ function getMovementDisplay(transaction) {
 }
 
 export default function ProductDetailPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { productId } = useParams();
   const navigate = useNavigate();
 
@@ -299,7 +301,7 @@ export default function ProductDetailPage() {
       <main className="flex min-h-[60vh] items-center justify-center bg-[#FAF9F5] font-sans">
         <div className="flex items-center gap-3 text-sm font-bold text-[#20223A]">
           <LoaderCircle className="animate-spin text-indigo-600" size={24} />
-          <span>Loading product details...</span>
+          <span>{amritStaticT("Loading product details...")}</span>
         </div>
       </main>
     );
@@ -312,7 +314,7 @@ export default function ProductDetailPage() {
         <div className="mx-auto max-w-3xl rounded-2xl border border-rose-200 bg-white p-6 shadow-sm">
           <div className="flex items-center gap-2 text-rose-700">
             <AlertTriangle size={20} />
-            <h1 className="font-extrabold">Product unavailable</h1>
+            <h1 className="font-extrabold">{amritStaticT("Product unavailable")}</h1>
           </div>
 
           <p className="mt-2 text-sm text-slate-600">
@@ -323,9 +325,7 @@ export default function ProductDetailPage() {
             type="button"
             onClick={() => navigate("/products")}
             className="mt-5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
-          >
-            Back to Products
-          </button>
+          >{amritStaticT("Back to Products")}</button>
         </div>
       </main>
     );
@@ -369,7 +369,7 @@ export default function ProductDetailPage() {
           <button
             type="button"
             onClick={() => navigate("/products")}
-            aria-label="Back to Products"
+            aria-label={amritStaticT("Back to Products")}
             className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95"
           >
             <ArrowLeft size={16} />
@@ -390,7 +390,7 @@ export default function ProductDetailPage() {
               type="button"
               onClick={() => void loadProduct()}
               disabled={loading}
-              aria-label="Refresh product"
+              aria-label={amritStaticT("Refresh product")}
               className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
             >
               <RefreshCw
@@ -430,7 +430,7 @@ export default function ProductDetailPage() {
         {/* PRODUCT SUMMARY METRICS */}
         <section className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
           <StatCard
-            title="Current Stock"
+            title={amritStaticT("Current Stock")}
             value={`${stock} ${product.unit}`}
             subtitle={stockStatus.label}
             icon={<Boxes size={19} />}
@@ -438,7 +438,7 @@ export default function ProductDetailPage() {
           />
 
           <StatCard
-            title="Selling Price"
+            title={amritStaticT("Selling Price")}
             value={currency(sellingPrice)}
             subtitle={`Margin: ${currency(unitMargin)} / ${product.unit || "unit"}`}
             icon={<CircleDollarSign size={19} />}
@@ -446,17 +446,17 @@ export default function ProductDetailPage() {
           />
 
           <StatCard
-            title="Cost Price"
+            title={amritStaticT("Cost Price")}
             value={currency(costPrice)}
-            subtitle="Purchase / production cost"
+            subtitle={amritStaticT("Purchase / production cost")}
             icon={<Wallet size={19} />}
             tone="amber"
           />
 
           <StatCard
-            title="Inventory Value"
+            title={amritStaticT("Inventory Value")}
             value={currency(stockValue)}
-            subtitle="Current stock × cost price"
+            subtitle={amritStaticT("Current stock × cost price")}
             icon={<Package size={19} />}
             tone="sky"
           />
@@ -468,9 +468,7 @@ export default function ProductDetailPage() {
           <div className="rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-4 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-5 lg:col-span-2">
             <div className="flex items-center justify-between gap-3 border-b border-[#F1EFEA] pb-3.5">
               <div>
-                <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">
-                  Product Specifications
-                </h2>
+                <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">{amritStaticT("Product Specifications")}</h2>
                 <p className="mt-0.5 text-[11px] text-slate-500">
                   SKU, packaging details & unit pricing metadata
                 </p>
@@ -524,9 +522,7 @@ export default function ProductDetailPage() {
 
             {product.description && (
               <div className="mt-4 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Description
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Description")}</p>
 
                 <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[#20223A]">
                   {product.description}
@@ -542,9 +538,7 @@ export default function ProductDetailPage() {
                 <Package size={18} />
               </span>
               <div>
-                <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">
-                  Stock Management
-                </h2>
+                <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">{amritStaticT("Stock Management")}</h2>
                 <p className="text-[11px] text-slate-500">
                   Add incoming stock or reconcile count
                 </p>
@@ -588,8 +582,8 @@ export default function ProductDetailPage() {
                 <div className="mb-1.5 flex items-center justify-between">
                   <label className="text-xs font-extrabold text-[#20223A]">
                     {stockMode === "add"
-                      ? "Quantity to Add"
-                      : "Actual Physical Stock"}
+                      ? amritStaticT("Quantity to Add")
+                      : amritStaticT("Actual Physical Stock")}
                   </label>
                   {previewStock !== null && (
                     <span className="text-[11px] font-extrabold text-indigo-700 tabular-nums">
@@ -637,9 +631,7 @@ export default function ProductDetailPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-extrabold text-[#20223A]">
-                  Notes (Optional)
-                </label>
+                <label className="mb-1.5 block text-xs font-extrabold text-[#20223A]">{amritStaticT("Notes (Optional)")}</label>
 
                 <textarea
                   rows={2}
@@ -665,10 +657,10 @@ export default function ProductDetailPage() {
 
                 <span>
                   {saving
-                    ? "Saving..."
+                    ? amritStaticT("Saving...")
                     : stockMode === "add"
                       ? "Add Stock"
-                      : "Update Physical Stock"}
+                      : amritStaticT("Update Physical Stock")}
                 </span>
               </button>
             </form>
@@ -679,12 +671,9 @@ export default function ProductDetailPage() {
         <section className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]">
           <div className="flex flex-col gap-3 border-b border-[#F1EFEA] px-4 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">
-                Stock Transaction History
-              </h2>
+              <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">{amritStaticT("Stock Transaction History")}</h2>
 
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                Showing {filteredTransactions.length} of {transactions.length}{" "}
+              <p className="mt-0.5 text-[11px] text-slate-500">{amritStaticT("Showing") + " "}{filteredTransactions.length}{" " + amritStaticT("of") + " "}{transactions.length}{" "}
                 stock movements
               </p>
             </div>
@@ -692,7 +681,7 @@ export default function ProductDetailPage() {
             <div className="flex flex-wrap items-center gap-2">
               <div
                 role="group"
-                aria-label="Filter stock movements"
+                aria-label={amritStaticT("Filter stock movements")}
                 className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {[
@@ -714,7 +703,7 @@ export default function ProductDetailPage() {
                           : "text-slate-600 hover:text-[#20223A]"
                       }`}
                     >
-                      {tab.label}
+                      {amritStaticT(tab.label)}
                     </button>
                   );
                 })}
@@ -727,7 +716,7 @@ export default function ProductDetailPage() {
                   className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
                 >
                   <ArrowDownToLine size={13} />
-                  <span>Export CSV</span>
+                  <span>{amritStaticT("Export CSV")}</span>
                 </button>
               )}
             </div>
@@ -739,9 +728,7 @@ export default function ProductDetailPage() {
                 <CalendarDays size={24} />
               </div>
 
-              <h3 className="mt-3 text-sm font-extrabold text-[#20223A]">
-                No stock transactions found
-              </h3>
+              <h3 className="mt-3 text-sm font-extrabold text-[#20223A]">{amritStaticT("No stock transactions found")}</h3>
 
               <p className="mt-1 text-xs text-slate-500">
                 Stock additions, deliveries, and adjustments will appear here.
@@ -788,10 +775,10 @@ export default function ProductDetailPage() {
                 <table className="w-full min-w-[750px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <th className="px-5 py-3.5">Date</th>
-                      <th className="px-5 py-3.5">Movement</th>
-                      <th className="px-5 py-3.5 text-right">Quantity</th>
-                      <th className="px-5 py-3.5">Notes</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Date")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Movement")}</th>
+                      <th className="px-5 py-3.5 text-right">{amritStaticT("Quantity")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Notes")}</th>
                     </tr>
                   </thead>
 

@@ -1,5 +1,6 @@
+import { PageHeadingArt } from "../components/SubpageIllustration";
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import LandingNavbar from "../../../components/landing/LandingNavbar";
@@ -287,8 +288,8 @@ const termsSections = [
 
 function LegalSection({ section }) {
   return (
-    <section className="border-b border-[#E7EAE8] pb-5 last:border-b-0 sm:pb-6">
-      <h2 className="text-[13px] font-bold leading-5 text-[#173451] sm:text-sm sm:leading-6">
+    <section className="border-b border-[#E7EAE8] pb-6 last:border-b-0">
+      <h2 className="text-[15px] font-bold leading-7 text-[#173451] sm:text-[17px]">
         {section.title}
       </h2>
 
@@ -332,60 +333,31 @@ function LegalSection({ section }) {
 }
 
 export default function TermsPage() {
-  useEffect(() => {
-    document.title = "Terms & Conditions | Amrit Jal";
+  const { t: amritStaticT } = useAmritStaticLanguage();
 
-    const description =
-      "Read the Amrit Jal Terms and Conditions covering account registration, application usage, business data, subscriptions, payments and responsibilities.";
-
-    const setMeta = (name, content) => {
-      let element = document.head.querySelector(
-        `meta[name="${name}"]`
-      );
-
-      if (!element) {
-        element = document.createElement("meta");
-        element.setAttribute("name", name);
-        document.head.appendChild(element);
-      }
-
-      element.setAttribute("content", content);
-    };
-
-    setMeta("description", description);
-    setMeta("robots", "index, follow");
-    setMeta("googlebot", "index, follow");
-  }, []);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#F7FAFC] text-[#101F35] antialiased">
+    <div className="al-home min-h-screen w-full ap-public">
       <LandingNavbar />
 
-      <main id="main-content">
-        <section className="px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
+      <main className="relative min-w-0" id="main-content">
+        <section className="ap-legal px-5 py-9 sm:px-8 sm:py-12 lg:px-10">
           <div className="mx-auto max-w-[1080px]">
 
             {/* PAGE TITLE */}
-            <div className="border-b border-[#E5E9ED] pb-5 sm:pb-6">
-              <div className="mb-3 flex items-center gap-2 text-[10px] text-[#64748B] sm:text-xs">
-                <Link to="/" className="hover:text-[#087E85]">
-                  Home
-                </Link>
+            <div className="ap-legal-head border-b border-[#E5E9ED] pb-6">
+              <div className="mb-4 flex items-center gap-2 text-xs text-[#64748B]">
+                <Link to="/" className="hover:text-[#087E85]">{amritStaticT("Home")}</Link>
                 <span>/</span>
-                <span className="text-[#101F35]">
-                  Terms & Conditions
-                </span>
+                <span className="text-[#101F35]">{amritStaticT("Terms & Conditions")}</span>
               </div>
 
-              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#087E85]">
-                Legal Information
-              </p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#087E85]">{amritStaticT("Legal Information")}</p>
 
-              <h1 className="mt-2 text-[27px] font-extrabold tracking-tight text-[#173451] sm:text-[32px]">
-                Terms & Conditions
-              </h1>
+              <PageHeadingArt kind="invoice"/>
+              <h1 className="mt-3 text-[27px] font-bold tracking-tight text-[#173451] sm:text-[32px]">{amritStaticT("Terms & Conditions")}</h1>
 
-              <p className="mt-3 max-w-3xl text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
+              <p className="mt-4 max-w-4xl text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
                 These Terms and Conditions describe the rules,
                 responsibilities and conditions applicable to your
                 access to and use of the Amrit Jal website and
@@ -393,13 +365,11 @@ export default function TermsPage() {
                 carefully before using our Services.
               </p>
 
-              <p className="mt-3 text-[10px] text-[#8291A2]">
-                Effective date: To be confirmed before publication
-              </p>
+              <p className="mt-4 text-xs text-[#8291A2]">{amritStaticT("Effective date: To be confirmed before publication")}</p>
             </div>
 
             {/* INTRODUCTION */}
-            <div className="py-5 sm:py-6">
+            <div className="py-8">
               <p className="text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
                 Amrit Jal provides digital tools for managing water
                 delivery and related business operations. By using
@@ -410,7 +380,7 @@ export default function TermsPage() {
             </div>
 
             {/* TERMS CONTENT */}
-            <div className="space-y-5 sm:space-y-6">
+            <div className="space-y-7">
               {termsSections.map((section) => (
                 <LegalSection
                   key={section.title}
@@ -420,32 +390,23 @@ export default function TermsPage() {
             </div>
 
             {/* PRIVACY LINK */}
-            <div className="mt-7 rounded-xl border border-[#E2E8E8] bg-white p-4 sm:p-5">
-              <h2 className="text-[13px] font-bold text-[#173451]">
-                Also read our Privacy Policy
-              </h2>
+            <div className="mt-8 rounded-xl border border-[#E2E8E8] bg-[#F7F8F5] p-5">
+              <h2 className="text-[13px] font-bold text-[#173451]">{amritStaticT("Also read our Privacy Policy")}</h2>
 
-              <p className="mt-1.5 text-[13px] leading-6 text-[#64748B]">
-                Learn how Amrit Jal handles account information
-                and business data.
-              </p>
+              <p className="mt-1.5 text-[13px] leading-6 text-[#64748B]">{amritStaticT("Learn how Amrit Jal handles account information and business data.")}</p>
 
               <Link
                 to="/privacy-policy"
                 className="mt-2.5 inline-flex text-[12px] font-bold text-[#087E85] hover:underline"
-              >
-                Read Privacy Policy →
-              </Link>
+              >{amritStaticT("Read Privacy Policy →")}</Link>
             </div>
 
             {/* BACK LINK */}
-            <div className="mt-7 border-t border-[#E5E9ED] pt-5">
+            <div className="mt-10 border-t border-[#E5E9ED] pt-6">
               <Link
                 to="/"
                 className="text-[13px] font-semibold text-[#087E85] hover:underline"
-              >
-                ← Back to Amrit Jal
-              </Link>
+              >{amritStaticT("← Back to Amrit Jal")}</Link>
             </div>
           </div>
         </section>

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { memo, useEffect, useState } from "react";
 import {
   CalendarDays,
@@ -67,6 +68,7 @@ function SecurityDepositSection({
   onSave,
   saving = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const currentDeposit = getCustomerDepositValue(customer);
 
   const [amount, setAmount] = useState(String(currentDeposit));
@@ -201,18 +203,14 @@ function SecurityDepositSection({
               </span>
 
               {isArchived && (
-                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">
-                  Archived
-                </span>
+                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">{amritStaticT("Archived")}</span>
               )}
             </div>
 
             <h2
               id="security-deposit-title"
               className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
-            >
-              Security Deposit
-            </h2>
+            >{amritStaticT("Security Deposit")}</h2>
 
             <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
               Refundable container deposit held separately from billing dues.
@@ -268,9 +266,7 @@ function SecurityDepositSection({
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] pb-2.5">
           <div>
-            <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-              Update Deposit Record
-            </h3>
+            <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("Update Deposit Record")}</h3>
             <p className="mt-0.5 text-[11px] text-slate-500">
               Enter the total deposit amount held and receipt date.
             </p>
@@ -297,9 +293,7 @@ function SecurityDepositSection({
             <label
               htmlFor="security-deposit-amount"
               className="mb-1.5 block text-[11px] sm:text-xs font-bold text-[#20223A]"
-            >
-              Security Deposit Amount (₹)
-              <span className="ml-1 text-rose-500">*</span>
+            >{amritStaticT("Security Deposit Amount (₹)")}<span className="ml-1 text-rose-500">*</span>
             </label>
 
             <div className="relative">
@@ -349,9 +343,7 @@ function SecurityDepositSection({
             <label
               htmlFor="security-deposit-date"
               className="mb-1.5 block text-[11px] sm:text-xs font-bold text-[#20223A]"
-            >
-              Deposit Received Date
-              <span className="ml-1 text-rose-500">*</span>
+            >{amritStaticT("Deposit Received Date")}<span className="ml-1 text-rose-500">*</span>
             </label>
 
             <div className="relative">
@@ -388,7 +380,7 @@ function SecurityDepositSection({
               aria-hidden="true"
             />
             <span>Description / Receipt Remarks</span>
-            <span className="font-normal text-slate-400">(Optional)</span>
+            <span className="font-normal text-slate-400">{amritStaticT("(Optional)")}</span>
           </span>
 
           <textarea
@@ -443,7 +435,7 @@ function SecurityDepositSection({
                 className="mb-2 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-4 text-xs font-bold text-slate-600 transition hover:bg-slate-100 hover:text-[#20223A] sm:mb-0 sm:w-auto"
               >
                 <RotateCcw size={14} aria-hidden="true" />
-                <span>Reset</span>
+                <span>{amritStaticT("Reset")}</span>
               </button>
             ) : (
               <span className="hidden text-[11px] text-slate-400 sm:inline">
@@ -463,12 +455,12 @@ function SecurityDepositSection({
                     className="animate-spin"
                     aria-hidden="true"
                   />
-                  <span>Saving...</span>
+                  <span>{amritStaticT("Saving...")}</span>
                 </>
               ) : (
                 <>
                   <Save size={16} aria-hidden="true" />
-                  <span>Save Security Deposit</span>
+                  <span>{amritStaticT("Save Security Deposit")}</span>
                 </>
               )}
             </button>

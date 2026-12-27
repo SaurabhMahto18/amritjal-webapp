@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDownLeft,
@@ -61,6 +62,7 @@ export default function LedgerTransactionsTable({
   onRetry,
   showCustomer = true,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [visibleLimit, setVisibleLimit] = useState(PAGE_BATCH_SIZE);
 
   useEffect(() => {
@@ -109,7 +111,7 @@ export default function LedgerTransactionsTable({
               className="inline-flex items-center gap-1.5 self-start rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 sm:self-auto"
             >
               <RefreshCw size={13} />
-              <span>Try Again</span>
+              <span>{amritStaticT("Try Again")}</span>
             </button>
           )}
         </div>
@@ -122,7 +124,7 @@ export default function LedgerTransactionsTable({
           role="status"
         >
           <LoaderCircle size={22} className="animate-spin text-[#4F46E5]" />
-          <span>Loading ledger entries...</span>
+          <span>{amritStaticT("Loading ledger entries...")}</span>
         </div>
       ) : transactions.length === 0 ? (
         /* Empty state */
@@ -132,7 +134,7 @@ export default function LedgerTransactionsTable({
           </div>
 
           <h3 className="text-sm font-extrabold text-[#20223A]">
-            {error ? "Ledger could not be loaded" : "No transactions found"}
+            {error ? amritStaticT("Ledger could not be loaded") : amritStaticT("No transactions found")}
           </h3>
 
           <p className="mt-1 text-xs text-slate-500">
@@ -211,7 +213,7 @@ export default function LedgerTransactionsTable({
                         <span>{tx.customerPhone}</span>
                       </a>
                     ) : (
-                      <span className="text-slate-400">Running Balance</span>
+                      <span className="text-slate-400">{amritStaticT("Running Balance")}</span>
                     )}
 
                     <span className="font-extrabold tabular-nums text-[#20223A]">
@@ -226,17 +228,13 @@ export default function LedgerTransactionsTable({
             {/* Mobile Totals Strip */}
             <div className="grid grid-cols-3 gap-1 bg-[#20223A] px-3 py-2.5 text-center text-white">
               <div className="min-w-0">
-                <p className="text-[9px] font-bold uppercase tracking-wider text-rose-300">
-                  Total Debit
-                </p>
+                <p className="text-[9px] font-bold uppercase tracking-wider text-rose-300">{amritStaticT("Total Debit")}</p>
                 <p className="mt-0.5 truncate text-xs font-extrabold tabular-nums text-rose-400">
                   {currency(totalDebit)}
                 </p>
               </div>
               <div className="min-w-0 border-x border-white/10 px-1">
-                <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300">
-                  Total Credit
-                </p>
+                <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300">{amritStaticT("Total Credit")}</p>
                 <p className="mt-0.5 truncate text-xs font-extrabold tabular-nums text-emerald-400">
                   {currency(totalCredit)}
                 </p>
@@ -257,15 +255,15 @@ export default function LedgerTransactionsTable({
             <table className="w-full min-w-[850px] text-left text-sm">
               <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">{amritStaticT("Date")}</th>
 
-                  {showCustomer && <th className="px-4 py-3">Customer</th>}
+                  {showCustomer && <th className="px-4 py-3">{amritStaticT("Customer")}</th>}
 
-                  <th className="px-4 py-3">Description</th>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3 text-right">Debit</th>
-                  <th className="px-4 py-3 text-right">Credit</th>
-                  <th className="px-4 py-3 text-right">Running Balance</th>
+                  <th className="px-4 py-3">{amritStaticT("Description")}</th>
+                  <th className="px-4 py-3">{amritStaticT("Type")}</th>
+                  <th className="px-4 py-3 text-right">{amritStaticT("Debit")}</th>
+                  <th className="px-4 py-3 text-right">{amritStaticT("Credit")}</th>
+                  <th className="px-4 py-3 text-right">{amritStaticT("Running Balance")}</th>
                 </tr>
               </thead>
 
@@ -307,8 +305,7 @@ export default function LedgerTransactionsTable({
                         </p>
 
                         {transaction.reference && (
-                          <p className="mt-0.5 break-all text-[11px] text-slate-400">
-                            Ref: {transaction.reference}
+                          <p className="mt-0.5 break-all text-[11px] text-slate-400">{amritStaticT("Ref:") + " "}{transaction.reference}
                           </p>
                         )}
                       </td>
@@ -371,20 +368,16 @@ export default function LedgerTransactionsTable({
                   setVisibleLimit((prev) => prev + PAGE_BATCH_SIZE)
                 }
                 className="inline-flex min-h-9.5 items-center justify-center gap-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-5 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
-              >
-                Load More ({transactions.length - visibleLimit} remaining)
-              </button>
+              >{amritStaticT("Load More (")}{transactions.length - visibleLimit}{" " + amritStaticT("remaining)")}</button>
             </div>
           )}
 
           {/* COMPACT FOOTER */}
           <div className="flex items-center justify-between gap-2 border-t border-[#E6E3DC] bg-[#FAF9F5] px-4 py-2.5 text-[11px] font-medium text-slate-500">
-            <span>
-              Showing{" "}
+            <span>{amritStaticT("Showing")}{" "}
               <strong className="text-[#20223A]">
                 {visibleTransactions.length}
-              </strong>{" "}
-              of {transactions.length} transaction(s)
+              </strong>{" "}{amritStaticT("of") + " "}{transactions.length} transaction(s)
             </span>
             <span className="text-slate-400">Amounts in INR (₹)</span>
           </div>

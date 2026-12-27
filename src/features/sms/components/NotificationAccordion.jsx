@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState } from "react";
 import { ChevronDown, ChevronRight, BellRing } from "lucide-react";
 
@@ -7,6 +8,7 @@ export default function NotificationAccordion({
   defaultOpen = false,
   active = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [open, setOpen] = useState(defaultOpen);
 
   return (
@@ -47,7 +49,7 @@ export default function NotificationAccordion({
                 : "bg-slate-100 text-slate-400"
             }`}
           >
-            {active ? "Active" : "Off"}
+            {active ? amritStaticT("Active") : amritStaticT("Off")}
           </span>
 
           {open ? (

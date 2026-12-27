@@ -1,3 +1,5 @@
+import SubpageIllustration from "./SubpageIllustration";
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { Link } from "react-router-dom";
 
 function ToolIcon({ type }) {
@@ -53,10 +55,11 @@ function ToolIcon({ type }) {
 }
 
 export default function ToolCard({ tool }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <Link
       to={`/tools/${tool.id}`}
-      className="group relative flex min-h-[148px] flex-col overflow-hidden rounded-[18px] border border-[#E2EAE9] bg-white p-3.5 shadow-[0_2px_10px_rgba(16,31,53,0.035)] transition-all duration-300 hover:-translate-y-1 hover:border-[#8BD8D1] hover:shadow-[0_12px_26px_rgba(16,31,53,0.09)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#63D6D2]/25 sm:min-h-[156px] sm:p-4"
+      className="ap-tool-card group relative flex min-h-[148px] flex-col overflow-hidden rounded-[18px] border border-[#E2EAE9] bg-white p-3.5 shadow-[0_2px_10px_rgba(16,31,53,0.035)] transition-all duration-300 hover:-translate-y-1 hover:border-[#8BD8D1] hover:shadow-[0_12px_26px_rgba(16,31,53,0.09)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#63D6D2]/25 sm:min-h-[156px] sm:p-4"
     >
       <span
         aria-hidden="true"
@@ -73,17 +76,16 @@ export default function ToolCard({ tool }) {
         </span>
       </div>
 
+      <SubpageIllustration compact kind={({water:"home",flask:"tools",truck:"reports",ph:"ph"})[tool.icon]}/>
       <h3 className="relative mt-3 text-[13px] font-extrabold leading-[1.35] tracking-[-0.015em] text-[#101F35] transition-colors group-hover:text-[#087E85] sm:text-sm">
-        {tool.title}
+        {amritStaticT(tool.title)}
       </h3>
 
       <p className="relative mt-1.5 line-clamp-2 text-[11px] leading-[1.6] text-[#64748B] sm:text-xs">
-        {tool.description}
+        {amritStaticT(tool.description)}
       </p>
 
-      <span className="relative mt-auto flex items-center gap-1 pt-3 text-[10px] font-extrabold text-[#087E85] transition-all duration-300 group-hover:gap-2 sm:text-[11px]">
-        Open calculator
-        <ArrowIcon />
+      <span className="relative mt-auto flex items-center gap-1 pt-3 text-[10px] font-extrabold text-[#087E85] transition-all duration-300 group-hover:gap-2 sm:text-[11px]">{amritStaticT("Open calculator")}<ArrowIcon />
       </span>
     </Link>
   );

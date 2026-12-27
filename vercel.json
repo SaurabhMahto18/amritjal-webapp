@@ -1,10 +1,114 @@
-
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/features",
+      "destination": "/_seo/features.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/_seo/pricing.html"
+    },
+    {
+      "source": "/how-it-works",
+      "destination": "/_seo/how-it-works.html"
+    },
+    {
+      "source": "/dashboard-preview",
+      "destination": "/_seo/dashboard-preview.html"
+    },
+    {
+      "source": "/tools",
+      "destination": "/_seo/tools.html"
+    },
+    {
+      "source": "/tools/home-water-expense",
+      "destination": "/_seo/tools-home-water-expense.html"
+    },
+    {
+      "source": "/tools/tds-calculator",
+      "destination": "/_seo/tools-tds-calculator.html"
+    },
+    {
+      "source": "/tools/jar-delivery-profit",
+      "destination": "/_seo/tools-jar-delivery-profit.html"
+    },
+    {
+      "source": "/tools/water-ph-calculator",
+      "destination": "/_seo/tools-water-ph-calculator.html"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/_seo/privacy-policy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/_seo/terms.html"
+    },
+    {
+      "source": "/solutions/water-jar-suppliers",
+      "destination": "/_seo/solutions-water-jar-suppliers.html"
+    },
+    {
+      "source": "/solutions/water-distribution",
+      "destination": "/_seo/solutions-water-distribution.html"
+    },
+    {
+      "source": "/solutions/delivery-management",
+      "destination": "/_seo/solutions-delivery-management.html"
+    },
+    {
+      "source": "/solutions/billing-invoices",
+      "destination": "/_seo/solutions-billing-invoices.html"
+    },
+    {
+      "source": "/solutions/customer-management",
+      "destination": "/_seo/solutions-customer-management.html"
+    },
+    {
+      "source": "/solutions",
+      "destination": "/_seo/solutions-water-jar-suppliers.html"
+    },
+    {
+      "source": "/refund-cancellation-policy",
+      "destination": "/_seo/refund-cancellation-policy.html"
+    },
+    {
+      "source": "/cookie-policy",
+      "destination": "/_seo/cookie-policy.html"
+    },
+    {
+      "source": "/acceptable-use-policy",
+      "destination": "/_seo/acceptable-use-policy.html"
+    },
+    {
+      "source": "/account-deletion",
+      "destination": "/_seo/account-deletion.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/_seo/about.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/_seo/contact.html"
+    },
+    {
+      "source": "/help",
+      "destination": "/_seo/help.html"
+    },
+    {
+      "source": "/guides",
+      "destination": "/_seo/guides.html"
+    },
+    {
+      "source": "/((?!assets/|_seo/|.*\\.[^/]+$).*)",
+      "destination": "/_seo/private.html"
     }
-  ]
+  ],
+  "trailingSlash": false
 }

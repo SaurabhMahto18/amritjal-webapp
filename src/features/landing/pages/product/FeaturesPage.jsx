@@ -1,5 +1,7 @@
+import SubpageIllustration from "../../components/SubpageIllustration";
+import { WorkflowShowcase, FAQArt, CTAArt } from "../../components/LandingIllustrations";
+import { useLanguage as useAmritStaticLanguage } from "../../../../i18n/LanguageProvider";
 
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -39,7 +41,7 @@ const features = [
       "Organised customer profiles",
       "Customer contact information",
       "Delivery address management",
-      "Customer-wise business records",
+      "CSV or JSON customer import",
     ],
     link: "/solutions/customer-management",
     linkLabel: "Explore customer management",
@@ -55,6 +57,8 @@ const features = [
       "Daily delivery entries",
       "Customer-wise delivery history",
       "Delivery quantity tracking",
+      "Monthly customer delivery card",
+      "Monthly CSV or Excel import",
       "Organised delivery records",
     ],
     link: "/solutions/delivery-management",
@@ -71,6 +75,7 @@ const features = [
       "Jar stock tracking",
       "Inventory movement records",
       "Jar transaction management",
+      "Product catalog and stock records",
       "Better stock visibility",
     ],
     link: "/solutions/water-jar-suppliers",
@@ -102,7 +107,7 @@ const features = [
     points: [
       "Invoice management",
       "Customer billing records",
-      "Transaction organisation",
+      "Available invoice print layouts",
       "Better billing visibility",
     ],
     link: "/solutions/billing-invoices",
@@ -120,6 +125,7 @@ const features = [
       "Delivery summaries",
       "Payment and collection records",
       "Expense tracking and summaries",
+      "Excel and PDF export for supported reports",
     ],
     link: "/dashboard-preview",
     linkLabel: "Explore dashboard preview",
@@ -129,12 +135,12 @@ const features = [
     category: "Team Operations",
     title: "Employee Management",
     description:
-      "Organise employee-related information and maintain better visibility into your business team and work operations.",
+      "Organise employee profiles and review attendance, salary and wallet records within employee details.",
     icon: UserRoundCog,
     points: [
       "Employee information",
-      "Team records",
-      "Work organisation",
+      "Attendance records",
+      "Salary and wallet entries",
       "Centralised employee details",
     ],
     link: "/solutions/water-distribution",
@@ -145,12 +151,12 @@ const features = [
     category: "Customer Relations",
     title: "Customer Communication",
     description:
-      "Keep customer-related information organised to support communication, follow-ups and day-to-day customer interactions.",
+      "Maintain contact records and prepare customer follow-ups. The WhatsApp composer opens an external message draft for manual sending; automatic delivery is not promised.",
     icon: MessageCircle,
     points: [
       "Customer contact records",
-      "Communication information",
-      "Customer follow-up support",
+      "Editable WhatsApp message templates",
+      "Open a message draft for manual sending",
       "Organised customer history",
     ],
     link: "/solutions/customer-management",
@@ -190,7 +196,7 @@ const workflow = [
     number: "01",
     title: "Set up your business",
     description:
-      "Create your account and organise your business information.",
+      "Submit your business registration for review. Once approved, organise your business information.",
     icon: Droplets,
   },
   {
@@ -218,7 +224,7 @@ const faqs = [
   {
     question: "Which business activities can I manage?",
     answer:
-      "You can manage customer records, daily deliveries, jar inventory, payments, invoices, expenses, employee information and business reports through the available application features.",
+      "You can manage customer records, assigned products, daily and bulk deliveries, monthly cards, jar inventory, event booking records, payments, invoices, expenses, employee information and supported reports. Availability depends on your account and plan.",
   },
   {
     question: "Can I manage customer delivery records?",
@@ -229,6 +235,11 @@ const faqs = [
     question: "Is Amrit Jal suitable for small water jar businesses?",
     answer:
       "Yes. The platform is designed for water jar suppliers, RO water businesses and water distributors looking to organise their business operations.",
+  },
+  {
+    question: "Which modules are not yet complete in the web workspace?",
+    answer:
+      "The separate route management, load/unload, employee payments, employee leaves and bulk reports pages are not yet complete. Employee detail screens offer their own supported records. Business account access and plan eligibility apply.",
   },
   {
     question: "Can I access Amrit Jal from mobile?",
@@ -250,7 +261,7 @@ function FeatureCard({ feature }) {
   const Icon = feature.icon;
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-[#E5EBEF] bg-white p-5 shadow-[0_4px_18px_rgba(36,38,43,0.035)] transition-all duration-300 hover:-translate-y-1 hover:border-[#B9DAD0] hover:shadow-[0_16px_36px_rgba(36,38,43,0.08)] sm:p-6">
+    <article className="ap-feature-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-[#E5EBEF] bg-white p-5 shadow-[0_4px_18px_rgba(36,38,43,0.035)] transition-all duration-300 hover:-translate-y-1 hover:border-[#B9DAD0] hover:shadow-[0_16px_36px_rgba(36,38,43,0.08)] sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#EAF5F0] text-[#087E80] transition-colors duration-300 group-hover:bg-[#087E80] group-hover:text-white">
           <Icon size={22} strokeWidth={1.8} />
@@ -273,6 +284,7 @@ function FeatureCard({ feature }) {
         {feature.description}
       </p>
 
+      <SubpageIllustration kind={["customer","delivery","stock","payments","invoice","reports","staff","communication"][Number(feature.number)-1]}/>
       <ul className="mt-5 space-y-3 border-t border-[#EDF1F3] pt-5">
         {feature.points.map((point) => (
           <li
@@ -331,110 +343,54 @@ function WorkflowCard({ item }) {
 }
 
 export default function FeaturesPage() {
-  useEffect(() => {
-    const title =
-      "Features | Water Delivery & Jar Business Management Software | Amrit Jal";
+  const { t: amritStaticT } = useAmritStaticLanguage();
 
-    const description =
-      "Explore Amrit Jal features for water jar suppliers, RO businesses and distributors. Manage customers, deliveries, jar inventory, payments, invoices and business records.";
-
-    document.title = title;
-
-    const updateMeta = (name, content, attribute = "name") => {
-      let element = document.head.querySelector(
-        `meta[${attribute}="${name}"]`
-      );
-
-      if (!element) {
-        element = document.createElement("meta");
-        element.setAttribute(attribute, name);
-        document.head.appendChild(element);
-      }
-
-      element.setAttribute("content", content);
-    };
-
-    updateMeta("description", description);
-    updateMeta("robots", "index, follow");
-    updateMeta("googlebot", "index, follow");
-
-    updateMeta("og:title", title, "property");
-    updateMeta("og:description", description, "property");
-    updateMeta("og:type", "website", "property");
-
-    updateMeta("twitter:card", "summary_large_image");
-    updateMeta("twitter:title", title);
-    updateMeta("twitter:description", description);
-
-    return () => {
-      document.title =
-        "Amrit Jal – Water Delivery & Jar Business Management Software";
-    };
-  }, []);
 
   return (
-    <div className="min-h-screen bg-[#FCFCFA] text-[#071B2D]">
+    <div className="al-home min-h-screen w-full ap-public">
       <LandingNavbar />
 
-      <main>
+      <main className="relative min-w-0">
         {/* =====================================
             HERO SECTION
         ====================================== */}
-        <section className="relative isolate overflow-hidden bg-[#071B2D] px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-14 lg:px-14 lg:pb-24">
+        <section className="ap-product-hero relative isolate overflow-hidden bg-[#071B2D] px-5 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-14 lg:px-14 lg:pb-24">
           <div className="pointer-events-none absolute -right-32 -top-40 size-[450px] rounded-full bg-[#087E80]/20 blur-[100px]" />
           <div className="pointer-events-none absolute -bottom-48 -left-32 size-[400px] rounded-full bg-[#13B8BA]/10 blur-[100px]" />
 
           <div className="relative z-10 mx-auto max-w-[1240px]">
             <nav
-              aria-label="Breadcrumb"
+              aria-label={amritStaticT("Breadcrumb")}
               className="mb-10 flex flex-wrap items-center gap-2 text-xs font-medium text-[#91A6B6]"
             >
-              <Link to="/" className="transition hover:text-[#13B8BA]">
-                Home
-              </Link>
+              <Link to="/" className="transition hover:text-[#13B8BA]">{amritStaticT("Home")}</Link>
               <span>/</span>
-              <span aria-current="page" className="text-white">
-                Features
-              </span>
+              <span aria-current="page" className="text-white">{amritStaticT("Features")}</span>
             </nav>
 
             <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-2">
                   <Zap size={13} className="text-[#13B8BA]" />
-                  <span className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A8C5D1]">
-                    Everything your business needs
-                  </span>
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A8C5D1]">{amritStaticT("Everything your business needs")}</span>
                 </div>
 
-                <h1 className="mt-6 max-w-3xl text-[38px] font-black leading-[1.1] tracking-[-0.045em] text-white sm:text-5xl lg:text-[58px]">
-                  Run your water business.
-                  <span className="block text-[#13B8BA]">
-                    All in one place.
-                  </span>
+                <h1 className="mt-6 max-w-3xl text-[38px] font-black leading-[1.1] tracking-[-0.045em] text-white sm:text-5xl lg:text-[58px]">{amritStaticT("Run your water business.")}<span className="block text-[#13B8BA]">{amritStaticT("All in one place.")}</span>
                 </h1>
 
-                <p className="mt-6 max-w-2xl text-sm leading-7 text-[#A7B8C5] sm:text-base sm:leading-8">
-                  From customer management and daily deliveries to jar
-                  inventory, payments and business reports — organise
-                  your water jar business with one connected platform.
-                </p>
+                <p className="mt-6 max-w-2xl text-sm leading-7 text-[#A7B8C5] sm:text-base sm:leading-8">{amritStaticT("From customer management and daily deliveries to jar inventory, payments and business reports — organise your water jar business with one connected platform.")}</p>
 
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                   <Link
                     to="/signup"
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#13B8BA] px-6 text-sm font-extrabold text-[#071B2D] shadow-[0_8px_24px_rgba(19,184,186,0.18)] transition hover:-translate-y-0.5 hover:bg-[#32CDCE]"
-                  >
-                    Start Free Trial
-                    <ArrowRight size={17} />
+                  >{amritStaticT("Start Free Trial")}<ArrowRight size={17} />
                   </Link>
 
                   <Link
                     to="/pricing"
                     className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-6 text-sm font-bold text-white transition hover:border-[#13B8BA]/60 hover:bg-white/10"
-                  >
-                    View Pricing
-                    <ArrowUpRight size={16} />
+                  >{amritStaticT("View Pricing")}<ArrowUpRight size={16} />
                   </Link>
                 </div>
 
@@ -467,24 +423,16 @@ export default function FeaturesPage() {
                         <p className="text-xs font-extrabold text-white">
                           Amrit Jal
                         </p>
-                        <p className="mt-0.5 text-[9px] text-[#8FA8B8]">
-                          Business Overview
-                        </p>
+                        <p className="mt-0.5 text-[9px] text-[#8FA8B8]">{amritStaticT("Business Overview")}</p>
                       </div>
                     </div>
 
-                    <span className="rounded-full border border-[#13B8BA]/20 bg-[#13B8BA]/10 px-3 py-1.5 text-[9px] font-bold text-[#55D1CF]">
-                      Dashboard
-                    </span>
+                    <span className="rounded-full border border-[#13B8BA]/20 bg-[#13B8BA]/10 px-3 py-1.5 text-[9px] font-bold text-[#55D1CF]">{amritStaticT("Dashboard")}</span>
                   </div>
 
                   <div className="mt-5">
-                    <p className="text-[10px] font-medium text-[#91A6B6]">
-                      Your business at a glance
-                    </p>
-                    <h3 className="mt-1 text-xl font-black text-white">
-                      Business Overview
-                    </h3>
+                    <p className="text-[10px] font-medium text-[#91A6B6]">{amritStaticT("Your business at a glance")}</p>
+                    <h3 className="mt-1 text-xl font-black text-white">{amritStaticT("Business Overview")}</h3>
                   </div>
 
                   <div className="mt-5 grid grid-cols-2 gap-3">
@@ -522,7 +470,7 @@ export default function FeaturesPage() {
                           </span>
 
                           <p className="mt-3 text-xs font-bold text-white">
-                            {item.label}
+                            {amritStaticT(item.label)}
                           </p>
 
                           <p className="mt-1 text-[9px] text-[#8FA8B8]">
@@ -535,9 +483,7 @@ export default function FeaturesPage() {
 
                   <div className="mt-4 rounded-2xl border border-white/[0.07] bg-white/[0.045] p-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-[10px] font-bold text-white">
-                        Connected business operations
-                      </p>
+                      <p className="text-[10px] font-bold text-white">{amritStaticT("Connected business operations")}</p>
                       <BarChart3 size={16} className="text-[#13B8BA]" />
                     </div>
 
@@ -568,9 +514,7 @@ export default function FeaturesPage() {
                     </div>
                   </div>
 
-                  <p className="mt-4 text-center text-[9px] text-[#718B9D]">
-                    Illustrative product preview
-                  </p>
+                  <p className="mt-4 text-center text-[9px] text-[#718B9D]">{amritStaticT("Illustrative product preview")}</p>
                 </div>
               </div>
             </div>
@@ -580,9 +524,9 @@ export default function FeaturesPage() {
         {/* =====================================
             BENEFITS STRIP
         ====================================== */}
-        <section className="border-b border-[#E8EEF0] bg-white px-5 py-8 sm:px-8 lg:px-14">
+        <section className="ap-content border-b border-[#E8EEF0] bg-white px-5 py-8 sm:px-8 lg:px-14">
           <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {highlights.map((item) => {
+            {highlights.map((item,index) => {
               const Icon = item.icon;
 
               return (
@@ -593,7 +537,7 @@ export default function FeaturesPage() {
 
                   <div>
                     <h3 className="text-xs font-extrabold text-[#173451]">
-                      {item.title}
+                      {amritStaticT(item.title)}
                     </h3>
                     <p className="mt-1 text-[11px] leading-5 text-[#718596]">
                       {item.description}
@@ -608,35 +552,26 @@ export default function FeaturesPage() {
         {/* =====================================
             FEATURES GRID
         ====================================== */}
-        <section className="bg-[#F5F9FC] px-5 py-14 sm:px-8 sm:py-16 lg:px-14 lg:py-20">
+        <section className="ap-content bg-[#F5F9FC] px-5 py-14 sm:px-8 sm:py-16 lg:px-14 lg:py-20">
           <div className="mx-auto max-w-[1240px]">
             <div className="mb-9 flex flex-col justify-between gap-5 sm:mb-11 lg:flex-row lg:items-end">
               <div className="max-w-2xl">
-                <SectionLabel>Explore the platform</SectionLabel>
+                <SectionLabel>{amritStaticT("Explore the platform")}</SectionLabel>
 
-                <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] text-[#071B2D] sm:text-4xl">
-                  Everything you need to
-                  <span className="block text-[#087E80]">
-                    manage your business.
-                  </span>
+                <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Everything you need to")}<span className="block text-[#087E80]">{amritStaticT("manage your business.")}</span>
                 </h2>
 
-                <p className="mt-4 max-w-xl text-sm leading-7 text-[#718596]">
-                  Discover the tools that help you organise your
-                  customers, deliveries, inventory and financial records.
-                </p>
+                <p className="mt-4 max-w-xl text-sm leading-7 text-[#718596]">{amritStaticT("Discover the tools that help you organise your customers, deliveries, inventory and financial records.")}</p>
               </div>
 
               <Link
                 to="/signup"
                 className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-[#087E80] px-5 text-xs font-bold text-white transition hover:bg-[#06696B]"
-              >
-                Get Started
-                <ArrowRight size={15} />
+              >{amritStaticT("Get Started")}<ArrowRight size={15} />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="ap-feature-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {features.map((feature) => (
                 <FeatureCard key={feature.number} feature={feature} />
               ))}
@@ -647,59 +582,38 @@ export default function FeaturesPage() {
         {/* =====================================
             WORKFLOW SECTION
         ====================================== */}
-        <section className="bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-14 lg:py-20">
+        <section className="ap-content bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-14 lg:py-20">
           <div className="mx-auto max-w-[1240px]">
             <div className="mx-auto mb-10 max-w-2xl text-center">
-              <SectionLabel>Simple business workflow</SectionLabel>
+              <SectionLabel>{amritStaticT("Simple business workflow")}</SectionLabel>
 
-              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">
-                Get your business organised
-                <span className="block text-[#087E80]">
-                  in three simple steps.
-                </span>
+              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Get your business organised")}<span className="block text-[#087E80]">{amritStaticT("in three simple steps.")}</span>
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-[#718596]">
-                Bring your everyday business activities into one
-                organised workflow with Amrit Jal.
-              </p>
+              <p className="mt-4 text-sm leading-7 text-[#718596]">{amritStaticT("Bring your everyday business activities into one organised workflow with Amrit Jal. Some workflows depend on your plan and account access.")}</p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {workflow.map((item) => (
-                <WorkflowCard key={item.number} item={item} />
-              ))}
-            </div>
+            <WorkflowShowcase steps={workflow.map(item=>[item.number,item.icon,item.title,item.description])} t={amritStaticT}/>
           </div>
         </section>
 
         {/* =====================================
             WHO IS IT FOR
         ====================================== */}
-        <section className="bg-[#F5F9FC] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
+        <section className="ap-content bg-[#F5F9FC] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
           <div className="mx-auto grid max-w-[1240px] items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
-              <SectionLabel>Built for water businesses</SectionLabel>
+              <SectionLabel>{amritStaticT("Built for water businesses")}</SectionLabel>
 
-              <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] text-[#071B2D] sm:text-4xl">
-                Designed around your
-                <span className="block text-[#087E80]">
-                  everyday operations.
-                </span>
+              <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Designed around your")}<span className="block text-[#087E80]">{amritStaticT("everyday operations.")}</span>
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-[#718596]">
-                Whether you supply water jars locally or manage a
-                distribution business, Amrit Jal helps you keep
-                important business activities organised.
-              </p>
+              <p className="mt-4 text-sm leading-7 text-[#718596]">{amritStaticT("Whether you supply water jars locally or manage a distribution business, Amrit Jal helps you keep important business activities organised.")}</p>
 
               <Link
                 to="/solutions/water-jar-suppliers"
                 className="mt-7 inline-flex items-center gap-2 text-sm font-extrabold text-[#087E80] transition hover:text-[#065F61]"
-              >
-                Explore business solutions
-                <ArrowRight size={16} />
+              >{amritStaticT("Explore business solutions")}<ArrowRight size={16} />
               </Link>
             </div>
 
@@ -729,12 +643,9 @@ export default function FeaturesPage() {
                     "Keep customer and transaction information organised.",
                   icon: ClipboardList,
                 },
-              ].map((item) => {
+              ].map((item,index) => {
                 const Icon = item.icon;
-
-                return (
-                  <div
-                    key={item.title}
+                return (<div key={item.title}
                     className="rounded-2xl border border-[#E3EBEF] bg-white p-5 shadow-sm"
                   >
                     <span className="flex size-10 items-center justify-center rounded-xl bg-[#EAF5F0] text-[#087E80]">
@@ -742,9 +653,9 @@ export default function FeaturesPage() {
                     </span>
 
                     <h3 className="mt-4 text-sm font-extrabold text-[#173451]">
-                      {item.title}
+                      {amritStaticT(item.title)}
                     </h3>
-
+                    <SubpageIllustration compact kind={["water","security","distribution","communication"][index]}/>
                     <p className="mt-2 text-xs leading-6 text-[#718596]">
                       {item.description}
                     </p>
@@ -758,21 +669,17 @@ export default function FeaturesPage() {
         {/* =====================================
             FAQ SECTION
         ====================================== */}
-        <section className="bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
+        <section className="ap-content bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
           <div className="mx-auto max-w-[900px]">
             <div className="mb-8 text-center">
-              <SectionLabel>Frequently asked questions</SectionLabel>
+              <SectionLabel>{amritStaticT("Frequently asked questions")}</SectionLabel>
 
-              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">
-                Questions about our features
-              </h2>
+              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Questions about our features")}</h2>
 
-              <p className="mt-3 text-sm leading-7 text-[#718596]">
-                Find answers about the Amrit Jal platform and its
-                business management capabilities.
-              </p>
+              <p className="mt-3 text-sm leading-7 text-[#718596]">{amritStaticT("Find answers about the Amrit Jal platform and its business management capabilities.")}</p>
             </div>
 
+            <div className="ap-faq-art-wrap"><FAQArt/></div>
             <div className="space-y-3">
               {faqs.map((faq, index) => (
                 <details
@@ -804,44 +711,31 @@ export default function FeaturesPage() {
         {/* =====================================
             FINAL CTA
         ====================================== */}
-        <section className="bg-[#071B2D] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
+        <section className="ap-cta-block bg-[#071B2D] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
           <div className="relative mx-auto max-w-[1240px] overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-br from-[#102F42] to-[#0B2436] px-6 py-10 text-center sm:px-10 sm:py-14">
             <div className="pointer-events-none absolute -right-20 -top-32 size-72 rounded-full bg-[#13B8BA]/15 blur-[80px]" />
 
             <div className="relative z-10 mx-auto max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#13B8BA]/20 bg-[#13B8BA]/10 px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#58D4D1]">
-                <Droplets size={13} />
-                Take control of your business
-              </span>
+                <Droplets size={13} />{amritStaticT("Take control of your business")}</span>
 
-              <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl">
-                Ready to organise your
-                <span className="block text-[#13B8BA]">
-                  water business?
-                </span>
+              <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl">{amritStaticT("Ready to organise your")}<span className="block text-[#13B8BA]">{amritStaticT("water business?")}</span>
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-[#A7B8C5]">
-                Bring your customers, deliveries, inventory and business
-                records together with Amrit Jal.
-              </p>
+              <p className="mt-4 text-sm leading-7 text-[#A7B8C5]">{amritStaticT("Bring your customers, deliveries, inventory and business records together with Amrit Jal.")}</p>
 
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link
                   to="/signup"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#13B8BA] px-6 text-sm font-extrabold text-[#071B2D] transition hover:bg-[#32CDCE]"
-                >
-                  Start Free Trial
-                  <ArrowRight size={17} />
+                >{amritStaticT("Start Free Trial")}<ArrowRight size={17} />
                 </Link>
 
-                <Link
-                  to="/contact"
+                <a
+                  href="mailto:care.amritjal@gmail.com"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 px-6 text-sm font-bold text-white transition hover:bg-white/10"
-                >
-                  Contact Us
-                  <ArrowUpRight size={16} />
-                </Link>
+                >{amritStaticT("Contact Us")}<ArrowUpRight size={16} />
+                </a>
               </div>
             </div>
           </div>

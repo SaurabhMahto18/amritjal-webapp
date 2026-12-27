@@ -1,5 +1,4 @@
 
-import * as XLSX from "xlsx";
 
 /**
  * Parse Excel .xlsx or .xls file.
@@ -18,7 +17,7 @@ export async function parseExcelFile(file) {
     );
   }
 
-  const buffer = await file.arrayBuffer();
+  const [XLSX, buffer] = await Promise.all([import("xlsx"), file.arrayBuffer()]);
 
   const workbook = XLSX.read(buffer, {
     type: "array",

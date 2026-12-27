@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState } from "react";
 import {
   Plus,
@@ -12,6 +13,7 @@ import { faqs } from "../data/faqs";
 const whatsappNumber = "917366973933";
 
 export default function FAQSection() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [active, setActive] = useState(0);
 
   const whatsappMessage =
@@ -38,24 +40,16 @@ export default function FAQSection() {
         <div className="lg:sticky lg:top-24 lg:self-start">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#35C8BE]/20 bg-white/[0.06] px-3 py-1.5">
             <span className="size-1.5 rounded-full bg-[#35C8BE]" />
-            <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#65D8D0]">
-              Help & support
-            </span>
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#65D8D0]">{amritStaticT("Help & support")}</span>
           </div>
 
           <h2
             id="faq-heading"
             className="mt-4 text-balance text-[30px] font-black leading-[1.08] tracking-[-0.045em] text-[#F3FAF8] sm:text-[38px] lg:text-[42px]"
-          >
-            Questions?
-            <span className="block text-[#35C8BE]">We have answers.</span>
+          >{amritStaticT("Questions?")}<span className="block text-[#35C8BE]">{amritStaticT("We have answers.")}</span>
           </h2>
 
-          <p className="mt-3 max-w-sm text-[12px] leading-6 text-[#A6BBB5] sm:text-[13px]">
-            Find quick answers about using Amrit Jal to manage your water
-            delivery business. If you need a hand, our team is just a message
-            away.
-          </p>
+          <p className="mt-3 max-w-sm text-[12px] leading-6 text-[#A6BBB5] sm:text-[13px]">{amritStaticT("Find quick answers about using Amrit Jal to manage your water delivery business. If you need a hand, our team is just a message away.")}</p>
 
           <a
             href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
@@ -63,32 +57,24 @@ export default function FAQSection() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Chat with the Amrit Jal team on WhatsApp"
+            aria-label={amritStaticT("Chat with the Amrit Jal team on WhatsApp")}
             className="group mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#0D9F9B] px-4 py-2 text-[11px] font-extrabold text-white shadow-[0_8px_22px_rgba(13,159,155,0.20)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#0B8582] hover:shadow-[0_12px_26px_rgba(13,159,155,0.25)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#35C8BE]/25"
           >
-            <MessageCircle size={15} />
-            Chat with our team
-            <ArrowUpRight
+            <MessageCircle size={15} />{amritStaticT("Chat with our team")}<ArrowUpRight
               size={13}
               className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
             />
           </a>
 
-          <p className="mt-2.5 text-[10px] text-[#829B9A]">
-            We're happy to help you get started.
-          </p>
+          <p className="mt-2.5 text-[10px] text-[#829B9A]">{amritStaticT("We're happy to help you get started.")}</p>
 
           <div className="mt-6 hidden max-w-sm items-center gap-3 border-t border-white/10 pt-4 sm:flex">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-[#65D8D0]">
               <HelpCircle size={16} />
             </span>
             <div>
-              <p className="text-[10px] font-bold text-[#EAF4F1]">
-                Prefer personal assistance?
-              </p>
-              <p className="mt-0.5 text-[10px] text-[#91AAA4]">
-                Connect directly with our support team.
-              </p>
+              <p className="text-[10px] font-bold text-[#EAF4F1]">{amritStaticT("Prefer personal assistance?")}</p>
+              <p className="mt-0.5 text-[10px] text-[#91AAA4]">{amritStaticT("Connect directly with our support team.")}</p>
             </div>
           </div>
         </div>
@@ -96,12 +82,9 @@ export default function FAQSection() {
         {/* FAQ cards */}
         <div className="min-w-0">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#7FA09A]">
-              Frequently asked questions
-            </p>
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#7FA09A]">{amritStaticT("Frequently asked questions")}</p>
             <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[9px] font-bold text-[#9DB5AF]">
-              {String(faqs.length).padStart(2, "0")} answers
-            </span>
+              {String(faqs.length).padStart(2, "0")}{" " + amritStaticT("answers")}</span>
           </div>
 
           <div className="space-y-2.5 lg:max-h-[min(64vh,600px)] lg:overflow-y-auto lg:overscroll-contain lg:scroll-smooth lg:pr-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
@@ -176,13 +159,8 @@ export default function FAQSection() {
               <Sparkles size={16} />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-extrabold text-[#EAF4F1]">
-                Didn't find your answer?
-              </p>
-              <p className="mt-1 text-[10px] leading-5 text-[#A1B9B3]">
-                Contact our team for help with Amrit Jal and your water
-                delivery business.
-              </p>
+              <p className="text-[11px] font-extrabold text-[#EAF4F1]">{amritStaticT("Didn't find your answer?")}</p>
+              <p className="mt-1 text-[10px] leading-5 text-[#A1B9B3]">{amritStaticT("Contact our team for help with Amrit Jal and your water delivery business.")}</p>
             </div>
             <a
               href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
@@ -190,7 +168,7 @@ export default function FAQSection() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Get help on WhatsApp"
+              aria-label={amritStaticT("Get help on WhatsApp")}
               className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-full bg-[#0D9F9B] text-white transition hover:bg-[#0B8582] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#65D8D0]"
             >
               <ArrowUpRight size={14} />

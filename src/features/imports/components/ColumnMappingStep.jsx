@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { ArrowLeft, ArrowRight, Columns3 } from "lucide-react";
 import { FIELD_OPTIONS } from "../services/importValidation";
@@ -15,6 +16,7 @@ export default function ColumnMappingStep({
   onBack,
   onContinue,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const hasCustomerIdentifier = IDENTITY_FIELDS.some(
     (field) => Boolean(mapping[field])
   );
@@ -48,9 +50,7 @@ export default function ColumnMappingStep({
         </div>
 
         <div>
-          <h2 className="text-lg font-bold text-slate-900">
-            Map your file columns
-          </h2>
+          <h2 className="text-lg font-bold text-slate-900">{amritStaticT("Map your file columns")}</h2>
 
           <p className="mt-1 text-sm leading-6 text-slate-500">
             Match the columns from your file with the corresponding Amrit Jal
@@ -117,18 +117,14 @@ export default function ColumnMappingStep({
           onClick={onBack}
           className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
         >
-          <ArrowLeft size={16} />
-          Back
-        </button>
+          <ArrowLeft size={16} />{amritStaticT("Back")}</button>
 
         <button
           type="button"
           disabled={!canContinue}
           onClick={onContinue}
           className="inline-flex items-center gap-2 rounded-xl bg-cyan-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Preview Rows
-          <ArrowRight size={16} />
+        >{amritStaticT("Preview Rows")}<ArrowRight size={16} />
         </button>
       </div>
     </section>

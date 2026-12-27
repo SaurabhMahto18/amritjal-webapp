@@ -1,5 +1,4 @@
 
-import Papa from "papaparse";
 
 /**
  * Parse a CSV file and return normalized headers and rows.
@@ -11,7 +10,10 @@ import Papa from "papaparse";
  *   source: "csv"
  * }
  */
-export function parseCsvFile(file) {
+export async function parseCsvFile(file) {
+  if (!file) throw new Error("Please select a CSV file.");
+  if (file.name.split(".").pop()?.toLowerCase() !== "csv") throw new Error("Invalid file type. Please select a .csv file.");
+  const { default: Papa } = await import("papaparse");
   return new Promise((resolve, reject) => {
     if (!file) {
       reject(new Error("Please select a CSV file."));

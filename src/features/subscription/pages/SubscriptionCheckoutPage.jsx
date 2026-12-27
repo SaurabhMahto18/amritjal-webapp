@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -22,6 +23,7 @@ import {
 import { money } from "./subscriptionUi";
 
 export default function SubscriptionCheckoutPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [params] = useSearchParams();
   const navigate = useNavigate();
 
@@ -126,27 +128,21 @@ export default function SubscriptionCheckoutPage() {
             </Link>
 
             <div>
-              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                Complete Subscription
-              </h1>
+              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">{amritStaticT("Complete Subscription")}</h1>
               <p className="text-[11px] text-slate-500">
                 Confirm billing cycle & enter payment reference
               </p>
             </div>
           </div>
 
-          <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-            Step 1 of 2
-          </span>
+          <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-600">{amritStaticT("Step 1 of 2")}</span>
         </header>
 
         {/* Loading State */}
         {loading ? (
           <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/80 bg-white py-14 text-center shadow-2xs">
             <RefreshCw size={20} className="animate-spin text-indigo-600" />
-            <p className="text-xs font-semibold text-slate-600">
-              Loading selected plan...
-            </p>
+            <p className="text-xs font-semibold text-slate-600">{amritStaticT("Loading selected plan...")}</p>
           </div>
         ) : !plan ? (
           /* Plan Not Found Card */
@@ -191,9 +187,7 @@ export default function SubscriptionCheckoutPage() {
                 </div>
 
                 <div className="text-left sm:text-right">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Total Payable
-                  </p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Total Payable")}</p>
                   <p className="mt-0.5 text-2xl font-extrabold tabular-nums text-amber-400 sm:text-3xl">
                     {money(amount)}
                   </p>
@@ -213,8 +207,7 @@ export default function SubscriptionCheckoutPage() {
                   </strong>
                 </span>
 
-                <span className="capitalize text-slate-400">
-                  Cycle: <strong className="text-white">{cycle}</strong>
+                <span className="capitalize text-slate-400">{amritStaticT("Cycle:") + " "}<strong className="text-white">{cycle}</strong>
                 </span>
               </div>
             </section>
@@ -226,9 +219,7 @@ export default function SubscriptionCheckoutPage() {
             >
               {/* Billing Cycle Selector */}
               <div>
-                <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Billing Cycle
-                </span>
+                <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Billing Cycle")}</span>
 
                 <div className="grid grid-cols-2 gap-2">
                   {[
@@ -247,7 +238,7 @@ export default function SubscriptionCheckoutPage() {
                             : "border-slate-200/90 bg-[#faf8f5]/70 text-slate-700 hover:bg-slate-50"
                         }`}
                       >
-                        <span>{item.label}</span>
+                        <span>{amritStaticT(item.label)}</span>
                         {item.badge && (
                           <span
                             className={`rounded px-1.5 py-0.2 text-[9px] font-bold ${
@@ -267,9 +258,7 @@ export default function SubscriptionCheckoutPage() {
 
               {/* Payment Method Selector */}
               <div>
-                <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Payment Method
-                </span>
+                <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Payment Method")}</span>
 
                 <div className="grid grid-cols-2 gap-2.5">
                   {[
@@ -316,7 +305,7 @@ export default function SubscriptionCheckoutPage() {
                               active ? "text-indigo-900" : "text-slate-800"
                             }`}
                           >
-                            {item.label}
+                            {amritStaticT(item.label)}
                           </p>
                           <p className="mt-0.5 truncate text-[10px] text-slate-500">
                             {item.hint}
@@ -334,8 +323,7 @@ export default function SubscriptionCheckoutPage() {
                   htmlFor="checkout-utr"
                   className="mb-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500"
                 >
-                  <span>
-                    UTR / Transaction Reference{" "}
+                  <span>{amritStaticT("UTR / Transaction Reference")}{" "}
                     <span className="text-rose-500">*</span>
                   </span>
                 </label>
@@ -355,7 +343,7 @@ export default function SubscriptionCheckoutPage() {
                     }}
                     required
                     maxLength={120}
-                    placeholder="Enter 12-digit UTR or bank transaction ID"
+                    placeholder={amritStaticT("Enter 12-digit UTR or bank transaction ID")}
                     className="h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 pl-9 pr-3 font-mono text-xs text-slate-900 outline-none transition placeholder:font-sans placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 sm:text-sm"
                   />
                 </div>
@@ -378,7 +366,7 @@ export default function SubscriptionCheckoutPage() {
                   <button
                     type="button"
                     onClick={() => setError("")}
-                    aria-label="Dismiss error"
+                    aria-label={amritStaticT("Dismiss error")}
                   >
                     <X size={14} />
                   </button>

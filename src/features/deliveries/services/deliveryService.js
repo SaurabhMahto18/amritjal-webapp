@@ -1,5 +1,6 @@
 import { supabase } from "../../../lib/supabase/client";
 import { getCurrentBusinessId } from "../../auth/services/businessAccessService";
+import { readCompletePages, readIdBatches } from "./readCompletePages.js";
 
 const TABLES = {
   deliveries: "deliveries",
@@ -114,79 +115,239 @@ const DELIVERY_SELECT = `
   customers!inner(name, phone, area)
 `;
 
-const deliveryService = {
-  // GET CUSTOMERS
-  async getCustomers() {
-    const businessId = await getBusinessId();
+async function readCustomers(businessId) {
 
-    const { data, error } = await supabase
+  const { data, error } = await supabase
+    .from(TABLES.customers)
+    .select(`
+      id, code, name, phone, address, area, jar_rate,
+      opening_balance, group_id, status, archived
+    `)
+    .eq("business_id", businessId)
+    .eq("archived", false)
+    .order("name");
+
+  if (error) throw error;
+
+  return (data || [])
+    .filter((customer) => customer.status !== "inactive")
+    .map((customer) => ({
+      id: customer.id,
+      code: customer.code || "",
+      name: customer.name || "",
+      phone: customer.phone || "",
+      address: customer.address || "",
+      area: customer.area || "",
+      jarRate: Number(customer.jar_rate || 0),
+      openingBalance: Number(customer.opening_balance || 0),
+      group_id: customer.group_id || "",
+      groupId: customer.group_id || "",
+    }));
+}
+
+async function readProducts(businessId) {
+
+  const { data, error } = await supabase
+    .from(TABLES.products)
+    .select(`
+      id, name, sku, unit, sale_price, cost_price,
+      is_returnable_jar, status
+    `)
+    .eq("business_id", businessId)
+    .order("name");
+
+  if (error) throw error;
+
+  return (data || []).filter(
+    (product) => !product.status || product.status === "active"
+  );
+}
+
+async function readAll(businessId, { date = "", customerId = "", eventId = "" } = {}) {
+
+  const rows = await readCompletePages((options) => {
+    let query = supabase
+      .from(TABLES.deliveries)
+      .select(DELIVERY_SELECT, options)
+      .eq("business_id", businessId)
+      .order("delivery_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
+    if (eventId) query = query.eq("event_id", eventId);
+    if (date) query = query.eq("delivery_date", date);
+    if (customerId) query = query.eq("customer_id", customerId);
+    return query;
+  });
+  if (!rows.length) return [];
+
+  const itemRows = await readIdBatches(rows.map((row) => row.id), (deliveryIds) =>
+    readCompletePages((options) => supabase
+      .from(TABLES.deliveryItems)
+      .select("id, delivery_id, product_id, quantity_delivered, quantity_returned, unit_price, line_total, notes", options)
+      .eq("business_id", businessId)
+      .in("delivery_id", deliveryIds)
+      .order("id", { ascending: true })
+    )
+  );
+
+  const itemsByDelivery = (itemRows || []).reduce((map, item) => {
+    if (!map[item.delivery_id]) map[item.delivery_id] = [];
+
+    map[item.delivery_id].push({
+      id: item.id,
+      productId: item.product_id,
+      quantity: Number(item.quantity_delivered || 0),
+      returned: Number(item.quantity_returned || 0),
+      unitPrice: Number(item.unit_price || 0),
+      lineTotal: Number(item.line_total || 0),
+      notes: item.notes || "",
+    });
+
+    return map;
+  }, {});
+
+  return rows.map((row) =>
+    normalizeDelivery(row, itemsByDelivery[row.id] || [])
+  );
+}
+
+async function readGroups(businessId) {
+
+  const { data, error } = await supabase
+    .from(TABLES.groups)
+    .select("id, name")
+    .eq("business_id", businessId)
+    .order("name");
+
+  if (error) throw error;
+
+  return data || [];
+}
+
+async function readCustomerGroupMap(businessId) {
+
+  const { data, error } = await supabase
+    .from(TABLES.memberships)
+    .select(`
+      customer_id, group_id, customer_groups(id, name)
+    `)
+    .eq("business_id", businessId);
+
+  if (error) throw error;
+
+  return (data || []).reduce((map, row) => {
+    map[row.customer_id] = {
+      id: row.group_id,
+      name: row.customer_groups?.name || "",
+    };
+
+    return map;
+  }, {});
+}
+
+async function readCustomerBalances(businessId) {
+
+  const [customers, deliveries, payments] = await Promise.all([
+    readCompletePages((options) => supabase
       .from(TABLES.customers)
-      .select(`
-        id, code, name, phone, address, area, jar_rate,
-        opening_balance, group_id, status, archived
-      `)
+      .select("id, opening_balance", options)
       .eq("business_id", businessId)
       .eq("archived", false)
-      .order("name");
+      .order("id")),
+    readCompletePages((options) => supabase
+      .from(TABLES.deliveries)
+      .select("id, customer_id, amount", options)
+      .eq("business_id", businessId)
+      .order("id")),
+    readCompletePages((options) => supabase
+      .from(TABLES.payments)
+      .select("id, customer_id, amount", options)
+      .eq("business_id", businessId)
+      .order("id")),
+  ]);
 
-    if (error) throw error;
+  const balances = {};
 
-    return (data || [])
-      .filter((customer) => customer.status !== "inactive")
-      .map((customer) => ({
-        id: customer.id,
-        code: customer.code || "",
-        name: customer.name || "",
-        phone: customer.phone || "",
-        address: customer.address || "",
-        area: customer.area || "",
-        jarRate: Number(customer.jar_rate || 0),
-        openingBalance: Number(customer.opening_balance || 0),
-        group_id: customer.group_id || "",
-        groupId: customer.group_id || "",
-      }));
+  customers.forEach((customer) => {
+    balances[customer.id] = Number(customer.opening_balance || 0);
+  });
+
+  deliveries.forEach((delivery) => {
+    balances[delivery.customer_id] =
+      (balances[delivery.customer_id] || 0) +
+      Number(delivery.amount || 0);
+  });
+
+  payments.forEach((payment) => {
+    balances[payment.customer_id] =
+      (balances[payment.customer_id] || 0) -
+      Number(payment.amount || 0);
+  });
+
+  return balances;
+}
+
+async function readEmployees(businessId) {
+
+  const { data, error } = await supabase
+    .from(TABLES.employees)
+    .select("id, business_id, name, phone, role")
+    .eq("business_id", businessId)
+    .order("name", { ascending: true });
+
+  if (error) throw error;
+
+  return (data || []).map((employee) => ({
+    id: employee.id,
+    name: employee.name || "",
+    full_name: employee.name || "",
+    phone: employee.phone || "",
+    role: employee.role || "",
+    status: "active",
+  }));
+}
+
+const deliveryService = {
+  // One fresh server-verified context for each coherent read-only workspace. No persistent cache.
+  startBulkWorkspace() {
+    const business = getBusinessId();
+    return {
+      customers: business.then(readCustomers),
+      lookups: business.then((id) => Promise.all([readProducts(id), readGroups(id), readCustomerGroupMap(id)])),
+      deliveries: business.then((id) => readAll(id)),
+      balances: business.then(readCustomerBalances),
+    };
+  },
+
+  async getBulkRefresh() {
+    const businessId = await getBusinessId();
+    return Promise.all([readAll(businessId), readCustomerBalances(businessId)]);
+  },
+
+  async getMonthlyCardWorkspace(customerId) {
+    if (!customerId) throw new Error("Customer ID is required.");
+    const businessId = await getBusinessId();
+    return Promise.all([readAll(businessId, { customerId }), readProducts(businessId)]);
+  },
+
+  async getDeliveryWorkspace() {
+    const businessId = await getBusinessId();
+    return Promise.all([readAll(businessId), readCustomers(businessId), readEmployees(businessId), readProducts(businessId), readGroups(businessId), readCustomerBalances(businessId)]);
+  },
+
+  // GET CUSTOMERS
+  async getCustomers() {
+    return readCustomers(await getBusinessId());
   },
 
   // GET EMPLOYEES
   async getEmployees() {
-    const businessId = await getBusinessId();
-
-    const { data, error } = await supabase
-      .from(TABLES.employees)
-      .select("id, business_id, name, phone, role")
-      .eq("business_id", businessId)
-      .order("name", { ascending: true });
-
-    if (error) throw error;
-
-    return (data || []).map((employee) => ({
-      id: employee.id,
-      name: employee.name || "",
-      full_name: employee.name || "",
-      phone: employee.phone || "",
-      role: employee.role || "",
-      status: "active",
-    }));
+    return readEmployees(await getBusinessId());
   },
 
   // GET PRODUCTS
   async getProducts() {
-    const businessId = await getBusinessId();
-
-    const { data, error } = await supabase
-      .from(TABLES.products)
-      .select(`
-        id, name, sku, unit, sale_price, cost_price,
-        is_returnable_jar, status
-      `)
-      .eq("business_id", businessId)
-      .order("name");
-
-    if (error) throw error;
-
-    return (data || []).filter(
-      (product) => !product.status || product.status === "active"
-    );
+    return readProducts(await getBusinessId());
   },
 
   // CUSTOMER PRODUCT RATE PLANS
@@ -314,145 +475,23 @@ const deliveryService = {
   },
 
   // GET ALL DELIVERIES
-  async getAll({ date = "", customerId = "", eventId = "" } = {}) {
-    const businessId = await getBusinessId();
-
-    let query = supabase
-      .from(TABLES.deliveries)
-      .select(DELIVERY_SELECT)
-      .eq("business_id", businessId)
-      .order("delivery_date", { ascending: false })
-      .order("created_at", { ascending: false });
-
-    if (eventId) query = query.eq("event_id", eventId);
-    if (date) query = query.eq("delivery_date", date);
-    if (customerId) query = query.eq("customer_id", customerId);
-
-    const { data, error } = await query;
-
-    if (error) throw error;
-
-    const rows = data || [];
-
-    if (!rows.length) return [];
-
-    const deliveryIds = rows.map((row) => row.id);
-
-    const { data: itemRows, error: itemError } = await supabase
-      .from(TABLES.deliveryItems)
-      .select(`
-        id, delivery_id, product_id, quantity_delivered,
-        quantity_returned, unit_price, line_total, notes
-      `)
-      .eq("business_id", businessId)
-      .in("delivery_id", deliveryIds);
-
-    if (itemError) throw itemError;
-
-    const itemsByDelivery = (itemRows || []).reduce((map, item) => {
-      if (!map[item.delivery_id]) map[item.delivery_id] = [];
-
-      map[item.delivery_id].push({
-        id: item.id,
-        productId: item.product_id,
-        quantity: Number(item.quantity_delivered || 0),
-        returned: Number(item.quantity_returned || 0),
-        unitPrice: Number(item.unit_price || 0),
-        lineTotal: Number(item.line_total || 0),
-        notes: item.notes || "",
-      });
-
-      return map;
-    }, {});
-
-    return rows.map((row) =>
-      normalizeDelivery(row, itemsByDelivery[row.id] || [])
-    );
+  async getAll(filters = {}) {
+    return readAll(await getBusinessId(), filters);
   },
 
   // GET CUSTOMER GROUPS
   async getGroups() {
-    const businessId = await getBusinessId();
-
-    const { data, error } = await supabase
-      .from(TABLES.groups)
-      .select("id, name")
-      .eq("business_id", businessId)
-      .order("name");
-
-    if (error) throw error;
-
-    return data || [];
+    return readGroups(await getBusinessId());
   },
 
   // GET CUSTOMER GROUP MAP
   async getCustomerGroupMap() {
-    const businessId = await getBusinessId();
-
-    const { data, error } = await supabase
-      .from(TABLES.memberships)
-      .select(`
-        customer_id, group_id, customer_groups(id, name)
-      `)
-      .eq("business_id", businessId);
-
-    if (error) throw error;
-
-    return (data || []).reduce((map, row) => {
-      map[row.customer_id] = {
-        id: row.group_id,
-        name: row.customer_groups?.name || "",
-      };
-
-      return map;
-    }, {});
+    return readCustomerGroupMap(await getBusinessId());
   },
 
   // CUSTOMER OUTSTANDING BALANCES
   async getCustomerBalances() {
-    const businessId = await getBusinessId();
-
-    const [customers, deliveries, payments] = await Promise.all([
-      supabase
-        .from(TABLES.customers)
-        .select("id, opening_balance")
-        .eq("business_id", businessId)
-        .eq("archived", false),
-
-      supabase
-        .from(TABLES.deliveries)
-        .select("customer_id, amount")
-        .eq("business_id", businessId),
-
-      supabase
-        .from(TABLES.payments)
-        .select("customer_id, amount")
-        .eq("business_id", businessId),
-    ]);
-
-    for (const result of [customers, deliveries, payments]) {
-      if (result.error) throw result.error;
-    }
-
-    const balances = {};
-
-    (customers.data || []).forEach((customer) => {
-      balances[customer.id] = Number(customer.opening_balance || 0);
-    });
-
-    (deliveries.data || []).forEach((delivery) => {
-      balances[delivery.customer_id] =
-        (balances[delivery.customer_id] || 0) +
-        Number(delivery.amount || 0);
-    });
-
-    (payments.data || []).forEach((payment) => {
-      balances[payment.customer_id] =
-        (balances[payment.customer_id] || 0) -
-        Number(payment.amount || 0);
-    });
-
-    return balances;
+    return readCustomerBalances(await getBusinessId());
   },
 
   // CREATE DELIVERY / EVENT BOOKING

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import {
   Filter,
@@ -109,6 +110,7 @@ const getStatusClass = (status) => {
 ---------------------------------- */
 
 function AddLeaveModal({ customer, saving, onClose, onSave }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState({
     type: "Skip Delivery",
     fromDate: today(),
@@ -193,9 +195,7 @@ function AddLeaveModal({ customer, saving, onClose, onSave }) {
             <h2
               id="add-leave-title"
               className="text-base font-extrabold text-white"
-            >
-              Add Customer Leave
-            </h2>
+            >{amritStaticT("Add Customer Leave")}</h2>
 
             <p className="mt-0.5 text-xs text-slate-300">
               {customer?.name || "Customer"}
@@ -206,7 +206,7 @@ function AddLeaveModal({ customer, saving, onClose, onSave }) {
             type="button"
             onClick={onClose}
             disabled={saving}
-            aria-label="Close popup"
+            aria-label={amritStaticT("Close popup")}
             className="rounded-xl p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
           >
             <X size={18} />
@@ -233,9 +233,7 @@ function AddLeaveModal({ customer, saving, onClose, onSave }) {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-[#20223A]">
-              Pause Type
-            </label>
+            <label className="mb-1.5 block text-xs font-bold text-[#20223A]">{amritStaticT("Pause Type")}</label>
 
             <select
               value={form.type}
@@ -244,7 +242,7 @@ function AddLeaveModal({ customer, saving, onClose, onSave }) {
             >
               {LEAVE_TYPES.map((type) => (
                 <option key={type.value} value={type.value}>
-                  {type.label}
+                  {amritStaticT(type.label)}
                 </option>
               ))}
             </select>
@@ -253,9 +251,7 @@ function AddLeaveModal({ customer, saving, onClose, onSave }) {
           <div>
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-[#20223A]">
-                  From Date
-                </label>
+                <label className="mb-1.5 block text-xs font-bold text-[#20223A]">{amritStaticT("From Date")}</label>
 
                 <input
                   type="date"
@@ -279,9 +275,7 @@ function AddLeaveModal({ customer, saving, onClose, onSave }) {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-[#20223A]">
-                  To Date
-                </label>
+                <label className="mb-1.5 block text-xs font-bold text-[#20223A]">{amritStaticT("To Date")}</label>
 
                 <input
                   type="date"
@@ -321,9 +315,7 @@ function AddLeaveModal({ customer, saving, onClose, onSave }) {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-[#20223A]">
-              Delivery Shift
-            </label>
+            <label className="mb-1.5 block text-xs font-bold text-[#20223A]">{amritStaticT("Delivery Shift")}</label>
 
             <div className="grid grid-cols-3 gap-2">
               {SHIFTS.map((shift) => {
@@ -340,7 +332,7 @@ function AddLeaveModal({ customer, saving, onClose, onSave }) {
                         : "border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 hover:bg-white hover:text-[#20223A]"
                     }`}
                   >
-                    {shift.label}
+                    {amritStaticT(shift.label)}
                   </button>
                 );
               })}
@@ -348,9 +340,7 @@ function AddLeaveModal({ customer, saving, onClose, onSave }) {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-[#20223A]">
-              Reason / Notes
-            </label>
+            <label className="mb-1.5 block text-xs font-bold text-[#20223A]">{amritStaticT("Reason / Notes")}</label>
 
             <textarea
               rows={3}
@@ -393,9 +383,7 @@ function AddLeaveModal({ customer, saving, onClose, onSave }) {
             onClick={onClose}
             disabled={saving}
             className="h-10 flex-1 rounded-xl border border-[#E6E4DD] bg-white px-3 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-50 disabled:opacity-50"
-          >
-            Cancel
-          </button>
+          >{amritStaticT("Cancel")}</button>
 
           <button
             type="submit"
@@ -409,7 +397,7 @@ function AddLeaveModal({ customer, saving, onClose, onSave }) {
               <Plus size={15} />
             )}
 
-            <span>{saving ? "Saving..." : "Save Leave"}</span>
+            <span>{saving ? amritStaticT("Saving...") : amritStaticT("Save Leave")}</span>
           </button>
         </footer>
       </section>
@@ -463,6 +451,7 @@ export default function CustomerLeavesSection({
   cancellingId = null,
   isArchived = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [showFilters, setShowFilters] = useState(false);
   const [showAddLeave, setShowAddLeave] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -567,16 +556,13 @@ export default function CustomerLeavesSection({
               </span>
 
               <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200 tabular-nums">
-                {cancelledCount} Cancelled
-              </span>
+                {cancelledCount}{" " + amritStaticT("Cancelled")}</span>
             </div>
 
             <h2
               id="customer-leaves-heading"
               className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
-            >
-              Customer Leaves & Holds
-            </h2>
+            >{amritStaticT("Customer Leaves & Holds")}</h2>
 
             <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
               {customer?.name || "Customer"} · Vacation skips & temporary delivery holds
@@ -604,21 +590,21 @@ export default function CustomerLeavesSection({
       {/* SUMMARY CARDS */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
         <SummaryCard
-          label="Total Leaves"
+          label={amritStaticT("Total Leaves")}
           value={safeLeaves.length}
           icon={CalendarOff}
           tone="indigo"
         />
 
         <SummaryCard
-          label="Approved"
+          label={amritStaticT("Approved")}
           value={approvedCount}
           icon={CheckCircle2}
           tone="emerald"
         />
 
         <SummaryCard
-          label="Pending"
+          label={amritStaticT("Pending")}
           value={pendingCount}
           icon={Clock}
           tone="amber"
@@ -645,7 +631,7 @@ export default function CustomerLeavesSection({
           <button
             type="button"
             onClick={() => setActionError("")}
-            aria-label="Dismiss error"
+            aria-label={amritStaticT("Dismiss error")}
           >
             <X size={15} />
           </button>
@@ -658,7 +644,7 @@ export default function CustomerLeavesSection({
           {/* Status Pills */}
           <div
             role="group"
-            aria-label="Filter leaves by status"
+            aria-label={amritStaticT("Filter leaves by status")}
             className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {[
@@ -681,7 +667,7 @@ export default function CustomerLeavesSection({
                       : "text-slate-600 hover:text-[#20223A]"
                   }`}
                 >
-                  {tab.label}
+                  {amritStaticT(tab.label)}
                 </button>
               );
             })}
@@ -697,7 +683,7 @@ export default function CustomerLeavesSection({
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search reason or shift..."
+                placeholder={amritStaticT("Search reason or shift...")}
                 className="h-10 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-9 pr-3 text-xs sm:text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
               />
             </div>
@@ -729,7 +715,7 @@ export default function CustomerLeavesSection({
                 className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl px-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-[#20223A]"
               >
                 <RotateCcw size={13} />
-                <span className="hidden sm:inline">Reset</span>
+                <span className="hidden sm:inline">{amritStaticT("Reset")}</span>
               </button>
             )}
           </div>
@@ -738,9 +724,7 @@ export default function CustomerLeavesSection({
         {showFilters && (
           <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#F1EFEA] pt-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold text-slate-600">
-                From Date
-              </label>
+              <label className="mb-1.5 block text-[11px] font-bold text-slate-600">{amritStaticT("From Date")}</label>
 
               <input
                 type="date"
@@ -751,9 +735,7 @@ export default function CustomerLeavesSection({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold text-slate-600">
-                To Date
-              </label>
+              <label className="mb-1.5 block text-[11px] font-bold text-slate-600">{amritStaticT("To Date")}</label>
 
               <input
                 type="date"
@@ -770,9 +752,7 @@ export default function CustomerLeavesSection({
       <section className="min-w-0 overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]">
         <div className="flex items-center justify-between gap-2 border-b border-[#F1EFEA] px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
-            <h3 className="text-sm sm:text-base font-extrabold text-[#20223A]">
-              Leave History
-            </h3>
+            <h3 className="text-sm sm:text-base font-extrabold text-[#20223A]">{amritStaticT("Leave History")}</h3>
 
             <p className="mt-0.5 truncate text-[11px] text-slate-500">
               {customer?.name || "Customer"} · Delivery pause records
@@ -780,14 +760,11 @@ export default function CustomerLeavesSection({
           </div>
 
           <span className="shrink-0 rounded-full border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-0.5 text-[11px] font-bold text-slate-600 tabular-nums">
-            {filteredLeaves.length} records
-          </span>
+            {filteredLeaves.length}{" " + amritStaticT("records")}</span>
         </div>
 
         {loading ? (
-          <div className="px-4 py-12 text-center text-xs sm:text-sm font-bold text-slate-500">
-            Loading leave history...
-          </div>
+          <div className="px-4 py-12 text-center text-xs sm:text-sm font-bold text-slate-500">{amritStaticT("Loading leave history...")}</div>
         ) : error ? (
           <div className="px-4 py-12 text-center text-xs sm:text-sm font-bold text-rose-600">
             {error}
@@ -868,7 +845,7 @@ export default function CustomerLeavesSection({
 
                           <span>
                             {cancellingId === leave.id
-                              ? "Cancelling..."
+                              ? amritStaticT("Cancelling...")
                               : "Cancel Leave"}
                           </span>
                         </button>
@@ -884,12 +861,12 @@ export default function CustomerLeavesSection({
               <table className="w-full min-w-[750px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="px-4 py-3.5">From Date</th>
-                    <th className="px-4 py-3.5">To Date</th>
-                    <th className="px-4 py-3.5">Shift</th>
-                    <th className="px-4 py-3.5">Reason</th>
-                    <th className="px-4 py-3.5">Status</th>
-                    <th className="px-4 py-3.5 text-right">Action</th>
+                    <th className="px-4 py-3.5">{amritStaticT("From Date")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("To Date")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Shift")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Reason")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Status")}</th>
+                    <th className="px-4 py-3.5 text-right">{amritStaticT("Action")}</th>
                   </tr>
                 </thead>
 
@@ -946,8 +923,8 @@ export default function CustomerLeavesSection({
                               className="rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-50"
                             >
                               {cancellingId === leave.id
-                                ? "Cancelling..."
-                                : "Cancel"}
+                                ? amritStaticT("Cancelling...")
+                                : amritStaticT("Cancel")}
                             </button>
                           ) : (
                             <span className="text-xs text-slate-400">—</span>
@@ -962,9 +939,7 @@ export default function CustomerLeavesSection({
           </>
         )}
 
-        <div className="border-t border-[#F1EFEA] bg-[#FAF9F5] px-4 py-2.5 text-[11px] font-medium text-slate-500">
-          Showing {filteredLeaves.length} of {safeLeaves.length} records
-        </div>
+        <div className="border-t border-[#F1EFEA] bg-[#FAF9F5] px-4 py-2.5 text-[11px] font-medium text-slate-500">{amritStaticT("Showing") + " "}{filteredLeaves.length}{" " + amritStaticT("of") + " "}{safeLeaves.length}{" " + amritStaticT("records")}</div>
       </section>
 
       {/* Add Leave Popup */}

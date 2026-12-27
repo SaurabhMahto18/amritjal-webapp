@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   MessageSquare,
@@ -101,6 +102,7 @@ const MOCK_USAGE_LOGS = [
 ];
 
 export default function SmsSettingsPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [activeTab, setActiveTab] = useState("settings");
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
@@ -311,9 +313,7 @@ export default function SmsSettingsPage() {
                   MESSAGING ENGINE
                 </span>
               </div>
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                SMS & WhatsApp Automation
-              </h1>
+              <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{amritStaticT("SMS & WhatsApp Automation")}</h1>
             </div>
           </div>
 
@@ -328,9 +328,7 @@ export default function SmsSettingsPage() {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <SlidersHorizontal className="h-4 w-4" />
-              Customer Preferences
-            </button>
+              <SlidersHorizontal className="h-4 w-4" />{amritStaticT("Customer Preferences")}</button>
             <button
               type="button"
               onClick={() => setActiveTab("usage")}
@@ -340,9 +338,7 @@ export default function SmsSettingsPage() {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <BarChart3 className="h-4 w-4" />
-              Delivery & Usage Logs
-            </button>
+              <BarChart3 className="h-4 w-4" />{amritStaticT("Delivery & Usage Logs")}</button>
           </div>
         </div>
 
@@ -350,9 +346,7 @@ export default function SmsSettingsPage() {
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                Total Customers
-              </span>
+              <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">{amritStaticT("Total Customers")}</span>
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
                 <Users className="h-4 w-4" />
               </div>
@@ -374,8 +368,8 @@ export default function SmsSettingsPage() {
             <p className="mt-3 text-2xl font-extrabold text-slate-900 sm:text-3xl">
               {selectedCustomer
                 ? settings.whatsapp_enabled
-                  ? "Enabled"
-                  : "Off"
+                  ? amritStaticT("Enabled")
+                  : amritStaticT("Off")
                 : "94%"}
             </p>
           </div>
@@ -451,13 +445,10 @@ export default function SmsSettingsPage() {
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0F1423] text-indigo-400">
                     <Users className="h-3.5 w-3.5" />
                   </span>
-                  <span className="text-xs font-bold tracking-wider text-slate-700 uppercase">
-                    Customer Directory
-                  </span>
+                  <span className="text-xs font-bold tracking-wider text-slate-700 uppercase">{amritStaticT("Customer Directory")}</span>
                 </div>
                 <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-[#4F46E5]">
-                  {totalCustomers || customers.length} Total
-                </span>
+                  {totalCustomers || customers.length}{" " + amritStaticT("Total")}</span>
               </div>
 
               {/* Integrated Search & Filters inside Sticky Sidebar */}
@@ -471,7 +462,7 @@ export default function SmsSettingsPage() {
                       updateFilter?.("search", e.target.value);
                       changePage?.(1);
                     }}
-                    placeholder="Search name, phone, area..."
+                    placeholder={amritStaticT("Search name, phone, area...")}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pr-3 pl-9 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/15 focus:outline-none sm:text-sm"
                   />
                 </div>
@@ -485,7 +476,7 @@ export default function SmsSettingsPage() {
                     }}
                     className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-[#4F46E5] focus:outline-none"
                   >
-                    <option value="">All Groups</option>
+                    <option value="">{amritStaticT("All Groups")}</option>
                     {groups.map((grp) => (
                       <option key={grp.id} value={grp.id}>
                         {grp.name}
@@ -502,7 +493,7 @@ export default function SmsSettingsPage() {
                     className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-[#4F46E5] focus:outline-none"
                   >
                     <option value="">All Channels</option>
-                    <option value="whatsapp">WhatsApp</option>
+                    <option value="whatsapp">{amritStaticT("WhatsApp")}</option>
                     <option value="sms">SMS</option>
                     <option value="muted">Muted</option>
                   </select>
@@ -511,7 +502,7 @@ export default function SmsSettingsPage() {
                     <button
                       type="button"
                       onClick={() => resetFilters?.()}
-                      title="Reset Filters"
+                      title={amritStaticT("Reset Filters")}
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 hover:text-slate-900"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
@@ -533,9 +524,7 @@ export default function SmsSettingsPage() {
                   </div>
                 ) : customers.length === 0 ? (
                   <div className="flex h-full min-h-[220px] flex-col items-center justify-center p-6 text-center">
-                    <p className="text-sm font-bold text-slate-700">
-                      No customers found
-                    </p>
+                    <p className="text-sm font-bold text-slate-700">{amritStaticT("No customers found")}</p>
                     <p className="mt-1 text-xs text-slate-400">
                       Try clearing your search or group filters.
                     </p>
@@ -605,8 +594,7 @@ export default function SmsSettingsPage() {
 
               {/* Pinned Pagination Footer */}
               <div className="flex shrink-0 items-center justify-between border-t border-slate-100 bg-slate-50/80 px-4 py-2.5 text-xs text-slate-600">
-                <span>
-                  Page <strong className="text-slate-900">{page}</strong> of{" "}
+                <span>{amritStaticT("Page") + " "}<strong className="text-slate-900">{page}</strong>{" " + amritStaticT("of")}{" "}
                   <strong className="text-slate-900">{totalPages}</strong>
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -644,9 +632,7 @@ export default function SmsSettingsPage() {
                     <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5]">
                       <Smartphone className="h-8 w-8" />
                     </div>
-                    <h3 className="mt-4 text-lg font-bold text-slate-900">
-                      Select a Customer to Configure Alerts
-                    </h3>
+                    <h3 className="mt-4 text-lg font-bold text-slate-900">{amritStaticT("Select a Customer to Configure Alerts")}</h3>
                     <p className="mt-1.5 max-w-md text-sm text-slate-500">
                       Choose any customer from the fixed directory on the left
                       to customize their WhatsApp receipts, invoice alerts, SMS
@@ -656,9 +642,7 @@ export default function SmsSettingsPage() {
                 ) : settingsLoading ? (
                   <div className="flex min-h-[580px] flex-col items-center justify-center p-8 text-center">
                     <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#4F46E5] border-t-transparent" />
-                    <p className="mt-3 text-sm font-medium text-slate-500">
-                      Loading customer preferences...
-                    </p>
+                    <p className="mt-3 text-sm font-medium text-slate-500">{amritStaticT("Loading customer preferences...")}</p>
                   </div>
                 ) : (
                   <div className="p-5 sm:p-6">
@@ -692,25 +676,19 @@ export default function SmsSettingsPage() {
                           onClick={() => applyPreset("all")}
                           className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1.5 text-xs font-semibold text-[#4F46E5] hover:bg-indigo-100"
                         >
-                          <Sparkles className="h-3.5 w-3.5" />
-                          Enable All
-                        </button>
+                          <Sparkles className="h-3.5 w-3.5" />{amritStaticT("Enable All")}</button>
                         <button
                           type="button"
                           onClick={() => applyPreset("whatsapp")}
                           className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
                         >
-                          <Check className="h-3.5 w-3.5" />
-                          WhatsApp Only
-                        </button>
+                          <Check className="h-3.5 w-3.5" />{amritStaticT("WhatsApp Only")}</button>
                         <button
                           type="button"
                           onClick={() => applyPreset("mute")}
                           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"
                         >
-                          <VolumeX className="h-3.5 w-3.5" />
-                          Mute
-                        </button>
+                          <VolumeX className="h-3.5 w-3.5" />{amritStaticT("Mute")}</button>
                         <button
                           type="button"
                           onClick={() => setMobileEditorOpen(false)}
@@ -743,9 +721,7 @@ export default function SmsSettingsPage() {
 
                     {/* Event Triggers Grid */}
                     <div className="mt-6">
-                      <h3 className="text-xs font-bold tracking-wider text-slate-400 uppercase">
-                        Automated Event Triggers
-                      </h3>
+                      <h3 className="text-xs font-bold tracking-wider text-slate-400 uppercase">{amritStaticT("Automated Event Triggers")}</h3>
                       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <ToggleCard
                           title="Daily Delivery Confirmation"
@@ -805,9 +781,7 @@ export default function SmsSettingsPage() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <Clock className="h-4 w-4 text-[#4F46E5]" />
-                            <h4 className="text-sm font-bold text-slate-900">
-                              Auto Payment Dues Reminder
-                            </h4>
+                            <h4 className="text-sm font-bold text-slate-900">{amritStaticT("Auto Payment Dues Reminder")}</h4>
                           </div>
                           <Switch
                             checked={!!reminder.enabled}
@@ -825,9 +799,7 @@ export default function SmsSettingsPage() {
                           }`}
                         >
                           <div>
-                            <label className="block text-xs font-semibold text-slate-600">
-                              Reminder Schedule
-                            </label>
+                            <label className="block text-xs font-semibold text-slate-600">{amritStaticT("Reminder Schedule")}</label>
                             <select
                               value={reminder.frequency || "weekly"}
                               onChange={(e) =>
@@ -851,9 +823,7 @@ export default function SmsSettingsPage() {
 
                           <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-xs font-semibold text-slate-600">
-                                Min Due Amount (₹)
-                              </label>
+                              <label className="block text-xs font-semibold text-slate-600">{amritStaticT("Min Due Amount (₹)")}</label>
                               <input
                                 type="number"
                                 min="0"
@@ -869,9 +839,7 @@ export default function SmsSettingsPage() {
                             </div>
 
                             <div>
-                              <label className="block text-xs font-semibold text-slate-600">
-                                Dispatch Time
-                              </label>
+                              <label className="block text-xs font-semibold text-slate-600">{amritStaticT("Dispatch Time")}</label>
                               <input
                                 type="time"
                                 value={reminder.reminder_time || "10:00"}
@@ -893,16 +861,12 @@ export default function SmsSettingsPage() {
                         <div>
                           <div className="flex items-center gap-2">
                             <Globe className="h-4 w-4 text-[#4F46E5]" />
-                            <h4 className="text-sm font-bold text-slate-900">
-                              Message Language & UPI Signature
-                            </h4>
+                            <h4 className="text-sm font-bold text-slate-900">{amritStaticT("Message Language & UPI Signature")}</h4>
                           </div>
 
                           <div className="mt-3.5 space-y-3">
                             <div>
-                              <label className="block text-xs font-semibold text-slate-600">
-                                Template Language
-                              </label>
+                              <label className="block text-xs font-semibold text-slate-600">{amritStaticT("Template Language")}</label>
                               <div className="mt-1 grid grid-cols-2 gap-2">
                                 {[
                                   {
@@ -930,9 +894,7 @@ export default function SmsSettingsPage() {
                             </div>
 
                             <div>
-                              <label className="block text-xs font-semibold text-slate-600">
-                                Custom Footer / UPI Note (Appended to messages)
-                              </label>
+                              <label className="block text-xs font-semibold text-slate-600">{amritStaticT("Custom Footer / UPI Note (Appended to messages)")}</label>
                               <input
                                 type="text"
                                 maxLength={65}
@@ -943,7 +905,7 @@ export default function SmsSettingsPage() {
                                     e.target.value
                                   )
                                 }
-                                placeholder="e.g., Pay via UPI: amritjal@upi"
+                                placeholder={amritStaticT("e.g., Pay via UPI: amritjal@upi")}
                                 className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#4F46E5] focus:outline-none"
                               />
                             </div>
@@ -955,7 +917,7 @@ export default function SmsSettingsPage() {
                             <MoonStar className="h-3.5 w-3.5 text-indigo-500" />
                             DND Protection:{" "}
                             <strong>
-                              {settings.quiet_hours_enabled ? "On" : "Off"}
+                              {settings.quiet_hours_enabled ? "On" : amritStaticT("Off")}
                             </strong>
                           </span>
                           <span>
@@ -986,14 +948,10 @@ export default function SmsSettingsPage() {
                           >
                             {copiedPreview ? (
                               <>
-                                <Check className="h-3.5 w-3.5 text-emerald-400" />
-                                Copied
-                              </>
+                                <Check className="h-3.5 w-3.5 text-emerald-400" />{amritStaticT("Copied")}</>
                             ) : (
                               <>
-                                <Copy className="h-3.5 w-3.5" />
-                                Copy Text
-                              </>
+                                <Copy className="h-3.5 w-3.5" />{amritStaticT("Copy Text")}</>
                             )}
                           </button>
 
@@ -1002,9 +960,7 @@ export default function SmsSettingsPage() {
                             onClick={handleSendTestPreview}
                             className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/40 transition hover:bg-emerald-500/30"
                           >
-                            <Play className="h-3 w-3 fill-current" />
-                            Send Test
-                          </button>
+                            <Play className="h-3 w-3 fill-current" />{amritStaticT("Send Test")}</button>
                         </div>
                       </div>
 
@@ -1025,7 +981,7 @@ export default function SmsSettingsPage() {
                               }`}
                             >
                               <Icon className="h-3.5 w-3.5" />
-                              {tpl.label}
+                              {amritStaticT(tpl.label)}
                             </button>
                           );
                         })}
@@ -1070,8 +1026,8 @@ export default function SmsSettingsPage() {
                         className="w-full rounded-xl bg-[#4F46E5] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60 sm:w-auto"
                       >
                         {saving
-                          ? "Saving Preferences..."
-                          : "Save Customer Settings"}
+                          ? amritStaticT("Saving Preferences...")
+                          : amritStaticT("Save Customer Settings")}
                       </button>
                     </div>
                   </div>
@@ -1086,9 +1042,7 @@ export default function SmsSettingsPage() {
           <div className="space-y-5">
             <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:px-6">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
-                  Recent Message Dispatch Logs
-                </h2>
+                <h2 className="text-base font-bold text-slate-900">{amritStaticT("Recent Message Dispatch Logs")}</h2>
                 <p className="text-xs text-slate-500">
                   Real-time delivery status across WhatsApp Business & SMS
                   gateways
@@ -1118,12 +1072,12 @@ export default function SmsSettingsPage() {
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
                     <tr>
-                      <th className="px-5 py-3.5">Message ID</th>
-                      <th className="px-5 py-3.5">Customer</th>
-                      <th className="px-5 py-3.5">Channel</th>
-                      <th className="px-5 py-3.5">Alert Type</th>
-                      <th className="px-5 py-3.5">Status</th>
-                      <th className="px-5 py-3.5">Dispatched At</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Message ID")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Customer")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Channel")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Alert Type")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Status")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Dispatched At")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">

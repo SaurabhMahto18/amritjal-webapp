@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -42,6 +43,7 @@ const compactCurrency = (value) =>
   }).format(Number(value) || 0);
 
 function CustomerMobileCard({ customer, saving, onRequestRemove }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [deleteRevealed, setDeleteRevealed] = useState(false);
   const pointerStart = useRef(null);
   const swipedRef = useRef(false);
@@ -119,7 +121,7 @@ function CustomerMobileCard({ customer, saving, onRequestRemove }) {
           disabled={saving}
           aria-label={`Remove ${customer.name} from group`}
           data-swipe-delete
-          title="Remove customer from group"
+          title={amritStaticT("Remove customer from group")}
           className="flex h-full w-full flex-col items-center justify-center gap-1 text-white transition hover:bg-rose-700 disabled:opacity-60"
         >
           {saving ? (
@@ -127,7 +129,7 @@ function CustomerMobileCard({ customer, saving, onRequestRemove }) {
           ) : (
             <Trash2 size={18} />
           )}
-          <span className="text-[10px] font-bold">Remove</span>
+          <span className="text-[10px] font-bold">{amritStaticT("Remove")}</span>
         </button>
       </div>
 
@@ -186,25 +188,19 @@ function CustomerMobileCard({ customer, saving, onRequestRemove }) {
             <p className="truncate text-xs font-extrabold text-indigo-700 tabular-nums">
               {jarBalance}
             </p>
-            <p className="mt-0.5 truncate text-[9px] font-semibold text-slate-500">
-              Balance Jar
-            </p>
+            <p className="mt-0.5 truncate text-[9px] font-semibold text-slate-500">{amritStaticT("Balance Jar")}</p>
           </div>
           <div className="min-w-0 px-1">
             <p className="truncate text-xs font-extrabold text-[#20223A] tabular-nums">
               {compactCurrency(pastDue)}
             </p>
-            <p className="mt-0.5 truncate text-[9px] font-semibold text-slate-500">
-              Past Due
-            </p>
+            <p className="mt-0.5 truncate text-[9px] font-semibold text-slate-500">{amritStaticT("Past Due")}</p>
           </div>
           <div className="min-w-0 px-1">
             <p className="truncate text-xs font-extrabold text-[#20223A] tabular-nums">
               {compactCurrency(currentDue)}
             </p>
-            <p className="mt-0.5 truncate text-[9px] font-semibold text-slate-500">
-              Current Due
-            </p>
+            <p className="mt-0.5 truncate text-[9px] font-semibold text-slate-500">{amritStaticT("Current Due")}</p>
           </div>
           <div className="min-w-0 px-1">
             <p
@@ -215,7 +211,7 @@ function CustomerMobileCard({ customer, saving, onRequestRemove }) {
               {compactCurrency(accountAmount)}
             </p>
             <p className="mt-0.5 truncate text-[9px] font-semibold text-slate-500">
-              {hasDue ? "Total Due" : "Adv Amt"}
+              {hasDue ? amritStaticT("Total Due") : "Adv Amt"}
             </p>
           </div>
         </div>
@@ -225,6 +221,7 @@ function CustomerMobileCard({ customer, saving, onRequestRemove }) {
 }
 
 export default function GroupDetailPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { id } = useParams();
   const { updateGroup } = useGroups();
 
@@ -474,7 +471,7 @@ export default function GroupDetailPage() {
     return (
       <div className="flex min-h-64 items-center justify-center gap-3 bg-[#FAF9F5] px-4 font-sans text-sm font-bold text-[#20223A]">
         <LoaderCircle className="animate-spin text-indigo-600" size={20} />
-        <span>Loading group details...</span>
+        <span>{amritStaticT("Loading group details...")}</span>
       </div>
     );
   }
@@ -495,8 +492,7 @@ export default function GroupDetailPage() {
             onClick={() => void loadGroup()}
             className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white"
           >
-            <RefreshCw size={14} /> Try again
-          </button>
+            <RefreshCw size={14} />{" " + amritStaticT("Try again")}</button>
         </div>
       </main>
     );
@@ -540,7 +536,7 @@ export default function GroupDetailPage() {
                 </h1>
                 <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
                   {groupCustomers.length} assigned{" "}
-                  {groupCustomers.length === 1 ? "customer" : "customers"}
+                  {groupCustomers.length === 1 ? amritStaticT("customer") : amritStaticT("customers")}
                   {group.area ? ` · ${group.area}` : ""}
                 </p>
               </div>
@@ -553,8 +549,8 @@ export default function GroupDetailPage() {
                     setSuccess("");
                     setShowEditForm(true);
                   }}
-                  aria-label="Edit group"
-                  title="Edit group"
+                  aria-label={amritStaticT("Edit group")}
+                  title={amritStaticT("Edit group")}
                   className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95"
                 >
                   <Pencil size={15} />
@@ -590,7 +586,7 @@ export default function GroupDetailPage() {
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-[9px] font-bold uppercase tracking-wider text-slate-500 sm:text-[10px]">
-                        {item.title}
+                        {amritStaticT(item.title)}
                       </p>
                       <p className="mt-0.5 truncate text-xs font-extrabold text-[#20223A] tabular-nums sm:text-sm">
                         {item.value}
@@ -616,7 +612,7 @@ export default function GroupDetailPage() {
             <button
               type="button"
               onClick={() => setError("")}
-              aria-label="Dismiss error"
+              aria-label={amritStaticT("Dismiss error")}
             >
               <X size={15} />
             </button>
@@ -635,7 +631,7 @@ export default function GroupDetailPage() {
             <button
               type="button"
               onClick={() => setSuccess("")}
-              aria-label="Dismiss message"
+              aria-label={amritStaticT("Dismiss message")}
             >
               <X size={15} />
             </button>
@@ -648,11 +644,8 @@ export default function GroupDetailPage() {
           <div className="flex flex-col gap-3 border-b border-[#F1EFEA] px-3.5 py-3.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">
-                  Group Customers
-                </h2>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Showing {filteredCustomers.length} of {groupCustomers.length}{" "}
+                <h2 className="text-sm sm:text-base font-extrabold text-[#20223A]">{amritStaticT("Group Customers")}</h2>
+                <p className="mt-0.5 text-[11px] text-slate-500">{amritStaticT("Showing") + " "}{filteredCustomers.length}{" " + amritStaticT("of") + " "}{groupCustomers.length}{" "}
                   members
                 </p>
               </div>
@@ -662,7 +655,7 @@ export default function GroupDetailPage() {
                   <button
                     type="button"
                     onClick={exportCsv}
-                    aria-label="Export CSV"
+                    aria-label={amritStaticT("Export CSV")}
                     className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
                   >
                     <ArrowDownToLine size={15} />
@@ -672,7 +665,7 @@ export default function GroupDetailPage() {
                   type="button"
                   onClick={() => void loadGroup()}
                   disabled={loading}
-                  aria-label="Refresh group"
+                  aria-label={amritStaticT("Refresh group")}
                   className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 hover:bg-slate-100 disabled:opacity-50"
                 >
                   <RefreshCw
@@ -687,7 +680,7 @@ export default function GroupDetailPage() {
             <div className="flex flex-wrap items-center gap-2">
               <div
                 role="group"
-                aria-label="Filter group members"
+                aria-label={amritStaticT("Filter group members")}
                 className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {[
@@ -709,7 +702,7 @@ export default function GroupDetailPage() {
                           : "text-slate-600 hover:text-[#20223A]"
                       }`}
                     >
-                      {tab.label}
+                      {amritStaticT(tab.label)}
                     </button>
                   );
                 })}
@@ -724,15 +717,15 @@ export default function GroupDetailPage() {
                   type="search"
                   value={memberSearch}
                   onChange={(event) => setMemberSearch(event.target.value)}
-                  placeholder="Search member..."
-                  aria-label="Search group members"
+                  placeholder={amritStaticT("Search member...")}
+                  aria-label={amritStaticT("Search group members")}
                   className="h-9 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-8 pr-7 text-xs text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
                 />
                 {memberSearch && (
                   <button
                     type="button"
                     onClick={() => setMemberSearch("")}
-                    aria-label="Clear search"
+                    aria-label={amritStaticT("Clear search")}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:text-[#20223A]"
                   >
                     <X size={12} />
@@ -748,7 +741,7 @@ export default function GroupDetailPage() {
                     className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
                   >
                     <ArrowDownToLine size={14} />
-                    <span>Export CSV</span>
+                    <span>{amritStaticT("Export CSV")}</span>
                   </button>
                 )}
 
@@ -756,8 +749,8 @@ export default function GroupDetailPage() {
                   type="button"
                   onClick={() => void loadGroup()}
                   disabled={loading}
-                  aria-label="Refresh group"
-                  title="Refresh"
+                  aria-label={amritStaticT("Refresh group")}
+                  title={amritStaticT("Refresh")}
                   className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 hover:bg-slate-100 disabled:opacity-50"
                 >
                   <RefreshCw
@@ -793,9 +786,7 @@ export default function GroupDetailPage() {
                   setMemberFilter("all");
                 }}
                 className="mt-2.5 text-xs font-bold text-indigo-600 underline"
-              >
-                Reset member filters
-              </button>
+              >{amritStaticT("Reset member filters")}</button>
             </div>
           ) : (
             <>
@@ -816,12 +807,12 @@ export default function GroupDetailPage() {
                 <table className="w-full min-w-[760px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <th className="px-5 py-3.5">Customer</th>
-                      <th className="px-4 py-3.5">Phone</th>
-                      <th className="px-4 py-3.5 text-right">Balance Jar</th>
-                      <th className="px-4 py-3.5 text-right">Due</th>
-                      <th className="px-4 py-3.5 text-right">Advance</th>
-                      <th className="px-5 py-3.5 text-right">Actions</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Customer")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Phone")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Balance Jar")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Due")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Advance")}</th>
+                      <th className="px-5 py-3.5 text-right">{amritStaticT("Actions")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F1EFEA]">
@@ -873,7 +864,7 @@ export default function GroupDetailPage() {
                               type="button"
                               onClick={() => setRemoveTarget(customer)}
                               disabled={saving}
-                              title="Remove customer from group"
+                              title={amritStaticT("Remove customer from group")}
                               aria-label={`Remove ${customer.name} from group`}
                               className="rounded-xl p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
                             >
@@ -911,8 +902,7 @@ export default function GroupDetailPage() {
                 <ShieldAlert size={20} />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-base font-extrabold text-[#20223A]">
-                  Remove {removeTarget.name}?
+                <h3 className="text-base font-extrabold text-[#20223A]">{amritStaticT("Remove") + " "}{removeTarget.name}?
                 </h3>
                 <p className="mt-1 text-xs leading-5 text-slate-500">
                   This customer will be unassigned from{" "}
@@ -928,9 +918,7 @@ export default function GroupDetailPage() {
                 disabled={saving}
                 onClick={() => setRemoveTarget(null)}
                 className="h-10 flex-1 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-xs sm:text-sm font-bold text-[#20223A] hover:bg-slate-100 disabled:opacity-50"
-              >
-                Cancel
-              </button>
+              >{amritStaticT("Cancel")}</button>
               <button
                 type="button"
                 disabled={saving}
@@ -942,7 +930,7 @@ export default function GroupDetailPage() {
                 ) : (
                   <Trash2 size={15} />
                 )}
-                <span>{saving ? "Removing..." : "Remove"}</span>
+                <span>{saving ? amritStaticT("Removing...") : amritStaticT("Remove")}</span>
               </button>
             </div>
           </section>
@@ -966,9 +954,7 @@ export default function GroupDetailPage() {
           >
             <div className="flex items-center justify-between bg-gradient-to-r from-[#20223A] via-[#282B4A] to-[#1A1C30] px-4 py-3.5 text-white sm:px-5">
               <div>
-                <h2 className="text-sm font-extrabold text-white sm:text-base">
-                  Add Customer to Group
-                </h2>
+                <h2 className="text-sm font-extrabold text-white sm:text-base">{amritStaticT("Add Customer to Group")}</h2>
                 <p className="mt-0.5 text-[11px] text-slate-300">
                   Only unassigned customers are listed below.
                 </p>
@@ -977,7 +963,7 @@ export default function GroupDetailPage() {
                 type="button"
                 onClick={() => setShowAddCustomerModal(false)}
                 disabled={saving}
-                aria-label="Close add customer popup"
+                aria-label={amritStaticT("Close add customer popup")}
                 className="flex size-8 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-slate-200 transition hover:bg-white/20 disabled:opacity-50"
               >
                 <X size={16} />
@@ -1012,9 +998,7 @@ export default function GroupDetailPage() {
                   onClick={() => setShowAddCustomerModal(false)}
                   disabled={saving}
                   className="inline-flex h-10 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-4 text-xs font-bold text-[#20223A] transition hover:bg-slate-100 disabled:opacity-50"
-                >
-                  Cancel
-                </button>
+                >{amritStaticT("Cancel")}</button>
                 <button
                   type="submit"
                   disabled={saving || !selectedCustomer}
@@ -1025,7 +1009,7 @@ export default function GroupDetailPage() {
                   ) : (
                     <Plus size={15} />
                   )}
-                  <span>Add Customer</span>
+                  <span>{amritStaticT("Add Customer")}</span>
                 </button>
               </div>
             </form>
@@ -1049,9 +1033,7 @@ export default function GroupDetailPage() {
           >
             <div className="flex items-center justify-between bg-gradient-to-r from-[#20223A] via-[#282B4A] to-[#1A1C30] px-4 py-3.5 text-white sm:px-5">
               <div>
-                <h2 className="text-sm font-extrabold text-white sm:text-base">
-                  Edit Group
-                </h2>
+                <h2 className="text-sm font-extrabold text-white sm:text-base">{amritStaticT("Edit Group")}</h2>
                 <p className="mt-0.5 text-[11px] text-slate-300">
                   Update group name or area details
                 </p>
@@ -1060,7 +1042,7 @@ export default function GroupDetailPage() {
                 type="button"
                 onClick={() => setShowEditForm(false)}
                 disabled={editSaving}
-                aria-label="Close edit form"
+                aria-label={amritStaticT("Close edit form")}
                 className="flex size-8 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-slate-200 hover:bg-white/20 disabled:opacity-50"
               >
                 <X size={16} />

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -33,6 +34,7 @@ export default function TicketDetails({
   onBack,
   onSendReply,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [reply, setReply] = useState("");
   const [replyError, setReplyError] = useState("");
 
@@ -88,8 +90,7 @@ export default function TicketDetails({
 
         <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
           <span className="inline-flex items-center gap-1.5">
-            <CalendarDays size={12} className="text-indigo-300" />
-            Created {formatSupportDate(ticket.created_at)}
+            <CalendarDays size={12} className="text-indigo-300" />{amritStaticT("Created") + " "}{formatSupportDate(ticket.created_at)}
           </span>
 
           <span className="inline-flex items-center gap-1.5">
@@ -104,7 +105,7 @@ export default function TicketDetails({
         <div className="rounded-xl border border-slate-200/80 bg-[#faf8f5]/75 px-3.5 py-2.5">
           <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
             <Tag size={12} className="text-indigo-600" />
-            <span>Category</span>
+            <span>{amritStaticT("Category")}</span>
           </div>
           <div className="mt-1.5">
             <SupportCategoryBadge category={ticket.category} />
@@ -114,7 +115,7 @@ export default function TicketDetails({
         <div className="rounded-xl border border-slate-200/80 bg-[#faf8f5]/75 px-3.5 py-2.5">
           <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
             <Clock3 size={12} className="text-indigo-600" />
-            <span>Last Updated</span>
+            <span>{amritStaticT("Last Updated")}</span>
           </div>
           <p className="mt-1.5 truncate text-xs font-bold text-slate-800 sm:text-sm">
             {formatSupportDate(ticket.updated_at)}
@@ -128,9 +129,7 @@ export default function TicketDetails({
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
             <MessageSquare size={14} />
           </span>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-            Issue Description
-          </h3>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Issue Description")}</h3>
         </div>
 
         <p className="mt-2.5 whitespace-pre-wrap break-words text-xs leading-6 text-slate-700 sm:text-sm">
@@ -146,9 +145,7 @@ export default function TicketDetails({
               <MessageSquare size={14} />
             </span>
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                Conversation
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">{amritStaticT("Conversation")}</h3>
               <p className="text-[11px] text-slate-400">
                 Support communication thread
               </p>
@@ -156,7 +153,7 @@ export default function TicketDetails({
           </div>
 
           <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-600">
-            {messages.length} {messages.length === 1 ? "Message" : "Messages"}
+            {messages.length} {messages.length === 1 ? amritStaticT("Message") : "Messages"}
           </span>
         </div>
 
@@ -216,12 +213,12 @@ export default function TicketDetails({
               {replying ? (
                 <>
                   <Loader2 size={14} className="animate-spin" />
-                  <span>Sending...</span>
+                  <span>{amritStaticT("Sending...")}</span>
                 </>
               ) : (
                 <>
                   <Send size={14} />
-                  <span>Send Reply</span>
+                  <span>{amritStaticT("Send Reply")}</span>
                 </>
               )}
             </button>

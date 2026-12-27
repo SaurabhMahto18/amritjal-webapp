@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { memo } from "react";
 import {
   UserRound,
@@ -24,6 +25,7 @@ function CustomerProfileSection({
   submitting = false,
   isArchived = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!customer) {
     return (
       <div
@@ -34,9 +36,7 @@ function CustomerProfileSection({
           <UserRound size={24} aria-hidden="true" />
         </div>
 
-        <h3 className="mt-3.5 text-base font-extrabold tracking-tight text-[#20223A]">
-          Profile Unavailable
-        </h3>
+        <h3 className="mt-3.5 text-base font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Profile Unavailable")}</h3>
 
         <p className="mt-1 max-w-xs text-xs sm:text-sm text-slate-500">
           Customer information could not be loaded.
@@ -70,9 +70,7 @@ function CustomerProfileSection({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/25 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 ring-1 ring-indigo-400/30">
-                  <Sparkles size={10} aria-hidden="true" />
-                  Customer Profile
-                </span>
+                  <Sparkles size={10} aria-hidden="true" />{amritStaticT("Customer Profile")}</span>
 
                 {customer.code && (
                   <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200 tabular-nums">
@@ -100,9 +98,7 @@ function CustomerProfileSection({
           <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
             {isArchived ? (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/20 px-3 py-1 text-[11px] font-bold text-amber-200">
-                <Lock size={12} aria-hidden="true" />
-                Archived
-              </span>
+                <Lock size={12} aria-hidden="true" />{amritStaticT("Archived")}</span>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-200">
                 <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
@@ -141,7 +137,7 @@ function CustomerProfileSection({
               <div className="rounded-2xl border border-[#ECEAE2] bg-white p-3.5 shadow-2xs">
                 <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <Phone size={12} className="text-indigo-600" aria-hidden="true" />
-                  <span>Mobile</span>
+                  <span>{amritStaticT("Mobile")}</span>
                 </div>
                 <p className="mt-1.5 truncate text-xs sm:text-sm font-extrabold text-[#20223A] tabular-nums">
                   {customer.phone || "Not provided"}
@@ -151,7 +147,7 @@ function CustomerProfileSection({
               <div className="rounded-2xl border border-[#ECEAE2] bg-white p-3.5 shadow-2xs">
                 <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <MapPin size={12} className="text-indigo-600" aria-hidden="true" />
-                  <span>Area</span>
+                  <span>{amritStaticT("Area")}</span>
                 </div>
                 <p className="mt-1.5 truncate text-xs sm:text-sm font-extrabold text-[#20223A]">
                   {customer.area || "Not provided"}
@@ -161,7 +157,7 @@ function CustomerProfileSection({
               <div className="rounded-2xl border border-[#ECEAE2] bg-white p-3.5 shadow-2xs">
                 <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <Droplets size={12} className="text-indigo-600" aria-hidden="true" />
-                  <span>Jar Rate</span>
+                  <span>{amritStaticT("Jar Rate")}</span>
                 </div>
                 <p className="mt-1.5 truncate text-xs sm:text-sm font-extrabold text-[#20223A] tabular-nums">
                   {formatRate(customer.jarRate)}

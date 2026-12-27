@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState } from "react";
 import {
   AlertCircle,
@@ -18,6 +19,7 @@ import TicketDetails from "../components/TicketDetails";
 import { useSupportTickets } from "../hooks/useSupportTickets";
 
 export default function SupportPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [createOpen, setCreateOpen] = useState(false);
 
   const {
@@ -63,7 +65,7 @@ export default function SupportPage() {
             <button
               type="button"
               onClick={clearMessages}
-              aria-label="Dismiss error"
+              aria-label={amritStaticT("Dismiss error")}
               className="shrink-0 rounded-lg p-1 text-rose-600 transition hover:bg-rose-100"
             >
               <X size={14} />
@@ -83,7 +85,7 @@ export default function SupportPage() {
             <button
               type="button"
               onClick={clearMessages}
-              aria-label="Dismiss success message"
+              aria-label={amritStaticT("Dismiss success message")}
               className="shrink-0 rounded-lg p-1 text-emerald-600 transition hover:bg-emerald-100"
             >
               <X size={14} />
@@ -114,9 +116,7 @@ export default function SupportPage() {
 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-base font-bold tracking-tight text-white sm:text-lg">
-                      Support & Help Desk
-                    </h1>
+                    <h1 className="text-base font-bold tracking-tight text-white sm:text-lg">{amritStaticT("Support & Help Desk")}</h1>
                     <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
                       Amrit Jal Care
                     </span>
@@ -190,7 +190,7 @@ export default function SupportPage() {
         <button
           type="button"
           onClick={handleOpenCreate}
-          aria-label="Raise a new support ticket"
+          aria-label={amritStaticT("Raise a new support ticket")}
           className="fixed bottom-5 right-4 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 sm:hidden"
         >
           <Plus size={18} />

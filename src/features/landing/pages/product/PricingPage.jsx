@@ -1,5 +1,9 @@
+import SubpageIllustration from "../../components/SubpageIllustration";
+import "../../styles/pricing-cards.css";
+import { PricingPreview, FAQArt } from "../../components/LandingIllustrations";
+import { useLanguage as useAmritStaticLanguage } from "../../../../i18n/LanguageProvider";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -190,133 +194,155 @@ function SectionLabel({ children }) {
   );
 }
 
+/* Seven capacity-themed vector motifs. Decorative, never a claim about features. */
+function PlanArtwork({ kind }) {
+  const id = `price-art-${kind}`;
+  const van = (
+    <g stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+      <rect x="20" y="35" width="43" height="29" rx="5" fill="var(--pa-fill)" />
+      <path d="M63 44h10l9 11v9H63z" fill="var(--pa-bg)" />
+      <path d="M69 46h4l6 9H69z" fill="var(--pa-light)" stroke="none" />
+      <circle cx="32" cy="65" r="5.5" fill="var(--al-surface)" />
+      <circle cx="72" cy="65" r="5.5" fill="var(--al-surface)" />
+      <path d="M39 43c-4 5-7 8-7 12a7 7 0 0 0 14 0c0-4-3-7-7-12z" fill="var(--al-surface)" stroke="none" />
+    </g>
+  );
+  return (
+    <div className="ap-price-art" aria-hidden="true">
+      <svg viewBox="0 0 96 96" className="ap-price-artwork" fill="none">
+        <defs>
+          <pattern id={`${id}-dots`} width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r=".75" fill="currentColor" opacity=".18" />
+          </pattern>
+        </defs>
+        <circle cx="49" cy="49" r="37" fill="var(--pa-light)" opacity=".62" />
+        <circle cx="49" cy="49" r="34" stroke="currentColor" opacity=".12" strokeDasharray="3 4" />
+        <path d="M8 14h28v24H8zM63 61h25v24H63z" fill={`url(#${id}-dots)`} />
+        {kind === "free_start" && <>
+          <ellipse cx="48" cy="77" rx="30" ry="5" fill="currentColor" opacity=".12" />
+          <path d="M20 44l27-22 27 22v30H20z" fill="var(--al-surface)" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M17 46l30-25 30 25" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="28" y="49" width="12" height="12" rx="2.5" fill="var(--pa-light)" stroke="currentColor" strokeWidth="1.2" />
+          <rect x="44" y="51" width="15" height="23" rx="3" fill="var(--pa-fill)" />
+          <path d="M62 9c-5 9-13 17-13 25a13 13 0 1 0 26 0c0-8-8-16-13-25z" fill="var(--pa-fill)" stroke="var(--al-surface)" strokeWidth="2.5" />
+          <path d="M57 34a5 5 0 0 0 4 5" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
+        </>}
+        {kind === "growth_starter" && <>
+          <path d="M48 22L24 50 48 77 73 50 48 22Z" stroke="currentColor" strokeWidth="2" strokeDasharray="3.5 4" />
+          {[[48,22],[24,50],[73,50],[48,77]].map(([x,y],i)=><g key={i} transform={`translate(${x} ${y})`}>
+            <circle r="13" fill="var(--al-surface)" stroke="currentColor" opacity=".95" strokeWidth="1.3"/>
+            <circle cy="-3.3" r="3.8" fill="var(--pa-fill)" />
+            <path d="M-7 7q0-6 7-6t7 6" fill="var(--pa-light)" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+          </g>)}
+          <circle cx="48" cy="50" r="8.5" fill="var(--pa-fill)" />
+          <path d="M44 50h8m-4-4v8" stroke="#fff" strokeWidth="1.6" strokeLinecap="round"/>
+        </>}
+        {kind === "growth" && <>
+          <path d="M12 68Q22 83 41 79c17-4 30-11 40-24M22 23h18q15 0 15 15" stroke="currentColor" strokeWidth="1.8" strokeDasharray="3 4" opacity=".62" />
+          <path d="M21 9c-6 0-10 4-10 10 0 8 10 16 10 16s10-8 10-16c0-6-4-10-10-10z" fill="var(--pa-fill)" />
+          <circle cx="21" cy="19" r="3.2" fill="white" />
+          {van}
+          <circle cx="81" cy="33" r="10" fill="var(--al-surface)" stroke="currentColor" strokeWidth="1.4" />
+          <path d="m77 33 3 3 5-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </>}
+        {kind === "growth_pro" && <>
+          <rect x="14" y="19" width="68" height="57" rx="9" fill="var(--al-surface)" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M23 29h31m-31 6h16" stroke="currentColor" opacity=".38" strokeWidth="2.3" strokeLinecap="round" />
+          <path d="M24 64h48" stroke="currentColor" opacity=".3" strokeWidth="1.4"/>
+          {[13,22,33,24,39].map((height,i)=><rect key={i} x={25+i*10} y={64-height} width="6" height={height} rx="2" fill="var(--pa-fill)" opacity={.35+i*.13}/>)}
+          <path d="m24 52 13-8 12 3 14-13 9-8" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="m66 26 7-1-1 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+          <circle cx="72" cy="73" r="11" fill="var(--pa-bg)" stroke="currentColor" strokeWidth="1.6" />
+          <path d="m68 72 3 3 6-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+        </>}
+        {kind === "growth_business" && <>
+          <rect x="15" y="13" width="66" height="71" rx="7" fill="var(--al-surface)" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M15 50h66M24 21v56M72 21v56" stroke="currentColor" strokeWidth="1.6" opacity=".68"/>
+          {[29,44,59].map((x,i)=><g key={i}>
+            <rect x={x} y="28" width="10" height="16" rx="3" fill="var(--pa-light)" stroke="currentColor" strokeWidth="1.2" />
+            <rect x={x+3} y="25" width="4" height="4" rx="1" fill="var(--pa-fill)" />
+            <rect x={x} y="61" width="10" height="13" rx="2" fill="var(--pa-fill)" opacity={.4+i*.17}/>
+            <path d={`M${x+5} 61v5`} stroke="var(--al-surface)" strokeWidth="1"/>
+          </g>)}
+          <path d="M20 45h56M20 75h56" stroke="currentColor" strokeWidth="1.6" />
+          <circle cx="76" cy="17" r="10" fill="var(--pa-fill)" stroke="var(--al-surface)" strokeWidth="1.8"/>
+          <path d="M72 17h8m-4-4v8" stroke="#fff" strokeWidth="1.7" strokeLinecap="round"/>
+        </>}
+        {kind === "growth_enterprise" && <>
+          <path d="M48 20v16M48 36 20 49m28-13 28 13M20 66v10h56V66" stroke="currentColor" strokeWidth="1.7" strokeDasharray="3.5 4" />
+          <path d="M34 20l14-10 14 10v18H34z" fill="var(--al-surface)" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
+          <path d="M38 24h7v8h-7zm13 0h7v8h-7z" fill="var(--pa-light)" stroke="currentColor" strokeWidth=".8"/>
+          {[20,76].map(x=><g key={x} transform={`translate(${x} 55)`}>
+            <path d="M-12-6 0-13 12-6v18h-24z" fill="var(--al-surface)" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M-7 5h14v7H-7z" fill="var(--pa-light)" stroke="currentColor" strokeWidth="1"/>
+            <path d="M-7 7h14m-14 2.5h14" stroke="currentColor" strokeWidth=".7"/>
+          </g>)}
+          <circle cx="48" cy="76" r="8" fill="var(--pa-fill)" /><path d="m44 76 3 3 5-6" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+        </>}
+        {kind === "scale" && <>
+          <path d="M30 37 11 18m0 0v15m0-15h15M66 37l19-19m0 0H70m15 0v15M30 60 11 79m0 0h15m-15 0V64M66 60l19 19m0 0V64m0 15H70" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" opacity=".55" />
+          <rect x="26" y="25" width="44" height="44" rx="12" fill="var(--al-surface)" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M49 47c-7-14-19-8-19 1s12 15 19 1c7 14 18 8 18-1s-11-15-18-1z" stroke="var(--pa-fill)" strokeWidth="3.7" strokeLinecap="round" strokeLinejoin="round"/>
+          <circle cx="79" cy="48" r="4" fill="var(--pa-fill)" /><circle cx="17" cy="48" r="4" fill="var(--pa-fill)" />
+        </>}
+      </svg>
+    </div>
+  );
+}
+
 function PricingCard({ plan, billingCycle }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const isYearly = billingCycle === "yearly";
   const isCustom = plan.id === "scale";
   const price = isYearly ? plan.yearly : plan.monthly;
-
   const isFree = plan.monthly === 0;
 
   return (
-    <article
-      className={`relative flex h-full min-w-0 flex-col rounded-[23px] border bg-white p-5 transition-all duration-300 hover:-translate-y-1 sm:p-6 ${
-        plan.popular
-          ? "border-[#087E80] shadow-[0_14px_40px_rgba(8,126,128,0.13)]"
-          : "border-[#E5EBEF] shadow-[0_4px_18px_rgba(36,38,43,0.035)] hover:border-[#B9DAD0] hover:shadow-lg"
-      }`}
-    >
-      {plan.popular && (
-        <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#087E80] px-4 py-1.5 text-[9px] font-extrabold uppercase tracking-wider text-white shadow-md">
-          <Sparkles size={11} className="mr-1 inline" />
-          Most Popular
+    <article className="ap-plan-card ap-price-plan-card" data-popular={Boolean(plan.popular)} data-plan={plan.id}>
+      <div className="ap-price-card-head">
+        <div className="ap-price-head-copy">
+          {plan.popular && <span className="ap-price-popular"><Sparkles size={12}/>{amritStaticT("Most Popular")}</span>}
+          <h3>{plan.name}</h3>
+          <p>{plan.description}</p>
         </div>
-      )}
-
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-lg font-extrabold tracking-tight text-[#173451]">
-            {plan.name}
-          </h3>
-
-          <p className="mt-2 min-h-10 text-xs leading-5 text-[#718596]">
-            {plan.description}
-          </p>
-        </div>
-
-        <span
-          className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
-            plan.popular
-              ? "bg-[#087E80] text-white"
-              : "bg-[#EAF5F0] text-[#087E80]"
-          }`}
-        >
-          {isCustom ? <Building2 size={19} /> : <Droplets size={19} />}
-        </span>
+        <PlanArtwork kind={plan.id}/>
       </div>
 
-      <div className="mt-6 border-y border-[#EDF1F3] py-5">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-[#8291A0]">
-          {isCustom ? "Flexible pricing" : "Plan price"}
-        </p>
-
-        <div className="mt-2 flex items-baseline gap-1.5">
-          <span className="text-[32px] font-black tracking-tight text-[#071B2D]">
-            {formatPrice(price)}
-          </span>
-
-          {!isCustom && (
-            <span className="text-xs font-medium text-[#8291A0]">
-              / {isYearly ? "year" : "month"}
-            </span>
-          )}
+      <div className="ap-price-billing">
+        <p className="ap-price-label">{isCustom ? amritStaticT("Flexible pricing") : amritStaticT("Plan price")}</p>
+        <div className="ap-price-amount">
+          <span className="ap-price-number">{formatPrice(price)}</span>
+          {!isCustom && <span className="ap-price-period">/ {isYearly ? amritStaticT("year") : amritStaticT("month")}</span>}
         </div>
-
-        {!isCustom && isYearly && !isFree && (
-          <p className="mt-1 text-[10px] font-semibold text-[#087E80]">
-            Annual billing
-          </p>
-        )}
-
-        <div className="mt-4 flex items-center gap-2 rounded-xl bg-[#F4F8F7] px-3 py-2.5">
-          <Users size={15} className="shrink-0 text-[#087E80]" />
-          <span className="text-xs font-bold text-[#405168]">
-            {typeof plan.customers === "number"
-              ? `Up to ${plan.customers} customers`
-              : "Custom customer capacity"}
-          </span>
+        {!isCustom && isYearly && !isFree && <p className="ap-price-annual">{amritStaticT("Annual billing")}</p>}
+        <div className="ap-price-customer-cap">
+          <Users size={17} className="ap-price-cap-icon"/>
+          <span>{typeof plan.customers === "number" ? `Up to ${plan.customers} customers` : amritStaticT("Custom customer capacity")}</span>
         </div>
       </div>
 
-      <div className="mt-5 flex-1">
-        <p className="mb-4 text-[10px] font-extrabold uppercase tracking-wider text-[#8291A0]">
-          Plan includes
-        </p>
-
-        <ul className="space-y-3">
+      <div className="ap-price-feature-box">
+        <p className="ap-price-label">{amritStaticT("Plan includes")}</p>
+        <ul>
           {plan.features.map((feature) => (
-            <li
-              key={feature}
-              className="flex items-start gap-2.5 text-xs leading-5 text-[#526575]"
-            >
-              <Check
-                size={15}
-                className="mt-0.5 shrink-0 text-[#087E80]"
-                strokeWidth={2.5}
-              />
-              <span>{feature}</span>
-            </li>
+            <li key={feature}><span className="ap-price-check"><Check size={12} strokeWidth={2.5}/></span><span>{feature}</span></li>
           ))}
         </ul>
       </div>
-
-      <div className="mt-7">
+      <div className="ap-price-cta">
         {isCustom ? (
-          <Link
-            to="/contact"
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#087E80] bg-white px-4 py-3 text-xs font-extrabold text-[#087E80] transition hover:bg-[#087E80] hover:text-white"
-          >
-            Contact Sales
-            <ArrowUpRight size={15} />
-          </Link>
+          <a href="mailto:care.amritjal@gmail.com" className="ap-price-button">{amritStaticT("Contact Sales")}<ArrowUpRight size={16}/></a>
         ) : (
-          <Link
-            to="/signup"
-            className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold transition ${
-              plan.popular
-                ? "bg-[#087E80] text-white shadow-[0_6px_18px_rgba(8,126,128,0.15)] hover:bg-[#06696B]"
-                : "bg-[#EDF5F2] text-[#087E80] hover:bg-[#087E80] hover:text-white"
-            }`}
-          >
-            {isFree ? "Start for Free" : "Choose Plan"}
-            <ArrowRight size={15} />
-          </Link>
+          <Link to="/signup" className="ap-price-button">{isFree ? amritStaticT("Start for Free") : amritStaticT("Choose Plan")}<ArrowRight size={16}/></Link>
         )}
       </div>
     </article>
   );
 }
 
+
 function ComparisonTable() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const rows = [
     ["Customer management", true],
     ["Delivery management", true],
@@ -330,12 +356,8 @@ function ComparisonTable() {
   return (
     <div className="overflow-hidden rounded-[22px] border border-[#E5EBEF] bg-white shadow-sm">
       <div className="border-b border-[#E5EBEF] px-5 py-5 sm:px-7">
-        <h3 className="text-lg font-extrabold text-[#173451]">
-          Plan features at a glance
-        </h3>
-        <p className="mt-1 text-xs text-[#718596]">
-          Review the business capabilities listed for Amrit Jal plans.
-        </p>
+        <h3 className="text-lg font-extrabold text-[#173451]">{amritStaticT("Plan features at a glance")}</h3>
+        <p className="mt-1 text-xs text-[#718596]">{amritStaticT("Review the business capabilities listed for Amrit Jal plans.")}</p>
       </div>
 
       <div className="divide-y divide-[#EDF1F3]">
@@ -350,19 +372,13 @@ function ComparisonTable() {
 
             {available && (
               <span className="flex items-center gap-1.5 text-[10px] font-bold text-[#087E80]">
-                <CheckCircle2 size={15} />
-                Platform feature
-              </span>
+                <CheckCircle2 size={15} />{amritStaticT("Platform feature")}</span>
             )}
           </div>
         ))}
       </div>
 
-      <p className="border-t border-[#EDF1F3] bg-[#F8FAF9] px-5 py-4 text-[10px] leading-5 text-[#8291A0] sm:px-7">
-        Customer limits and plan-specific availability are determined by
-        the selected subscription. Confirm the applicable feature access
-        before purchasing.
-      </p>
+      <p className="border-t border-[#EDF1F3] bg-[#F8FAF9] px-5 py-4 text-[10px] leading-5 text-[#8291A0] sm:px-7">{amritStaticT("Customer limits and plan-specific availability are determined by the selected subscription. Confirm the applicable feature access before purchasing.")}</p>
     </div>
   );
 }
@@ -391,258 +407,68 @@ function FAQItem({ item, index }) {
 }
 
 export default function PricingPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [billingCycle, setBillingCycle] = useState("monthly");
 
   const visiblePlans = useMemo(() => plans, []);
 
-  useEffect(() => {
-    const title =
-      "Pricing Plans | Water Jar Business Management Software | Amrit Jal";
 
-    const description =
-      "Explore Amrit Jal pricing plans for water jar suppliers, RO businesses and distributors. Compare Free Start, Growth and Scale plans with monthly and yearly billing options.";
-
-    const canonicalUrl = `${window.location.origin}/pricing`;
-
-    document.title = title;
-
-    const updateMeta = (selector, attribute, key, content) => {
-      let element = document.head.querySelector(selector);
-
-      if (!element) {
-        element = document.createElement("meta");
-        element.setAttribute(attribute, key);
-        document.head.appendChild(element);
-      }
-
-      element.setAttribute("content", content);
-    };
-
-    const updateLink = (rel, href) => {
-      let element = document.head.querySelector(
-        `link[rel="${rel}"]`
-      );
-
-      if (!element) {
-        element = document.createElement("link");
-        element.setAttribute("rel", rel);
-        document.head.appendChild(element);
-      }
-
-      element.setAttribute("href", href);
-    };
-
-    updateMeta(
-      'meta[name="description"]',
-      "name",
-      "description",
-      description
-    );
-
-    updateMeta(
-      'meta[name="robots"]',
-      "name",
-      "robots",
-      "index, follow"
-    );
-
-    updateMeta(
-      'meta[name="googlebot"]',
-      "name",
-      "googlebot",
-      "index, follow"
-    );
-
-    updateMeta(
-      'meta[property="og:title"]',
-      "property",
-      "og:title",
-      title
-    );
-
-    updateMeta(
-      'meta[property="og:description"]',
-      "property",
-      "og:description",
-      description
-    );
-
-    updateMeta(
-      'meta[property="og:type"]',
-      "property",
-      "og:type",
-      "website"
-    );
-
-    updateMeta(
-      'meta[property="og:url"]',
-      "property",
-      "og:url",
-      canonicalUrl
-    );
-
-    updateMeta(
-      'meta[name="twitter:card"]',
-      "name",
-      "twitter:card",
-      "summary_large_image"
-    );
-
-    updateMeta(
-      'meta[name="twitter:title"]',
-      "name",
-      "twitter:title",
-      title
-    );
-
-    updateMeta(
-      'meta[name="twitter:description"]',
-      "name",
-      "twitter:description",
-      description
-    );
-
-    updateLink("canonical", canonicalUrl);
-
-    const productSchema = {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: "Amrit Jal Water Business Management Software",
-      description,
-      brand: {
-        "@type": "Brand",
-        name: "Amrit Jal",
-      },
-      offers: plans
-        .filter((plan) => plan.monthly !== null)
-        .map((plan) => ({
-          "@type": "Offer",
-          name: plan.name,
-          price: String(plan.monthly),
-          priceCurrency: "INR",
-          url: canonicalUrl,
-          availability: "https://schema.org/InStock",
-        })),
-    };
-
-    const faqSchema = {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: faqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: faq.answer,
-        },
-      })),
-    };
-
-    const addSchema = (id, data) => {
-      let script = document.getElementById(id);
-
-      if (!script) {
-        script = document.createElement("script");
-        script.id = id;
-        script.type = "application/ld+json";
-        document.head.appendChild(script);
-      }
-
-      script.textContent = JSON.stringify(data);
-    };
-
-    addSchema("amrit-jal-pricing-schema", productSchema);
-    addSchema("amrit-jal-pricing-faq-schema", faqSchema);
-
-    return () => {
-      document.title =
-        "Amrit Jal – Water Delivery & Jar Business Management Software";
-
-      document.getElementById("amrit-jal-pricing-schema")?.remove();
-      document.getElementById("amrit-jal-pricing-faq-schema")?.remove();
-    };
-  }, []);
 
   return (
-    <div className="min-h-screen bg-[#FCFCFA] text-[#071B2D]">
+    <div className="al-home min-h-screen w-full ap-public ap-pricing-page">
       <LandingNavbar />
 
-      <main>
+      <main className="relative min-w-0">
         {/* HERO */}
-        <section className="relative isolate overflow-hidden bg-[#071B2D] px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-14 lg:px-14">
+        <section className="ap-product-hero relative isolate overflow-hidden bg-[#071B2D] px-5 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-14 lg:px-14">
           <div className="pointer-events-none absolute -right-32 -top-40 size-[420px] rounded-full bg-[#087E80]/20 blur-[100px]" />
           <div className="pointer-events-none absolute -bottom-40 -left-24 size-[350px] rounded-full bg-[#13B8BA]/10 blur-[100px]" />
 
           <div className="relative z-10 mx-auto max-w-[1240px]">
             <nav
-              aria-label="Breadcrumb"
+              aria-label={amritStaticT("Breadcrumb")}
               className="mb-10 flex items-center gap-2 text-xs font-medium text-[#91A6B6]"
             >
-              <Link to="/" className="transition hover:text-[#13B8BA]">
-                Home
-              </Link>
+              <Link to="/" className="transition hover:text-[#13B8BA]">{amritStaticT("Home")}</Link>
               <span>/</span>
-              <span aria-current="page" className="text-white">
-                Pricing
-              </span>
+              <span aria-current="page" className="text-white">{amritStaticT("Pricing")}</span>
             </nav>
 
             <div className="mx-auto max-w-3xl text-center">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A8C5D1]">
-                <Sparkles size={13} className="text-[#13B8BA]" />
-                Simple & transparent pricing
-              </span>
+                <Sparkles size={13} className="text-[#13B8BA]" />{amritStaticT("Simple & transparent pricing")}</span>
 
-              <h1 className="mt-6 text-[38px] font-black leading-[1.1] tracking-[-0.045em] text-white sm:text-5xl lg:text-[58px]">
-                Choose the right plan
-                <span className="block text-[#13B8BA]">
-                  for your business.
-                </span>
+              <h1 className="mt-6 text-[38px] font-black leading-[1.1] tracking-[-0.045em] text-white sm:text-5xl lg:text-[58px]">{amritStaticT("Choose the right plan")}<span className="block text-[#13B8BA]">{amritStaticT("for your business.")}</span>
               </h1>
 
-              <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#A7B8C5] sm:text-base sm:leading-8">
-                Start with the essentials and choose the customer capacity
-                that matches your water delivery business. Simple plans
-                for every stage of growth.
-              </p>
+              <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#A7B8C5] sm:text-base sm:leading-8">{amritStaticT("Start with the essentials and choose the customer capacity that matches your water delivery business. Simple plans for every stage of growth.")}</p>
 
               <div className="mt-8 flex flex-wrap justify-center gap-5 text-xs font-medium text-[#A7B8C5]">
                 <span className="flex items-center gap-2">
-                  <ShieldCheck size={15} className="text-[#13B8BA]" />
-                  Transparent plan pricing
-                </span>
+                  <ShieldCheck size={15} className="text-[#13B8BA]" />{amritStaticT("Transparent plan pricing")}</span>
                 <span className="flex items-center gap-2">
-                  <Users size={15} className="text-[#13B8BA]" />
-                  Customer-based plans
-                </span>
+                  <Users size={15} className="text-[#13B8BA]" />{amritStaticT("Customer-based plans")}</span>
                 <span className="flex items-center gap-2">
-                  <Headset size={15} className="text-[#13B8BA]" />
-                  Custom business support
-                </span>
+                  <Headset size={15} className="text-[#13B8BA]" />{amritStaticT("Custom business support")}</span>
               </div>
             </div>
           </div>
         </section>
 
         {/* PRICING PLANS */}
-        <section className="bg-[#F5F9FC] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
+        <section className="ap-content ap-pricing-plans bg-[#F5F9FC] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
           <div className="mx-auto max-w-[1240px]">
             <div className="mb-8 flex flex-col items-center text-center">
-              <SectionLabel>Find your plan</SectionLabel>
+              <SectionLabel>{amritStaticT("Find your plan")}</SectionLabel>
 
-              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">
-                Plans for every business size
-              </h2>
+              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Plans for every business size")}</h2>
 
-              <p className="mt-3 max-w-xl text-sm leading-7 text-[#718596]">
-                Compare customer capacity and pricing to find the plan
-                that fits your current business requirements.
-              </p>
+              <p className="mt-3 max-w-xl text-sm leading-7 text-[#718596]">{amritStaticT("Compare customer capacity and pricing to find the plan that fits your current business requirements.")}</p>
 
               {/* BILLING TOGGLE */}
               <div
                 role="group"
-                aria-label="Select billing cycle"
+                aria-label={amritStaticT("Select billing cycle")}
                 className="mt-7 inline-flex items-center gap-1 rounded-xl border border-[#E0E8E9] bg-white p-1.5 shadow-sm"
               >
                 <button
@@ -654,9 +480,7 @@ export default function PricingPage() {
                       ? "bg-[#087E80] text-white shadow-sm"
                       : "text-[#718596] hover:text-[#173451]"
                   }`}
-                >
-                  Monthly
-                </button>
+                >{amritStaticT("Monthly")}</button>
 
                 <button
                   type="button"
@@ -667,14 +491,12 @@ export default function PricingPage() {
                       ? "bg-[#087E80] text-white shadow-sm"
                       : "text-[#718596] hover:text-[#173451]"
                   }`}
-                >
-                  Yearly
-                </button>
+                >{amritStaticT("Yearly")}</button>
               </div>
             </div>
 
             {/* PLAN GRID */}
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="ap-price-grid">
               {visiblePlans.map((plan) => (
                 <PricingCard
                   key={plan.id}
@@ -684,43 +506,34 @@ export default function PricingPage() {
               ))}
             </div>
 
-            <p className="mx-auto mt-7 max-w-3xl text-center text-[10px] leading-5 text-[#8291A0]">
-              Prices are displayed in Indian Rupees (INR). Applicable
-              taxes, subscription conditions and plan-specific
-              availability should be confirmed during checkout.
-            </p>
+            <p className="mx-auto mt-7 max-w-3xl text-center text-[10px] leading-5 text-[#8291A0]">{amritStaticT("Prices are displayed in Indian Rupees (INR). Applicable taxes, subscription conditions and plan-specific availability should be confirmed during checkout.")}</p>
           </div>
         </section>
 
         {/* COMPARISON */}
-        <section className="bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
-          <div className="mx-auto max-w-[900px]">
-            <div className="mb-8 text-center">
-              <SectionLabel>Compare your options</SectionLabel>
+        <section className="ap-content ap-pricing-comparison bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
+          <div className="ap-pricing-split mx-auto max-w-[1240px]">
+            <div className="ap-pricing-intro">
+              <SectionLabel>{amritStaticT("Compare your options")}</SectionLabel>
 
-              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">
-                Understand your plan
-              </h2>
+              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Understand your plan")}</h2>
 
-              <p className="mt-3 text-sm leading-7 text-[#718596]">
-                Review the key business capabilities available across
-                the Amrit Jal platform.
-              </p>
+              <p className="mt-3 text-sm leading-7 text-[#718596]">{amritStaticT("Review the key business capabilities available across the Amrit Jal platform.")}</p>
+
+
+            <div className="ap-compare-art"><PricingPreview/></div>
             </div>
-
-            <ComparisonTable />
+            <div className="ap-pricing-content"><ComparisonTable /></div>
           </div>
         </section>
 
         {/* WHY AMRIT JAL */}
-        <section className="bg-[#F5F9FC] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
+        <section className="ap-content ap-pricing-benefits bg-[#F5F9FC] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
           <div className="mx-auto max-w-[1240px]">
             <div className="mx-auto mb-9 max-w-2xl text-center">
-              <SectionLabel>Why choose Amrit Jal</SectionLabel>
+              <SectionLabel>{amritStaticT("Why choose Amrit Jal")}</SectionLabel>
 
-              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">
-                More organised business operations
-              </h2>
+              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("More organised business operations")}</h2>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -743,25 +556,26 @@ export default function PricingPage() {
                   description:
                     "Review available plans and pricing before choosing a subscription.",
                 },
-              ].map((item) => {
+              ].map((item,index) => {
                 const Icon = item.icon;
 
                 return (
                   <article
                     key={item.title}
-                    className="rounded-[20px] border border-[#E4EBEF] bg-white p-6 shadow-sm"
+                    className="ap-price-benefit-card rounded-[20px] border border-[#E4EBEF] bg-white p-6 shadow-sm"
                   >
-                    <span className="flex size-11 items-center justify-center rounded-xl bg-[#EAF5F0] text-[#087E80]">
+                    <div className="ap-price-benefit-copy"><span className="flex size-11 items-center justify-center rounded-xl bg-[#EAF5F0] text-[#087E80]">
                       <Icon size={21} />
                     </span>
 
+
                     <h3 className="mt-5 text-base font-extrabold text-[#173451]">
-                      {item.title}
+                      {amritStaticT(item.title)}
                     </h3>
 
                     <p className="mt-2 text-xs leading-6 text-[#718596]">
                       {item.description}
-                    </p>
+                    </p></div><SubpageIllustration compact kind={["setup","customer","security"][index]}/>
                   </article>
                 );
               })}
@@ -770,21 +584,19 @@ export default function PricingPage() {
         </section>
 
         {/* FAQ */}
-        <section className="bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
-          <div className="mx-auto max-w-[900px]">
-            <div className="mb-8 text-center">
-              <SectionLabel>Pricing questions</SectionLabel>
+        <section className="ap-content ap-pricing-faq bg-white px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
+          <div className="ap-pricing-split mx-auto max-w-[1240px]">
+            <div className="ap-pricing-intro">
+              <SectionLabel>{amritStaticT("Pricing questions")}</SectionLabel>
 
-              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">
-                Frequently asked questions
-              </h2>
+              <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Frequently asked questions")}</h2>
 
-              <p className="mt-3 text-sm leading-7 text-[#718596]">
-                Everything you need to know before selecting a plan.
-              </p>
+              <p className="mt-3 text-sm leading-7 text-[#718596]">{amritStaticT("Everything you need to know before selecting a plan.")}</p>
+
+
+            <div className="ap-faq-art-wrap"><FAQArt/></div>
             </div>
-
-            <div className="space-y-3">
+            <div className="ap-pricing-content space-y-3">
               {faqs.map((item, index) => (
                 <FAQItem
                   key={item.question}
@@ -797,44 +609,31 @@ export default function PricingPage() {
         </section>
 
         {/* FINAL CTA */}
-        <section className="bg-[#071B2D] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
+        <section className="ap-cta-block ap-pricing-final bg-[#071B2D] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
           <div className="relative mx-auto max-w-[1240px] overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-br from-[#102F42] to-[#0B2436] px-6 py-10 text-center sm:px-10 sm:py-14">
             <div className="pointer-events-none absolute -right-20 -top-32 size-72 rounded-full bg-[#13B8BA]/15 blur-[80px]" />
 
             <div className="relative z-10 mx-auto max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#13B8BA]/20 bg-[#13B8BA]/10 px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#58D4D1]">
-                <Droplets size={13} />
-                Start managing smarter
-              </span>
+                <Droplets size={13} />{amritStaticT("Start managing smarter")}</span>
 
-              <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl">
-                Find the right plan for
-                <span className="block text-[#13B8BA]">
-                  your water business.
-                </span>
+              <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl">{amritStaticT("Find the right plan for")}<span className="block text-[#13B8BA]">{amritStaticT("your water business.")}</span>
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-[#A7B8C5]">
-                Start organising your customers, deliveries and business
-                operations with Amrit Jal.
-              </p>
+              <p className="mt-4 text-sm leading-7 text-[#A7B8C5]">{amritStaticT("Start organising your customers, deliveries and business operations with Amrit Jal.")}</p>
 
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link
                   to="/signup"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#13B8BA] px-6 text-sm font-extrabold text-[#071B2D] transition hover:bg-[#32CDCE]"
-                >
-                  Start Free
-                  <ArrowRight size={17} />
+                >{amritStaticT("Start Free")}<ArrowRight size={17} />
                 </Link>
 
-                <Link
-                  to="/contact"
+                <a
+                  href="mailto:care.amritjal@gmail.com"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 px-6 text-sm font-bold text-white transition hover:bg-white/10"
-                >
-                  Talk to our team
-                  <ArrowUpRight size={16} />
-                </Link>
+                >{amritStaticT("Talk to our team")}<ArrowUpRight size={16} />
+                </a>
               </div>
             </div>
           </div>
