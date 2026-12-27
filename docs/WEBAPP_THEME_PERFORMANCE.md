@@ -19,3 +19,11 @@ The existing Vite/React application and route layout are preserved. No database 
 - Separate isolated Chrome verified owner login light/dark, Hindi and Hinglish persistence, mobile registration, 404, admin login, protected-route redirects, PWA caching, online chunk failure and true offline presentation. Zero runtime exceptions.
 - Actual live customer transactions, printer output and complete per-screen accessibility review were not part of these fixtures.
 - Per-module language expansion is separate in-progress work. No Git push or production deployment occurred.
+
+## Subsequent verified checkpoint (Dec 27)
+- Public landing and 25 public content routes redesigned, based on actual webapp workflows. All 25 were tested in isolated Chrome at desktop and 390px mobile in both themes, zero JavaScript exceptions at that checkpoint. Four supplemental legal pages remain drafts and are excluded from the sitemap.
+- Actual desktop and mobile application screenshots use isolated synthetic demo records only; no personal business records are embedded in public pages.
+- Compact illustrative artwork, differentiated public-section backgrounds, categorized footer and pricing layouts were reviewed locally.
+- Commit bec73e2 was pushed to review/webapp-landing-dec27; production main and live database were unchanged.
+- Pricing now uses the existing app active-plan reader. Anonymous catalog returned no rows; clearly marked six-plan reference fallback matches the app, with sign-in/retry to confirm current availability. No unverifiable entitlement claims.
+- Web customer sign-in is not implemented; the public Customer Login button goes to explicit access information without soliciting credentials. Real customer web auth must be developed, scoped and verified separately.

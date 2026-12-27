@@ -49,3 +49,8 @@ Use `const { t } = useLanguage()` for static UI copy only, with corresponding ma
 ## Verification
 
 `node --test tests/unit/web-language.test.mjs tests/unit/app-state.test.mjs` passed **7/7** at this checkpoint, including lazy catalog load/dedup/cache, all English labels and legacy aliases, catalog parity, saved preferences and route guard fail-closed checks. AST inspection parsed every JSX file and verified all literal static translation calls had catalog entries. Full browser and production bundle smoke verification is performed by the integrated project build. No real customer/financial records or login changes were made.
+
+## Eight-language expansion (Dec 27)
+- English, Hindi, Hinglish, Bengali, Marathi, Tamil, Telugu and Gujarati are selectable. Seven non-English catalogs are loaded on demand; document language, region formatting setting and preference persistence are set per selected locale.
+- The existing English/Hindi/Hinglish aligned key snapshots now contain 2,660 keys. Each new regional catalog contains 465 genuine translated labels (17.5% of the canonical labels); the other 2,195 keys use safe English fallback. Dynamic data, specialized/long policy copy, and unreviewed print/status text are not claimed as fully translated.
+- Five language-focused regression tests cover all eight choices, script labels, lazy loading, core translation, fallback and persistence.

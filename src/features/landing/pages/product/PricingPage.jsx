@@ -299,13 +299,13 @@ function FAQItem({ item, index }) {
 export default function PricingPage() {
   const { t: amritStaticT } = useAmritStaticLanguage();
   const [billingCycle, setBillingCycle] = useState("monthly");
-  const [catalog, setCatalog] = useState({ status: "loading", plans: [] });
+  const [catalog, setCatalog] = useState(() => ({ status: "loading", plans: referencePlanCatalog().plans }));
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let disposed = false;
     let finished = false;
-    setCatalog({ status: "loading", plans: [] });
+    setCatalog({ status: "loading", plans: referencePlanCatalog().plans });
     const finish = (next) => {
       if (disposed || finished) return;
       finished = true;
@@ -410,7 +410,7 @@ export default function PricingPage() {
             {catalog.status === "loading" && (
               <div className="ap-price-catalog-status" role="status" aria-live="polite">
                 <span className="ap-price-catalog-icon"><RefreshCw size={18}/></span>
-                <div><strong>{amritStaticT("Loading current plans…")}</strong><p>{amritStaticT("Checking the active subscription catalog.")}</p></div>
+                <div><strong>{amritStaticT("Loading current plans…")}</strong><p>{amritStaticT("Reference prices are shown while the current catalog is checked.")}</p></div>
               </div>
             )}
             {catalog.status === "reference" && (

@@ -28,7 +28,7 @@ const faqs = [
   ["Who is Amrit Jal for?", "Amrit Jal is designed for RO water suppliers, jar, bottle and can delivery businesses, custom water products and water distribution operators."],
   ["Can I track empty jars and payments?", "Yes. The workspace includes jar management, delivery records, customer payments and ledger tools."],
   ["Can I manage multiple customers and delivery entries?", "Yes. Customer management, groups and daily or bulk delivery workflows are available. Plan limits may apply."],
-  ["Does Amrit Jal support different languages?", "The webapp offers English, Hindi and Hinglish, with light and dark appearance settings."],
+  ["Does Amrit Jal support different languages?", "The webapp supports eight languages, with light and dark appearance settings."],
   ["Where can I find pricing?", "View the current pricing page to compare available plans and the included features."]
 ];
 

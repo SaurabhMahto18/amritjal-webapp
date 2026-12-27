@@ -3,9 +3,14 @@ const en = Object.freeze({ "app.name": "Amrit Jal", "common.save": "Save", "comm
 
 export const LANGUAGE_STORAGE_KEY = "amrit_jal_web_language_v1";
 export const LANGUAGES = Object.freeze([
-  { id: "en", label: "English", htmlLang: "en", locale: "en-IN", loadingLabel: "Loading language…" },
-  { id: "hi", label: "हिन्दी", htmlLang: "hi", locale: "hi-IN", loadingLabel: "भाषा लोड हो रही है…" },
-  { id: "hinglish", label: "Hinglish", htmlLang: "hi-Latn", locale: "en-IN", loadingLabel: "Language load ho rahi hai…" },
+  {"id":"en","label":"English","htmlLang":"en","locale":"en-IN","loadingLabel":"Loading language."},
+  {"id":"hi","label":"हिन्दी","htmlLang":"hi","locale":"hi-IN","loadingLabel":"भाषा लोड हो रही है।"},
+  {"id":"hinglish","label":"Hinglish","htmlLang":"hi-Latn","locale":"en-IN","loadingLabel":"Language load ho rahi hai."},
+  {"id":"bn","label":"বাংলা","htmlLang":"bn","locale":"bn-IN","loadingLabel":"ভাষা লোড হচ্ছে।"},
+  {"id":"mr","label":"मराठी","htmlLang":"mr","locale":"mr-IN","loadingLabel":"भाषा लोड होत आहे."},
+  {"id":"ta","label":"தமிழ்","htmlLang":"ta","locale":"ta-IN","loadingLabel":"மொழி ஏற்றப்படுகிறது."},
+  {"id":"te","label":"తెలుగు","htmlLang":"te","locale":"te-IN","loadingLabel":"భాష లోడ్ అవుతోంది."},
+  {"id":"gu","label":"ગુજરાતી","htmlLang":"gu","locale":"gu-IN","loadingLabel":"ભાષા લોડ થઈ રહી છે."},
 ]);
 const catalogs = new Map([["en", en]]);
 const inFlight = new Map();
@@ -14,9 +19,19 @@ const inFlight = new Map();
 const loaders = import.meta.env ? {
   hi: () => import("./locales/hi.json"),
   hinglish: () => import("./locales/hinglish.json"),
+  bn: () => import("./locales/bn.json"),
+  mr: () => import("./locales/mr.json"),
+  ta: () => import("./locales/ta.json"),
+  te: () => import("./locales/te.json"),
+  gu: () => import("./locales/gu.json"),
 } : {
   hi: () => import("./locales/hi.json", { with: { type: "json" } }),
   hinglish: () => import("./locales/hinglish.json", { with: { type: "json" } }),
+  bn: () => import("./locales/bn.json", { with: { type: "json" } }),
+  mr: () => import("./locales/mr.json", { with: { type: "json" } }),
+  ta: () => import("./locales/ta.json", { with: { type: "json" } }),
+  te: () => import("./locales/te.json", { with: { type: "json" } }),
+  gu: () => import("./locales/gu.json", { with: { type: "json" } }),
 };
 
 export function normalizeLanguage(value) {

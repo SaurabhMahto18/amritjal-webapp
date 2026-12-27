@@ -419,7 +419,7 @@
   "A SIMPLE DAILY WORKFLOW": "একটি সহজ দৈনিক কাজের ধারা",
   "Start organized. Stay in control.": "গুছিয়ে শুরু করুন। নিয়ন্ত্রণে থাকুন।",
   "MADE FOR YOUR BUSINESS": "আপনার ব্যবসার জন্য তৈরি",
-  "RO water suppliers": "আরও জল সরবরাহকারী",
+  "RO water suppliers": "RO জল সরবরাহকারী",
   "Water distribution teams": "জল বিতরণকারী দল",
   "Event water orders": "অনুষ্ঠানের জল অর্ডার",
   "PLANS & PRICING": "প্ল্যান ও মূল্য",
@@ -461,5 +461,7 @@
   "Back to Amrit Jal": "অমৃত জলে ফিরে যান",
   "On this page": "এই পৃষ্ঠায়",
   "Need help?": "সহায়তা প্রয়োজন?",
-  "Related legal information": "সম্পর্কিত আইনি তথ্য"
+  "Related legal information": "সম্পর্কিত আইনি তথ্য",
+  "The webapp supports eight languages, with light and dark appearance settings.": "ওয়েবঅ্যাপটি আটটি ভাষা সমর্থন করে, সঙ্গে হালকা ও গাঢ় থিম সেটিংস রয়েছে।",
+  "Reference prices are shown while the current catalog is checked.": "বর্তমান ক্যাটালগ যাচাই করার সময় রেফারেন্স মূল্য দেখানো হচ্ছে।"
 }
