@@ -1,3 +1,7 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
+import LanguageToggle from "../../../components/common/LanguageToggle";
+import ThemeToggle from "../../../components/common/ThemeToggle";
+import { useLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../../../lib/supabase";
@@ -189,6 +193,8 @@ const mobileQuickDock = [
 // ======================================
 
 function CommandPaletteModal({ open, onClose, onSelectPath }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
@@ -271,7 +277,7 @@ function CommandPaletteModal({ open, onClose, onSelectPath }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="HQ Command Palette"
+        aria-label={amritStaticT("HQ Command Palette")}
         onKeyDown={handleKeyDown}
         className="flex max-h-[85dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-slate-800 bg-[#090D16] text-white shadow-2xl sm:rounded-2xl"
       >
@@ -283,8 +289,8 @@ function CommandPaletteModal({ open, onClose, onSelectPath }) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to page, action, or module…"
-            aria-label="Search commands"
+            placeholder={amritStaticT("Jump to page, action, or module…")}
+            aria-label={amritStaticT("Search commands")}
             className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
           />
           <button
@@ -333,7 +339,7 @@ function CommandPaletteModal({ open, onClose, onSelectPath }) {
 
                       <div className="min-w-0">
                         <p className="truncate text-xs font-bold sm:text-sm">
-                          {item.label}
+                          {t(item.label)}
                         </p>
                         <p
                           className={`truncate text-[11px] ${
@@ -342,7 +348,7 @@ function CommandPaletteModal({ open, onClose, onSelectPath }) {
                               : "text-slate-400"
                           }`}
                         >
-                          {item.subtitle}
+                          {t(item.subtitle)}
                         </p>
                       </div>
                     </div>
@@ -383,6 +389,8 @@ function CommandPaletteModal({ open, onClose, onSelectPath }) {
 // ======================================
 
 export default function AdminLayout() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -576,7 +584,7 @@ export default function AdminLayout() {
           OBSIDIAN (#090D16) SUPER-ADMIN SIDEBAR
       ====================================== */}
       <aside
-        aria-label="Super admin sidebar"
+        aria-label={amritStaticT("Super admin sidebar")}
         className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-800/90 bg-[#090D16] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           mobileMenuOpen
             ? "w-[264px] max-w-[84vw] translate-x-0 shadow-2xl"
@@ -606,7 +614,7 @@ export default function AdminLayout() {
                   </span>
                 </div>
                 <p className="truncate text-[10px] font-medium uppercase tracking-widest text-slate-400">
-                  Super Admin
+                  {t("Super Admin")}
                 </p>
               </div>
             )}
@@ -616,7 +624,7 @@ export default function AdminLayout() {
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white active:scale-95 lg:hidden"
-            aria-label="Close sidebar"
+            aria-label={amritStaticT("Close sidebar")}
           >
             <X size={18} />
           </button>
@@ -625,8 +633,8 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={() => setSidebarCollapsed(true)}
-              title="Collapse sidebar"
-              aria-label="Collapse sidebar"
+              title={amritStaticT("Collapse sidebar")}
+              aria-label={amritStaticT("Collapse sidebar")}
               className="hidden h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white lg:flex"
             >
               <PanelLeftClose size={15} />
@@ -639,8 +647,8 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={() => setSidebarCollapsed(false)}
-              title="Expand sidebar"
-              aria-label="Expand sidebar"
+              title={amritStaticT("Expand sidebar")}
+              aria-label={amritStaticT("Expand sidebar")}
               className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white"
             >
               <PanelLeftOpen size={15} />
@@ -654,13 +662,13 @@ export default function AdminLayout() {
             <div key={group.title}>
               {!sidebarCollapsed ? (
                 <p className="mb-1.5 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                  {group.title}
+                  {t(group.title)}
                 </p>
               ) : (
                 <div className="mx-auto mb-2 h-px w-6 bg-slate-800" />
               )}
 
-              <nav aria-label={group.title} className="space-y-1">
+              <nav aria-label={t(group.title)} className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
 
@@ -669,7 +677,7 @@ export default function AdminLayout() {
                       key={item.path}
                       to={item.path}
                       end={item.path === "/admin/dashboard"}
-                      title={sidebarCollapsed ? item.label : undefined}
+                      title={sidebarCollapsed ? t(item.label) : undefined}
                       onClick={() => setMobileMenuOpen(false)}
                       className={({ isActive }) =>
                         `group relative flex items-center rounded-xl py-2 text-xs font-semibold transition-all duration-200 sm:text-[13px] ${
@@ -700,7 +708,7 @@ export default function AdminLayout() {
                                 sidebarCollapsed ? "lg:hidden" : ""
                               }`}
                             >
-                              {item.label}
+                              {t(item.label)}
                             </span>
                           </span>
 
@@ -719,16 +727,17 @@ export default function AdminLayout() {
 
         {/* SIDEBAR FOOTER */}
         <div className="shrink-0 border-t border-slate-800/90 bg-black/30 p-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 md:hidden"><LanguageToggle dark /><ThemeToggle compact /></div>
           <button
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            title={sidebarCollapsed ? "Exit Admin" : undefined}
+            title={sidebarCollapsed ? amritStaticT("Exit Admin") : undefined}
             className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20 hover:text-rose-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <LogOut size={15} />
             <span className={sidebarCollapsed ? "lg:hidden" : ""}>
-              {loggingOut ? "Signing out..." : "Exit HQ Console"}
+              {loggingOut ? t("Signing out...") : t("Exit HQ Console")}
             </span>
           </button>
 
@@ -753,23 +762,27 @@ export default function AdminLayout() {
         <div className="sticky top-0 z-30 bg-[#EEF2F6]/85 px-2.5 pt-2 backdrop-blur-md sm:px-5 sm:pt-3 lg:px-7">
           <div className="mx-auto max-w-[1440px]">
             <AdminPageHeader
-              title={activeItem?.label}
-              subtitle={activeItem?.subtitle}
+              title={t(activeItem?.label)}
+              subtitle={t(activeItem?.subtitle)}
               icon={activeItem?.icon}
               onOpenMenu={() => setMobileMenuOpen(true)}
               actions={
                 <div className="flex items-center gap-2">
+                  <div className="hidden items-center gap-2 md:flex">
+                    <LanguageToggle compact dark className="w-[112px]" />
+                    <ThemeToggle compact />
+                  </div>
                   {/* Quick Command Trigger (Ctrl+K) */}
                   <button
                     type="button"
                     onClick={() => setCommandOpen(true)}
-                    title="Quick Jump (Ctrl+K)"
-                    aria-label="Open quick command palette"
+                    title={amritStaticT("Quick Jump (Ctrl+K)")}
+                    aria-label={t("Open quick command palette")}
                     className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-1 text-slate-200 transition hover:border-emerald-400/50 hover:bg-white/15 hover:text-white active:scale-95"
                   >
                     <Search size={12} className="text-emerald-400" />
                     <span className="hidden font-mono text-[10px] font-bold sm:inline">
-                      Quick Jump
+                      {t("Quick Jump")}
                     </span>
                     <kbd className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-300">
                       ⌘K
@@ -784,7 +797,7 @@ export default function AdminLayout() {
                     </span>
                     <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                       <span className="sm:hidden">HQ</span>
-                      <span className="hidden sm:inline">Super Admin</span>
+                      <span className="hidden sm:inline">{t("Super Admin")}</span>
                     </span>
                   </div>
                 </div>
@@ -803,7 +816,7 @@ export default function AdminLayout() {
 
         {/* MOBILE OBSIDIAN QUICK-DOCK (< lg) */}
         <nav
-          aria-label="Mobile quick navigation"
+          aria-label={amritStaticT("Mobile quick navigation")}
           className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-[#090D16]/95 px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
         >
           <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
@@ -822,7 +835,7 @@ export default function AdminLayout() {
                   }
                 >
                   <Icon size={15} strokeWidth={2.2} />
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate">{t(item.label)}</span>
                 </NavLink>
               );
             })}
@@ -886,9 +899,7 @@ export default function AdminLayout() {
                   type="button"
                   onClick={() => setLiveAlert(null)}
                   className="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-white/10 hover:text-white"
-                >
-                  Dismiss
-                </button>
+                >{amritStaticT("Dismiss")}</button>
               </div>
             </div>
           </div>

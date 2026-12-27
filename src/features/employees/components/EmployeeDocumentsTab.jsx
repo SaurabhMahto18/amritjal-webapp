@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   FileText,
@@ -58,6 +59,7 @@ function FileIcon({ mimeType }) {
 }
 
 export default function EmployeeDocumentsTab({ employee }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [rows, setRows] = useState([]);
   const [file, setFile] = useState(null);
   const [form, setForm] = useState(initial);
@@ -239,7 +241,7 @@ export default function EmployeeDocumentsTab({ employee }) {
           <button
             type="button"
             onClick={() => setSuccess("")}
-            aria-label="Dismiss"
+            aria-label={amritStaticT("Dismiss")}
             className="text-emerald-600 hover:text-emerald-800"
           >
             <X size={14} />
@@ -289,7 +291,7 @@ export default function EmployeeDocumentsTab({ employee }) {
                 className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
               >
                 <Upload size={14} />
-                <span>Upload Document</span>
+                <span>{amritStaticT("Upload Document")}</span>
               </button>
             </div>
           </section>
@@ -297,9 +299,7 @@ export default function EmployeeDocumentsTab({ employee }) {
           {/* Compact Category Breakdown */}
           <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
             <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Document Categories
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Document Categories")}</h3>
               <span className="text-[11px] font-semibold text-slate-400">
                 Max 10 MB
               </span>
@@ -341,9 +341,7 @@ export default function EmployeeDocumentsTab({ employee }) {
                     ? "bg-indigo-600 text-white shadow-2xs"
                     : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
-              >
-                All
-              </button>
+              >{amritStaticT("All")}</button>
 
               {DOCUMENT_TYPES.map((item) => {
                 const active = typeFilter === item.value;
@@ -373,15 +371,15 @@ export default function EmployeeDocumentsTab({ employee }) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search title or file..."
-                aria-label="Search documents"
+                placeholder={amritStaticT("Search title or file...")}
+                aria-label={amritStaticT("Search documents")}
                 className="h-8 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 pl-8 pr-7 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="Clear search"
+                  aria-label={amritStaticT("Clear search")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                 >
                   <X size={12} />
@@ -422,19 +420,19 @@ export default function EmployeeDocumentsTab({ employee }) {
                     <button
                       type="button"
                       onClick={() => openDocument(row)}
-                      title="Open / Download"
+                      title={amritStaticT("Open / Download")}
                       aria-label={`Open ${row.file_name || "document"}`}
                       className="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200/90 bg-white px-2.5 text-xs font-semibold text-indigo-600 shadow-2xs transition hover:bg-indigo-50"
                     >
                       <Download size={13} />
-                      <span className="hidden sm:inline">Open</span>
+                      <span className="hidden sm:inline">{amritStaticT("Open")}</span>
                     </button>
 
                     <button
                       type="button"
                       disabled={busy || deletingId === row.id}
                       onClick={() => remove(row)}
-                      title="Delete document"
+                      title={amritStaticT("Delete document")}
                       aria-label={`Delete ${row.file_name || "document"}`}
                       className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
                     >
@@ -520,9 +518,7 @@ export default function EmployeeDocumentsTab({ employee }) {
                   <h3
                     id="upload-document-title"
                     className="text-xs font-bold uppercase tracking-wider sm:text-sm"
-                  >
-                    Upload Document
-                  </h3>
+                  >{amritStaticT("Upload Document")}</h3>
                   <p className="text-[10px] text-slate-400">
                     PDF or image · Maximum 10 MB
                   </p>
@@ -533,7 +529,7 @@ export default function EmployeeDocumentsTab({ employee }) {
                 type="button"
                 disabled={busy}
                 onClick={() => setModalOpen(false)}
-                aria-label="Close modal"
+                aria-label={amritStaticT("Close modal")}
                 className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20 disabled:opacity-50"
               >
                 <X size={15} />
@@ -572,15 +568,13 @@ export default function EmployeeDocumentsTab({ employee }) {
                 <label className="block">
                   <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     Document Title{" "}
-                    <span className="font-normal text-slate-400">
-                      (Optional)
-                    </span>
+                    <span className="font-normal text-slate-400">{amritStaticT("(Optional)")}</span>
                   </span>
                   <input
                     type="text"
                     value={form.title}
                     onChange={(e) => change("title", e.target.value)}
-                    placeholder="e.g. Aadhaar Card Front"
+                    placeholder={amritStaticT("e.g. Aadhaar Card Front")}
                     className="h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 sm:text-sm"
                   />
                 </label>
@@ -622,7 +616,7 @@ export default function EmployeeDocumentsTab({ employee }) {
                       type="button"
                       disabled={busy}
                       onClick={() => setFile(null)}
-                      aria-label="Remove selected file"
+                      aria-label={amritStaticT("Remove selected file")}
                       className="rounded-lg p-1.5 text-rose-600 hover:bg-rose-50"
                     >
                       <Trash2 size={15} />
@@ -639,7 +633,7 @@ export default function EmployeeDocumentsTab({ employee }) {
                   className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                 >
                   <RotateCcw size={14} />
-                  <span>Reset</span>
+                  <span>{amritStaticT("Reset")}</span>
                 </button>
 
                 <button
@@ -652,7 +646,7 @@ export default function EmployeeDocumentsTab({ employee }) {
                   ) : (
                     <Upload size={14} />
                   )}
-                  <span>{busy ? "Uploading..." : "Upload Document"}</span>
+                  <span>{busy ? "Uploading..." : amritStaticT("Upload Document")}</span>
                 </button>
               </div>
             </form>

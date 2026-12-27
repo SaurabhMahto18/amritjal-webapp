@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -183,6 +184,7 @@ function StepPill({ stepNumber, title, subtitle, active, completed, onClick }) {
 }
 
 function SelectableCustomerCard({ row, selected, onToggle }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div
       onClick={onToggle}
@@ -234,7 +236,7 @@ function SelectableCustomerCard({ row, selected, onToggle }) {
               : "bg-slate-200/80 text-slate-600"
           }`}
         >
-          {selected ? "Selected" : "Deselected"}
+          {selected ? amritStaticT("Selected") : "Deselected"}
         </span>
       </div>
 
@@ -242,7 +244,7 @@ function SelectableCustomerCard({ row, selected, onToggle }) {
         <div className="min-w-0 rounded-xl border border-[#F1EFEA] bg-[#FAF9F5] p-2">
           <div className="flex items-center gap-1 text-[10px] font-semibold text-slate-400">
             <Phone size={10} />
-            <span>Mobile</span>
+            <span>{amritStaticT("Mobile")}</span>
           </div>
           <p className="mt-0.5 truncate text-xs font-bold text-[#20223A] tabular-nums">
             {row.phone || "—"}
@@ -252,7 +254,7 @@ function SelectableCustomerCard({ row, selected, onToggle }) {
         <div className="min-w-0 rounded-xl border border-[#F1EFEA] bg-[#FAF9F5] p-2">
           <div className="flex items-center gap-1 text-[10px] font-semibold text-slate-400">
             <MapPin size={10} />
-            <span>Area</span>
+            <span>{amritStaticT("Area")}</span>
           </div>
           <p className="mt-0.5 truncate text-xs font-bold text-[#20223A]">
             {row.area || "—"}
@@ -260,7 +262,7 @@ function SelectableCustomerCard({ row, selected, onToggle }) {
         </div>
 
         <div className="rounded-xl border border-[#F1EFEA] bg-[#FAF9F5] p-2">
-          <p className="text-[10px] font-semibold text-slate-400">Jar Rate</p>
+          <p className="text-[10px] font-semibold text-slate-400">{amritStaticT("Jar Rate")}</p>
           <p className="mt-0.5 text-xs font-extrabold text-[#20223A] tabular-nums">
             {formatMoney(row.jarRate)}
           </p>
@@ -280,6 +282,7 @@ function SelectableCustomerCard({ row, selected, onToggle }) {
 }
 
 export default function BulkCustomerImportPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
   const fileRef = useRef(null);
 
@@ -485,7 +488,7 @@ export default function BulkCustomerImportPage() {
       <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5">
         {/* TOP NAVIGATION */}
         <nav
-          aria-label="Breadcrumb"
+          aria-label={amritStaticT("Breadcrumb")}
           className="flex items-center justify-between gap-3"
         >
           {step === 2 ? (
@@ -515,8 +518,7 @@ export default function BulkCustomerImportPage() {
           )}
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E4DD] bg-white px-3 py-1 text-[11px] font-semibold text-slate-500">
-            <ShieldCheck size={14} className="text-indigo-600" />
-            Step {step} of 3
+            <ShieldCheck size={14} className="text-indigo-600" />{amritStaticT("Step") + " "}{step} of 3
           </span>
         </nav>
 
@@ -546,10 +548,10 @@ export default function BulkCustomerImportPage() {
 
                 <h1 className="mt-1.5 text-lg font-extrabold tracking-tight text-white sm:text-2xl">
                   {step === 1
-                    ? "Upload Customer Sheet"
+                    ? amritStaticT("Upload Customer Sheet")
                     : step === 2
-                      ? "Review & Select Customers"
-                      : "Import Summary Report"}
+                      ? amritStaticT("Review & Select Customers")
+                      : amritStaticT("Import Summary Report")}
                 </h1>
 
                 <p className="mt-1 max-w-2xl text-[11px] leading-4 text-slate-300 sm:text-xs">
@@ -614,9 +616,7 @@ export default function BulkCustomerImportPage() {
                     <Upload size={17} />
                   </span>
                   <div>
-                    <h2 className="text-sm font-extrabold tracking-tight text-[#20223A] sm:text-base">
-                      Upload Customer File
-                    </h2>
+                    <h2 className="text-sm font-extrabold tracking-tight text-[#20223A] sm:text-base">{amritStaticT("Upload Customer File")}</h2>
                     <p className="text-[11px] text-slate-500">
                       Next step lets you preview and deselect rows before importing
                     </p>
@@ -668,8 +668,8 @@ export default function BulkCustomerImportPage() {
 
                   <h3 className="mt-3.5 text-sm font-extrabold text-[#20223A] sm:text-base">
                     {isDragging
-                      ? "Drop your file here"
-                      : "Drag & drop your CSV or JSON file"}
+                      ? amritStaticT("Drop your file here")
+                      : amritStaticT("Drag & drop your CSV or JSON file")}
                   </h3>
 
                   <p className="mx-auto mt-1 max-w-md text-[11px] leading-5 text-slate-500 sm:text-xs">
@@ -726,9 +726,7 @@ export default function BulkCustomerImportPage() {
                   </span>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-sm font-extrabold tracking-tight text-white sm:text-base">
-                        Recommended CSV Format
-                      </h2>
+                      <h2 className="text-sm font-extrabold tracking-tight text-white sm:text-base">{amritStaticT("Recommended CSV Format")}</h2>
                       <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[9.5px] font-bold text-emerald-300">
                         v2 Template
                       </span>
@@ -824,7 +822,7 @@ export default function BulkCustomerImportPage() {
         ======================================================= */}
         {step === 2 && (
           <section
-            aria-label="Select and deselect customers before import"
+            aria-label={amritStaticT("Select and deselect customers before import")}
             className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
           >
             {/* Header & Selection Toolbar */}
@@ -835,14 +833,11 @@ export default function BulkCustomerImportPage() {
                     <SlidersHorizontal size={18} />
                   </div>
                   <div>
-                    <h2 className="text-sm font-extrabold tracking-tight text-[#20223A] sm:text-base">
-                      Review &amp; Deselect Customers
-                    </h2>
+                    <h2 className="text-sm font-extrabold tracking-tight text-[#20223A] sm:text-base">{amritStaticT("Review & Deselect Customers")}</h2>
                     <p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">
                       Uncheck any rows you want to exclude. Only{" "}
                       <strong className="text-indigo-700">
-                        {selectedRows.length} selected
-                      </strong>{" "}
+                        {selectedRows.length}{" " + amritStaticT("selected")}</strong>{" "}
                       customers will be imported.
                     </p>
                   </div>
@@ -851,8 +846,7 @@ export default function BulkCustomerImportPage() {
                 {/* Live Selection Counter Badges */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-extrabold text-emerald-800 ring-1 ring-emerald-200/80 tabular-nums">
-                    {selectedRows.length} Selected
-                  </span>
+                    {selectedRows.length}{" " + amritStaticT("Selected")}</span>
                   {rows.length - selectedRows.length > 0 && (
                     <span className="rounded-full bg-amber-50 px-3 py-1 text-[11px] font-extrabold text-amber-800 ring-1 ring-amber-200/80 tabular-nums">
                       {rows.length - selectedRows.length} Deselected
@@ -873,7 +867,7 @@ export default function BulkCustomerImportPage() {
                       type="search"
                       value={reviewSearch}
                       onChange={(e) => setReviewSearch(e.target.value)}
-                      placeholder="Filter by name, phone, area..."
+                      placeholder={amritStaticT("Filter by name, phone, area...")}
                       className="h-9.5 w-full rounded-xl border border-[#E6E4DD] bg-white pl-8 pr-3 text-xs text-[#20223A] outline-none focus:border-indigo-500"
                     />
                   </div>
@@ -881,7 +875,7 @@ export default function BulkCustomerImportPage() {
                   <select
                     value={selectionFilter}
                     onChange={(e) => setSelectionFilter(e.target.value)}
-                    aria-label="Filter by selection status"
+                    aria-label={amritStaticT("Filter by selection status")}
                     className="h-9.5 shrink-0 rounded-xl border border-[#E6E4DD] bg-white px-2.5 text-xs font-bold text-slate-700 outline-none focus:border-indigo-500"
                   >
                     <option value="all">All ({rows.length})</option>
@@ -911,7 +905,7 @@ export default function BulkCustomerImportPage() {
                     className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-[11px] font-bold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
                   >
                     <Square size={13} />
-                    <span>Deselect All</span>
+                    <span>{amritStaticT("Deselect All")}</span>
                   </button>
                 </div>
               </div>
@@ -953,7 +947,7 @@ export default function BulkCustomerImportPage() {
                     <th className="w-12 px-4 py-3.5">
                       <input
                         type="checkbox"
-                        aria-label="Toggle all visible rows"
+                        aria-label={amritStaticT("Toggle all visible rows")}
                         checked={
                           filteredReviewRows.length > 0 &&
                           filteredReviewRows.every((r) =>
@@ -968,13 +962,13 @@ export default function BulkCustomerImportPage() {
                         className="size-4 cursor-pointer rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                       />
                     </th>
-                    <th className="px-3 py-3.5">Row</th>
-                    <th className="px-4 py-3.5">Customer Name</th>
-                    <th className="px-4 py-3.5">Mobile</th>
-                    <th className="px-4 py-3.5">Area</th>
-                    <th className="px-4 py-3.5">Jar Rate</th>
-                    <th className="px-4 py-3.5">Opening Due</th>
-                    <th className="px-4 py-3.5">Deposit</th>
+                    <th className="px-3 py-3.5">{amritStaticT("Row")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Customer Name")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Mobile")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Area")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Jar Rate")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Opening Due")}</th>
+                    <th className="px-4 py-3.5">{amritStaticT("Deposit")}</th>
                   </tr>
                 </thead>
 
@@ -1064,12 +1058,10 @@ export default function BulkCustomerImportPage() {
               </button>
 
               <div className="flex items-center gap-3">
-                <span className="text-xs font-semibold text-slate-500">
-                  Importing{" "}
+                <span className="text-xs font-semibold text-slate-500">{amritStaticT("Importing")}{" "}
                   <strong className="font-extrabold text-[#20223A]">
                     {selectedRows.length}
-                  </strong>{" "}
-                  of {rows.length} rows
+                  </strong>{" "}{amritStaticT("of") + " "}{rows.length} rows
                 </span>
 
                 <button
@@ -1081,13 +1073,12 @@ export default function BulkCustomerImportPage() {
                   {busy ? (
                     <>
                       <LoaderCircle size={17} className="animate-spin" />
-                      <span>Importing...</span>
+                      <span>{amritStaticT("Importing...")}</span>
                     </>
                   ) : (
                     <>
                       <Upload size={17} />
-                      <span>
-                        Import {selectedRows.length} Selected Customers
+                      <span>{amritStaticT("Import") + " "}{selectedRows.length} Selected Customers
                       </span>
                       <ArrowRight size={16} />
                     </>
@@ -1107,8 +1098,7 @@ export default function BulkCustomerImportPage() {
                   Selected for import
                 </p>
                 <p className="mt-0.5 text-sm font-extrabold text-[#20223A] tabular-nums">
-                  {selectedRows.length} of {rows.length} Customers
-                </p>
+                  {selectedRows.length}{" " + amritStaticT("of") + " "}{rows.length}{" " + amritStaticT("Customers")}</p>
               </div>
 
               <button
@@ -1120,7 +1110,7 @@ export default function BulkCustomerImportPage() {
                 {busy ? (
                   <>
                     <LoaderCircle size={16} className="animate-spin" />
-                    <span>Importing</span>
+                    <span>{amritStaticT("Importing")}</span>
                   </>
                 ) : (
                   <>
@@ -1138,7 +1128,7 @@ export default function BulkCustomerImportPage() {
         ======================================================= */}
         {step === 3 && result && (
           <section
-            aria-label="Customer import summary"
+            aria-label={amritStaticT("Customer import summary")}
             className="overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
           >
             <div
@@ -1175,7 +1165,7 @@ export default function BulkCustomerImportPage() {
                   </span>
 
                   <h2 className="mt-1 text-base font-extrabold tracking-tight text-[#20223A] sm:text-xl">
-                    {result.blocked ? "Import stopped" : "Import completed"}
+                    {result.blocked ? amritStaticT("Import stopped") : amritStaticT("Import completed")}
                   </h2>
 
                   <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
@@ -1197,9 +1187,7 @@ export default function BulkCustomerImportPage() {
                   className="mt-0.5 shrink-0 text-rose-600"
                 />
                 <div className="min-w-0">
-                  <h3 className="text-xs font-extrabold text-rose-900 sm:text-sm">
-                    Subscription limit reached
-                  </h3>
+                  <h3 className="text-xs font-extrabold text-rose-900 sm:text-sm">{amritStaticT("Subscription limit reached")}</h3>
                   <p className="mt-0.5 text-xs leading-5 text-rose-800">
                     {result.blockReason ||
                       "Your subscription does not allow adding more active customers."}
@@ -1217,9 +1205,7 @@ export default function BulkCustomerImportPage() {
             {/* 4 Result Metric Boxes (Added, Skipped, Deselected, Invalid) */}
             <div className="grid grid-cols-2 gap-2.5 p-3.5 sm:grid-cols-4 sm:gap-3 sm:p-5">
               <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/60 p-3 sm:p-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
-                  Added
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">{amritStaticT("Added")}</p>
                 <p className="mt-1.5 text-xl font-extrabold text-emerald-950 tabular-nums sm:text-2xl">
                   {result.inserted}
                 </p>
@@ -1256,9 +1242,7 @@ export default function BulkCustomerImportPage() {
             {(result.skippedRows?.length > 0 ||
               result.invalidRows?.length > 0) && (
               <div className="border-t border-[#F1EFEA] p-3.5 sm:p-5">
-                <h3 className="text-xs font-extrabold text-[#20223A] sm:text-sm">
-                  Rows not imported
-                </h3>
+                <h3 className="text-xs font-extrabold text-[#20223A] sm:text-sm">{amritStaticT("Rows not imported")}</h3>
 
                 <div className="mt-2.5 space-y-2">
                   {[
@@ -1276,8 +1260,7 @@ export default function BulkCustomerImportPage() {
                       className="flex flex-col gap-1.5 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#20223A]">
-                          Row {row.rowNumber}: {row.name || "Unnamed customer"}
+                        <p className="text-xs font-bold text-[#20223A]">{amritStaticT("Row") + " "}{row.rowNumber}: {row.name || "Unnamed customer"}
                         </p>
                         <p className="mt-0.5 break-words text-[11px] leading-5 text-slate-500">
                           {row.reason}
@@ -1316,7 +1299,7 @@ export default function BulkCustomerImportPage() {
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#E6E4DD] bg-white px-5 text-xs font-bold text-[#20223A] transition hover:bg-slate-50 active:scale-95 sm:w-auto sm:text-sm"
               >
                 <RefreshCw size={15} />
-                <span>Import Another File</span>
+                <span>{amritStaticT("Import Another File")}</span>
               </button>
             </div>
           </section>

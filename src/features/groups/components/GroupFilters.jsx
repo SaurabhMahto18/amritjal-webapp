@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { Filter, Search, X, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -19,6 +20,7 @@ export default function GroupFilters({
   onClear,
   onCreateGroup,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
 
   const active = filter !== "all" || search.trim() !== "";
@@ -46,8 +48,8 @@ export default function GroupFilters({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search group name..."
-            aria-label="Search customer groups"
+            placeholder={amritStaticT("Search group name...")}
+            aria-label={amritStaticT("Search customer groups")}
             className="h-11 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-10 pr-9 text-xs sm:text-sm font-medium text-[#20223A] outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
           />
 
@@ -55,7 +57,7 @@ export default function GroupFilters({
             <button
               type="button"
               onClick={() => setSearch("")}
-              aria-label="Clear search"
+              aria-label={amritStaticT("Clear search")}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-200/70 hover:text-[#20223A]"
             >
               <X size={14} />
@@ -77,7 +79,7 @@ export default function GroupFilters({
             }`}
           >
             <Filter size={15} aria-hidden="true" />
-            <span>Filters</span>
+            <span>{amritStaticT("Filters")}</span>
             {active && (
               <span className="size-1.5 rounded-full bg-indigo-600" />
             )}
@@ -101,7 +103,7 @@ export default function GroupFilters({
               className="inline-flex h-11 shrink-0 items-center justify-center gap-1 rounded-xl px-3 text-xs sm:text-sm font-bold text-slate-500 transition hover:bg-slate-100 hover:text-[#20223A]"
             >
               <X size={15} aria-hidden="true" />
-              <span className="hidden sm:inline">Clear</span>
+              <span className="hidden sm:inline">{amritStaticT("Clear")}</span>
             </button>
           )}
         </div>
@@ -114,13 +116,11 @@ export default function GroupFilters({
             <label
               htmlFor="group-balance-filter"
               className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500"
-            >
-              Group Balance Status
-            </label>
+            >{amritStaticT("Group Balance Status")}</label>
 
             <div
               role="group"
-              aria-label="Quick balance filter"
+              aria-label={amritStaticT("Quick balance filter")}
               className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {BALANCE_FILTERS.map((item) => {
@@ -137,7 +137,7 @@ export default function GroupFilters({
                         : "text-slate-600 hover:text-[#20223A]"
                     }`}
                   >
-                    {item.label}
+                    {amritStaticT(item.label)}
                   </button>
                 );
               })}

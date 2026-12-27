@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { Calendar, AlertCircle, Check } from "lucide-react";
 import {
   END_OF_MONTH,
@@ -11,6 +12,7 @@ export default function MonthlyDateSelector({
   onEndOfMonthChange,
   disabled = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const selected = value.map(Number);
 
   const toggleDate = (day) => {
@@ -36,8 +38,7 @@ export default function MonthlyDateSelector({
           <span>Select Monthly Dates</span>
           {selected.length > 0 && (
             <span className="ml-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
-              {selected.length} selected
-            </span>
+              {selected.length}{" " + amritStaticT("selected")}</span>
           )}
         </label>
 
@@ -47,7 +48,7 @@ export default function MonthlyDateSelector({
           onClick={toggleAll}
           className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-[#4F46E5] transition hover:bg-indigo-100 disabled:opacity-50"
         >
-          {selected.length === 31 ? "Clear all" : "Select all"}
+          {selected.length === 31 ? amritStaticT("Clear all") : amritStaticT("Select all")}
         </button>
       </div>
 
@@ -119,7 +120,7 @@ export default function MonthlyDateSelector({
               : "bg-slate-100 text-slate-400"
           }`}
         >
-          {endOfMonth ? "Active" : "Off"}
+          {endOfMonth ? amritStaticT("Active") : amritStaticT("Off")}
         </span>
       </label>
 

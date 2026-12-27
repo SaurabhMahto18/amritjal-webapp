@@ -1,3 +1,4 @@
+import { useLanguage } from "../../i18n/LanguageProvider";
 import { Link, NavLink } from "react-router-dom";
 import { memo, useCallback, useEffect, useState } from "react";
 
@@ -37,13 +38,10 @@ import {
   ArrowUpDown,
   RotateCcw,
   PanelLeftClose,
-  PanelLeftOpen,
 } from "lucide-react";
 
-const FULL_LOGO_PATH = "/logo.png";
 const COMPACT_LOGO_PATH = "/amrit-jal-logo-180.png";
 const STORAGE_KEY = "amrit_jal_sidebar_order_v4";
-const COLLAPSE_STORAGE_KEY = "amrit_jal_sidebar_collapsed_v1";
 
 const DEFAULT_GROUPS = [
   {
@@ -169,37 +167,17 @@ function moveArrayItem(list, index, direction) {
   return copy;
 }
 
-const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
+const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false, onToggleCollapsed, mobile = false }) {
+  const { t } = useLanguage();
   const [unreadAnnouncements, setUnreadAnnouncements] = useState(0);
   const [editOrder, setEditOrder] = useState(false);
-  const [fullLogoError, setFullLogoError] = useState(false);
   const [compactLogoError, setCompactLogoError] = useState(false);
 
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(COLLAPSE_STORAGE_KEY) === "true";
-    } catch {
-      return false;
-    }
-  });
-
   const toggleCollapsed = useCallback(() => {
-    setCollapsed((prev) => {
-      const next = !prev;
-      if (next) setEditOrder(false);
-      try {
-        localStorage.setItem(COLLAPSE_STORAGE_KEY, String(next));
-      } catch {
-        // Ignore storage errors
-      }
-      window.dispatchEvent(
-        new CustomEvent("amrit-jal-sidebar-collapsed", {
-          detail: { collapsed: next },
-        })
-      );
-      return next;
-    });
-  }, []);
+    if (mobile) return;
+    if (!collapsed) setEditOrder(false);
+    onToggleCollapsed?.();
+  }, [collapsed, mobile, onToggleCollapsed]);
 
   const [groups, setGroups] = useState(() => {
     try {
@@ -296,64 +274,48 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
 
   return (
     <aside
-      aria-label="Workspace sidebar"
-      className={`relative flex h-full min-h-0 max-w-full flex-col overflow-hidden border-r border-indigo-500/15 bg-gradient-to-b from-[#0E1019] via-[#131624] to-[#0B0D14] text-slate-300 antialiased will-change-[width] transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        collapsed ? "w-[76px]" : "w-[264px]"
-      }`}
+      aria-label={t("Workspace sidebar")}
+      data-collapsed={collapsed ? "true" : "false"}
+      className="amrit-owner-sidebar relative flex h-full w-full min-h-0 max-w-full flex-col overflow-hidden border-r border-indigo-500/15 bg-gradient-to-b from-[#0E1019] via-[#131624] to-[#0B0D14] text-slate-300 antialiased"
     >
       {/* Subtle Ambient Top Glow */}
       <div className="pointer-events-none absolute -left-10 -top-12 size-40 rounded-full bg-indigo-500/15 blur-3xl" />
 
       {/* BRAND LOGO HEADER */}
       <div
-        className={`relative flex h-[84px] shrink-0 items-center border-b border-white/[0.07] bg-white/[0.015] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`relative flex h-[84px] shrink-0 items-center border-b border-white/[0.07] bg-white/[0.015] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           collapsed
-            ? "flex-col justify-center gap-1.5 px-2"
+            ? "justify-center gap-0 px-2"
             : "justify-between gap-2 px-3.5"
         }`}
       >
         <Link
-          to="/dashboard"
-          onClick={onNavigate}
-          aria-label="Go to Dashboard"
-          title="Amrit Jal Dashboard"
-          className={`group flex items-center rounded-xl transition-all duration-300 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
+          to={collapsed ? "#" : "/dashboard"}
+          onClick={(event) => { if (collapsed) { event.preventDefault(); toggleCollapsed(); } else onNavigate?.(); }}
+          onKeyDown={(event) => { if (collapsed && event.key === " ") { event.preventDefault(); toggleCollapsed(); } }}
+          role={collapsed ? "button" : undefined}
+          aria-expanded={collapsed ? false : undefined}
+          aria-label={t(collapsed ? "Expand sidebar" : "Go to Dashboard")}
+          title={collapsed ? t("Expand sidebar") : "Amrit Jal Dashboard"}
+          className={`group flex items-center rounded-xl transition-all duration-200 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
             collapsed ? "justify-center" : "min-w-0 flex-1 py-1"
           }`}
         >
-          {collapsed ? (
-            !compactLogoError ? (
-              <span className="flex size-9.5 items-center justify-center overflow-hidden rounded-xl transition-transform duration-300 group-hover:scale-105">
-                <img
-                  src={COMPACT_LOGO_PATH}
-                  alt="Amrit Jal"
-                  width="38"
-                  height="38"
-                  decoding="async"
-                  onError={() => setCompactLogoError(true)}
-                  className="size-full object-contain"
-                />
-              </span>
-            ) : (
-              <span className="flex size-9.5 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 text-white">
-                <Droplets size={19} strokeWidth={2.2} />
-              </span>
-            )
-          ) : !fullLogoError ? (
-            <img
-              src={FULL_LOGO_PATH}
-              alt="Amrit Jal Dashboard"
-              width="190"
-              height="56"
-              decoding="async"
-              onError={() => setFullLogoError(true)}
-              className="h-11 w-auto max-w-[155px] object-contain object-left transition-transform duration-300 group-hover:scale-[1.02] sm:h-13 sm:max-w-[168px]"
-            />
-          ) : (
-            <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
-              <Droplets size={20} strokeWidth={2.2} />
+          <span className="amrit-sidebar-wordmark">
+            <span className="flex size-9.5 shrink-0 items-center justify-center overflow-hidden rounded-xl transition-transform duration-200 group-hover:scale-105">
+              {!compactLogoError ? (
+                <img src={COMPACT_LOGO_PATH} alt="" width="38" height="38" decoding="async" onError={() => setCompactLogoError(true)} className="size-full object-contain" />
+              ) : (
+                <span className="flex size-full items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 text-white">
+                  <Droplets size={19} strokeWidth={2.2} />
+                </span>
+              )}
             </span>
-          )}
+            <span className="amrit-sidebar-wordmark-text min-w-0" aria-hidden={collapsed ? true : undefined}>
+              <strong className="block whitespace-nowrap text-lg font-black text-[#20223A]">Amrit <span className="text-cyan-700">Jal</span></strong>
+              <small className="block whitespace-nowrap text-[7px] font-bold tracking-wide text-slate-500">WATER DELIVERY SOFTWARE</small>
+            </span>
+          </span>
         </Link>
 
         {/* ACTION CONTROLS */}
@@ -362,10 +324,10 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
             <button
               type="button"
               onClick={() => setEditOrder((prev) => !prev)}
-              title={editOrder ? "Done reordering" : "Reorder menu"}
-              aria-label={editOrder ? "Done reordering" : "Reorder menu"}
+              title={editOrder ? t("Done reordering") : t("Reorder menu")}
+              aria-label={editOrder ? t("Done reordering") : t("Reorder menu")}
               aria-pressed={editOrder}
-              className={`flex size-8 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
+              className={`flex size-8 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
                 editOrder
                   ? "border-indigo-400/60 bg-indigo-600 text-white shadow-[0_4px_12px_rgba(79,70,229,0.4)]"
                   : "border-white/10 bg-white/[0.04] text-slate-400 hover:border-indigo-400/30 hover:bg-white/[0.08] hover:text-white"
@@ -375,28 +337,26 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
             </button>
           )}
 
-          {/* SQUEEZE / EXPAND TOGGLE */}
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            title={collapsed ? "Expand sidebar" : "Squeeze sidebar (icons only)"}
-            aria-label={collapsed ? "Expand sidebar" : "Squeeze sidebar"}
-            aria-expanded={!collapsed}
-            className="hidden size-7.5 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-300 hover:border-indigo-400/40 hover:bg-indigo-600 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 lg:flex"
-          >
-            {collapsed ? (
-              <PanelLeftOpen size={14} aria-hidden="true" />
-            ) : (
+          {/* Only expanded desktop sidebars show the squeeze control. */}
+          {!collapsed && !mobile && (
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              title={t("Squeeze sidebar (icons only)")}
+              aria-label={t("Squeeze sidebar")}
+              aria-expanded={true}
+              className="hidden size-7.5 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-200 hover:border-indigo-400/40 hover:bg-indigo-600 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 lg:flex"
+            >
               <PanelLeftClose size={14} aria-hidden="true" />
-            )}
-          </button>
+            </button>
+          )}
 
           {/* MOBILE CLOSE */}
           <button
             type="button"
             onClick={onNavigate}
-            aria-label="Close navigation"
-            className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-300 hover:bg-rose-500/20 hover:text-rose-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 lg:hidden"
+            aria-label={t("Close navigation")}
+            className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-200 hover:bg-rose-500/20 hover:text-rose-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 lg:hidden"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -407,7 +367,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
       {editOrder && !collapsed && (
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-indigo-400/20 bg-indigo-500/10 px-3.5 py-2 text-[11px] backdrop-blur-xs">
           <span className="truncate font-semibold text-indigo-200">
-            Arrange sections &amp; links
+            {t("Arrange sections & links")}
           </span>
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -417,7 +377,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
               className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
             >
               <RotateCcw size={11} aria-hidden="true" />
-              Reset
+              {t("Reset")}
             </button>
 
             <button
@@ -425,7 +385,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
               onClick={() => setEditOrder(false)}
               className="rounded-lg bg-indigo-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs transition hover:bg-indigo-500"
             >
-              Done
+              {t("Done")}
             </button>
           </div>
         </div>
@@ -433,8 +393,8 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
 
       {/* SCROLLABLE NAVIGATION */}
       <nav
-        aria-label="Main navigation"
-        className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-3.5 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [scrollbar-color:#262b3d_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#262b3d] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1 ${
+        aria-label={t("Main navigation")}
+        className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-3.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] [scrollbar-color:#262b3d_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#262b3d] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1 ${
           collapsed ? "space-y-3 px-2" : "space-y-4 px-3"
         }`}
       >
@@ -445,11 +405,11 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
             <section key={group.id} aria-labelledby={headingId}>
               {collapsed ? (
                 <div
-                  title={group.title}
-                  className="mx-auto mb-2 h-px w-6 rounded-full bg-indigo-400/20 transition-all duration-500"
+                  title={t(group.title)}
+                  className="mx-auto mb-2 h-px w-6 rounded-full bg-indigo-400/20 transition-all duration-200"
                 >
                   <span id={headingId} className="sr-only">
-                    {group.title}
+                    {t(group.title)}
                   </span>
                 </div>
               ) : (
@@ -458,7 +418,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
                     id={headingId}
                     className="whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[0.15em] text-slate-400/80"
                   >
-                    {group.title}
+                    {t(group.title)}
                   </h2>
 
                   <span
@@ -472,7 +432,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
                         type="button"
                         disabled={groupIndex === 0}
                         onClick={() => moveGroup(groupIndex, -1)}
-                        aria-label={`Move ${group.title} section up`}
+                        aria-label={`Move ${t(group.title)} section up`}
                         className="flex size-5 items-center justify-center rounded-md bg-white/10 text-slate-300 transition hover:bg-indigo-600 hover:text-white disabled:pointer-events-none disabled:opacity-25"
                       >
                         <ArrowUp size={11} aria-hidden="true" />
@@ -482,7 +442,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
                         type="button"
                         disabled={groupIndex === groups.length - 1}
                         onClick={() => moveGroup(groupIndex, 1)}
-                        aria-label={`Move ${group.title} section down`}
+                        aria-label={`Move ${t(group.title)} section down`}
                         className="flex size-5 items-center justify-center rounded-md bg-white/10 text-slate-300 transition hover:bg-indigo-600 hover:text-white disabled:pointer-events-none disabled:opacity-25"
                       >
                         <ArrowDown size={11} aria-hidden="true" />
@@ -506,7 +466,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
                           </span>
 
                           <span className="min-w-0 flex-1 truncate">
-                            {label}
+                            {t(label)}
                           </span>
 
                           <div className="flex shrink-0 items-center gap-1">
@@ -516,7 +476,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
                               onClick={() =>
                                 moveItem(groupIndex, itemIndex, -1)
                               }
-                              aria-label={`Move ${label} up`}
+                              aria-label={`Move ${t(label)} up`}
                               className="flex size-6 items-center justify-center rounded-lg bg-white/10 text-slate-300 transition hover:bg-indigo-600 hover:text-white disabled:pointer-events-none disabled:opacity-25"
                             >
                               <ArrowUp size={12} aria-hidden="true" />
@@ -528,7 +488,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
                               onClick={() =>
                                 moveItem(groupIndex, itemIndex, 1)
                               }
-                              aria-label={`Move ${label} down`}
+                              aria-label={`Move ${t(label)} down`}
                               className="flex size-6 items-center justify-center rounded-lg bg-white/10 text-slate-300 transition hover:bg-indigo-600 hover:text-white disabled:pointer-events-none disabled:opacity-25"
                             >
                               <ArrowDown size={12} aria-hidden="true" />
@@ -540,10 +500,10 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
                           to={path}
                           end={Boolean(end)}
                           onClick={onNavigate}
-                          title={label}
-                          aria-label={label}
+                          title={t(label)}
+                          aria-label={t(label)}
                           className={({ isActive }) =>
-                            `group relative flex min-h-[38px] items-center rounded-xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
+                            `group relative flex min-h-[38px] items-center rounded-xl transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
                               collapsed
                                 ? "justify-center px-0 py-1.5"
                                 : "gap-2.5 px-2.5 py-1.5 text-[12.5px] font-semibold"
@@ -565,7 +525,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
 
                               <span
                                 aria-hidden="true"
-                                className={`relative flex shrink-0 items-center justify-center rounded-lg transition-all duration-300 ${
+                                className={`relative flex shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
                                   collapsed ? "size-8.5" : "size-7"
                                 } ${
                                   isActive
@@ -589,14 +549,14 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
 
                               {/* Smooth Text Fade & Width Collapse */}
                               <div
-                                className={`flex min-w-0 items-center overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                                className={`flex min-w-0 items-center overflow-hidden transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                                   collapsed
                                     ? "max-w-0 opacity-0"
                                     : "max-w-[180px] flex-1 opacity-100"
                                 }`}
                               >
                                 <span className="min-w-0 flex-1 truncate">
-                                  {label}
+                                  {t(label)}
                                 </span>
 
                                 {path === "/announcements" &&
@@ -638,16 +598,16 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
 
       {/* COMPACT DARK FOOTER */}
       <div
-        className={`shrink-0 border-t border-white/[0.07] bg-black/25 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`shrink-0 border-t border-white/[0.07] bg-black/25 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           collapsed ? "p-2" : "p-3"
         }`}
       >
         <button
           type="button"
           onClick={onLogout}
-          title="Sign out"
-          aria-label="Sign out"
-          className={`group flex h-9.5 w-full items-center rounded-xl text-xs font-semibold text-slate-300 transition-all duration-300 hover:bg-rose-500/15 hover:text-rose-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-rose-500/40 ${
+          title={t("Sign out")}
+          aria-label={t("Sign out")}
+          className={`group flex h-9.5 w-full items-center rounded-xl text-xs font-semibold text-slate-300 transition-all duration-200 hover:bg-rose-500/15 hover:text-rose-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-rose-500/40 ${
             collapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
           }`}
         >
@@ -659,13 +619,13 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout }) {
           </span>
 
           <div
-            className={`flex min-w-0 items-center overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`flex min-w-0 items-center overflow-hidden transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               collapsed
                 ? "max-w-0 opacity-0"
                 : "max-w-[180px] flex-1 opacity-100"
             }`}
           >
-            <span className="flex-1 truncate text-left">Sign out</span>
+            <span className="flex-1 truncate text-left">{t("Sign out")}</span>
             <span className="rounded-md bg-white/[0.05] px-1.5 py-0.5 text-[9.5px] font-bold text-slate-400">
               v1.0
             </span>

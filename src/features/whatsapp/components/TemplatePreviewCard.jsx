@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useRef } from "react";
 import {
   MessageSquareText,
@@ -20,6 +21,7 @@ export default function TemplatePreviewCard({
   previewCustomer,
   businessName,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const textareaRef = useRef(null);
 
   const handleInsertVariable = (token) => {
@@ -66,9 +68,7 @@ export default function TemplatePreviewCard({
             <MessageSquareText size={16} />
           </span>
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
-              Message Composer
-            </h2>
+            <h2 className="text-sm font-bold text-slate-900">{amritStaticT("Message Composer")}</h2>
             <p className="text-[11px] text-slate-500">
               Customize template & preview live
             </p>
@@ -78,19 +78,17 @@ export default function TemplatePreviewCard({
         <button
           type="button"
           onClick={handleResetTemplate}
-          title="Reset to default template"
+          title={amritStaticT("Reset to default template")}
           className="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200 bg-[#faf8f5] px-2.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100"
         >
           <RotateCcw size={12} />
-          <span>Reset</span>
+          <span>{amritStaticT("Reset")}</span>
         </button>
       </div>
 
       {/* Preset Selector */}
       <div>
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          Select Template Preset
-        </label>
+        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Select Template Preset")}</label>
         <select
           value={selectedTemplateId}
           onChange={(e) => onSelectTemplate(e.target.value)}
@@ -132,9 +130,7 @@ export default function TemplatePreviewCard({
 
       {/* Editable Message Box */}
       <div>
-        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          Message Text
-        </label>
+        <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Message Text")}</label>
         <textarea
           ref={textareaRef}
           rows={6}

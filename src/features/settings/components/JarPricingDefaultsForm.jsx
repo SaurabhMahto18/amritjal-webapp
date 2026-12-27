@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
 import {
   Package,
@@ -34,6 +35,7 @@ const currency = (value) =>
   }).format(Number(value) || 0);
 
 export default function JarPricingDefaultsForm() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [businessId, setBusinessId] = useState(null);
   const [existingAdditionalSettings, setExistingAdditionalSettings] = useState(
     {}
@@ -167,9 +169,7 @@ export default function JarPricingDefaultsForm() {
     return (
       <section className="flex min-h-64 items-center justify-center rounded-[22px] border border-[#E6E4DD] bg-white p-8">
         <LoaderCircle size={20} className="animate-spin text-[#4F46E5]" />
-        <span className="ml-3 text-sm font-medium text-slate-500">
-          Loading jar deposit settings...
-        </span>
+        <span className="ml-3 text-sm font-medium text-slate-500">{amritStaticT("Loading jar deposit settings...")}</span>
       </section>
     );
   }
@@ -184,9 +184,7 @@ export default function JarPricingDefaultsForm() {
               <Package size={21} />
             </div>
             <div>
-              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">
-                Jar & Deposit Defaults
-              </h2>
+              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">{amritStaticT("Jar & Deposit Defaults")}</h2>
               <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
                 Configure refundable jar deposits, damage penalties, and onboarding rules.
               </p>
@@ -198,9 +196,7 @@ export default function JarPricingDefaultsForm() {
             onClick={() => setRates(DEFAULT_RATES)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700"
           >
-            <RotateCcw size={13} />
-            Reset Standard
-          </button>
+            <RotateCcw size={13} />{amritStaticT("Reset Standard")}</button>
         </div>
 
         {/* Info Banner */}
@@ -214,9 +210,7 @@ export default function JarPricingDefaultsForm() {
 
         {/* Section 1: Refundable Security Deposits */}
         <div className="mt-6">
-          <h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            1. Refundable Security Deposit Rates (Per Unit)
-          </h3>
+          <h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("1. Refundable Security Deposit Rates (Per Unit)")}</h3>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
             {[
@@ -270,9 +264,7 @@ export default function JarPricingDefaultsForm() {
 
         {/* Section 2: Damage / Lost Penalties & Trial Jars */}
         <div className="mt-6">
-          <h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            2. Damage / Lost Penalties & Trial Policy
-          </h3>
+          <h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("2. Damage / Lost Penalties & Trial Policy")}</h3>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
             <div className="rounded-2xl border border-rose-200/70 bg-rose-50/30 p-3.5">
@@ -384,9 +376,7 @@ export default function JarPricingDefaultsForm() {
                 htmlFor="depositRefundPolicy"
                 className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[#20223A]"
               >
-                <FileCheck2 size={13} className="text-indigo-600" />
-                Deposit Refund Policy Note (Shown on Receipts)
-              </label>
+                <FileCheck2 size={13} className="text-indigo-600" />{amritStaticT("Deposit Refund Policy Note (Shown on Receipts)")}</label>
               <input
                 id="depositRefundPolicy"
                 type="text"
@@ -493,7 +483,7 @@ export default function JarPricingDefaultsForm() {
             ) : (
               <Save size={16} />
             )}
-            {saving ? "Saving..." : "Save Deposit Defaults"}
+            {saving ? amritStaticT("Saving...") : amritStaticT("Save Deposit Defaults")}
           </button>
         </div>
       </section>

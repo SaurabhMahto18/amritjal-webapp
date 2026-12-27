@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowDownLeft,
@@ -78,6 +79,7 @@ const VIEW_TABS = [
 ];
 
 export default function SalaryHistoryTab({ employee, month }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [transactions, setTransactions] = useState([]);
   const [form, setForm] = useState(blank);
   const [activeGroup, setActiveGroup] = useState("all");
@@ -183,7 +185,7 @@ export default function SalaryHistoryTab({ employee, month }) {
           <button
             type="button"
             onClick={() => setSuccess("")}
-            aria-label="Dismiss"
+            aria-label={amritStaticT("Dismiss")}
           >
             <X size={14} />
           </button>
@@ -236,9 +238,7 @@ export default function SalaryHistoryTab({ employee, month }) {
           {/* Compact Statement Breakdown Card */}
           <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
             <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Payroll Statement
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Payroll Statement")}</h3>
               <span className="text-[11px] font-semibold text-slate-400">
                 {month}
               </span>
@@ -301,9 +301,7 @@ export default function SalaryHistoryTab({ employee, month }) {
 
             <div className="grid grid-cols-[1.2fr_1fr_0.9fr_1.3fr_auto] items-end gap-2">
               <label className="block">
-                <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Category
-                </span>
+                <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Category")}</span>
                 <select
                   value={form.transaction_type}
                   onChange={(e) => change("transaction_type", e.target.value)}
@@ -318,9 +316,7 @@ export default function SalaryHistoryTab({ employee, month }) {
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Date
-                </span>
+                <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Date")}</span>
                 <input
                   type="date"
                   required
@@ -331,9 +327,7 @@ export default function SalaryHistoryTab({ employee, month }) {
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Amount (₹)
-                </span>
+                <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Amount (₹)")}</span>
                 <input
                   type="number"
                   min="0.01"
@@ -347,14 +341,12 @@ export default function SalaryHistoryTab({ employee, month }) {
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Notes
-                </span>
+                <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Notes")}</span>
                 <input
                   type="text"
                   value={form.notes}
                   onChange={(e) => change("notes", e.target.value)}
-                  placeholder="Cash / UPI / remark"
+                  placeholder={amritStaticT("Cash / UPI / remark")}
                   className="h-9 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-2.5 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white"
                 />
               </label>
@@ -369,7 +361,7 @@ export default function SalaryHistoryTab({ employee, month }) {
                 ) : (
                   <Plus size={14} />
                 )}
-                <span>Add</span>
+                <span>{amritStaticT("Add")}</span>
               </button>
             </div>
           </form>
@@ -397,8 +389,7 @@ export default function SalaryHistoryTab({ employee, month }) {
               </div>
 
               <span className="text-[11px] font-semibold text-slate-400">
-                {filteredTransactions.length} entries
-              </span>
+                {filteredTransactions.length}{" " + amritStaticT("entries")}</span>
             </div>
 
             {filteredTransactions.length ? (
@@ -456,10 +447,10 @@ export default function SalaryHistoryTab({ employee, month }) {
                   <table className="w-full min-w-[540px] text-left text-xs">
                     <thead className="border-b border-slate-100 bg-[#faf8f5]/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                       <tr>
-                        <th className="px-4 py-3">Date</th>
-                        <th className="px-4 py-3">Category</th>
-                        <th className="px-4 py-3">Notes / Reference</th>
-                        <th className="px-4 py-3 text-right">Amount</th>
+                        <th className="px-4 py-3">{amritStaticT("Date")}</th>
+                        <th className="px-4 py-3">{amritStaticT("Category")}</th>
+                        <th className="px-4 py-3">{amritStaticT("Notes / Reference")}</th>
+                        <th className="px-4 py-3 text-right">{amritStaticT("Amount")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -534,15 +525,13 @@ export default function SalaryHistoryTab({ employee, month }) {
                 <h3
                   id="mobile-salary-modal-title"
                   className="text-xs font-bold uppercase tracking-wider"
-                >
-                  Add Salary Entry
-                </h3>
+                >{amritStaticT("Add Salary Entry")}</h3>
               </div>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setMobileModalOpen(false)}
-                aria-label="Close modal"
+                aria-label={amritStaticT("Close modal")}
                 className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-slate-300"
               >
                 <X size={15} />
@@ -587,9 +576,7 @@ export default function SalaryHistoryTab({ employee, month }) {
                   </label>
 
                   <label className="block">
-                    <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                      Amount (₹) *
-                    </span>
+                    <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Amount (₹) *")}</span>
                     <input
                       type="number"
                       min="0.01"
@@ -604,14 +591,12 @@ export default function SalaryHistoryTab({ employee, month }) {
                 </div>
 
                 <label className="block">
-                  <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Notes (Optional)
-                  </span>
+                  <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Notes (Optional)")}</span>
                   <input
                     type="text"
                     value={form.notes}
                     onChange={(e) => change("notes", e.target.value)}
-                    placeholder="Cash / UPI / remark"
+                    placeholder={amritStaticT("Cash / UPI / remark")}
                     className="h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white"
                   />
                 </label>
@@ -625,7 +610,7 @@ export default function SalaryHistoryTab({ employee, month }) {
                   className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700"
                 >
                   <RotateCcw size={14} />
-                  <span>Reset</span>
+                  <span>{amritStaticT("Reset")}</span>
                 </button>
                 <button
                   type="submit"
@@ -637,7 +622,7 @@ export default function SalaryHistoryTab({ employee, month }) {
                   ) : (
                     <Banknote size={14} />
                   )}
-                  <span>{busy ? "Saving..." : "Save Entry"}</span>
+                  <span>{busy ? amritStaticT("Saving...") : amritStaticT("Save Entry")}</span>
                 </button>
               </div>
             </form>

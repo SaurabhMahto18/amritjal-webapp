@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -45,6 +46,7 @@ function StatusPill({ status }) {
 }
 
 export default function AdminBusinessDetails() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { businessId } = useParams();
 
   const [data, setData] = useState(null);
@@ -174,9 +176,7 @@ export default function AdminBusinessDetails() {
           <ShieldAlert size={22} />
         </div>
 
-        <h2 className="mt-3 text-base font-bold text-slate-900 sm:text-lg">
-          Business Not Found
-        </h2>
+        <h2 className="mt-3 text-base font-bold text-slate-900 sm:text-lg">{amritStaticT("Business Not Found")}</h2>
 
         <p className="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">
           {error || "Unable to locate this business record in the database."}
@@ -249,7 +249,7 @@ export default function AdminBusinessDetails() {
                   onClick={handleCopyId}
                   className="inline-flex items-center gap-1 rounded-md bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-300 transition hover:bg-white/10 hover:text-emerald-300 active:scale-95"
                 >
-                  <span>ID: {business.id?.slice(0, 12)}…</span>
+                  <span>{amritStaticT("ID:") + " "}{business.id?.slice(0, 12)}…</span>
                   {copiedId ? (
                     <Check size={11} className="text-emerald-400" />
                   ) : (
@@ -260,7 +260,7 @@ export default function AdminBusinessDetails() {
                 {createdLabel && (
                   <span className="inline-flex items-center gap-1">
                     <Calendar size={11} className="text-emerald-400" />
-                    <span>Joined {createdLabel}</span>
+                    <span>{amritStaticT("Joined") + " "}{createdLabel}</span>
                   </span>
                 )}
               </div>
@@ -291,7 +291,7 @@ export default function AdminBusinessDetails() {
       {/* MOBILE COMPACT SECTION SWITCHER (< md) */}
       <div
         role="tablist"
-        aria-label="Business detail sections"
+        aria-label={amritStaticT("Business detail sections")}
         className="grid grid-cols-4 gap-1 rounded-2xl border border-slate-200/90 bg-white p-1 shadow-2xs md:hidden"
       >
         {mobileTabs.map((tab) => {
@@ -311,7 +311,7 @@ export default function AdminBusinessDetails() {
               }`}
             >
               <Icon size={13} />
-              <span>{tab.label}</span>
+              <span>{amritStaticT(tab.label)}</span>
             </button>
           );
         })}

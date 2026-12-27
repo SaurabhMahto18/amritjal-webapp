@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { useRef, useState } from "react";
 import {
@@ -11,6 +12,7 @@ export default function FileUploadStep({
   onFileParsed,
   busy = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const inputRef = useRef(null);
   const [error, setError] = useState("");
 
@@ -51,9 +53,7 @@ export default function FileUploadStep({
           <UploadCloud size={32} />
         </div>
 
-        <h2 className="mt-5 text-xl font-bold text-slate-900">
-          Import delivery records
-        </h2>
+        <h2 className="mt-5 text-xl font-bold text-slate-900">{amritStaticT("Import delivery records")}</h2>
 
         <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
           Upload a CSV or Excel file containing customer details, delivery
@@ -103,7 +103,7 @@ export default function FileUploadStep({
           className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <UploadCloud size={18} />
-          {busy ? "Reading file..." : "Choose CSV / Excel File"}
+          {busy ? amritStaticT("Reading file...") : amritStaticT("Choose CSV / Excel File")}
         </button>
 
         <p className="mt-3 text-xs text-slate-400">

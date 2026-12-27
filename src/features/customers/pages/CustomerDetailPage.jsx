@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -162,6 +163,7 @@ function DetailItem({ icon: Icon, label, value }) {
 }
 
 function LoadingState() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <main className="flex min-h-[70vh] items-center justify-center bg-[#FAF9F5] px-4 font-sans text-[#20223A] antialiased">
       <div
@@ -176,9 +178,7 @@ function LoadingState() {
             aria-hidden="true"
           />
         </div>
-        <h1 className="mt-4 text-base font-extrabold tracking-tight text-[#20223A]">
-          Loading Customer
-        </h1>
+        <h1 className="mt-4 text-base font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Loading Customer")}</h1>
         <p className="mt-1.5 text-xs sm:text-sm text-slate-500">
           Retrieving profile, deliveries, and ledger records...
         </p>
@@ -188,6 +188,7 @@ function LoadingState() {
 }
 
 function ErrorState({ message, onRetry }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <main className="flex min-h-[70vh] items-center justify-center bg-[#FAF9F5] px-4 py-10 font-sans text-[#20223A] antialiased">
       <div
@@ -198,9 +199,7 @@ function ErrorState({ message, onRetry }) {
           <AlertCircle size={26} aria-hidden="true" />
         </div>
 
-        <h1 className="mt-4 text-lg sm:text-xl font-extrabold tracking-tight text-[#20223A]">
-          Unable to Load Customer
-        </h1>
+        <h1 className="mt-4 text-lg sm:text-xl font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Unable to Load Customer")}</h1>
 
         <p className="mt-2 text-xs sm:text-sm leading-6 text-slate-500">
           {message}
@@ -212,17 +211,13 @@ function ErrorState({ message, onRetry }) {
             onClick={onRetry}
             className="inline-flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-5 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95"
           >
-            <RefreshCw size={15} aria-hidden="true" />
-            Try Again
-          </button>
+            <RefreshCw size={15} aria-hidden="true" />{amritStaticT("Try Again")}</button>
 
           <Link
             to="/customers"
             className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-5 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-100 active:scale-95"
           >
-            <ArrowLeft size={15} aria-hidden="true" />
-            Customers
-          </Link>
+            <ArrowLeft size={15} aria-hidden="true" />{amritStaticT("Customers")}</Link>
         </div>
       </div>
     </main>
@@ -245,6 +240,7 @@ function ProductField({ label, children }) {
 ---------------------------------- */
 
 function CustomerProducts({ customerId, customerServiceApi }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [assignments, setAssignments] = useState([]);
   const [availableProducts, setAvailableProducts] = useState([]);
 
@@ -442,9 +438,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
     <div className="space-y-4 sm:space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[#20223A]">
-            Assigned Products
-          </h2>
+          <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Assigned Products")}</h2>
           <p className="mt-0.5 text-xs sm:text-sm text-slate-500">
             Manage customer-specific products, custom rates, and default quantities.
           </p>
@@ -460,7 +454,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
           className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-xs sm:text-sm font-bold text-white shadow-xs transition hover:bg-indigo-700 active:scale-95"
         >
           {showForm ? <X size={16} /> : <Plus size={16} />}
-          <span>{showForm ? "Close" : "Assign Product"}</span>
+          <span>{showForm ? amritStaticT("Close") : "Assign Product"}</span>
         </button>
       </div>
 
@@ -476,9 +470,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
             onClick={loadProducts}
             disabled={saving || loading}
             className="shrink-0 font-bold underline underline-offset-2 disabled:opacity-50"
-          >
-            Retry
-          </button>
+          >{amritStaticT("Retry")}</button>
         </div>
       )}
 
@@ -497,9 +489,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
           onSubmit={handleAssignProduct}
           className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-[#EEF0FF]/70 via-[#FAF9F5] to-white p-4 sm:p-5"
         >
-          <h3 className="mb-3.5 text-sm font-extrabold text-[#20223A]">
-            Assign New Product
-          </h3>
+          <h3 className="mb-3.5 text-sm font-extrabold text-[#20223A]">{amritStaticT("Assign New Product")}</h3>
 
           {unassignedProducts.length === 0 ? (
             <p className="rounded-xl border border-[#ECEAE2] bg-white p-4 text-xs sm:text-sm text-slate-500">
@@ -563,7 +553,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
                   ) : (
                     <Save size={15} />
                   )}
-                  <span>{saving ? "Saving..." : "Save Assignment"}</span>
+                  <span>{saving ? amritStaticT("Saving...") : amritStaticT("Save Assignment")}</span>
                 </button>
 
                 <button
@@ -571,9 +561,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
                   onClick={resetForm}
                   disabled={saving}
                   className="h-10 rounded-xl border border-[#E6E4DD] bg-white px-4 text-xs sm:text-sm font-bold text-[#20223A] hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
+                >{amritStaticT("Cancel")}</button>
               </div>
             </>
           )}
@@ -585,9 +573,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
           <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
             <Package size={24} />
           </div>
-          <h3 className="mt-3.5 text-base font-extrabold text-[#20223A]">
-            No Products Assigned
-          </h3>
+          <h3 className="mt-3.5 text-base font-extrabold text-[#20223A]">{amritStaticT("No Products Assigned")}</h3>
           <p className="mx-auto mt-1.5 max-w-md text-xs sm:text-sm text-slate-500">
             Assign a product to this customer to manage custom delivery rates and default quantities.
           </p>
@@ -605,12 +591,11 @@ function CustomerProducts({ customerId, customerServiceApi }) {
           {assignments.map((item) => (
             <article
               key={item.id}
-              className="rounded-2xl border border-[#E6E4DD] bg-white p-4 shadow-2xs transition-all hover:border-indigo-200/80 sm:p-5"
+              className="amrit-assigned-product-card rounded-2xl border border-[#E6E4DD] bg-white p-4 shadow-2xs transition-all hover:border-indigo-200/80 sm:p-5"
             >
               {editingId === item.id ? (
                 <form onSubmit={handleUpdateAssignment} className="space-y-3.5">
-                  <h3 className="text-sm font-extrabold text-[#20223A]">
-                    Edit {item.productName}
+                  <h3 className="text-sm font-extrabold text-[#20223A]">{amritStaticT("Edit") + " "}{item.productName}
                   </h3>
 
                   <div className="grid grid-cols-2 gap-3">
@@ -650,7 +635,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
                       className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
                     >
                       <Save size={14} />
-                      <span>Save Changes</span>
+                      <span>{amritStaticT("Save Changes")}</span>
                     </button>
 
                     <button
@@ -658,9 +643,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
                       onClick={() => setEditingId("")}
                       disabled={saving}
                       className="h-9 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 text-xs font-bold text-[#20223A]"
-                    >
-                      Cancel
-                    </button>
+                    >{amritStaticT("Cancel")}</button>
                   </div>
                 </form>
               ) : (
@@ -681,9 +664,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
                       </div>
                     </div>
 
-                    <span className="rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
-                      Active
-                    </span>
+                    <span className="rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">{amritStaticT("Active")}</span>
                   </div>
 
                   <div className="mt-4 grid grid-cols-2 gap-2.5">
@@ -708,8 +689,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
 
                   {confirmDeactivateItem?.id === item.id ? (
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50/80 p-2.5">
-                      <span className="text-[11px] font-bold text-rose-900">
-                        Remove {item.productName}?
+                      <span className="text-[11px] font-bold text-rose-900">{amritStaticT("Remove") + " "}{item.productName}?
                       </span>
                       <div className="flex items-center gap-1.5">
                         <button
@@ -717,23 +697,18 @@ function CustomerProducts({ customerId, customerServiceApi }) {
                           onClick={() => setConfirmDeactivateItem(null)}
                           disabled={saving}
                           className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700"
-                        >
-                          Cancel
-                        </button>
+                        >{amritStaticT("Cancel")}</button>
                         <button
                           type="button"
                           onClick={() => void executeDeactivate(item)}
                           disabled={saving}
                           className="rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-rose-700"
-                        >
-                          Confirm
-                        </button>
+                        >{amritStaticT("Confirm")}</button>
                       </div>
                     </div>
                   ) : (
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <p className="text-[11px] text-slate-400">
-                        From {formatDate(item.effectiveFrom)}
+                      <p className="text-[11px] text-slate-400">{amritStaticT("From") + " "}{formatDate(item.effectiveFrom)}
                       </p>
 
                       <div className="flex gap-1.5">
@@ -744,7 +719,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
                           className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
                         >
                           <Pencil size={12} />
-                          <span>Edit</span>
+                          <span>{amritStaticT("Edit")}</span>
                         </button>
 
                         <button
@@ -754,7 +729,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
                           className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-rose-200/80 bg-rose-50/40 px-3 text-xs font-bold text-rose-600 transition hover:bg-rose-600 hover:text-white"
                         >
                           <Trash2 size={12} />
-                          <span>Remove</span>
+                          <span>{amritStaticT("Remove")}</span>
                         </button>
                       </div>
                     </div>
@@ -766,7 +741,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
         </div>
       )}
 
-      <div className="flex items-start gap-2.5 rounded-2xl border border-indigo-100 bg-[#EEF0FF]/60 p-3.5">
+      <div className="amrit-customer-info flex items-start gap-2.5 rounded-2xl border border-indigo-100 bg-[#EEF0FF]/60 p-3.5">
         <Info size={17} className="mt-0.5 shrink-0 text-indigo-700" />
         <p className="text-[11px] sm:text-xs leading-5 text-indigo-950/80">
           Product assignment controls which items appear during delivery entry for this customer. Updating a rate does not modify past deliveries.
@@ -781,6 +756,7 @@ function CustomerProducts({ customerId, customerServiceApi }) {
 ---------------------------------- */
 
 export default function CustomerDetailPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { customerId } = useParams();
   const navigate = useNavigate();
 
@@ -1416,9 +1392,7 @@ export default function CustomerDetailPage() {
           <div className="space-y-4 sm:space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[#20223A]">
-                  Customer Profile
-                </h2>
+                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Customer Profile")}</h2>
                 <p className="mt-0.5 text-xs sm:text-sm text-slate-500">
                   Contact information, pricing & account registration details.
                 </p>
@@ -1634,7 +1608,7 @@ export default function CustomerDetailPage() {
     <CustomerDetailLayout
       header={
         <div className="space-y-3">
-          <nav aria-label="Breadcrumb">
+          <nav aria-label={amritStaticT("Breadcrumb")}>
             <Link
               to="/customers"
               className="group inline-flex items-center gap-2 rounded-xl border border-[#E6E4DD] bg-white px-3 py-1.5 text-xs sm:text-sm font-bold text-[#20223A] shadow-2xs transition hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-indigo-700 active:scale-95"
@@ -1665,13 +1639,11 @@ export default function CustomerDetailPage() {
       sidebar={
         activeTab === "overview" ? (
           <aside
-            aria-label="Customer settings menu"
-            className="w-full min-w-0 overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
+            aria-label={amritStaticT("Customer settings menu")}
+            className="amrit-customer-settings w-full min-w-0 overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
           >
             <div className="border-b border-[#F1EFEA] bg-[#FAF9F5]/60 px-3.5 py-2.5 sm:px-5 sm:py-3.5">
-              <h2 className="text-xs sm:text-sm font-extrabold tracking-tight text-[#20223A]">
-                Account Settings
-              </h2>
+              <h2 className="text-xs sm:text-sm font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Account Settings")}</h2>
               <p className="mt-0.5 hidden text-[11px] text-slate-500 lg:block">
                 Profile, pricing, deposits & preferences
               </p>

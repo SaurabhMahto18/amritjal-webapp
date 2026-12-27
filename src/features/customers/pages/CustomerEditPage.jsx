@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -14,6 +15,7 @@ import CustomerForm from "../components/CustomerForm";
 import { useCustomers } from "../hooks/useCustomers";
 
 export default function CustomerEditPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { customerId } = useParams();
   const navigate = useNavigate();
 
@@ -154,9 +156,7 @@ export default function CustomerEditPage() {
             />
           </div>
 
-          <h1 className="mt-4 text-base font-extrabold tracking-tight text-[#20223A]">
-            Loading Customer
-          </h1>
+          <h1 className="mt-4 text-base font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Loading Customer")}</h1>
 
           <p className="mt-1.5 text-center text-xs sm:text-sm text-slate-500">
             Retrieving customer profile and pricing details...
@@ -178,9 +178,7 @@ export default function CustomerEditPage() {
             <AlertCircle size={26} aria-hidden="true" />
           </div>
 
-          <h1 className="mt-4 text-lg sm:text-xl font-extrabold tracking-tight text-[#20223A]">
-            Customer Unavailable
-          </h1>
+          <h1 className="mt-4 text-lg sm:text-xl font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Customer Unavailable")}</h1>
 
           <p className="mt-2 text-xs sm:text-sm leading-6 text-slate-500">
             {error || "This customer could not be found."}
@@ -205,7 +203,7 @@ export default function CustomerEditPage() {
     <main className="min-h-screen bg-[#FAF9F5] px-2.5 py-3 font-sans text-[#20223A] antialiased sm:px-5 sm:py-5 lg:px-8 lg:py-7">
       <div className="mx-auto max-w-5xl space-y-3 sm:space-y-5">
         {/* TOP NAVIGATION BAR */}
-        <nav aria-label="Breadcrumb" className="flex items-center justify-between">
+        <nav aria-label={amritStaticT("Breadcrumb")} className="flex items-center justify-between">
           <Link
             to={`/customers/${customerId}`}
             className="group inline-flex items-center gap-2 rounded-xl border border-[#E6E4DD] bg-white px-3 py-1.5 text-xs sm:text-sm font-bold text-[#20223A] shadow-2xs transition hover:border-indigo-200 hover:bg-indigo-50/60 hover:text-indigo-700 active:scale-95"
@@ -250,9 +248,7 @@ export default function CustomerEditPage() {
                   )}
                 </div>
 
-                <h1 className="mt-1.5 truncate text-lg font-extrabold tracking-tight text-white sm:text-2xl lg:text-3xl">
-                  Edit Customer
-                </h1>
+                <h1 className="mt-1.5 truncate text-lg font-extrabold tracking-tight text-white sm:text-2xl lg:text-3xl">{amritStaticT("Edit Customer")}</h1>
 
                 <p className="mt-1 max-w-2xl break-words text-[11px] leading-4 text-slate-300 sm:text-xs sm:leading-5">
                   Update contact details, jar rates, and account preferences for{" "}
@@ -288,7 +284,7 @@ export default function CustomerEditPage() {
 
         {/* CUSTOMER FORM CONTAINER */}
         <section
-          aria-label="Edit customer form"
+          aria-label={amritStaticT("Edit customer form")}
           className="w-full min-w-0 rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-5 lg:p-6"
         >
           <CustomerForm

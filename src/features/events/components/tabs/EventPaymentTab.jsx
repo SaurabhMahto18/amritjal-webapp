@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -128,6 +129,7 @@ function Field({ label, required, children }) {
 --------------------------------------------- */
 
 function PaymentModal({ event, customers, employees, onClose, onSaved }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const initialCustomerId = String(
     event?.customerId || event?.customer_id || ""
   );
@@ -269,9 +271,7 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
               <h2
                 id="event-payment-title"
                 className="truncate text-base font-extrabold tracking-tight"
-              >
-                Record Event Payment
-              </h2>
+              >{amritStaticT("Record Event Payment")}</h2>
               <p className="truncate text-[11px] text-indigo-200">
                 {event?.eventName || event?.event_name || "Event payment"}
               </p>
@@ -282,7 +282,7 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
             type="button"
             onClick={onClose}
             disabled={saving}
-            aria-label="Close payment form"
+            aria-label={amritStaticT("Close payment form")}
             className="flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50 touch-manipulation"
           >
             <X size={18} />
@@ -305,7 +305,7 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
           )}
 
           {/* Payment Mode Pills */}
-          <Field label="1. Payment Mode" required>
+          <Field label={amritStaticT("1. Payment Mode")} required>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {methods.map((method) => {
                 const active = form.method === method.value;
@@ -323,7 +323,7 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
                   >
                     <span className="flex items-center justify-center gap-1.5">
                       {active && <CheckCircle2 size={13} />}
-                      <span>{method.label}</span>
+                      <span>{amritStaticT(method.label)}</span>
                     </span>
                   </button>
                 );
@@ -332,21 +332,21 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
           </Field>
 
           {form.method === "upi" && (
-            <Field label="Online Payment Channel" required>
+            <Field label={amritStaticT("Online Payment Channel")} required>
               <select
                 value={form.onlineMethod}
                 onChange={(e) => update("onlineMethod", e.target.value)}
                 className={inputClass}
               >
                 <option value="upi">UPI</option>
-                <option value="bank_transfer">Bank Transfer</option>
+                <option value="bank_transfer">{amritStaticT("Bank Transfer")}</option>
               </select>
             </Field>
           )}
 
           {/* Customer & Receiver */}
           <div className="space-y-3 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/70 p-3.5">
-            <Field label="Customer Name" required>
+            <Field label={amritStaticT("Customer Name")} required>
               <select
                 value={form.customerId}
                 onChange={(e) => update("customerId", e.target.value)}
@@ -367,7 +367,7 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
               )}
             </Field>
 
-            <Field label="Received By (Staff)" required>
+            <Field label={amritStaticT("Received By (Staff)")} required>
               <select
                 value={form.employeeId}
                 onChange={(e) => update("employeeId", e.target.value)}
@@ -391,7 +391,7 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
           {/* Amount & Date */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <Field label="Amount (₹)" required>
+              <Field label={amritStaticT("Amount (₹)")} required>
                 <div className="relative">
                   <IndianRupee
                     size={15}
@@ -425,7 +425,7 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
               </div>
             </div>
 
-            <Field label="Payment Date" required>
+            <Field label={amritStaticT("Payment Date")} required>
               <input
                 type="date"
                 max={today()}
@@ -437,7 +437,7 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
           </div>
 
           {/* Remark */}
-          <Field label="Remark (Optional)">
+          <Field label={amritStaticT("Remark (Optional)")}>
             <textarea
               rows={2}
               maxLength={500}
@@ -456,9 +456,7 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
             onClick={resetForm}
             disabled={saving}
             className="min-h-[44px] rounded-xl border border-[#E6E3DC] bg-white text-xs font-semibold text-[#20223A] transition hover:bg-slate-50 disabled:opacity-50 touch-manipulation sm:text-sm"
-          >
-            Reset
-          </button>
+          >{amritStaticT("Reset")}</button>
 
           <button
             type="submit"
@@ -467,7 +465,7 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
             className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#4F46E5] text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA] active:scale-[0.99] disabled:opacity-60 touch-manipulation sm:text-sm"
           >
             {saving && <LoaderCircle size={16} className="animate-spin" />}
-            <span>{saving ? "Saving..." : "Save Payment"}</span>
+            <span>{saving ? amritStaticT("Saving...") : amritStaticT("Save Payment")}</span>
           </button>
         </footer>
       </section>
@@ -480,6 +478,7 @@ function PaymentModal({ event, customers, employees, onClose, onSaved }) {
 --------------------------------------------- */
 
 function PaymentDetailsModal({ payment, receiver, event, onClose, onPrint }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   useEffect(() => {
     if (!payment) return undefined;
 
@@ -514,9 +513,7 @@ function PaymentDetailsModal({ payment, receiver, event, onClose, onPrint }) {
       >
         <header className="flex items-center justify-between bg-[#20223A] px-5 py-3.5 text-white">
           <div className="min-w-0">
-            <h2 id="payment-details-title" className="text-base font-extrabold">
-              Payment Receipt Details
-            </h2>
+            <h2 id="payment-details-title" className="text-base font-extrabold">{amritStaticT("Payment Receipt Details")}</h2>
             <p className="mt-0.5 truncate text-[11px] text-indigo-200">
               {event?.eventName || event?.event_name || "Event"}
             </p>
@@ -525,7 +522,7 @@ function PaymentDetailsModal({ payment, receiver, event, onClose, onPrint }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close details"
+            aria-label={amritStaticT("Close details")}
             className="flex size-9 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white"
           >
             <X size={18} />
@@ -580,9 +577,7 @@ function PaymentDetailsModal({ payment, receiver, event, onClose, onPrint }) {
               type="button"
               onClick={onClose}
               className="min-h-[44px] flex-1 rounded-xl border border-[#E6E3DC] bg-white text-xs font-semibold text-[#20223A] hover:bg-[#FAF9F5] sm:text-sm"
-            >
-              Close
-            </button>
+            >{amritStaticT("Close")}</button>
 
             <button
               type="button"
@@ -590,7 +585,7 @@ function PaymentDetailsModal({ payment, receiver, event, onClose, onPrint }) {
               className="inline-flex min-h-[44px] flex-[1.5] items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA] sm:text-sm"
             >
               <Printer size={16} />
-              <span>Print Receipt</span>
+              <span>{amritStaticT("Print Receipt")}</span>
             </button>
           </div>
         </div>
@@ -604,6 +599,7 @@ function PaymentDetailsModal({ payment, receiver, event, onClose, onPrint }) {
 --------------------------------------------- */
 
 export default function EventPaymentTab({ event }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [payments, setPayments] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [employees, setEmployees] = useState([]);
@@ -891,9 +887,7 @@ export default function EventPaymentTab({ event }) {
           </div>
 
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-extrabold text-[#20223A] sm:text-base">
-              Event Payments
-            </h2>
+            <h2 className="truncate text-sm font-extrabold text-[#20223A] sm:text-base">{amritStaticT("Event Payments")}</h2>
             <p className="truncate text-[11px] text-slate-500">
               {payments.length} payment record
               {payments.length === 1 ? "" : "s"} collected
@@ -906,7 +900,7 @@ export default function EventPaymentTab({ event }) {
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            aria-label="Refresh payments"
+            aria-label={amritStaticT("Refresh payments")}
             className="flex size-9.5 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] disabled:opacity-50"
           >
             <RefreshCw
@@ -921,7 +915,7 @@ export default function EventPaymentTab({ event }) {
             className="hidden h-9.5 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-2xs transition hover:bg-[#4338CA] sm:inline-flex sm:text-sm"
           >
             <Plus size={16} />
-            <span>Add Payment</span>
+            <span>{amritStaticT("Add Payment")}</span>
           </button>
         </div>
       </header>
@@ -940,7 +934,7 @@ export default function EventPaymentTab({ event }) {
           <button
             type="button"
             onClick={() => setError("")}
-            aria-label="Dismiss error"
+            aria-label={amritStaticT("Dismiss error")}
           >
             <X size={16} />
           </button>
@@ -960,7 +954,7 @@ export default function EventPaymentTab({ event }) {
           <button
             type="button"
             onClick={() => setSuccess("")}
-            aria-label="Dismiss success"
+            aria-label={amritStaticT("Dismiss success")}
           >
             <X size={16} />
           </button>
@@ -1024,9 +1018,7 @@ export default function EventPaymentTab({ event }) {
       <section className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
         <div className="flex items-center justify-between gap-3 border-b border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3 sm:px-5">
           <div>
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A] sm:text-sm">
-              Payment History
-            </h3>
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A] sm:text-sm">{amritStaticT("Payment History")}</h3>
             <p className="text-[11px] text-slate-500">
               View receipt details or print customer copies
             </p>
@@ -1040,7 +1032,7 @@ export default function EventPaymentTab({ event }) {
         {loading ? (
           <div className="flex min-h-44 items-center justify-center gap-2 text-xs font-semibold text-slate-500 sm:text-sm">
             <LoaderCircle size={18} className="animate-spin text-[#4F46E5]" />
-            <span>Loading payments...</span>
+            <span>{amritStaticT("Loading payments...")}</span>
           </div>
         ) : payments.length === 0 ? (
           <div className="px-5 py-12 text-center">
@@ -1062,7 +1054,7 @@ export default function EventPaymentTab({ event }) {
               className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#4338CA] sm:text-sm"
             >
               <Plus size={16} />
-              <span>Record First Payment</span>
+              <span>{amritStaticT("Record First Payment")}</span>
             </button>
           </div>
         ) : (
@@ -1133,7 +1125,7 @@ export default function EventPaymentTab({ event }) {
                       className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] touch-manipulation"
                     >
                       <Eye size={14} />
-                      <span>Details</span>
+                      <span>{amritStaticT("Details")}</span>
                     </button>
 
                     <button
@@ -1142,7 +1134,7 @@ export default function EventPaymentTab({ event }) {
                       className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs font-bold text-[#20223A] transition hover:bg-[#FAF9F5] touch-manipulation"
                     >
                       <Printer size={14} />
-                      <span>Receipt</span>
+                      <span>{amritStaticT("Receipt")}</span>
                     </button>
 
                     <button
@@ -1156,7 +1148,7 @@ export default function EventPaymentTab({ event }) {
                       ) : (
                         <Trash2 size={14} />
                       )}
-                      <span>{deleting ? "Deleting" : "Delete"}</span>
+                      <span>{deleting ? amritStaticT("Deleting") : amritStaticT("Delete")}</span>
                     </button>
                   </div>
                 </article>
@@ -1170,11 +1162,11 @@ export default function EventPaymentTab({ event }) {
       <button
         type="button"
         onClick={() => setModalOpen(true)}
-        aria-label="Add payment"
+        aria-label={amritStaticT("Add payment")}
         className="fixed bottom-[calc(82px+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-12 items-center gap-1.5 rounded-full bg-[#4F46E5] px-4.5 text-xs font-bold text-white shadow-lg shadow-indigo-950/25 transition hover:bg-[#4338CA] active:scale-95 touch-manipulation sm:hidden"
       >
         <Plus size={18} strokeWidth={2.5} />
-        <span>Add Payment</span>
+        <span>{amritStaticT("Add Payment")}</span>
       </button>
 
       {/* Add Payment Modal */}

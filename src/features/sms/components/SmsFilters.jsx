@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   Search,
   RotateCcw,
@@ -13,6 +14,7 @@ export default function SmsFilters({
   onSearch,
   onReset,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const activeFilterCount = [
     filters.search,
     filters.group_id,
@@ -37,7 +39,7 @@ export default function SmsFilters({
             value={filters.search || ""}
             onChange={(e) => onChange?.("search", e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search customer name, phone number, or route area..."
+            placeholder={amritStaticT("Search customer name, phone number, or route area...")}
             className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pr-4 pl-10 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-2 focus:ring-[#4F46E5]/15 focus:outline-none"
           />
         </div>
@@ -90,7 +92,7 @@ export default function SmsFilters({
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
           >
             <SlidersHorizontal className="h-4 w-4" />
-            <span>Filter</span>
+            <span>{amritStaticT("Filter")}</span>
             {activeFilterCount > 0 && (
               <span className="ml-0.5 rounded-full bg-white/20 px-1.5 py-0.2 text-[11px] font-bold">
                 {activeFilterCount}
@@ -102,11 +104,11 @@ export default function SmsFilters({
           <button
             type="button"
             onClick={() => onReset?.()}
-            title="Reset Filters"
+            title={amritStaticT("Reset Filters")}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
           >
             <RotateCcw className="h-4 w-4" />
-            <span className="hidden sm:inline">Reset</span>
+            <span className="hidden sm:inline">{amritStaticT("Reset")}</span>
           </button>
         </div>
       </div>

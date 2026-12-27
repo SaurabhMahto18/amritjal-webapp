@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -257,6 +258,7 @@ function AnnouncementRow({ announcement, onOpen }) {
 }
 
 function AnnouncementDetails({ announcement, onClose }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   useEffect(() => {
     if (!announcement) return undefined;
     const handleEscape = (event) => {
@@ -295,9 +297,7 @@ function AnnouncementDetails({ announcement, onClose }) {
               <Megaphone size={16} />
             </span>
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-white sm:text-sm">
-                Announcement Notice
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-white sm:text-sm">{amritStaticT("Announcement Notice")}</h3>
               <p className="text-[10px] text-slate-400">
                 Amrit Jal Communication Centre
               </p>
@@ -307,7 +307,7 @@ function AnnouncementDetails({ announcement, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close announcement"
+            aria-label={amritStaticT("Close announcement")}
             className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-slate-300 transition hover:bg-white/20 hover:text-white"
           >
             <X size={16} />
@@ -368,9 +368,7 @@ function AnnouncementDetails({ announcement, onClose }) {
             type="button"
             onClick={onClose}
             className="h-9 w-full rounded-xl bg-indigo-600 px-5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 sm:w-auto"
-          >
-            Done
-          </button>
+          >{amritStaticT("Done")}</button>
         </footer>
       </section>
     </div>
@@ -378,6 +376,7 @@ function AnnouncementDetails({ announcement, onClose }) {
 }
 
 function EmptyState({ hasFilters, activeFilter, onClear }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   let title = "No announcements yet";
   let description = "New updates from the Amrit Jal team will appear here.";
 
@@ -413,7 +412,7 @@ function EmptyState({ hasFilters, activeFilter, onClear }) {
           className="mt-3.5 inline-flex items-center gap-1 rounded-full bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
         >
           <X size={12} />
-          <span>Clear filters</span>
+          <span>{amritStaticT("Clear filters")}</span>
         </button>
       )}
     </div>
@@ -425,6 +424,7 @@ function EmptyState({ hasFilters, activeFilter, onClear }) {
 // ========================================
 
 export default function BusinessAnnouncementsPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   useAnnouncementSEO();
 
   const [businessId, setBusinessId] = useState(null);
@@ -554,7 +554,7 @@ export default function BusinessAnnouncementsPage() {
       <div className="mx-auto w-full max-w-6xl space-y-3.5 px-3 pb-16 pt-3.5 sm:space-y-4 sm:px-6 sm:pt-5">
         {/* Compact 3-Card Summary Row */}
         <section
-          aria-label="Announcement summary"
+          aria-label={amritStaticT("Announcement summary")}
           className="grid grid-cols-3 gap-2.5 sm:gap-3.5"
         >
           {/* Dark Slate Highlight Card: Unread */}
@@ -578,9 +578,7 @@ export default function BusinessAnnouncementsPage() {
           {/* Total Announcements */}
           <article className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-4">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Total
-              </p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Total")}</p>
               <p className="mt-1 text-lg font-extrabold tabular-nums text-slate-900 sm:text-2xl">
                 {loading ? "—" : announcements.length}
               </p>
@@ -596,9 +594,7 @@ export default function BusinessAnnouncementsPage() {
           {/* Read Announcements */}
           <article className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-4">
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Read
-              </p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Read")}</p>
               <p className="mt-1 text-lg font-extrabold tabular-nums text-emerald-600 sm:text-2xl">
                 {loading ? "—" : readCount}
               </p>
@@ -626,15 +622,13 @@ export default function BusinessAnnouncementsPage() {
               type="button"
               onClick={() => loadAnnouncements(true)}
               className="shrink-0 font-bold text-rose-700 underline"
-            >
-              Retry
-            </button>
+            >{amritStaticT("Retry")}</button>
           </div>
         )}
 
         {/* Filter Bar */}
         <section
-          aria-label="Filter announcements"
+          aria-label={amritStaticT("Filter announcements")}
           className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5"
         >
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -661,7 +655,7 @@ export default function BusinessAnnouncementsPage() {
                         : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50"
                     }`}
                   >
-                    <span>{filter.label}</span>
+                    <span>{amritStaticT(filter.label)}</span>
                     <span
                       className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
                         active
@@ -681,7 +675,7 @@ export default function BusinessAnnouncementsPage() {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                aria-label="Filter by announcement type"
+                aria-label={amritStaticT("Filter by announcement type")}
                 className="h-9 w-28 shrink-0 rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 sm:w-36"
               >
                 <option value="all">All Types</option>
@@ -701,15 +695,15 @@ export default function BusinessAnnouncementsPage() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search notices..."
-                  aria-label="Search announcements"
+                  placeholder={amritStaticT("Search notices...")}
+                  aria-label={amritStaticT("Search announcements")}
                   className="h-9 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 pl-8 pr-8 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch("")}
-                    aria-label="Clear search"
+                    aria-label={amritStaticT("Clear search")}
                     className="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700"
                   >
                     <X size={12} />
@@ -721,8 +715,8 @@ export default function BusinessAnnouncementsPage() {
                 <button
                   type="button"
                   onClick={clearAll}
-                  title="Reset filters"
-                  aria-label="Reset filters"
+                  title={amritStaticT("Reset filters")}
+                  aria-label={amritStaticT("Reset filters")}
                   className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
                 >
                   <RotateCcw size={13} />
@@ -733,16 +727,14 @@ export default function BusinessAnnouncementsPage() {
         </section>
 
         {/* 2-Column Announcement Grid */}
-        <section aria-label="Announcement list" className="space-y-2.5">
+        <section aria-label={amritStaticT("Announcement list")} className="space-y-2.5">
           {loading ? (
             <div
               className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/80 bg-white py-12 text-center shadow-2xs"
               aria-live="polite"
             >
               <RefreshCw size={20} className="animate-spin text-indigo-600" />
-              <p className="text-xs font-semibold text-slate-600">
-                Loading announcements...
-              </p>
+              <p className="text-xs font-semibold text-slate-600">{amritStaticT("Loading announcements...")}</p>
             </div>
           ) : filteredAnnouncements.length === 0 ? (
             <EmptyState
@@ -753,9 +745,7 @@ export default function BusinessAnnouncementsPage() {
           ) : (
             <>
               <div className="flex items-center justify-between px-1">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Latest Notices
-                </h2>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Latest Notices")}</h2>
                 <span className="text-[11px] font-medium text-slate-400">
                   {filteredAnnouncements.length}{" "}
                   {filteredAnnouncements.length === 1 ? "result" : "results"}
@@ -795,7 +785,7 @@ export default function BusinessAnnouncementsPage() {
           <button
             type="button"
             onClick={() => setReadError("")}
-            aria-label="Dismiss"
+            aria-label={amritStaticT("Dismiss")}
           >
             <X size={14} />
           </button>

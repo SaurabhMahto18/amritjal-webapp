@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   useCallback,
   useEffect,
@@ -302,6 +303,7 @@ function CopyChip({ label, value }) {
 // ======================================
 
 function LogInspectorContent({ log, onClose }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [jsonTab, setJsonTab] = useState(
     log?.action === "DELETE" ? "old" : "new"
   );
@@ -353,7 +355,7 @@ function LogInspectorContent({ log, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close inspector"
+            aria-label={amritStaticT("Close inspector")}
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white active:scale-95"
           >
             <X size={16} />
@@ -403,9 +405,7 @@ function LogInspectorContent({ log, onClose }) {
                     ? "bg-emerald-500 text-slate-950 font-bold shadow-2xs"
                     : "text-slate-400 hover:text-white"
                 }`}
-              >
-                New Data
-              </button>
+              >{amritStaticT("New Data")}</button>
               <button
                 type="button"
                 onClick={() => setJsonTab("old")}
@@ -414,9 +414,7 @@ function LogInspectorContent({ log, onClose }) {
                     ? "bg-emerald-500 text-slate-950 font-bold shadow-2xs"
                     : "text-slate-400 hover:text-white"
                 }`}
-              >
-                Previous Data
-              </button>
+              >{amritStaticT("Previous Data")}</button>
             </div>
 
             <button
@@ -427,12 +425,12 @@ function LogInspectorContent({ log, onClose }) {
               {copiedJson ? (
                 <>
                   <Check size={11} className="text-emerald-400" />
-                  <span>Copied</span>
+                  <span>{amritStaticT("Copied")}</span>
                 </>
               ) : (
                 <>
                   <Copy size={11} />
-                  <span>Copy</span>
+                  <span>{amritStaticT("Copy")}</span>
                 </>
               )}
             </button>
@@ -456,6 +454,7 @@ function LogInspectorContent({ log, onClose }) {
 // ======================================
 
 export default function AdminActivityLogs() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [logs, setLogs] = useState([]);
 
   const [summary, setSummary] = useState({
@@ -797,7 +796,7 @@ export default function AdminActivityLogs() {
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search admin ID, business ID, or record ID..."
+              placeholder={amritStaticT("Search admin ID, business ID, or record ID...")}
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
             />
 
@@ -805,7 +804,7 @@ export default function AdminActivityLogs() {
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                aria-label="Clear search"
+                aria-label={amritStaticT("Clear search")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:text-slate-600"
               >
                 <X size={14} />
@@ -823,7 +822,7 @@ export default function AdminActivityLogs() {
             }`}
           >
             <SlidersHorizontal size={14} />
-            <span>Filters</span>
+            <span>{amritStaticT("Filters")}</span>
             {activeFilterCount > 0 && (
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white">
                 {activeFilterCount}
@@ -842,9 +841,7 @@ export default function AdminActivityLogs() {
                 ? "bg-[#090D16] text-emerald-300"
                 : "bg-slate-100 text-slate-600 hover:text-emerald-700"
             }`}
-          >
-            All Modules
-          </button>
+          >{amritStaticT("All Modules")}</button>
 
           {tableOptions.map(([value, label]) => (
             <button
@@ -870,7 +867,7 @@ export default function AdminActivityLogs() {
             <select
               value={actionFilter}
               onChange={(event) => setActionFilter(event.target.value)}
-              aria-label="Filter by action"
+              aria-label={amritStaticT("Filter by action")}
               className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white"
             >
               <option value="all">All Actions</option>
@@ -884,7 +881,7 @@ export default function AdminActivityLogs() {
               value={startDate}
               max={endDate || undefined}
               onChange={(event) => setStartDate(event.target.value)}
-              aria-label="Start date"
+              aria-label={amritStaticT("Start date")}
               className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white"
             />
 
@@ -893,7 +890,7 @@ export default function AdminActivityLogs() {
               value={endDate}
               min={startDate || undefined}
               onChange={(event) => setEndDate(event.target.value)}
-              aria-label="End date"
+              aria-label={amritStaticT("End date")}
               className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white"
             />
           </div>
@@ -908,9 +905,7 @@ export default function AdminActivityLogs() {
               type="button"
               onClick={clearFilters}
               className="text-xs font-semibold text-emerald-600 transition hover:text-emerald-800"
-            >
-              Reset filters
-            </button>
+            >{amritStaticT("Reset filters")}</button>
           </div>
         )}
       </div>
@@ -922,17 +917,14 @@ export default function AdminActivityLogs() {
           <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5 sm:px-4">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700">
-                Event Feed
-              </h2>
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Event Feed")}</h2>
               <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
                 {total.toLocaleString("en-IN")}
               </span>
             </div>
 
             {totalPages > 0 && (
-              <span className="font-mono text-[11px] font-medium text-slate-400">
-                Page {page}/{totalPages}
+              <span className="font-mono text-[11px] font-medium text-slate-400">{amritStaticT("Page") + " "}{page}/{totalPages}
               </span>
             )}
           </div>
@@ -1055,8 +1047,7 @@ export default function AdminActivityLogs() {
                 <span className="font-mono font-semibold text-slate-800">
                   {total === 0 ? 0 : (page - 1) * 50 + 1}–
                   {Math.min(page * 50, total)}
-                </span>{" "}
-                of{" "}
+                </span>{" "}{amritStaticT("of")}{" "}
                 <span className="font-mono font-semibold text-slate-800">
                   {total.toLocaleString("en-IN")}
                 </span>
@@ -1070,10 +1061,10 @@ export default function AdminActivityLogs() {
                   }
                   disabled={page <= 1}
                   className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 active:scale-95 disabled:opacity-40"
-                  aria-label="Previous page"
+                  aria-label={amritStaticT("Previous page")}
                 >
                   <ChevronLeft size={14} />
-                  <span>Prev</span>
+                  <span>{amritStaticT("Prev")}</span>
                 </button>
 
                 <button
@@ -1083,9 +1074,9 @@ export default function AdminActivityLogs() {
                   }
                   disabled={page >= totalPages}
                   className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700 active:scale-95 disabled:opacity-40"
-                  aria-label="Next page"
+                  aria-label={amritStaticT("Next page")}
                 >
-                  <span>Next</span>
+                  <span>{amritStaticT("Next")}</span>
                   <ChevronRight size={14} />
                 </button>
               </div>
@@ -1132,7 +1123,7 @@ export default function AdminActivityLogs() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Activity details"
+            aria-label={amritStaticT("Activity details")}
             className={`flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               mobileSheetOpen ? "translate-y-0" : "translate-y-full"
             }`}

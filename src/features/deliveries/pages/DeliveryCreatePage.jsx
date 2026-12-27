@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -15,6 +16,7 @@ import deliveryService from "../services/deliveryService";
 import DeliveryForm from "../components/DeliveryForm";
 
 export default function DeliveryCreatePage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
 
   const [customers, setCustomers] = useState([]);
@@ -108,8 +110,7 @@ export default function DeliveryCreatePage() {
           {!loadingCustomers && customers.length > 0 && (
             <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 sm:text-xs">
               <Users size={13} className="text-[#4F46E5]" />
-              {customers.length} Active
-            </span>
+              {customers.length}{" " + amritStaticT("Active")}</span>
           )}
         </div>
 
@@ -124,7 +125,7 @@ export default function DeliveryCreatePage() {
             <button
               type="button"
               onClick={() => setError("")}
-              aria-label="Dismiss error"
+              aria-label={amritStaticT("Dismiss error")}
               className="shrink-0 rounded-lg p-1 text-red-700 hover:bg-red-100"
             >
               <X size={15} />
@@ -141,9 +142,7 @@ export default function DeliveryCreatePage() {
                 <Droplets size={19} />
               </div>
               <div className="min-w-0">
-                <h2 className="truncate text-sm font-bold tracking-tight text-white sm:text-base">
-                  Record New Delivery
-                </h2>
+                <h2 className="truncate text-sm font-bold tracking-tight text-white sm:text-base">{amritStaticT("Record New Delivery")}</h2>
                 <p className="truncate text-[11px] text-indigo-200 sm:text-xs">
                   Select customer, jar quantity, and per-jar rate
                 </p>
@@ -162,16 +161,14 @@ export default function DeliveryCreatePage() {
                   size={24}
                   className="animate-spin text-[#4F46E5]"
                 />
-                <span>Loading active customers...</span>
+                <span>{amritStaticT("Loading active customers...")}</span>
               </div>
             ) : customers.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6E3DC] bg-[#FAF9F5]/60 px-4 py-8 text-center sm:py-10">
                 <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5]">
                   <Users size={24} />
                 </div>
-                <h3 className="text-sm font-bold text-[#20223A] sm:text-base">
-                  No active customers found
-                </h3>
+                <h3 className="text-sm font-bold text-[#20223A] sm:text-base">{amritStaticT("No active customers found")}</h3>
                 <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500 sm:text-sm">
                   Add a customer first before recording a water jar delivery.
                 </p>
@@ -182,18 +179,14 @@ export default function DeliveryCreatePage() {
                     onClick={() => navigate("/customers/new")}
                     className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#4338CA] sm:text-sm"
                   >
-                    <UserPlus size={15} />
-                    Add Customer
-                  </button>
+                    <UserPlus size={15} />{amritStaticT("Add Customer")}</button>
                   <button
                     type="button"
                     onClick={loadCustomers}
                     disabled={loadingCustomers}
                     className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#E6E3DC] bg-white px-4 py-2 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-60 sm:text-sm"
                   >
-                    <RefreshCw size={14} />
-                    Retry
-                  </button>
+                    <RefreshCw size={14} />{amritStaticT("Retry")}</button>
                 </div>
               </div>
             ) : (

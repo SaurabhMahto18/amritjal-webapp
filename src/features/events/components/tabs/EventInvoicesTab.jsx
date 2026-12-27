@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -170,6 +171,7 @@ function InvoiceLine({ item }) {
 }
 
 function InvoiceCard({ invoice, expanded, onToggle, onPrint }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const paid = Number(invoice.amount_paid || 0);
   const total = Number(invoice.total_amount || 0);
   const balance = Math.max(0, total - paid);
@@ -211,9 +213,7 @@ function InvoiceCard({ invoice, expanded, onToggle, onPrint }) {
             </div>
 
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
-                Balance Due
-              </p>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{amritStaticT("Balance Due")}</p>
               <p
                 className={`mt-0.5 text-sm font-extrabold tabular-nums ${
                   balance > 0 ? "text-rose-600" : "text-emerald-700"
@@ -233,16 +233,14 @@ function InvoiceCard({ invoice, expanded, onToggle, onPrint }) {
       {expanded && (
         <div className="border-t border-[#E6E3DC] bg-[#FAF9F5]/70 px-3.5 py-3.5 sm:px-4">
           <div className="mb-2.5 flex items-center justify-between gap-2">
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A]">
-              Line Items
-            </h4>
+            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A]">{amritStaticT("Line Items")}</h4>
 
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onPrint("pdf")}
                 className="inline-flex min-h-8.5 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] touch-manipulation"
-                title="Print or save as A4 PDF"
+                title={amritStaticT("Print or save as A4 PDF")}
               >
                 <FileText size={13} />
                 <span>A4 PDF</span>
@@ -252,7 +250,7 @@ function InvoiceCard({ invoice, expanded, onToggle, onPrint }) {
                 type="button"
                 onClick={() => onPrint("thermal")}
                 className="inline-flex min-h-8.5 items-center gap-1 rounded-xl bg-[#20223A] px-2.5 text-xs font-bold text-white transition hover:bg-[#4F46E5] touch-manipulation"
-                title="Print on 80mm thermal printer"
+                title={amritStaticT("Print on 80mm thermal printer")}
               >
                 <Printer size={13} />
                 <span>80mm</span>
@@ -274,7 +272,7 @@ function InvoiceCard({ invoice, expanded, onToggle, onPrint }) {
 
           <div className="mt-3 space-y-1.5 rounded-xl border border-[#E6E3DC] bg-white p-3">
             <div className="flex justify-between text-xs text-slate-500">
-              <span>Subtotal</span>
+              <span>{amritStaticT("Subtotal")}</span>
               <span className="font-semibold tabular-nums text-[#20223A]">
                 {money(invoice.subtotal)}
               </span>
@@ -282,7 +280,7 @@ function InvoiceCard({ invoice, expanded, onToggle, onPrint }) {
 
             {Number(invoice.discount_amount || 0) > 0 && (
               <div className="flex justify-between text-xs text-slate-500">
-                <span>Discount</span>
+                <span>{amritStaticT("Discount")}</span>
                 <span className="font-semibold tabular-nums text-emerald-700">
                   −{money(invoice.discount_amount)}
                 </span>
@@ -310,9 +308,7 @@ function InvoiceCard({ invoice, expanded, onToggle, onPrint }) {
 
           {invoice.notes && (
             <div className="mt-3 rounded-xl border border-[#E6E3DC] bg-white p-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Notes
-              </p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Notes")}</p>
               <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-slate-600">
                 {invoice.notes}
               </p>
@@ -325,6 +321,7 @@ function InvoiceCard({ invoice, expanded, onToggle, onPrint }) {
 }
 
 export default function EventInvoicesTab({ event, customer }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [activeView, setActiveView] = useState("invoices");
   const [deliveries, setDeliveries] = useState([]);
   const [invoices, setInvoices] = useState([]);
@@ -1336,7 +1333,7 @@ export default function EventInvoicesTab({ event, customer }) {
       <div className="flex min-h-[260px] items-center justify-center rounded-2xl border border-[#E6E3DC] bg-white">
         <div className="flex items-center gap-2.5 text-xs font-semibold text-[#20223A] sm:text-sm">
           <RefreshCw size={17} className="animate-spin text-[#4F46E5]" />
-          <span>Loading event invoices...</span>
+          <span>{amritStaticT("Loading event invoices...")}</span>
         </div>
       </div>
     );
@@ -1352,9 +1349,7 @@ export default function EventInvoicesTab({ event, customer }) {
           </div>
 
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-extrabold text-[#20223A] sm:text-base">
-              Invoices & Billing Statement
-            </h2>
+            <h2 className="truncate text-sm font-extrabold text-[#20223A] sm:text-base">{amritStaticT("Invoices & Billing Statement")}</h2>
             <p className="truncate text-[11px] text-slate-500">
               {event?.eventName || "Event billing records"}
             </p>
@@ -1365,7 +1360,7 @@ export default function EventInvoicesTab({ event, customer }) {
           type="button"
           onClick={() => void loadData({ silent: true })}
           disabled={refreshing}
-          aria-label="Refresh invoices"
+          aria-label={amritStaticT("Refresh invoices")}
           className="flex size-9.5 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] disabled:opacity-60"
         >
           <RefreshCw
@@ -1389,28 +1384,28 @@ export default function EventInvoicesTab({ event, customer }) {
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
         <SummaryCard
           icon={IndianRupee}
-          label="Delivery Total"
+          label={amritStaticT("Delivery Total")}
           value={money(totals.deliveryAmount)}
           tone="ink"
         />
 
         <SummaryCard
           icon={ReceiptText}
-          label="Invoices"
+          label={amritStaticT("Invoices")}
           value={activeInvoices.length}
           tone="indigo"
         />
 
         <SummaryCard
           icon={Wallet}
-          label="Paid"
+          label={amritStaticT("Paid")}
           value={money(totals.paidAmount)}
           tone="emerald"
         />
 
         <SummaryCard
           icon={AlertCircle}
-          label="Balance Due"
+          label={amritStaticT("Balance Due")}
           value={money(totals.balance)}
           tone="amber"
         />
@@ -1449,9 +1444,7 @@ export default function EventInvoicesTab({ event, customer }) {
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2 px-1">
             <div>
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A]">
-                Invoice Records
-              </h3>
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A]">{amritStaticT("Invoice Records")}</h3>
               <p className="text-[11px] text-slate-500">
                 Invoices linked to this event's delivery items
               </p>
@@ -1481,7 +1474,7 @@ export default function EventInvoicesTab({ event, customer }) {
           ) : (
             <div className="rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
               <EmptyState
-                title="No invoices found"
+                title={amritStaticT("No invoices found")}
                 description={
                   deliveries.length
                     ? "Event deliveries are recorded, but no invoice has been generated for them yet."
@@ -1495,9 +1488,7 @@ export default function EventInvoicesTab({ event, customer }) {
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-2 px-1">
             <div>
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A]">
-                Complete Event Statement
-              </h3>
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#20223A]">{amritStaticT("Complete Event Statement")}</h3>
               <p className="text-[11px] text-slate-500">
                 Delivery-wise consolidated billing summary
               </p>
@@ -1509,7 +1500,7 @@ export default function EventInvoicesTab({ event, customer }) {
                 onClick={() => handlePrintStatement("pdf")}
                 disabled={!deliveries.length}
                 className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-45 touch-manipulation"
-                title="Print or save statement as PDF"
+                title={amritStaticT("Print or save statement as PDF")}
               >
                 <FileText size={13} />
                 <span>A4 PDF</span>
@@ -1520,7 +1511,7 @@ export default function EventInvoicesTab({ event, customer }) {
                 onClick={() => handlePrintStatement("thermal")}
                 disabled={!deliveries.length}
                 className="inline-flex min-h-9 items-center gap-1 rounded-xl bg-[#20223A] px-2.5 text-xs font-bold text-white transition hover:bg-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-45 touch-manipulation"
-                title="Print statement on 80mm thermal printer"
+                title={amritStaticT("Print statement on 80mm thermal printer")}
               >
                 <Printer size={13} />
                 <span>80mm</span>
@@ -1538,18 +1529,14 @@ export default function EventInvoicesTab({ event, customer }) {
 
             <div className="mt-3 grid grid-cols-2 gap-2.5">
               <div className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Total Deliveries
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Total Deliveries")}</p>
                 <p className="mt-1 text-lg font-extrabold tabular-nums text-[#20223A]">
                   {deliveries.length}
                 </p>
               </div>
 
               <div className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Total Jars
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Total Jars")}</p>
                 <p className="mt-1 text-lg font-extrabold tabular-nums text-[#4F46E5]">
                   {totals.deliveredJars}
                 </p>
@@ -1559,8 +1546,8 @@ export default function EventInvoicesTab({ event, customer }) {
             <div className="mt-3.5 overflow-hidden rounded-xl border border-[#E6E3DC]">
               <div className="grid grid-cols-[1fr_0.65fr_0.75fr] gap-2 bg-[#FAF9F5] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                 <span>Date & Shift</span>
-                <span className="text-center">Jars</span>
-                <span className="text-right">Amount</span>
+                <span className="text-center">{amritStaticT("Jars")}</span>
+                <span className="text-right">{amritStaticT("Amount")}</span>
               </div>
 
               {deliveries.length ? (
@@ -1595,8 +1582,8 @@ export default function EventInvoicesTab({ event, customer }) {
               ) : (
                 <div className="px-3">
                   <EmptyState
-                    title="No delivery records"
-                    description="Event deliveries will appear in this statement."
+                    title={amritStaticT("No delivery records")}
+                    description={amritStaticT("Event deliveries will appear in this statement.")}
                   />
                 </div>
               )}

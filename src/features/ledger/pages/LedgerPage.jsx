@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   useCallback,
   useDeferredValue,
@@ -125,6 +126,7 @@ function upsertMeta(name, content) {
 // ========================================
 
 function ErrorPanel({ message, onRetry }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div
       role="alert"
@@ -134,9 +136,7 @@ function ErrorPanel({ message, onRetry }) {
         <AlertCircle size={20} className="mt-0.5 shrink-0 text-rose-600" />
 
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-extrabold text-[#20223A]">
-            Unable to load ledger
-          </h2>
+          <h2 className="text-sm font-extrabold text-[#20223A]">{amritStaticT("Unable to load ledger")}</h2>
           <p className="mt-1 break-words text-xs leading-5 text-rose-700 sm:text-sm">
             {message}
           </p>
@@ -147,7 +147,7 @@ function ErrorPanel({ message, onRetry }) {
             className="mt-3.5 inline-flex min-h-9.5 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white transition hover:bg-[#4338CA]"
           >
             <RefreshCw size={14} />
-            <span>Retry</span>
+            <span>{amritStaticT("Retry")}</span>
           </button>
         </div>
       </div>
@@ -162,6 +162,7 @@ function MobileCompactLedgerSummary({
   closingBalance,
   loading,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <section className="overflow-hidden rounded-2xl border border-[#20223A]/15 bg-[#20223A] text-white shadow-sm sm:hidden">
       <div className="flex items-center justify-between gap-2 px-3.5 py-3">
@@ -190,18 +191,14 @@ function MobileCompactLedgerSummary({
         </div>
 
         <div className="min-w-0 border-l border-white/10 px-2 py-2">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-amber-300">
-            Total Debit
-          </p>
+          <p className="text-[9px] font-bold uppercase tracking-wider text-amber-300">{amritStaticT("Total Debit")}</p>
           <p className="mt-0.5 truncate text-xs font-extrabold tabular-nums text-amber-400">
             {loading ? "—" : compactCurrency(totalDebit)}
           </p>
         </div>
 
         <div className="min-w-0 border-l border-white/10 px-2 py-2">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300">
-            Total Credit
-          </p>
+          <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300">{amritStaticT("Total Credit")}</p>
           <p className="mt-0.5 truncate text-xs font-extrabold tabular-nums text-emerald-400">
             {loading ? "—" : compactCurrency(totalCredit)}
           </p>

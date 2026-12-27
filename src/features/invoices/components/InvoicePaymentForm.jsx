@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -51,6 +52,7 @@ export default function InvoicePaymentForm({
   onSubmit,
   onCancel,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState({
     payment_amount: "",
     payment_date: getTodayLocal(),
@@ -172,27 +174,21 @@ export default function InvoicePaymentForm({
 
         <div className="grid grid-cols-3 border-t border-white/10 bg-white/5">
           <div className="px-3 py-2.5 sm:px-4">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-indigo-200">
-              Total
-            </p>
+            <p className="text-[9px] font-bold uppercase tracking-wider text-indigo-200">{amritStaticT("Total")}</p>
             <p className="mt-0.5 text-xs font-extrabold tabular-nums text-white sm:text-sm">
               {formatCurrency(totalAmount)}
             </p>
           </div>
 
           <div className="border-l border-white/10 px-3 py-2.5 sm:px-4">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300">
-              Paid
-            </p>
+            <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300">{amritStaticT("Paid")}</p>
             <p className="mt-0.5 text-xs font-extrabold tabular-nums text-emerald-400 sm:text-sm">
               {formatCurrency(paidAmount)}
             </p>
           </div>
 
           <div className="border-l border-white/10 bg-white/5 px-3 py-2.5 sm:px-4">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-amber-300">
-              Balance Due
-            </p>
+            <p className="text-[9px] font-bold uppercase tracking-wider text-amber-300">{amritStaticT("Balance Due")}</p>
             <p className="mt-0.5 text-xs font-extrabold tabular-nums text-amber-400 sm:text-sm">
               {formatCurrency(balance)}
             </p>
@@ -211,8 +207,7 @@ export default function InvoicePaymentForm({
         <div className="space-y-4 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/70 p-3.5 sm:p-4">
           {/* Payment Mode Selector Pills */}
           <div>
-            <span className={labelClass}>
-              Payment Method <span className="text-rose-600">*</span>
+            <span className={labelClass}>{amritStaticT("Payment Method") + " "}<span className="text-rose-600">*</span>
             </span>
 
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -233,7 +228,7 @@ export default function InvoicePaymentForm({
                     }`}
                   >
                     <Icon size={14} />
-                    <span>{method.label}</span>
+                    <span>{amritStaticT(method.label)}</span>
                   </button>
                 );
               })}
@@ -243,8 +238,7 @@ export default function InvoicePaymentForm({
           {/* Payment Amount & Date */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className={labelClass}>
-                Payment Amount (₹) <span className="text-rose-600">*</span>
+              <label className={labelClass}>{amritStaticT("Payment Amount (₹)") + " "}<span className="text-rose-600">*</span>
               </label>
 
               <div className="relative">
@@ -278,8 +272,7 @@ export default function InvoicePaymentForm({
                     updateField("payment_amount", balance.toFixed(2))
                   }
                   className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-[#4F46E5] transition hover:bg-indigo-100 touch-manipulation"
-                >
-                  Full ({formatCurrency(balance)})
+                >{amritStaticT("Full (")}{formatCurrency(balance)})
                 </button>
 
                 {balance > 10 && (
@@ -310,8 +303,7 @@ export default function InvoicePaymentForm({
             </div>
 
             <div>
-              <label className={labelClass}>
-                Payment Date <span className="text-rose-600">*</span>
+              <label className={labelClass}>{amritStaticT("Payment Date") + " "}<span className="text-rose-600">*</span>
               </label>
 
               <div className="relative">
@@ -351,11 +343,8 @@ export default function InvoicePaymentForm({
 
           {/* Reference Number */}
           <div>
-            <label className={labelClass}>
-              Transaction / Reference Number{" "}
-              <span className="font-normal lowercase text-slate-400">
-                (optional)
-              </span>
+            <label className={labelClass}>{amritStaticT("Transaction / Reference Number")}{" "}
+              <span className="font-normal lowercase text-slate-400">{amritStaticT("(optional)")}</span>
             </label>
 
             <input
@@ -366,17 +355,14 @@ export default function InvoicePaymentForm({
               onChange={(event) =>
                 updateField("reference_number", event.target.value)
               }
-              placeholder="UPI ID, UTR number, or cheque reference"
+              placeholder={amritStaticT("UPI ID, UTR number, or cheque reference")}
             />
           </div>
 
           {/* Payment Notes */}
           <div>
-            <label className={labelClass}>
-              Payment Notes{" "}
-              <span className="font-normal lowercase text-slate-400">
-                (optional)
-              </span>
+            <label className={labelClass}>{amritStaticT("Payment Notes")}{" "}
+              <span className="font-normal lowercase text-slate-400">{amritStaticT("(optional)")}</span>
             </label>
 
             <textarea
@@ -399,9 +385,7 @@ export default function InvoicePaymentForm({
             onClick={onCancel}
             disabled={loading}
             className="min-h-[44px] w-full rounded-xl border border-[#E6E3DC] bg-white px-5 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-60 touch-manipulation sm:w-auto sm:text-sm"
-          >
-            Cancel
-          </button>
+          >{amritStaticT("Cancel")}</button>
         )}
 
         {balance > 0 && (
@@ -413,12 +397,12 @@ export default function InvoicePaymentForm({
             {loading ? (
               <>
                 <LoaderCircle size={16} className="animate-spin" />
-                <span>Recording Payment...</span>
+                <span>{amritStaticT("Recording Payment...")}</span>
               </>
             ) : (
               <>
                 <Save size={16} />
-                <span>Record Payment</span>
+                <span>{amritStaticT("Record Payment")}</span>
               </>
             )}
           </button>

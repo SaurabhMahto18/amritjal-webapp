@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useNavigate } from "react-router-dom";
 import {
   CalendarDays,
@@ -104,6 +105,7 @@ function StatusPill({ value, kind }) {
 }
 
 export default function EventTable({ events = [], onEdit, onDelete }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
 
   return (
@@ -111,13 +113,13 @@ export default function EventTable({ events = [], onEdit, onDelete }) {
       <table className="w-full min-w-[960px] text-left text-sm">
         <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
           <tr>
-            <th className="px-5 py-3.5">Event & Venue</th>
-            <th className="px-4 py-3.5">Customer</th>
-            <th className="px-4 py-3.5">Schedule</th>
-            <th className="px-4 py-3.5">Jar Rate</th>
-            <th className="px-4 py-3.5">Event Status</th>
-            <th className="px-4 py-3.5">Payment</th>
-            <th className="px-5 py-3.5 text-right">Actions</th>
+            <th className="px-5 py-3.5">{amritStaticT("Event & Venue")}</th>
+            <th className="px-4 py-3.5">{amritStaticT("Customer")}</th>
+            <th className="px-4 py-3.5">{amritStaticT("Schedule")}</th>
+            <th className="px-4 py-3.5">{amritStaticT("Jar Rate")}</th>
+            <th className="px-4 py-3.5">{amritStaticT("Event Status")}</th>
+            <th className="px-4 py-3.5">{amritStaticT("Payment")}</th>
+            <th className="px-5 py-3.5 text-right">{amritStaticT("Actions")}</th>
           </tr>
         </thead>
 
@@ -215,17 +217,17 @@ export default function EventTable({ events = [], onEdit, onDelete }) {
                       onClick={() =>
                         event.id && navigate(`/events/${event.id}`)
                       }
-                      title="Open event details"
+                      title={amritStaticT("Open event details")}
                       className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-semibold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
                     >
                       <Eye size={13} />
-                      <span>Open</span>
+                      <span>{amritStaticT("Open")}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => onEdit?.(event)}
-                      title="Edit event"
+                      title={amritStaticT("Edit event")}
                       aria-label={`Edit ${event.eventName || "event"}`}
                       className="flex size-8.5 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
                     >
@@ -235,7 +237,7 @@ export default function EventTable({ events = [], onEdit, onDelete }) {
                     <button
                       type="button"
                       onClick={() => onDelete?.(event)}
-                      title="Delete event"
+                      title={amritStaticT("Delete event")}
                       aria-label={`Delete ${event.eventName || "event"}`}
                       className="flex size-8.5 items-center justify-center rounded-xl border border-rose-200 bg-rose-50/70 text-rose-600 transition hover:bg-rose-100"
                     >

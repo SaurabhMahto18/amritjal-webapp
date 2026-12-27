@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -39,6 +40,7 @@ const inputClass =
   "h-10 w-full rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-50 sm:h-10.5 sm:text-sm";
 
 export default function DeliveriesPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const {
     deliveries,
     customers,
@@ -381,7 +383,7 @@ export default function DeliveriesPage() {
               type="button"
               onClick={() => setPageError("")}
               className="shrink-0 rounded-lg p-1 hover:bg-red-100"
-              aria-label="Dismiss error"
+              aria-label={amritStaticT("Dismiss error")}
             >
               <X size={15} />
             </button>
@@ -399,7 +401,7 @@ export default function DeliveriesPage() {
               type="button"
               onClick={() => setSuccess("")}
               className="shrink-0 rounded-lg p-1 hover:bg-emerald-100"
-              aria-label="Dismiss success"
+              aria-label={amritStaticT("Dismiss success")}
             >
               <X size={15} />
             </button>
@@ -408,33 +410,33 @@ export default function DeliveriesPage() {
 
         {/* COMPACT KPI STRIP (4-up even on mobile) */}
         <section
-          aria-label="Delivery summary"
+          aria-label={amritStaticT("Delivery summary")}
           className="grid grid-cols-4 gap-1.5 sm:gap-3"
         >
           <SummaryCard
             icon={<UserRound size={16} />}
-            label="Total"
+            label={amritStaticT("Total")}
             desktopLabel="Customers"
             value={filteredCustomers.length}
             tone="ink"
           />
           <SummaryCard
             icon={<CheckCircle2 size={16} />}
-            label="Done"
+            label={amritStaticT("Done")}
             desktopLabel="Delivered"
             value={summary.recorded}
             tone="emerald"
           />
           <SummaryCard
             icon={<Clock3 size={16} />}
-            label="Pending"
+            label={amritStaticT("Pending")}
             desktopLabel="Pending"
             value={summary.pending}
             tone="amber"
           />
           <SummaryCard
             icon={<IndianRupee size={16} />}
-            label="Value"
+            label={amritStaticT("Value")}
             desktopLabel="Delivery Value"
             value={money(summary.totalAmount)}
             tone="accent"
@@ -457,8 +459,8 @@ export default function DeliveriesPage() {
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search customer, phone, area..."
-                aria-label="Search customer"
+                placeholder={amritStaticT("Search customer, phone, area...")}
+                aria-label={amritStaticT("Search customer")}
                 className="h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/70 pl-9 pr-3 text-xs text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-50 sm:h-10 sm:text-sm"
               />
             </div>
@@ -474,7 +476,7 @@ export default function DeliveriesPage() {
                   type="date"
                   value={dateFilter}
                   onChange={(e) => setDateFilter(e.target.value)}
-                  aria-label="Delivery date"
+                  aria-label={amritStaticT("Delivery date")}
                   className="h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-white pl-8 pr-2 text-xs font-semibold text-[#20223A] outline-none focus:border-[#4F46E5] sm:h-10"
                 />
               </div>
@@ -491,7 +493,7 @@ export default function DeliveriesPage() {
                 }`}
               >
                 <Filter size={14} />
-                <span>Filters</span>
+                <span>{amritStaticT("Filters")}</span>
                 {activeExtraFilterCount > 0 && (
                   <span className="rounded-full bg-[#4F46E5] px-1.5 py-0.2 text-[10px] font-bold text-white">
                     {activeExtraFilterCount}
@@ -507,8 +509,8 @@ export default function DeliveriesPage() {
                 type="button"
                 onClick={handleRefresh}
                 disabled={refreshing || loading}
-                aria-label="Refresh deliveries"
-                title="Refresh"
+                aria-label={amritStaticT("Refresh deliveries")}
+                title={amritStaticT("Refresh")}
                 className="inline-flex size-9.5 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50 sm:size-10"
               >
                 <RefreshCw
@@ -526,7 +528,7 @@ export default function DeliveriesPage() {
               className="border-t border-[#E6E3DC] bg-[#FAF9F5]/80 p-2.5 sm:p-4"
             >
               <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-                <FilterField label="Customer Group">
+                <FilterField label={amritStaticT("Customer Group")}>
                   <select
                     value={groupFilter}
                     onChange={(e) => {
@@ -544,7 +546,7 @@ export default function DeliveriesPage() {
                   </select>
                 </FilterField>
 
-                <FilterField label="Customer">
+                <FilterField label={amritStaticT("Customer")}>
                   <select
                     value={customerFilter}
                     onChange={(e) => setCustomerFilter(e.target.value)}
@@ -559,21 +561,21 @@ export default function DeliveriesPage() {
                   </select>
                 </FilterField>
 
-                <FilterField label="Delivery Shift">
+                <FilterField label={amritStaticT("Delivery Shift")}>
                   <select
                     value={shiftFilter}
                     onChange={(e) => setShiftFilter(e.target.value)}
                     className={inputClass}
                   >
                     <option value="">All shifts</option>
-                    <option value="morning">Morning</option>
+                    <option value="morning">{amritStaticT("Morning")}</option>
                     <option value="afternoon">Afternoon</option>
-                    <option value="evening">Evening</option>
+                    <option value="evening">{amritStaticT("Evening")}</option>
                     <option value="night">Night</option>
                   </select>
                 </FilterField>
 
-                <FilterField label="Delivery Person">
+                <FilterField label={amritStaticT("Delivery Person")}>
                   <select
                     value={employeeFilter}
                     onChange={(e) => setEmployeeFilter(e.target.value)}
@@ -596,8 +598,7 @@ export default function DeliveriesPage() {
                     onClick={resetFilters}
                     className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-50"
                   >
-                    <RotateCcw size={13} /> Reset all filters
-                  </button>
+                    <RotateCcw size={13} />{" " + amritStaticT("Reset all filters")}</button>
                 </div>
               )}
             </div>
@@ -605,16 +606,14 @@ export default function DeliveriesPage() {
         </section>
 
         {/* DELIVERY WORKSPACE */}
-        <section aria-label="Customer delivery entry" className="min-w-0">
+        <section aria-label={amritStaticT("Customer delivery entry")} className="min-w-0">
           {loading ? (
             <div className="rounded-2xl border border-[#E6E3DC] bg-white px-4 py-12 text-center sm:py-16">
               <RefreshCw
                 size={26}
                 className="mx-auto animate-spin text-[#4F46E5]"
               />
-              <p className="mt-3 text-sm font-semibold text-[#20223A]">
-                Loading delivery records...
-              </p>
+              <p className="mt-3 text-sm font-semibold text-[#20223A]">{amritStaticT("Loading delivery records...")}</p>
               <p className="mt-1 text-xs text-slate-400">
                 Please wait while we prepare your delivery list.
               </p>
@@ -624,9 +623,7 @@ export default function DeliveriesPage() {
               <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5]">
                 <Package size={24} />
               </div>
-              <h2 className="mt-3 text-base font-bold text-[#20223A]">
-                No customers found
-              </h2>
+              <h2 className="mt-3 text-base font-bold text-[#20223A]">{amritStaticT("No customers found")}</h2>
               <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 sm:text-sm">
                 Try another group, date or search term to find customers.
               </p>
@@ -634,9 +631,7 @@ export default function DeliveriesPage() {
                 type="button"
                 onClick={resetFilters}
                 className="mt-4 min-h-10 rounded-xl bg-[#4F46E5] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#4338CA] sm:text-sm"
-              >
-                Reset filters
-              </button>
+              >{amritStaticT("Reset filters")}</button>
             </div>
           ) : (
             <DeliveryBulkEntry

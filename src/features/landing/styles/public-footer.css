@@ -1,0 +1,24 @@
+/* Complete public page directory, with compact and distinct categories. */
+.al-directory-footer{padding:30px 0 16px;background:var(--al-surface)}
+.al-directory-footer .al-footer-brand-row{border-bottom:1px solid var(--al-line);padding-bottom:20px}
+.al-directory-footer .al-footer-brand-row p{font-size:13px;line-height:1.5;color:var(--al-muted);max-width:280px;margin:0}
+.al-directory-footer .al-footer-categories{padding:24px 0 15px;align-items:start}
+.al-footer-category{--fc:#4f62df;--fc-bg:#5367ee15}
+.al-footer-category-cyan{--fc:#0089a0;--fc-bg:#0ba8cc19}
+.al-footer-category-green{--fc:#087f63;--fc-bg:#19b99419}
+.al-footer-category-violet{--fc:#7e4dce;--fc-bg:#9669e51d}
+.al-footer-category-amber{--fc:#a96a16;--fc-bg:#e8a5411d}
+html[data-theme=dark] .al-footer-category-blue{--fc:#a6b4ff}
+html[data-theme=dark] .al-footer-category-cyan{--fc:#6fdaed}
+html[data-theme=dark] .al-footer-category-green{--fc:#72e3b7}
+html[data-theme=dark] .al-footer-category-violet{--fc:#c8a7ff}
+html[data-theme=dark] .al-footer-category-amber{--fc:#f6c87c}
+.al-footer-category-title{font-size:13px;font-weight:800;color:var(--al-text);margin:0 0 12px}
+.al-footer-category-icon{width:30px;height:30px;border-radius:9px;background:var(--fc-bg);color:var(--fc);border:1px solid color-mix(in srgb,var(--fc) 17%,transparent)}
+.al-footer-category ul{list-style:none;margin:0;padding:0}
+.al-footer-category li{margin:0;padding:0}
+.al-footer-category a{display:inline-block;color:var(--al-muted);font-size:12.5px;line-height:1.45;overflow-wrap:anywhere;text-decoration:none;transition:color .15s}
+.al-footer-category a:hover,.al-footer-category a[aria-current=page]{color:var(--fc);text-decoration:underline;text-underline-offset:3px}
+.al-directory-footer .al-footer-bottom{margin-top:13px;padding-top:12px}
+@media(max-width:680px){.al-directory-footer{padding:22px 0 12px}.al-directory-footer .al-footer-brand-row{align-items:flex-start;gap:12px;padding-bottom:16px}.al-directory-footer .al-footer-brand-row p{font-size:12px}.al-directory-footer .al-footer-categories{padding-top:20px;padding-bottom:12px}.al-footer-category-title{font-size:12px;gap:6px}.al-footer-category-icon{width:27px;height:27px}.al-footer-category a{font-size:12px}.al-directory-footer .al-footer-actions .al-button{font-size:12px;padding:8px 11px;min-height:36px}}
+@media(prefers-reduced-motion:reduce){.al-footer-category a{transition:none}}

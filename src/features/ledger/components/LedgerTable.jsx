@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import {
   ArrowDownLeft,
@@ -144,6 +145,7 @@ function TypeBadge({ type }) {
 }
 
 function EmptyState({ search, onClear }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div className="flex flex-col items-center px-5 py-12 text-center">
       <div className="flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5]">
@@ -151,7 +153,7 @@ function EmptyState({ search, onClear }) {
       </div>
 
       <h3 className="mt-3 text-sm font-extrabold text-[#20223A]">
-        {search ? "No matching transactions" : "No transactions available"}
+        {search ? amritStaticT("No matching transactions") : amritStaticT("No transactions available")}
       </h3>
 
       <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">
@@ -182,6 +184,7 @@ export default function LedgerTable({
   onViewTransaction,
   pageSize = PAGE_SIZE,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
@@ -247,9 +250,7 @@ export default function LedgerTable({
       <div className="border-b border-[#E6E3DC] bg-[#FAF9F5]/75 p-3 sm:px-5 sm:py-3.5">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">
-              Ledger Entries
-            </h2>
+            <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">{amritStaticT("Ledger Entries")}</h2>
             <span className="rounded-lg bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-[#4F46E5] ring-1 ring-indigo-200/70">
               {filteredTransactions.length}
             </span>
@@ -265,15 +266,15 @@ export default function LedgerTable({
                 type="search"
                 value={search}
                 onChange={(event) => updateSearch(event.target.value)}
-                placeholder="Quick filter list..."
-                aria-label="Search ledger transactions"
+                placeholder={amritStaticT("Quick filter list...")}
+                aria-label={amritStaticT("Search ledger transactions")}
                 className="h-9 w-full rounded-xl border border-[#E6E3DC] bg-white pl-8.5 pr-7 text-xs font-medium text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => updateSearch("")}
-                  aria-label="Clear quick filter"
+                  aria-label={amritStaticT("Clear quick filter")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#20223A]"
                 >
                   <X size={13} />
@@ -298,7 +299,7 @@ export default function LedgerTable({
           <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-200/70 bg-rose-50/60 px-3 py-2">
             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-rose-700">
               <ArrowUpRight size={13} />
-              <span>Debit</span>
+              <span>{amritStaticT("Debit")}</span>
             </span>
             <strong className="truncate text-xs font-extrabold tabular-nums text-rose-700 sm:text-sm">
               {formatMoney(totals.debit)}
@@ -308,7 +309,7 @@ export default function LedgerTable({
           <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200/70 bg-emerald-50/60 px-3 py-2">
             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
               <ArrowDownLeft size={13} />
-              <span>Credit</span>
+              <span>{amritStaticT("Credit")}</span>
             </span>
             <strong className="truncate text-xs font-extrabold tabular-nums text-emerald-700 sm:text-sm">
               {formatMoney(totals.credit)}
@@ -332,7 +333,7 @@ export default function LedgerTable({
                 className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-800"
               >
                 <RefreshCw size={13} />
-                <span>Try Again</span>
+                <span>{amritStaticT("Try Again")}</span>
               </button>
             )}
           </div>
@@ -412,7 +413,7 @@ export default function LedgerTable({
                         <button
                           type="button"
                           onClick={() => onViewTransaction(transaction)}
-                          aria-label="View transaction"
+                          aria-label={amritStaticT("View transaction")}
                           className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-slate-600"
                         >
                           <Eye size={14} />
@@ -430,12 +431,12 @@ export default function LedgerTable({
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Description</th>
-                  <th className="px-4 py-3">Type</th>
-                  <th className="px-4 py-3 text-right">Debit</th>
-                  <th className="px-4 py-3 text-right">Credit</th>
-                  <th className="px-4 py-3 text-right">Balance</th>
+                  <th className="px-4 py-3">{amritStaticT("Date")}</th>
+                  <th className="px-4 py-3">{amritStaticT("Description")}</th>
+                  <th className="px-4 py-3">{amritStaticT("Type")}</th>
+                  <th className="px-4 py-3 text-right">{amritStaticT("Debit")}</th>
+                  <th className="px-4 py-3 text-right">{amritStaticT("Credit")}</th>
+                  <th className="px-4 py-3 text-right">{amritStaticT("Balance")}</th>
                   <th className="px-4 py-3 text-right" />
                 </tr>
               </thead>
@@ -473,8 +474,7 @@ export default function LedgerTable({
 
                         {(transaction.reference ||
                           transaction.reference_number) && (
-                          <p className="mt-0.5 text-[11px] text-slate-400">
-                            Ref:{" "}
+                          <p className="mt-0.5 text-[11px] text-slate-400">{amritStaticT("Ref:")}{" "}
                             {transaction.reference ||
                               transaction.reference_number}
                           </p>
@@ -502,7 +502,7 @@ export default function LedgerTable({
                           <button
                             type="button"
                             onClick={() => onViewTransaction(transaction)}
-                            aria-label="View transaction details"
+                            aria-label={amritStaticT("View transaction details")}
                             className="inline-flex size-8 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
                           >
                             <Eye size={14} />
@@ -525,8 +525,7 @@ export default function LedgerTable({
                   currentPage * safePageSize,
                   filteredTransactions.length
                 )}
-              </strong>{" "}
-              of {filteredTransactions.length}
+              </strong>{" "}{amritStaticT("of") + " "}{filteredTransactions.length}
             </p>
 
             <div className="flex items-center gap-1.5">
@@ -537,7 +536,7 @@ export default function LedgerTable({
                 className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-bold text-[#20223A] hover:bg-indigo-50 hover:text-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft size={14} />
-                <span className="hidden sm:inline">Prev</span>
+                <span className="hidden sm:inline">{amritStaticT("Prev")}</span>
               </button>
 
               <span className="px-2 text-xs font-extrabold tabular-nums text-[#20223A]">
@@ -552,7 +551,7 @@ export default function LedgerTable({
                 disabled={currentPage === totalPages}
                 className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-bold text-[#20223A] hover:bg-indigo-50 hover:text-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span className="hidden sm:inline">Next</span>
+                <span className="hidden sm:inline">{amritStaticT("Next")}</span>
                 <ChevronRight size={14} />
               </button>
             </div>

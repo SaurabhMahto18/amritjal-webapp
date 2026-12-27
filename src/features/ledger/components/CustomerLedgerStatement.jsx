@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useMemo } from "react";
 import {
   CalendarDays,
@@ -36,6 +37,7 @@ export default function CustomerLedgerStatement({
   toDate = "",
   onClose,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const statement = useMemo(() => {
     const sorted = [...transactions].sort((a, b) => {
       const dateDifference = String(a.date || "").localeCompare(
@@ -124,9 +126,7 @@ export default function CustomerLedgerStatement({
         <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-[#4F46E5]">
           <UserRound size={24} />
         </div>
-        <h2 className="mt-3 text-sm font-extrabold text-[#20223A]">
-          Select a customer
-        </h2>
+        <h2 className="mt-3 text-sm font-extrabold text-[#20223A]">{amritStaticT("Select a customer")}</h2>
         <p className="mt-1 text-xs text-slate-500">
           Choose a customer account to generate their ledger statement.
         </p>
@@ -201,9 +201,7 @@ export default function CustomerLedgerStatement({
             <FileText size={16} />
           </div>
           <div>
-            <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">
-              Customer Statement
-            </h2>
+            <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">{amritStaticT("Customer Statement")}</h2>
             <p className="hidden text-[11px] text-slate-400 sm:block">
               Detailed account ledger & running balance
             </p>
@@ -227,14 +225,14 @@ export default function CustomerLedgerStatement({
             className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-3.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#4338CA]"
           >
             <Printer size={14} />
-            <span>Print</span>
+            <span>{amritStaticT("Print")}</span>
           </button>
 
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close statement"
+              aria-label={amritStaticT("Close statement")}
               className="inline-flex size-9 items-center justify-center rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] text-slate-600 transition hover:bg-slate-100 hover:text-[#20223A]"
             >
               <X size={16} />
@@ -258,7 +256,7 @@ export default function CustomerLedgerStatement({
               {customer.name}
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300">
-              {customer.code && <span>ID: {customer.code}</span>}
+              {customer.code && <span>{amritStaticT("ID:") + " "}{customer.code}</span>}
               {customer.phone && (
                 <span className="inline-flex items-center gap-1">
                   <Phone size={11} />
@@ -320,8 +318,7 @@ export default function CustomerLedgerStatement({
               <span>Transaction Activity</span>
             </h3>
             <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-[#4F46E5]">
-              {statement.transactions.length} entries
-            </span>
+              {statement.transactions.length}{" " + amritStaticT("entries")}</span>
           </div>
 
           {/* MOBILE COMPACT CARDS */}
@@ -362,7 +359,7 @@ export default function CustomerLedgerStatement({
                   </div>
 
                   <div className="mt-2 flex items-center justify-between border-t border-[#E6E3DC]/70 pt-1.5 text-[11px]">
-                    <span className="text-slate-500">Running Balance</span>
+                    <span className="text-slate-500">{amritStaticT("Running Balance")}</span>
                     <strong className="tabular-nums text-[#20223A]">
                       {currency(tx.computedBalance)}
                     </strong>
@@ -377,12 +374,12 @@ export default function CustomerLedgerStatement({
             <table className="w-full min-w-[760px] text-left text-xs sm:text-sm">
               <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-3.5 py-3">Date</th>
-                  <th className="px-3.5 py-3">Description</th>
-                  <th className="px-3.5 py-3">Reference</th>
-                  <th className="px-3.5 py-3 text-right">Debit</th>
-                  <th className="px-3.5 py-3 text-right">Credit</th>
-                  <th className="px-3.5 py-3 text-right">Balance</th>
+                  <th className="px-3.5 py-3">{amritStaticT("Date")}</th>
+                  <th className="px-3.5 py-3">{amritStaticT("Description")}</th>
+                  <th className="px-3.5 py-3">{amritStaticT("Reference")}</th>
+                  <th className="px-3.5 py-3 text-right">{amritStaticT("Debit")}</th>
+                  <th className="px-3.5 py-3 text-right">{amritStaticT("Credit")}</th>
+                  <th className="px-3.5 py-3 text-right">{amritStaticT("Balance")}</th>
                 </tr>
               </thead>
 
@@ -439,9 +436,7 @@ export default function CustomerLedgerStatement({
                   <td
                     colSpan={3}
                     className="px-3.5 py-3 text-right text-[#20223A]"
-                  >
-                    Total
-                  </td>
+                  >{amritStaticT("Total")}</td>
                   <td className="whitespace-nowrap px-3.5 py-3 text-right tabular-nums text-rose-600">
                     {currency(statement.totalDebit)}
                   </td>

@@ -1,7 +1,9 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { FileText } from "lucide-react";
 import { MONEY_KEYS, getCellValue } from "../utils/reportHelpers";
 
 export default function ReportTable({ rows = [], columns = [] }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!rows.length) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-12 text-center shadow-2xs">
@@ -127,7 +129,7 @@ export default function ReportTable({ rows = [], columns = [] }) {
         </div>
 
         <div className="flex items-center justify-between border-t border-slate-100 bg-[#faf8f5]/50 px-4 py-2.5 text-[11px] font-medium text-slate-500">
-          <span>Showing {rows.length} {rows.length === 1 ? "record" : "records"}</span>
+          <span>{amritStaticT("Showing") + " "}{rows.length} {rows.length === 1 ? "record" : amritStaticT("records")}</span>
           <span className="text-indigo-600">Amrit Jal Monthly Report</span>
         </div>
       </div>

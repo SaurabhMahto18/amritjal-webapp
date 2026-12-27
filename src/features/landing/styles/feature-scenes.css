@@ -1,0 +1,15 @@
+/* Distinct, square vector scenes: theme tokens, no extra bitmap or network requests. */
+.afs-art-tile{isolation:isolate;border:1px solid color-mix(in srgb,var(--afs-accent) 19%,transparent);background:linear-gradient(145deg,var(--afs-soft),var(--al-surface));transition:background .22s,border-color .22s}
+.afs-scene{width:100%;height:100%;display:block;overflow:hidden;color:var(--afs-accent)}
+.afs-scene-shadow{filter:drop-shadow(0 3px 3px #0f244025)}
+html[data-theme=dark] .afs-scene-shadow{filter:drop-shadow(0 3px 3px #0007)}
+.afs-scene-route{animation:afs-route 9s linear infinite}
+.afs-scene-gear{animation:afs-turn 16s linear infinite}
+.afs-card:hover .afs-art-tile{border-color:color-mix(in srgb,var(--afs-accent) 56%,transparent)}
+@media(prefers-reduced-motion:reduce){.afs-scene *{animation:none!important;transition:none!important}}
+/* Every public decorative tile uses the same rich, square scene vocabulary. */
+.ap-scene-tile{--afs-accent:var(--ap-art-color);border:1px solid color-mix(in srgb,var(--ap-art-color) 18%,transparent)}
+.ap-scene-tile>svg.afs-scene{display:block;width:100%;height:100%;max-width:none;scale:1;flex:none}
+.ali-scene-tile{--afs-accent:var(--ali-accent);border:1px solid color-mix(in srgb,var(--ali-accent) 16%,transparent)}
+.ali-scene-tile>svg.afs-scene{width:100%;height:100%;max-width:none;display:block;scale:1;flex:none}
+.ali-step .ali-step-art.ali-scene-tile,.ali-solution .ali-solution-art.ali-scene-tile,.ali-calculator .ali-calc-art.ali-scene-tile,.ali-audience-card .ali-audience-art.ali-scene-tile{overflow:hidden}

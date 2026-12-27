@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
 import {
   MapPin,
@@ -77,6 +78,7 @@ function ActionButton({
 }
 
 export default function AgencyLocationForm() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [business, setBusiness] = useState(null);
   const [address, setAddress] = useState("");
   const [draftAddress, setDraftAddress] = useState("");
@@ -219,9 +221,7 @@ export default function AgencyLocationForm() {
     return (
       <section className="flex min-h-[320px] items-center justify-center rounded-[22px] border border-[#E6E4DD] bg-white p-8">
         <div className="flex items-center gap-3 text-sm font-medium text-slate-500">
-          <LoaderCircle size={21} className="animate-spin text-[#4F46E5]" />
-          Loading agency location...
-        </div>
+          <LoaderCircle size={21} className="animate-spin text-[#4F46E5]" />{amritStaticT("Loading agency location...")}</div>
       </section>
     );
   }
@@ -239,9 +239,7 @@ export default function AgencyLocationForm() {
           onClick={loadLocation}
           className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#25294D] px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700"
         >
-          <RefreshCw size={15} />
-          Try Again
-        </button>
+          <RefreshCw size={15} />{amritStaticT("Try Again")}</button>
       </section>
     );
   }
@@ -257,9 +255,7 @@ export default function AgencyLocationForm() {
             </div>
 
             <div className="min-w-0">
-              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">
-                Agency Location
-              </h2>
+              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">{amritStaticT("Agency Location")}</h2>
               <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
                 View, edit, or share your registered agency address.
               </p>
@@ -270,7 +266,7 @@ export default function AgencyLocationForm() {
             <button
               type="button"
               onClick={loadLocation}
-              title="Refresh location"
+              title={amritStaticT("Refresh location")}
               className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700"
             >
               <RefreshCw size={15} />
@@ -287,9 +283,7 @@ export default function AgencyLocationForm() {
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800 transition hover:bg-indigo-600 hover:text-white"
               >
-                <Pencil size={13} />
-                Edit Address
-              </button>
+                <Pencil size={13} />{amritStaticT("Edit Address")}</button>
             )}
           </div>
         </div>
@@ -302,7 +296,7 @@ export default function AgencyLocationForm() {
             {logoUrl ? (
               <img
                 src={logoUrl}
-                alt="Agency logo"
+                alt={amritStaticT("Agency logo")}
                 className="size-full object-contain p-1.5"
                 onError={(event) => {
                   event.currentTarget.style.display = "none";
@@ -336,9 +330,7 @@ export default function AgencyLocationForm() {
             <label
               htmlFor="agency-address-input"
               className="block text-xs font-bold text-[#20223A]"
-            >
-              Edit Registered Address
-            </label>
+            >{amritStaticT("Edit Registered Address")}</label>
             <textarea
               id="agency-address-input"
               rows={3}
@@ -360,8 +352,7 @@ export default function AgencyLocationForm() {
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
               >
-                <X size={14} /> Cancel
-              </button>
+                <X size={14} />{" " + amritStaticT("Cancel")}</button>
               <button
                 type="submit"
                 disabled={saving}
@@ -372,16 +363,14 @@ export default function AgencyLocationForm() {
                 ) : (
                   <Save size={14} />
                 )}
-                {saving ? "Saving..." : "Save Address"}
+                {saving ? amritStaticT("Saving...") : amritStaticT("Save Address")}
               </button>
             </div>
           </form>
         ) : (
           <div>
             <div className="mb-2 flex items-center justify-between gap-3">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Registered Address
-              </label>
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Registered Address")}</label>
 
               {address && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
@@ -423,9 +412,7 @@ export default function AgencyLocationForm() {
           <div className="mt-5 rounded-2xl border border-[#E6E4DD] p-4">
             <div className="mb-3 flex items-center gap-2">
               <MapPinned size={16} className="text-indigo-600" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">
-                Location Details
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#20223A]">{amritStaticT("Location Details")}</h3>
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -467,9 +454,7 @@ export default function AgencyLocationForm() {
           <div className="mt-5 rounded-2xl border border-dashed border-[#DCD9D0] bg-[#FAF9F5] p-4">
             <div className="mb-2 flex items-center gap-2">
               <Building2 size={15} className="text-indigo-600" />
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                Invoice Header Preview
-              </h3>
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Invoice Header Preview")}</h3>
             </div>
 
             <div className="rounded-xl border border-[#ECEAE2] bg-white p-3.5">

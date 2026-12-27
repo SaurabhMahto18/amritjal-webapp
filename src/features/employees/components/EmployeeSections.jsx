@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState } from "react";
 import {
   CalendarDays,
@@ -25,6 +26,7 @@ const TABS = [
 ];
 
 export default function EmployeeSections({ employee }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [activeTab, setActiveTab] = useState("attendance");
   const [month, setMonth] = useState(() => {
     const now = new Date();
@@ -56,7 +58,7 @@ export default function EmployeeSections({ employee }) {
       <div className="hidden items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-2xs sm:flex">
         <div
           role="tablist"
-          aria-label="Employee sections"
+          aria-label={amritStaticT("Employee sections")}
           className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {TABS.map(({ id, label, icon: Icon }) => {
@@ -86,7 +88,7 @@ export default function EmployeeSections({ employee }) {
         {activeMeta?.usesMonth && (
           <input
             type="month"
-            aria-label="Filter section month"
+            aria-label={amritStaticT("Filter section month")}
             value={month}
             onChange={(e) => setMonth(e.target.value)}
             className="h-9 shrink-0 rounded-xl border border-slate-200/90 bg-[#faf8f5]/80 px-2.5 text-xs font-semibold text-slate-800 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
@@ -102,7 +104,7 @@ export default function EmployeeSections({ employee }) {
           </span>
           <input
             type="month"
-            aria-label="Filter section month"
+            aria-label={amritStaticT("Filter section month")}
             value={month}
             onChange={(e) => setMonth(e.target.value)}
             className="h-8 rounded-lg border border-slate-200/90 bg-[#faf8f5] px-2 text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500"
@@ -122,13 +124,13 @@ export default function EmployeeSections({ employee }) {
 
       {/* MOBILE FIXED BOTTOM NAVIGATION */}
       <nav
-        aria-label="Employee management navigation"
+        aria-label={amritStaticT("Employee management navigation")}
         className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 px-1.5 pt-1.5 shadow-[0_-4px_20px_rgba(22,24,34,0.06)] backdrop-blur-md sm:hidden"
         style={{ paddingBottom: "max(env(safe-area-inset-bottom), 6px)" }}
       >
         <div
           role="tablist"
-          aria-label="Employee sections"
+          aria-label={amritStaticT("Employee sections")}
           className="mx-auto grid max-w-lg grid-cols-6 gap-0.5"
         >
           {TABS.map(({ id, label, short, icon: Icon }) => {

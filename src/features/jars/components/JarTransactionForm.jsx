@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -111,6 +112,7 @@ export default function JarTransactionForm({
   onCancel,
   submitting = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(INITIAL);
   const [error, setError] = useState("");
 
@@ -218,9 +220,7 @@ export default function JarTransactionForm({
             <PackagePlus size={18} />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-bold tracking-tight sm:text-base">
-              Record Jar Movement
-            </h2>
+            <h2 className="truncate text-sm font-bold tracking-tight sm:text-base">{amritStaticT("Record Jar Movement")}</h2>
             <p className="truncate text-[11px] text-indigo-200 sm:text-xs">
               {selectedOption.description}
             </p>
@@ -232,7 +232,7 @@ export default function JarTransactionForm({
             type="button"
             onClick={onCancel}
             disabled={submitting}
-            aria-label="Close form"
+            aria-label={amritStaticT("Close form")}
             className="flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50 touch-manipulation"
           >
             <X size={18} />
@@ -255,7 +255,7 @@ export default function JarTransactionForm({
         {/* 1. Movement Type (Swipeable Pills on Mobile, 4-Col Grid on Desktop) */}
         <fieldset disabled={submitting} className="min-w-0 space-y-2">
           <div className="flex items-center justify-between">
-            <legend className={`${labelClass} mb-0`}>1. Movement Type</legend>
+            <legend className={`${labelClass} mb-0`}>{amritStaticT("1. Movement Type")}</legend>
             <span className="text-[10px] font-medium text-slate-400 sm:hidden">
               Swipe →
             </span>
@@ -316,7 +316,7 @@ export default function JarTransactionForm({
                       }`}
                     >
                       <span className="sm:hidden">{option.shortLabel}</span>
-                      <span className="hidden sm:inline">{option.label}</span>
+                      <span className="hidden sm:inline">{amritStaticT(option.label)}</span>
                     </span>
                     <span className="mt-0.5 hidden text-[11px] text-slate-500 sm:block">
                       {option.description}
@@ -337,8 +337,7 @@ export default function JarTransactionForm({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
             {/* Jar Product */}
             <div>
-              <label htmlFor="jar-product-select" className={labelClass}>
-                Jar Product <span className="text-rose-600">*</span>
+              <label htmlFor="jar-product-select" className={labelClass}>{amritStaticT("Jar Product") + " "}<span className="text-rose-600">*</span>
               </label>
               <select
                 id="jar-product-select"
@@ -348,7 +347,7 @@ export default function JarTransactionForm({
                 disabled={submitting}
                 className={inputClass}
               >
-                <option value="">Select product</option>
+                <option value="">{amritStaticT("Select product")}</option>
                 {products.map((product) => (
                   <option key={product.id} value={product.id}>
                     {product.name}
@@ -359,15 +358,14 @@ export default function JarTransactionForm({
 
             {/* Quantity with 44px Touch Steppers & Quick Chips */}
             <div>
-              <label htmlFor="jar-qty-input" className={labelClass}>
-                Quantity (Jars) <span className="text-rose-600">*</span>
+              <label htmlFor="jar-qty-input" className={labelClass}>{amritStaticT("Quantity (Jars)") + " "}<span className="text-rose-600">*</span>
               </label>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => stepQuantity(-1)}
-                  aria-label="Decrease quantity"
+                  aria-label={amritStaticT("Decrease quantity")}
                   className="flex size-[44px] shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] active:scale-95 disabled:opacity-50 touch-manipulation"
                 >
                   <Minus size={16} />
@@ -388,7 +386,7 @@ export default function JarTransactionForm({
                   type="button"
                   disabled={submitting}
                   onClick={() => stepQuantity(1)}
-                  aria-label="Increase quantity"
+                  aria-label={amritStaticT("Increase quantity")}
                   className="flex size-[44px] shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] active:scale-95 disabled:opacity-50 touch-manipulation"
                 >
                   <Plus size={16} />
@@ -421,8 +419,7 @@ export default function JarTransactionForm({
             {/* Customer (Conditional) */}
             {needsCustomer && (
               <div>
-                <label htmlFor="jar-customer-select" className={labelClass}>
-                  Customer <span className="text-rose-600">*</span>
+                <label htmlFor="jar-customer-select" className={labelClass}>{amritStaticT("Customer") + " "}<span className="text-rose-600">*</span>
                 </label>
                 <select
                   id="jar-customer-select"
@@ -432,7 +429,7 @@ export default function JarTransactionForm({
                   disabled={submitting}
                   className={inputClass}
                 >
-                  <option value="">Select customer</option>
+                  <option value="">{amritStaticT("Select customer")}</option>
                   {customers.map((customer) => (
                     <option key={customer.id} value={customer.id}>
                       {customer.name}
@@ -446,8 +443,7 @@ export default function JarTransactionForm({
             {/* Employee (Conditional) */}
             {needsEmployee && (
               <div>
-                <label htmlFor="jar-employee-select" className={labelClass}>
-                  Employee / Driver <span className="text-rose-600">*</span>
+                <label htmlFor="jar-employee-select" className={labelClass}>{amritStaticT("Employee / Driver") + " "}<span className="text-rose-600">*</span>
                 </label>
                 <select
                   id="jar-employee-select"
@@ -470,8 +466,7 @@ export default function JarTransactionForm({
             {/* Adjustment Direction (Conditional) */}
             {form.type === "adjustment" && (
               <div>
-                <label htmlFor="jar-adj-direction" className={labelClass}>
-                  Adjustment Direction <span className="text-rose-600">*</span>
+                <label htmlFor="jar-adj-direction" className={labelClass}>{amritStaticT("Adjustment Direction") + " "}<span className="text-rose-600">*</span>
                 </label>
                 <select
                   id="jar-adj-direction"
@@ -490,8 +485,7 @@ export default function JarTransactionForm({
 
             {/* Transaction Date */}
             <div>
-              <label htmlFor="jar-tx-date" className={labelClass}>
-                Transaction Date <span className="text-rose-600">*</span>
+              <label htmlFor="jar-tx-date" className={labelClass}>{amritStaticT("Transaction Date") + " "}<span className="text-rose-600">*</span>
               </label>
               <div className="relative">
                 <CalendarDays
@@ -516,11 +510,8 @@ export default function JarTransactionForm({
         <div>
           <label htmlFor="jar-tx-notes" className={labelClass}>
             <span className="inline-flex items-center gap-1.5">
-              <FileText size={13} className="text-[#4F46E5]" />
-              Notes{" "}
-              <span className="font-normal lowercase text-slate-400">
-                (optional)
-              </span>
+              <FileText size={13} className="text-[#4F46E5]" />{amritStaticT("Notes")}{" "}
+              <span className="font-normal lowercase text-slate-400">{amritStaticT("(optional)")}</span>
             </span>
           </label>
           <textarea
@@ -560,8 +551,7 @@ export default function JarTransactionForm({
               }`}
             >
               {isIncrease ? "+" : "−"}
-              {form.quantity} Jars
-            </span>
+              {form.quantity}{" " + amritStaticT("Jars")}</span>
           </div>
         )}
       </div>
@@ -574,9 +564,7 @@ export default function JarTransactionForm({
             onClick={onCancel}
             disabled={submitting}
             className="min-h-[44px] flex-1 rounded-xl border border-[#E6E3DC] bg-white px-4 text-xs font-semibold text-[#20223A] transition hover:bg-slate-50 disabled:opacity-50 touch-manipulation sm:flex-none sm:text-sm"
-          >
-            Cancel
-          </button>
+          >{amritStaticT("Cancel")}</button>
         )}
 
         <button
@@ -589,7 +577,7 @@ export default function JarTransactionForm({
           ) : (
             <Save size={16} />
           )}
-          <span>{submitting ? "Saving..." : "Save Movement"}</span>
+          <span>{submitting ? amritStaticT("Saving...") : amritStaticT("Save Movement")}</span>
         </button>
       </div>
     </form>

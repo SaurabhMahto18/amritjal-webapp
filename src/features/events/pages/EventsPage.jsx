@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -180,6 +181,7 @@ function StatusPill({ value, kind }) {
 --------------------------------------------- */
 
 function EventMobileCard({ event, onOpen, onEdit, onDelete }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const phone = String(event.customerPhone || "").trim();
   const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : null;
   const sameDay = event.startOn && event.startOn === event.endOn;
@@ -195,9 +197,7 @@ function EventMobileCard({ event, onOpen, onEdit, onDelete }) {
           {/* EVENT ICON */}
           <div className="flex size-10.5 shrink-0 flex-col items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5] ring-1 ring-indigo-100">
             <CalendarDays size={17} />
-            <span className="mt-0.5 text-[8px] font-extrabold uppercase tracking-wide">
-              Event
-            </span>
+            <span className="mt-0.5 text-[8px] font-extrabold uppercase tracking-wide">{amritStaticT("Event")}</span>
           </div>
 
           {/* EVENT INFORMATION */}
@@ -274,9 +274,7 @@ function EventMobileCard({ event, onOpen, onEdit, onDelete }) {
             aria-label={`Edit ${event.eventName || "event"}`}
             className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-[#E6E3DC] bg-white px-2.5 text-[11px] font-semibold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] active:scale-95 touch-manipulation"
           >
-            <Pencil size={12} />
-            Edit
-          </button>
+            <Pencil size={12} />{amritStaticT("Edit")}</button>
 
           <button
             type="button"
@@ -284,9 +282,7 @@ function EventMobileCard({ event, onOpen, onEdit, onDelete }) {
             aria-label={`Delete ${event.eventName || "event"}`}
             className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-100 active:scale-95 touch-manipulation"
           >
-            <Trash2 size={12} />
-            Delete
-          </button>
+            <Trash2 size={12} />{amritStaticT("Delete")}</button>
         </div>
       </div>
     </article>
@@ -298,6 +294,7 @@ function EventMobileCard({ event, onOpen, onEdit, onDelete }) {
 --------------------------------------------- */
 
 export default function EventsPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
 
   const {
@@ -543,7 +540,7 @@ export default function EventsPage() {
       <div className="mx-auto w-full max-w-[1600px] space-y-3 sm:space-y-4">
         {/* SEARCH + FILTER + ACTION TOOLBAR */}
         <section
-          aria-label="Event search and filters"
+          aria-label={amritStaticT("Event search and filters")}
           className="rounded-2xl border border-[#E6E3DC] bg-white p-2.5 shadow-2xs sm:p-4"
         >
           <div className="flex items-center gap-2">
@@ -557,8 +554,8 @@ export default function EventsPage() {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search event, customer, phone..."
-                aria-label="Search events"
+                placeholder={amritStaticT("Search event, customer, phone...")}
+                aria-label={amritStaticT("Search events")}
                 className="h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/70 pl-9 pr-8 text-xs text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-50 sm:h-10.5 sm:text-sm"
               />
 
@@ -566,7 +563,7 @@ export default function EventsPage() {
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  aria-label="Clear search"
+                  aria-label={amritStaticT("Clear search")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-[#20223A]"
                 >
                   <X size={14} />
@@ -585,7 +582,7 @@ export default function EventsPage() {
               }`}
             >
               <Filter size={14} />
-              <span>Filters</span>
+              <span>{amritStaticT("Filters")}</span>
               {activeFilterCount > 0 && (
                 <span className="flex size-4 items-center justify-center rounded-full bg-[#4F46E5] text-[9px] font-bold text-white">
                   {activeFilterCount}
@@ -597,8 +594,8 @@ export default function EventsPage() {
               type="button"
               onClick={handleRefresh}
               disabled={refreshing || loading}
-              aria-label="Refresh events"
-              title="Refresh"
+              aria-label={amritStaticT("Refresh events")}
+              title={amritStaticT("Refresh")}
               className="flex size-9.5 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50 touch-manipulation sm:size-10.5"
             >
               <RefreshCw
@@ -623,7 +620,7 @@ export default function EventsPage() {
               className="hidden h-10.5 shrink-0 items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#4338CA] sm:inline-flex"
             >
               <Plus size={16} />
-              <span>Add Event</span>
+              <span>{amritStaticT("Add Event")}</span>
             </button>
           </div>
 
@@ -644,7 +641,7 @@ export default function EventsPage() {
                       : "border-[#E6E3DC] bg-[#FAF9F5]/60 text-slate-600 hover:border-indigo-200 hover:bg-white hover:text-[#20223A]"
                   }`}
                 >
-                  {item.label}
+                  {amritStaticT(item.label)}
                 </button>
               );
             })}
@@ -654,9 +651,7 @@ export default function EventsPage() {
                 type="button"
                 onClick={clearFilters}
                 className="ml-auto min-h-7.5 shrink-0 px-2 text-[11px] font-bold text-[#4F46E5] hover:underline sm:min-h-8 sm:text-xs"
-              >
-                Reset all
-              </button>
+              >{amritStaticT("Reset all")}</button>
             )}
           </div>
         </section>
@@ -756,11 +751,8 @@ export default function EventsPage() {
         <section className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
           <div className="flex items-center justify-between gap-3 border-b border-[#E6E3DC] bg-[#FAF9F5] px-3.5 py-3 sm:px-5 sm:py-3.5">
             <div className="min-w-0">
-              <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">
-                Scheduled Events
-              </h2>
-              <p className="text-[11px] text-slate-500">
-                Showing{" "}
+              <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">{amritStaticT("Scheduled Events")}</h2>
+              <p className="text-[11px] text-slate-500">{amritStaticT("Showing")}{" "}
                 <strong className="text-[#20223A]">
                   {filteredEvents.length}
                 </strong>{" "}
@@ -773,9 +765,7 @@ export default function EventsPage() {
                 type="button"
                 onClick={clearFilters}
                 className="shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-50"
-              >
-                Clear filters
-              </button>
+              >{amritStaticT("Clear filters")}</button>
             )}
           </div>
 
@@ -783,9 +773,7 @@ export default function EventsPage() {
           {loading ? (
             <div className="flex flex-col items-center justify-center px-5 py-14 text-center text-slate-500 sm:py-16">
               <RefreshCw size={24} className="animate-spin text-[#4F46E5]" />
-              <p className="mt-3 text-xs font-semibold sm:text-sm">
-                Loading events...
-              </p>
+              <p className="mt-3 text-xs font-semibold sm:text-sm">{amritStaticT("Loading events...")}</p>
             </div>
           ) : filteredEvents.length === 0 ? (
             /* EMPTY STATE */
@@ -795,7 +783,7 @@ export default function EventsPage() {
               </span>
 
               <h3 className="mt-3 text-sm font-extrabold text-[#20223A] sm:text-base">
-                {hasActiveFilters ? "No matching events" : "No events yet"}
+                {hasActiveFilters ? amritStaticT("No matching events") : amritStaticT("No events yet")}
               </h3>
 
               <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-slate-500 sm:text-sm">
@@ -809,18 +797,14 @@ export default function EventsPage() {
                   type="button"
                   onClick={clearFilters}
                   className="mt-4 rounded-xl border border-[#E6E3DC] bg-white px-4 py-2 text-xs font-semibold text-[#20223A] hover:bg-[#FAF9F5]"
-                >
-                  Reset filters
-                </button>
+                >{amritStaticT("Reset filters")}</button>
               ) : (
                 <button
                   type="button"
                   onClick={openCreate}
                   className="mt-4 hidden h-10 items-center gap-2 rounded-xl bg-[#4F46E5] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#4338CA] sm:inline-flex"
                 >
-                  <Plus size={15} />
-                  Add Event
-                </button>
+                  <Plus size={15} />{amritStaticT("Add Event")}</button>
               )}
             </div>
           ) : (
@@ -855,12 +839,10 @@ export default function EventsPage() {
       <button
         type="button"
         onClick={openCreate}
-        aria-label="Add event"
+        aria-label={amritStaticT("Add event")}
         className="fixed bottom-5 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-[#4F46E5] px-5 text-sm font-bold text-white shadow-lg shadow-indigo-950/25 transition hover:bg-[#4338CA] active:scale-95 touch-manipulation sm:hidden"
       >
-        <Plus size={18} />
-        Add Event
-      </button>
+        <Plus size={18} />{amritStaticT("Add Event")}</button>
 
       {/* CREATE / EDIT MODAL */}
       <EventFormModal

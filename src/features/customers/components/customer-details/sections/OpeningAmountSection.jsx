@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { memo, useEffect, useState } from "react";
 import {
   CalendarDays,
@@ -113,6 +114,7 @@ function OpeningAmountSection({
   onSave,
   saving = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const rawSavedBalance = Number(customer?.openingBalance ?? 0);
   const initialType = rawSavedBalance < 0 ? "advance" : "due";
 
@@ -236,18 +238,14 @@ function OpeningAmountSection({
               </span>
 
               {isArchived && (
-                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">
-                  Archived
-                </span>
+                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">{amritStaticT("Archived")}</span>
               )}
             </div>
 
             <h2
               id="opening-amount-title"
               className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
-            >
-              Opening Amount
-            </h2>
+            >{amritStaticT("Opening Amount")}</h2>
             <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
               Starting account balance carried forward before new deliveries.
             </p>
@@ -332,9 +330,7 @@ function OpeningAmountSection({
         className="space-y-4 rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-5"
       >
         <div className="flex items-center justify-between gap-2 border-b border-[#F1EFEA] pb-2.5">
-          <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-            02. Enter Amount & Applicable Month
-          </h3>
+          <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("02. Enter Amount & Applicable Month")}</h3>
 
           {/* Live Preview Badge */}
           <span
@@ -355,8 +351,7 @@ function OpeningAmountSection({
             <label
               htmlFor="opening-amount-input"
               className="mb-1.5 block text-[11px] sm:text-xs font-bold text-[#20223A]"
-            >
-              Amount (₹) <span className="text-rose-500">*</span>
+            >{amritStaticT("Amount (₹)") + " "}<span className="text-rose-500">*</span>
             </label>
 
             <div className="relative">
@@ -407,8 +402,7 @@ function OpeningAmountSection({
             <label
               htmlFor="opening-month-input"
               className="mb-1.5 block text-[11px] sm:text-xs font-bold text-[#20223A]"
-            >
-              Applicable Month <span className="text-rose-500">*</span>
+            >{amritStaticT("Applicable Month") + " "}<span className="text-rose-500">*</span>
             </label>
 
             <div className="relative">
@@ -430,8 +424,7 @@ function OpeningAmountSection({
               />
             </div>
 
-            <p className="mt-1.5 text-[11px] text-slate-500">
-              Selected:{" "}
+            <p className="mt-1.5 text-[11px] text-slate-500">{amritStaticT("Selected:")}{" "}
               <strong className="font-bold text-[#20223A]">
                 {formatMonth(month)}
               </strong>
@@ -501,12 +494,12 @@ function OpeningAmountSection({
                     className="animate-spin"
                     aria-hidden="true"
                   />
-                  <span>Saving...</span>
+                  <span>{amritStaticT("Saving...")}</span>
                 </>
               ) : (
                 <>
                   <CheckCircle2 size={16} aria-hidden="true" />
-                  <span>Save Opening Amount</span>
+                  <span>{amritStaticT("Save Opening Amount")}</span>
                 </>
               )}
             </button>

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   FileSpreadsheet,
@@ -80,6 +81,7 @@ function RuleToggle({ icon: Icon, title, description, checked, onChange }) {
 }
 
 export default function InvoiceBillingRulesForm() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [businessId, setBusinessId] = useState(null);
   const [existingAdditionalSettings, setExistingAdditionalSettings] = useState(
     {}
@@ -228,9 +230,7 @@ export default function InvoiceBillingRulesForm() {
     return (
       <section className="flex min-h-64 items-center justify-center rounded-[22px] border border-[#E6E4DD] bg-white p-8">
         <LoaderCircle size={20} className="animate-spin text-[#4F46E5]" />
-        <span className="ml-3 text-sm font-medium text-slate-500">
-          Loading billing rules...
-        </span>
+        <span className="ml-3 text-sm font-medium text-slate-500">{amritStaticT("Loading billing rules...")}</span>
       </section>
     );
   }
@@ -245,9 +245,7 @@ export default function InvoiceBillingRulesForm() {
               <FileSpreadsheet size={21} />
             </div>
             <div>
-              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">
-                Invoice & Billing Rules
-              </h2>
+              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">{amritStaticT("Invoice & Billing Rules")}</h2>
               <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
                 Configure invoice numbering, monthly cycle date, GST defaults & payment display.
               </p>
@@ -259,25 +257,19 @@ export default function InvoiceBillingRulesForm() {
             onClick={loadRules}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700"
           >
-            <RefreshCw size={13} />
-            Reload
-          </button>
+            <RefreshCw size={13} />{amritStaticT("Reload")}</button>
         </div>
 
         {/* 1. Numbering & Monthly Billing Cycle */}
         <div className="mt-6">
-          <h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            1. Invoice Numbering & Billing Cycle
-          </h3>
+          <h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("1. Invoice Numbering & Billing Cycle")}</h3>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label
                 htmlFor="invoicePrefix"
                 className="mb-1.5 block text-xs font-bold text-[#20223A]"
-              >
-                Invoice Prefix
-              </label>
+              >{amritStaticT("Invoice Prefix")}</label>
               <div className="relative">
                 <Hash
                   size={14}
@@ -301,9 +293,7 @@ export default function InvoiceBillingRulesForm() {
               <label
                 htmlFor="nextInvoiceNumber"
                 className="mb-1.5 block text-xs font-bold text-[#20223A]"
-              >
-                Next Sequence No.
-              </label>
+              >{amritStaticT("Next Sequence No.")}</label>
               <input
                 id="nextInvoiceNumber"
                 type="text"
@@ -325,9 +315,7 @@ export default function InvoiceBillingRulesForm() {
               <label
                 htmlFor="billingCycleDay"
                 className="mb-1.5 block text-xs font-bold text-[#20223A]"
-              >
-                Monthly Billing Day (1–28)
-              </label>
+              >{amritStaticT("Monthly Billing Day (1–28)")}</label>
               <div className="relative">
                 <CalendarCheck2
                   size={15}
@@ -351,9 +339,7 @@ export default function InvoiceBillingRulesForm() {
 
         {/* 2. Payment Due Terms, GST & Late Fee */}
         <div className="mt-6">
-          <h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            2. Payment Due Terms, Tax & Overdue Fee
-          </h3>
+          <h3 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("2. Payment Due Terms, Tax & Overdue Fee")}</h3>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {/* Due Days */}
@@ -362,9 +348,7 @@ export default function InvoiceBillingRulesForm() {
                 <label
                   htmlFor="defaultDueDays"
                   className="text-xs font-bold text-[#20223A]"
-                >
-                  Payment Due Window (Days)
-                </label>
+                >{amritStaticT("Payment Due Window (Days)")}</label>
 
                 <div className="flex flex-wrap gap-1">
                   {DUE_DAY_PRESETS.map((preset) => (
@@ -408,9 +392,7 @@ export default function InvoiceBillingRulesForm() {
               <label
                 htmlFor="lateFeeAmount"
                 className="mb-1.5 block text-xs font-bold text-[#20223A]"
-              >
-                Overdue Late Fee (₹)
-              </label>
+              >{amritStaticT("Overdue Late Fee (₹)")}</label>
               <div className="relative">
                 <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                   ₹
@@ -522,9 +504,7 @@ export default function InvoiceBillingRulesForm() {
 
         {/* 3. Automation & Invoice Display Toggles */}
         <div className="mt-6">
-          <h3 className="mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            3. Ledger & Invoice Print Controls
-          </h3>
+          <h3 className="mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("3. Ledger & Invoice Print Controls")}</h3>
           <div className="overflow-hidden rounded-2xl border border-[#E6E4DD] bg-white">
             <RuleToggle
               icon={Calculator}
@@ -594,7 +574,7 @@ export default function InvoiceBillingRulesForm() {
             ) : (
               <Save size={16} />
             )}
-            {saving ? "Saving..." : "Save Billing Rules"}
+            {saving ? amritStaticT("Saving...") : amritStaticT("Save Billing Rules")}
           </button>
         </div>
       </section>

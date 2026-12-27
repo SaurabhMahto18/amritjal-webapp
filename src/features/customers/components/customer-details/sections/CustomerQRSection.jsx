@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import {
@@ -206,6 +207,7 @@ export default function CustomerQRSection({
   qrImageUrl = "",
   businessName = "Amrit Jal",
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [generatedQR, setGeneratedQR] = useState("");
   const [profileUrl, setProfileUrl] = useState("");
   const [generating, setGenerating] = useState(true);
@@ -376,13 +378,9 @@ export default function CustomerQRSection({
               <h2
                 id="customer-qr-heading"
                 className="truncate text-sm sm:text-lg font-extrabold tracking-tight text-[#20223A]"
-              >
-                Customer QR Pass
-              </h2>
+              >{amritStaticT("Customer QR Pass")}</h2>
               <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                <span className="size-1.5 rounded-full bg-emerald-500" />
-                Active
-              </span>
+                <span className="size-1.5 rounded-full bg-emerald-500" />{amritStaticT("Active")}</span>
             </div>
             <p className="mt-0.5 truncate text-[11px] sm:text-xs text-slate-500">
               Instant scan access, printable ID card & shareable profile link.
@@ -452,9 +450,7 @@ export default function CustomerQRSection({
                     className="animate-spin text-indigo-600"
                     aria-hidden="true"
                   />
-                  <p className="text-xs font-semibold text-slate-500">
-                    Generating QR pass...
-                  </p>
+                  <p className="text-xs font-semibold text-slate-500">{amritStaticT("Generating QR pass...")}</p>
                 </div>
               ) : activeQR ? (
                 <img
@@ -477,9 +473,7 @@ export default function CustomerQRSection({
                     onClick={() => setRetryCount((c) => c + 1)}
                     className="mt-2.5 inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-indigo-700"
                   >
-                    <RefreshCw size={12} />
-                    Regenerate
-                  </button>
+                    <RefreshCw size={12} />{amritStaticT("Regenerate")}</button>
                 </div>
               )}
             </div>
@@ -507,7 +501,7 @@ export default function CustomerQRSection({
                 className="inline-flex h-10 sm:h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 text-xs sm:text-sm font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50/70 hover:text-indigo-800 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Download size={15} aria-hidden="true" />
-                <span>Download</span>
+                <span>{amritStaticT("Download")}</span>
               </button>
 
               <button
@@ -549,9 +543,7 @@ export default function CustomerQRSection({
             {/* Structured Detail Tiles */}
             <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Customer ID
-                </span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Customer ID")}</span>
                 <p className="mt-1 break-all text-xs font-extrabold text-[#20223A] tabular-nums">
                   {customerCode || "Not assigned"}
                 </p>
@@ -559,9 +551,7 @@ export default function CustomerQRSection({
 
               <div className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3">
                 <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  <Phone size={11} className="text-indigo-600" aria-hidden="true" />
-                  Mobile Number
-                </span>
+                  <Phone size={11} className="text-indigo-600" aria-hidden="true" />{amritStaticT("Mobile Number")}</span>
                 <p className="mt-1 break-all text-xs font-extrabold text-[#20223A] tabular-nums">
                   {phone}
                 </p>
@@ -569,9 +559,7 @@ export default function CustomerQRSection({
 
               <div className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3">
                 <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  <Navigation size={11} className="text-indigo-600" aria-hidden="true" />
-                  Area / Locality
-                </span>
+                  <Navigation size={11} className="text-indigo-600" aria-hidden="true" />{amritStaticT("Area / Locality")}</span>
                 <p className="mt-1 break-words text-xs font-extrabold text-[#20223A]">
                   {area}
                 </p>
@@ -579,9 +567,7 @@ export default function CustomerQRSection({
 
               <div className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] p-3">
                 <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  <MapPin size={11} className="text-indigo-600" aria-hidden="true" />
-                  Address
-                </span>
+                  <MapPin size={11} className="text-indigo-600" aria-hidden="true" />{amritStaticT("Address")}</span>
                 <p className="mt-1 break-words text-xs font-extrabold text-[#20223A]">
                   {address}
                 </p>
@@ -598,10 +584,10 @@ export default function CustomerQRSection({
                   href={profileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Open customer profile in new tab"
+                  aria-label={amritStaticT("Open customer profile in new tab")}
                   className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10px] font-bold text-indigo-700 shadow-2xs ring-1 ring-indigo-100 transition hover:bg-indigo-600 hover:text-white"
                 >
-                  <span>Open</span>
+                  <span>{amritStaticT("Open")}</span>
                   <ExternalLink size={11} aria-hidden="true" />
                 </a>
               </div>

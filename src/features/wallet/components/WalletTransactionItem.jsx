@@ -1,6 +1,9 @@
-﻿import { ArrowDownLeft, ArrowUpRight, Clock } from "lucide-react";
+﻿
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
+import { ArrowDownLeft, ArrowUpRight, Clock } from "lucide-react";
 
 export default function WalletTransactionItem({ transaction }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const incoming = transaction.type === "in";
   const outgoing = transaction.type === "out";
 
@@ -80,7 +83,7 @@ export default function WalletTransactionItem({ transaction }) {
               : "bg-rose-50 text-rose-600"
           }`}
         >
-          {incoming ? "Credit" : outgoing ? "Debit" : "Entry"}
+          {incoming ? amritStaticT("Credit") : outgoing ? amritStaticT("Debit") : "Entry"}
         </span>
       </div>
     </article>

@@ -1,3 +1,7 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
+import LanguageToggle from "../../../components/common/LanguageToggle";
+import ThemeToggle from "../../../components/common/ThemeToggle";
+import { useLanguage } from "../../../i18n/LanguageProvider";
 
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -46,6 +50,8 @@ function updateMeta(name, content, attribute = "name") {
 }
 
 export default function SignupPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
+  const { t } = useLanguage();
   const {
     signUp,
     resendSignupConfirmation,
@@ -465,7 +471,7 @@ export default function SignupPage() {
   // ======================================
 
   return (
-    <main className="relative flex min-h-screen flex-col overflow-hidden bg-[radial-gradient(ellipse_at_top,_#E6FAFC_0%,_#F7FAFC_42%,_#F8FAFC_100%)] text-slate-800">
+    <main className="amrit-auth-page relative flex min-h-screen flex-col overflow-hidden bg-[radial-gradient(ellipse_at_top,_#E6FAFC_0%,_#F7FAFC_42%,_#F8FAFC_100%)] text-slate-800">
       <div aria-hidden="true" className="pointer-events-none absolute -left-28 top-[-130px] h-96 w-96 rounded-full bg-cyan-200/35 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-28 bottom-[-150px] h-[26rem] w-[26rem] rounded-full bg-blue-200/35 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-900/[0.035]" />
@@ -473,17 +479,18 @@ export default function SignupPage() {
 
       <div className="relative flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
         <section className="mx-auto w-full max-w-[480px]">
-          
+          <div className="mb-4 flex flex-wrap items-center justify-end gap-2"><LanguageToggle compact className="w-[128px]" /><ThemeToggle compact /></div>
+
 
           <div className="mb-6 text-center">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-cyan-700">
-              Start your journey
+              {t("Start your journey")}
             </p>
             <h1 className="mt-2 text-[2rem] font-extrabold tracking-[-0.045em] text-slate-950 sm:text-[2.15rem]">
-              Create your account
+              {t("Create your account")}
             </h1>
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Set up your water business in one simple place.
+              {t("Set up your water business in one simple place.")}
             </p>
           </div>
           <div className="relative overflow-hidden rounded-[28px] border border-white/90 bg-white/90 shadow-[0_28px_80px_-38px_rgba(15,55,75,0.30)] ring-1 ring-slate-200/70 backdrop-blur-xl">
@@ -499,20 +506,16 @@ export default function SignupPage() {
               {!emailSent && !googleSignupComplete && (
                 <>
                   <div className="mb-7">
-                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-[20px] bg-gradient-to-br from-cyan-600 to-blue-700 text-white shadow-lg shadow-cyan-700/20 ring-4 ring-cyan-50">
-                      <Building2 size={24} />
-                    </div>
+
 
                     <p className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-700">
-                      Business registration
+                      {t("Business registration")}
                     </p>
 
-                    <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                      Create your account
-                    </h2>
+
 
                     <p className="mt-2 text-sm leading-6 text-slate-500">
-                      Enter your business details to get started.
+                      {t("Enter your business details to get started.")}
                     </p>
                   </div>
 
@@ -523,7 +526,7 @@ export default function SignupPage() {
                       htmlFor="business-name"
                       className="mb-2 block text-sm font-semibold text-slate-700"
                     >
-                      Business name
+                      {t("Business name")}
                     </label>
 
                     <div className="relative">
@@ -544,7 +547,7 @@ export default function SignupPage() {
                         onChange={(event) =>
                           setBusinessName(event.target.value)
                         }
-                        placeholder="Enter business name"
+                        placeholder={t("Enter business name")}
                         className={`${inputClass} pl-11`}
                         disabled={isSubmitting}
                       />
@@ -591,8 +594,8 @@ export default function SignupPage() {
                     )}
 
                     {googleLoading
-                      ? "Connecting to Google..."
-                      : "Continue with Google"}
+                      ? amritStaticT("Connecting to Google...")
+                      : amritStaticT("Continue with Google")}
                   </button>
 
                   <div className="my-6 flex items-center gap-3">
@@ -616,7 +619,7 @@ export default function SignupPage() {
                         htmlFor="signup-email"
                         className="mb-2 block text-sm font-semibold text-slate-700"
                       >
-                        Email address
+                        {t("Email address")}
                       </label>
 
                       <div className="relative">
@@ -648,7 +651,7 @@ export default function SignupPage() {
                         htmlFor="signup-password"
                         className="mb-2 block text-sm font-semibold text-slate-700"
                       >
-                        Password
+                        {t("Password")}
                       </label>
 
                       <div className="relative">
@@ -669,7 +672,7 @@ export default function SignupPage() {
                           onChange={(event) =>
                             setPassword(event.target.value)
                           }
-                          placeholder="Minimum 8 characters"
+                          placeholder={t("Minimum 8 characters")}
                           className={`${inputClass} pl-11 pr-12`}
                           disabled={isSubmitting}
                         />
@@ -678,8 +681,8 @@ export default function SignupPage() {
                           type="button"
                           aria-label={
                             showPassword
-                              ? "Hide password"
-                              : "Show password"
+                              ? amritStaticT("Hide password")
+                              : amritStaticT("Show password")
                           }
                           onClick={() =>
                             setShowPassword((value) => !value)
@@ -700,7 +703,7 @@ export default function SignupPage() {
                         htmlFor="confirm-password"
                         className="mb-2 block text-sm font-semibold text-slate-700"
                       >
-                        Confirm password
+                        {t("Confirm password")}
                       </label>
 
                       <div className="relative">
@@ -722,7 +725,7 @@ export default function SignupPage() {
                           onChange={(event) =>
                             setConfirmPassword(event.target.value)
                           }
-                          placeholder="Re-enter your password"
+                          placeholder={t("Re-enter your password")}
                           className={`${inputClass} pl-11 pr-12`}
                           disabled={isSubmitting}
                         />
@@ -731,8 +734,8 @@ export default function SignupPage() {
                           type="button"
                           aria-label={
                             showConfirmPassword
-                              ? "Hide confirm password"
-                              : "Show confirm password"
+                              ? amritStaticT("Hide confirm password")
+                              : amritStaticT("Show confirm password")
                           }
                           onClick={() =>
                             setShowConfirmPassword((value) => !value)
@@ -767,12 +770,10 @@ export default function SignupPage() {
                           <LoaderCircle
                             size={19}
                             className="animate-spin"
-                          />
-                          Creating account...
-                        </>
+                          />{amritStaticT("Creating account...")}</>
                       ) : (
                         <>
-                          Create account
+                          {t("Create account")}
                           <ArrowRight size={19} />
                         </>
                       )}
@@ -796,9 +797,7 @@ export default function SignupPage() {
                     Registration submitted
                   </p>
 
-                  <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-                    Application under review
-                  </h2>
+                  <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">{amritStaticT("Application under review")}</h2>
 
                   <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-500">
                     Your Google account has been authenticated
@@ -809,7 +808,7 @@ export default function SignupPage() {
                   <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left">
 
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Business name
+                      {t("Business name")}
                     </p>
 
                     <p className="mt-1 break-words font-bold text-slate-900">
@@ -847,9 +846,7 @@ export default function SignupPage() {
                       })
                     }
                     className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-cyan-700 px-5 py-3 font-bold text-white transition hover:bg-cyan-800"
-                  >
-                    View registration status
-                    <ArrowRight size={18} />
+                  >{amritStaticT("View registration status")}<ArrowRight size={18} />
                   </button>
 
                 </div>
@@ -871,7 +868,7 @@ export default function SignupPage() {
                   </p>
 
                   <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-                    Verify your email
+                    {t("Verify your email")}
                   </h2>
 
                   <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-500">
@@ -953,10 +950,7 @@ export default function SignupPage() {
                       />
                     ) : (
                       <RefreshCw size={17} />
-                    )}
-
-                    Resend confirmation email
-                  </button>
+                    )}{amritStaticT("Resend confirmation email")}</button>
 
                   <Link
                     to="/login"
@@ -975,9 +969,7 @@ export default function SignupPage() {
                     }}
                     className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-cyan-700"
                   >
-                    <ArrowLeft size={16} />
-                    Back to registration
-                  </button>
+                    <ArrowLeft size={16} />{amritStaticT("Back to registration")}</button>
 
                 </div>
               )}
@@ -1004,12 +996,12 @@ export default function SignupPage() {
 
           {/* SIGN IN LINK */}
           <p className="mt-6 text-center text-sm font-medium text-slate-500">
-            Already have an account?{" "}
+            {t("Already have an account?")}{" "}
             <Link
               to="/login"
               className="font-extrabold text-cyan-700 transition hover:text-blue-700 hover:underline"
             >
-              Sign in
+              {t("Sign in")}
             </Link>
           </p>
 

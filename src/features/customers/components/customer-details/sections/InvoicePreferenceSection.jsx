@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { memo, useEffect, useState } from "react";
 import {
   CalendarDays,
@@ -131,6 +132,7 @@ function InvoicePreferenceSection({
   onSave,
   saving = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(() => ({
     ...initialPreferences,
     ...(preferences || {}),
@@ -276,18 +278,14 @@ function InvoicePreferenceSection({
               </span>
 
               {isArchived && (
-                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">
-                  Archived
-                </span>
+                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">{amritStaticT("Archived")}</span>
               )}
             </div>
 
             <h2
               id="invoice-preference-title"
               className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
-            >
-              Invoice Preferences
-            </h2>
+            >{amritStaticT("Invoice Preferences")}</h2>
 
             <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
               Set billing cycle, due window, GST mode & recipient contacts.
@@ -302,9 +300,7 @@ function InvoicePreferenceSection({
         {/* Live Billing Snapshot Strip */}
         <div className="relative mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-black/20 p-2.5 sm:p-3">
           <div className="min-w-0 px-1">
-            <p className="truncate text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Cycle
-            </p>
+            <p className="truncate text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Cycle")}</p>
             <p className="mt-0.5 truncate text-xs sm:text-sm font-extrabold capitalize text-white">
               {form.invoiceFrequency}
             </p>
@@ -328,7 +324,7 @@ function InvoicePreferenceSection({
                 form.gstInvoice ? "text-amber-300" : "text-emerald-300"
               }`}
             >
-              {form.gstInvoice ? "GST Invoice" : "Standard"}
+              {form.gstInvoice ? "GST Invoice" : amritStaticT("Standard")}
             </p>
           </div>
         </div>
@@ -338,9 +334,7 @@ function InvoicePreferenceSection({
         {/* 01 · INVOICE GENERATION FREQUENCY */}
         <section className="rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-5">
           <div className="mb-3.5 border-b border-[#F1EFEA] pb-2.5">
-            <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-              01. Invoice Generation Frequency
-            </h3>
+            <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("01. Invoice Generation Frequency")}</h3>
             <p className="mt-0.5 text-[11px] text-slate-500">
               Choose how frequently statements are generated for this customer.
             </p>
@@ -350,7 +344,7 @@ function InvoicePreferenceSection({
             disabled={isArchived || saving}
             className="grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-3 sm:gap-3"
           >
-            <legend className="sr-only">Invoice Generation Frequency</legend>
+            <legend className="sr-only">{amritStaticT("Invoice Generation Frequency")}</legend>
 
             {frequencyOptions.map((option) => (
               <FrequencyCard
@@ -374,9 +368,7 @@ function InvoicePreferenceSection({
                 className="text-indigo-600"
                 aria-hidden="true"
               />
-              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-                02. Payment Terms
-              </h3>
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("02. Payment Terms")}</h3>
             </div>
 
             <label htmlFor="payment-terms" className="block">
@@ -451,16 +443,14 @@ function InvoicePreferenceSection({
                   className="text-indigo-600"
                   aria-hidden="true"
                 />
-                <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-                  03. GST Tax Preference
-                </h3>
+                <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("03. GST Tax Preference")}</h3>
               </div>
 
               <button
                 type="button"
                 role="switch"
                 aria-checked={Boolean(form.gstInvoice)}
-                aria-label="Enable GST Invoice"
+                aria-label={amritStaticT("Enable GST Invoice")}
                 disabled={isArchived || saving}
                 onClick={() =>
                   updateField("gstInvoice", !Boolean(form.gstInvoice))
@@ -472,9 +462,7 @@ function InvoicePreferenceSection({
                 }`}
               >
                 <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-                    Enable GST Invoice
-                  </p>
+                  <p className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("Enable GST Invoice")}</p>
                   <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
                     Include GST tax breakdown on generated invoices.
                   </p>
@@ -517,9 +505,7 @@ function InvoicePreferenceSection({
             </div>
 
             <div>
-              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-                04. Billing Contact Details
-              </h3>
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("04. Billing Contact Details")}</h3>
               <p className="mt-0.5 text-[11px] text-slate-500">
                 Recipient email and phone for digital invoices.
               </p>
@@ -566,9 +552,7 @@ function InvoicePreferenceSection({
             </div>
 
             <div>
-              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-                05. Invoice Footer Notes
-              </h3>
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("05. Invoice Footer Notes")}</h3>
               <p className="mt-0.5 text-[11px] text-slate-500">
                 Optional payment instructions or PO references printed on bills.
               </p>
@@ -576,9 +560,7 @@ function InvoicePreferenceSection({
           </div>
 
           <div className="p-3.5 sm:p-5">
-            <label htmlFor="invoice-notes" className="sr-only">
-              Invoice Notes
-            </label>
+            <label htmlFor="invoice-notes" className="sr-only">{amritStaticT("Invoice Notes")}</label>
 
             <textarea
               id="invoice-notes"
@@ -641,12 +623,12 @@ function InvoicePreferenceSection({
                     className="animate-spin"
                     aria-hidden="true"
                   />
-                  <span>Saving...</span>
+                  <span>{amritStaticT("Saving...")}</span>
                 </>
               ) : (
                 <>
                   <Save size={16} aria-hidden="true" />
-                  <span>Save Invoice Preference</span>
+                  <span>{amritStaticT("Save Invoice Preference")}</span>
                 </>
               )}
             </button>

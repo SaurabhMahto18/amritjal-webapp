@@ -1,3 +1,7 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
+import LanguageToggle from "../../../components/common/LanguageToggle";
+import ThemeToggle from "../../../components/common/ThemeToggle";
+import { useLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -19,6 +23,8 @@ import {
 } from "../services/adminService";
 
 export default function AdminLogin() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -156,11 +162,11 @@ export default function AdminLogin() {
             </div>
 
             <h1 className="pt-1 text-sm font-bold tracking-tight text-white sm:text-base">
-              Verifying Root Session
+              {t("Verifying Root Session")}
             </h1>
 
             <p className="text-[11px] leading-relaxed text-slate-400 sm:text-xs">
-              Authenticating administrator clearance...
+              {t("Authenticating administrator clearance...")}
             </p>
           </div>
 
@@ -173,7 +179,7 @@ export default function AdminLogin() {
   }
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#090D16] px-3.5 py-6 sm:px-6 sm:py-10">
+    <main className="amrit-admin-auth-page relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#090D16] px-3.5 py-6 sm:px-6 sm:py-10">
       {/* SUBTLE GRID + EMERALD AMBIENT GLOW */}
       <div
         aria-hidden="true"
@@ -212,7 +218,7 @@ export default function AdminLogin() {
                     </span>
                   </div>
                   <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                    Super Admin Gateway
+                    {t("Super Admin Gateway")}
                   </p>
                 </div>
               </div>
@@ -226,12 +232,13 @@ export default function AdminLogin() {
 
           {/* FORM BODY */}
           <div className="p-4 sm:p-6">
+            <div className="mb-3 flex flex-wrap items-center justify-end gap-2"><LanguageToggle compact className="w-[128px]" /><ThemeToggle compact /></div>
             <div className="mb-4">
               <h2 className="text-base font-bold text-slate-900 sm:text-lg">
-                Sign in to Command Console
+                {t("Sign in to Command Console")}
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
-                Enter authorised platform operator credentials.
+                {t("Enter authorised platform operator credentials.")}
               </p>
             </div>
 
@@ -252,7 +259,7 @@ export default function AdminLogin() {
                   htmlFor="admin-email"
                   className="mb-1.5 block text-xs font-semibold text-slate-700"
                 >
-                  Operator Email
+                  {t("Operator Email")}
                 </label>
 
                 <div className="relative">
@@ -282,9 +289,7 @@ export default function AdminLogin() {
                 <label
                   htmlFor="admin-password"
                   className="mb-1.5 block text-xs font-semibold text-slate-700"
-                >
-                  Security Password
-                </label>
+                >{amritStaticT("Security Password")}</label>
 
                 <div className="relative">
                   <Lock
@@ -301,7 +306,7 @@ export default function AdminLogin() {
                       setPassword(event.target.value);
                       if (error) setError("");
                     }}
-                    placeholder="Enter password"
+                    placeholder={t("Enter password")}
                     required
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-11 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15"
                   />
@@ -310,7 +315,7 @@ export default function AdminLogin() {
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
                     aria-label={
-                      showPassword ? "Hide password" : "Show password"
+                      showPassword ? amritStaticT("Hide password") : amritStaticT("Show password")
                     }
                     className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-600 active:scale-95"
                   >

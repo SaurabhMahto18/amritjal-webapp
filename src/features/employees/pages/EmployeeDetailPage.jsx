@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -12,6 +13,7 @@ import { employeeService } from "../services/employeeService";
 import EmployeeDetail from "../components/EmployeeDetail";
 
 export default function EmployeeDetailPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { employeeId } = useParams();
   const [employee, setEmployee] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -100,9 +102,7 @@ export default function EmployeeDetailPage() {
         {loading ? (
           <div className="flex min-h-48 flex-col items-center justify-center rounded-xl border border-slate-200/80 bg-white p-6 shadow-2xs">
             <LoaderCircle size={22} className="animate-spin text-indigo-600" />
-            <p className="mt-2.5 text-xs font-medium text-slate-500">
-              Loading employee profile...
-            </p>
+            <p className="mt-2.5 text-xs font-medium text-slate-500">{amritStaticT("Loading employee profile...")}</p>
           </div>
         ) : error ? (
           <div

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { useMemo, useState } from "react";
 import {
@@ -29,6 +30,7 @@ const STEPS = [
 ];
 
 export default function MonthlyImportPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [step, setStep] = useState(0);
   const [fileData, setFileData] = useState(null);
   const [customers, setCustomers] = useState([]);
@@ -163,9 +165,7 @@ export default function MonthlyImportPage() {
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
-              Monthly Import
-            </h1>
+            <h1 className="text-2xl font-bold text-slate-900">{amritStaticT("Monthly Import")}</h1>
             <p className="mt-1 text-sm text-slate-500">
               Import delivery records from CSV or Excel files.
             </p>
@@ -246,7 +246,7 @@ export default function MonthlyImportPage() {
       {loading && (
         <div className="flex items-center gap-2 text-sm text-cyan-800">
           <LoaderCircle size={18} className="animate-spin" />
-          <span>Processing. Please wait...</span>
+          <span>{amritStaticT("Processing. Please wait...")}</span>
         </div>
       )}
 

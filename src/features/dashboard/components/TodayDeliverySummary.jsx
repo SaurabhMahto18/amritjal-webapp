@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { Droplets, IndianRupee, PackageCheck } from "lucide-react";
 
@@ -19,6 +20,7 @@ export default function TodayDeliverySummary({
   totalAmount = 0,
   loading = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const summaries = [
     {
       title: "Today's Deliveries",
@@ -51,7 +53,7 @@ export default function TodayDeliverySummary({
 
   return (
     <section
-      aria-label="Today's delivery summary"
+      aria-label={amritStaticT("Today's delivery summary")}
       className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3"
     >
       {summaries.map((summary) => {

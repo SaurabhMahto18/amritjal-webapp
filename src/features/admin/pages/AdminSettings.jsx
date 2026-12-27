@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 import {
@@ -126,6 +127,7 @@ function getDeviceSnapshot() {
 }
 
 function Alert({ type = "error", children, onClose }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const styles = {
     error: "border-rose-200 bg-rose-50 text-rose-800",
     success: "border-emerald-200 bg-emerald-50 text-emerald-800",
@@ -149,7 +151,7 @@ function Alert({ type = "error", children, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Dismiss message"
+          aria-label={amritStaticT("Dismiss message")}
           className="rounded-lg p-1 text-current/70 transition hover:bg-black/5"
         >
           <X size={14} />
@@ -168,6 +170,7 @@ function SettingRow({
   copyable = false,
   badge = null,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -218,12 +221,12 @@ function SettingRow({
             {copied ? (
               <>
                 <Check size={12} className="text-emerald-600" />
-                <span className="text-emerald-700">Copied</span>
+                <span className="text-emerald-700">{amritStaticT("Copied")}</span>
               </>
             ) : (
               <>
                 <Copy size={12} />
-                <span>Copy</span>
+                <span>{amritStaticT("Copy")}</span>
               </>
             )}
           </button>
@@ -257,6 +260,7 @@ const SETTINGS_SECTIONS = [
 const LOCK_STORAGE_KEY = "amrit_jal_hq_locked";
 
 export default function AdminSettings() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [user, setUser] = useState(null);
   const [admin, setAdmin] = useState(null);
 
@@ -687,7 +691,7 @@ export default function AdminSettings() {
 
   return (
     <section
-      aria-label="Administrator console settings"
+      aria-label={amritStaticT("Administrator console settings")}
       className="w-full min-w-0 space-y-4 sm:space-y-5"
     >
       {/* Keyframe animations */}
@@ -790,7 +794,7 @@ export default function AdminSettings() {
       <div className="grid items-start gap-4 lg:grid-cols-12 lg:gap-5">
         {/* SETTINGS NAVIGATION */}
         <nav
-          aria-label="Settings sections"
+          aria-label={amritStaticT("Settings sections")}
           className="hq-fade-up rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-2xs lg:sticky lg:top-4 lg:col-span-4 lg:p-2.5"
         >
           <div className="mb-2 hidden items-center gap-2 px-2.5 pt-1 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 lg:flex">
@@ -866,11 +870,9 @@ export default function AdminSettings() {
                       <Shield size={16} />
                     </span>
                     <div>
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 sm:text-sm">
-                        Account Security Readiness
-                      </h2>
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 sm:text-sm">{amritStaticT("Account Security Readiness")}</h2>
                       <p className="text-[11px] text-slate-500">
-                        {securityChecklist.passedCount} of{" "}
+                        {securityChecklist.passedCount}{" " + amritStaticT("of")}{" "}
                         {securityChecklist.items.length} security checks passed
                       </p>
                     </div>
@@ -925,9 +927,7 @@ export default function AdminSettings() {
               {/* Operator Metadata Card */}
               <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-6">
                 <div className="mb-4 border-b border-slate-100 pb-3.5">
-                  <h3 className="text-sm font-bold text-slate-900 sm:text-base">
-                    Operator Identity & Clearance
-                  </h3>
+                  <h3 className="text-sm font-bold text-slate-900 sm:text-base">{amritStaticT("Operator Identity & Clearance")}</h3>
                   <p className="mt-0.5 text-xs text-slate-500">
                     Read-only authentication record and platform admin role
                     assignment.
@@ -952,7 +952,7 @@ export default function AdminSettings() {
                     badge={
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/80">
                         <Check size={12} />
-                        {user?.email_confirmed_at ? "Verified" : "Pending"}
+                        {user?.email_confirmed_at ? amritStaticT("Verified") : amritStaticT("Pending")}
                       </span>
                     }
                   />
@@ -994,13 +994,9 @@ export default function AdminSettings() {
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h2 className="text-sm font-bold text-slate-900 sm:text-base">
-                          Two-Factor Authentication (2FA)
-                        </h2>
+                        <h2 className="text-sm font-bold text-slate-900 sm:text-base">{amritStaticT("Two-Factor Authentication (2FA)")}</h2>
                         {verifiedTotpFactor ? (
-                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-700 ring-1 ring-emerald-200">
-                            Enabled
-                          </span>
+                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-700 ring-1 ring-emerald-200">{amritStaticT("Enabled")}</span>
                         ) : (
                           <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-amber-700 ring-1 ring-amber-200">
                             Not Set
@@ -1036,9 +1032,7 @@ export default function AdminSettings() {
                       onClick={handleUnenrollMfa}
                       disabled={mfaVerifying}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-50"
-                    >
-                      Remove 2FA
-                    </button>
+                    >{amritStaticT("Remove 2FA")}</button>
                   )}
                 </div>
 
@@ -1052,7 +1046,7 @@ export default function AdminSettings() {
                       {mfaSetupData.qr_code && (
                         <img
                           src={mfaSetupData.qr_code}
-                          alt="2FA QR Code"
+                          alt={amritStaticT("2FA QR Code")}
                           className="h-36 w-36 shrink-0 rounded-xl border border-slate-200 bg-white p-2"
                         />
                       )}
@@ -1080,7 +1074,7 @@ export default function AdminSettings() {
                         onChange={(e) =>
                           setMfaCode(e.target.value.replace(/\D/g, ""))
                         }
-                        placeholder="Enter 6-digit OTP code"
+                        placeholder={amritStaticT("Enter 6-digit OTP code")}
                         className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3.5 font-mono text-sm font-bold tracking-widest text-slate-900 outline-none focus:border-emerald-500"
                       />
 
@@ -1092,15 +1086,13 @@ export default function AdminSettings() {
                             setMfaCode("");
                           }}
                           className="h-10 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"
-                        >
-                          Cancel
-                        </button>
+                        >{amritStaticT("Cancel")}</button>
                         <button
                           type="submit"
                           disabled={mfaVerifying || mfaCode.length < 6}
                           className="h-10 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-45"
                         >
-                          {mfaVerifying ? "Verifying…" : "Verify & Enable"}
+                          {mfaVerifying ? amritStaticT("Verifying…") : amritStaticT("Verify & Enable")}
                         </button>
                       </div>
                     </div>
@@ -1112,9 +1104,7 @@ export default function AdminSettings() {
               <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-6">
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
                   <div>
-                    <h2 className="text-sm font-bold text-slate-900 sm:text-base">
-                      Rotate Administrator Password
-                    </h2>
+                    <h2 className="text-sm font-bold text-slate-900 sm:text-base">{amritStaticT("Rotate Administrator Password")}</h2>
                     <p className="mt-0.5 text-xs text-slate-500">
                       Use at least 8 characters or generate a 16-character
                       cryptographic key.
@@ -1128,7 +1118,7 @@ export default function AdminSettings() {
                     className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 ring-1 ring-indigo-200/80 transition hover:bg-indigo-100 active:scale-95 disabled:opacity-50"
                   >
                     <Wand2 size={13} />
-                    <span>Generate Strong Key</span>
+                    <span>{amritStaticT("Generate Strong Key")}</span>
                   </button>
                 </div>
 
@@ -1139,9 +1129,7 @@ export default function AdminSettings() {
                       <label
                         htmlFor="hq-new-password"
                         className="text-xs font-bold text-slate-700"
-                      >
-                        New Password
-                      </label>
+                      >{amritStaticT("New Password")}</label>
 
                       {password && (
                         <button
@@ -1173,7 +1161,7 @@ export default function AdminSettings() {
                         minLength={8}
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
-                        placeholder="Enter strong password"
+                        placeholder={amritStaticT("Enter strong password")}
                         disabled={!isAuthorized || saving}
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 pr-11 text-xs font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 disabled:opacity-50 sm:text-sm"
                       />
@@ -1183,7 +1171,7 @@ export default function AdminSettings() {
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                         aria-label={
-                          showPassword ? "Hide password" : "Show password"
+                          showPassword ? amritStaticT("Hide password") : amritStaticT("Show password")
                         }
                       >
                         {showPassword ? (
@@ -1254,9 +1242,7 @@ export default function AdminSettings() {
                     <label
                       htmlFor="hq-confirm-password"
                       className="mb-1.5 block text-xs font-bold text-slate-700"
-                    >
-                      Confirm New Password
-                    </label>
+                    >{amritStaticT("Confirm New Password")}</label>
 
                     <div className="relative">
                       <input
@@ -1269,7 +1255,7 @@ export default function AdminSettings() {
                         onChange={(event) =>
                           setConfirmPassword(event.target.value)
                         }
-                        placeholder="Re-enter new password"
+                        placeholder={amritStaticT("Re-enter new password")}
                         disabled={!isAuthorized || saving}
                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 pr-11 text-xs font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 disabled:opacity-50 sm:text-sm"
                       />
@@ -1282,8 +1268,8 @@ export default function AdminSettings() {
                         className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                         aria-label={
                           showConfirmPassword
-                            ? "Hide password"
-                            : "Show password"
+                            ? amritStaticT("Hide password")
+                            : amritStaticT("Show password")
                         }
                       >
                         {showConfirmPassword ? (
@@ -1307,7 +1293,7 @@ export default function AdminSettings() {
                         )}
                         <span>
                           {passwordsMatch
-                            ? "Passwords match"
+                            ? amritStaticT("Passwords match")
                             : "Passwords do not match"}
                         </span>
                       </p>
@@ -1329,12 +1315,12 @@ export default function AdminSettings() {
                       {saving ? (
                         <>
                           <LoaderCircle size={15} className="animate-spin" />
-                          <span>Updating Password…</span>
+                          <span>{amritStaticT("Updating Password…")}</span>
                         </>
                       ) : (
                         <>
                           <Sparkles size={15} />
-                          <span>Save New Password</span>
+                          <span>{amritStaticT("Save New Password")}</span>
                         </>
                       )}
                     </button>
@@ -1351,9 +1337,7 @@ export default function AdminSettings() {
               className="hq-fade-up space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs sm:p-6"
             >
               <div className="border-b border-slate-100 pb-3.5">
-                <h2 className="text-sm font-bold text-slate-900 sm:text-base">
-                  Active Workstation & Session Controls
-                </h2>
+                <h2 className="text-sm font-bold text-slate-900 sm:text-base">{amritStaticT("Active Workstation & Session Controls")}</h2>
                 <p className="mt-0.5 text-xs text-slate-500">
                   Live device fingerprint, instant screen lock, and session
                   termination.
@@ -1379,9 +1363,7 @@ export default function AdminSettings() {
                   </div>
 
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 ring-1 ring-emerald-200">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                    Active
-                  </span>
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />{amritStaticT("Active")}</span>
                 </div>
               </div>
 
@@ -1392,9 +1374,7 @@ export default function AdminSettings() {
                     <Lock size={16} />
                   </span>
                   <div>
-                    <h3 className="text-xs font-bold text-slate-900 sm:text-sm">
-                      Lock HQ Console Screen
-                    </h3>
+                    <h3 className="text-xs font-bold text-slate-900 sm:text-sm">{amritStaticT("Lock HQ Console Screen")}</h3>
                     <p className="mt-0.5 text-[11px] text-slate-600">
                       Instantly shields sensitive revenue and business data when
                       stepping away from your desk.
@@ -1419,9 +1399,7 @@ export default function AdminSettings() {
                     <LogOut size={16} />
                   </span>
                   <div>
-                    <h3 className="text-xs font-bold text-rose-950 sm:text-sm">
-                      Sign Out of HQ Console
-                    </h3>
+                    <h3 className="text-xs font-bold text-rose-950 sm:text-sm">{amritStaticT("Sign Out of HQ Console")}</h3>
                     <p className="mt-0.5 text-[11px] text-rose-800/80">
                       Ends your authenticated session on this workstation and
                       returns to the admin login screen.
@@ -1453,7 +1431,7 @@ export default function AdminSettings() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="HQ Console Locked"
+          aria-label={amritStaticT("HQ Console Locked")}
           className="fixed inset-0 z-[200] flex items-center justify-center bg-[#090D16]/95 p-4 text-white backdrop-blur-md"
         >
           <div className="w-full max-w-sm rounded-3xl border border-slate-800 bg-[#0D1322] p-6 shadow-2xl">
@@ -1465,9 +1443,7 @@ export default function AdminSettings() {
               <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-400">
                 Session Shield Active
               </p>
-              <h2 className="mt-1 text-lg font-bold text-white">
-                Amrit Jal HQ Locked
-              </h2>
+              <h2 className="mt-1 text-lg font-bold text-white">{amritStaticT("Amrit Jal HQ Locked")}</h2>
               <p className="mt-1 truncate text-xs text-slate-400">
                 {user?.email || "HQ Operator"}
               </p>
@@ -1486,7 +1462,7 @@ export default function AdminSettings() {
                 autoFocus
                 value={unlockPassword}
                 onChange={(e) => setUnlockPassword(e.target.value)}
-                placeholder="Enter password to unlock…"
+                placeholder={amritStaticT("Enter password to unlock…")}
                 className="h-11 w-full rounded-xl border border-white/10 bg-[#090D16] px-3.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-emerald-500"
               />
 
@@ -1500,7 +1476,7 @@ export default function AdminSettings() {
                 ) : (
                   <Unlock size={15} />
                 )}
-                <span>{unlocking ? "Verifying…" : "Unlock Console"}</span>
+                <span>{unlocking ? amritStaticT("Verifying…") : "Unlock Console"}</span>
               </button>
             </form>
 
@@ -1508,9 +1484,7 @@ export default function AdminSettings() {
               type="button"
               onClick={handleSignOut}
               className="mt-3 w-full text-center text-xs font-semibold text-slate-400 transition hover:text-rose-300"
-            >
-              Sign out instead
-            </button>
+            >{amritStaticT("Sign out instead")}</button>
           </div>
         </div>
       )}

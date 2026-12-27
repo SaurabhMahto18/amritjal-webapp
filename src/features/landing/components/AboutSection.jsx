@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   Droplets,
   CircleCheck,
@@ -51,6 +52,7 @@ const workflowTone = {
 };
 
 export default function AboutSection() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <section
       id="about"
@@ -83,15 +85,9 @@ export default function AboutSection() {
 
             <div className="relative z-10 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#087E80]">
-                  One connected workspace
-                </p>
-                <h3 className="mt-1 text-xl font-black tracking-tight text-[#18332F] sm:text-[22px]">
-                  Meet Amrit Jal
-                </h3>
-                <p className="mt-1 text-[11px] text-[#788B85] sm:text-xs">
-                  Your business, organised in one place.
-                </p>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#087E80]">{amritStaticT("One connected workspace")}</p>
+                <h3 className="mt-1 text-xl font-black tracking-tight text-[#18332F] sm:text-[22px]">{amritStaticT("Meet Amrit Jal")}</h3>
+                <p className="mt-1 text-[11px] text-[#788B85] sm:text-xs">{amritStaticT("Your business, organised in one place.")}</p>
               </div>
 
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#18B7B0] to-[#087E80] text-white shadow-lg shadow-[#087E80]/20 sm:size-11">
@@ -143,24 +139,16 @@ export default function AboutSection() {
                   <Waves size={19} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-extrabold text-[#203A35]">
-                    Everything connected.
-                  </p>
-                  <p className="mt-1 text-[10px] leading-5 text-[#71857E]">
-                    One platform for everyday business operations.
-                  </p>
+                  <p className="text-xs font-extrabold text-[#203A35]">{amritStaticT("Everything connected.")}</p>
+                  <p className="mt-1 text-[10px] leading-5 text-[#71857E]">{amritStaticT("One platform for everyday business operations.")}</p>
                 </div>
               </div>
             </div>
 
             <div className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 px-0.5">
-              <span className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#8A9993]">
-                Amrit Jal · Business Management
-              </span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#8A9993]">{amritStaticT("Amrit Jal · Business Management")}</span>
               <span className="flex items-center gap-1.5 text-[10px] font-semibold text-[#087E80]">
-                <Droplets size={12} />
-                Manage with clarity
-              </span>
+                <Droplets size={12} />{amritStaticT("Manage with clarity")}</span>
             </div>
           </div>
 
@@ -176,26 +164,16 @@ export default function AboutSection() {
         <div className="w-full min-w-0 lg:py-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#D5E9E4] bg-white px-3 py-1.5 shadow-sm">
             <span className="size-1.5 rounded-full bg-[#35C8BE]" />
-            <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#087E80]">
-              About Amrit Jal
-            </span>
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#087E80]">{amritStaticT("About Amrit Jal")}</span>
           </div>
 
           <h2
             id="about-heading"
             className="mt-4 max-w-[600px] text-balance text-[29px] font-black leading-[1.12] tracking-[-0.04em] text-[#18332F] sm:text-[38px] lg:text-[42px]"
-          >
-            Less scattered work.
-            <span className="block text-[#087E80]">
-              More business clarity.
-            </span>
+          >{amritStaticT("Less scattered work.")}<span className="block text-[#087E80]">{amritStaticT("More business clarity.")}</span>
           </h2>
 
-          <p className="mt-3 max-w-[590px] text-[12px] leading-6 text-[#71817B] sm:text-[14px] sm:leading-7">
-            Running a water delivery business involves customers, delivery
-            records, jars, collections and invoices. Amrit Jal brings these
-            everyday workflows into one digital workspace.
-          </p>
+          <p className="mt-3 max-w-[590px] text-[12px] leading-6 text-[#71817B] sm:text-[14px] sm:leading-7">{amritStaticT("Running a water delivery business involves customers, delivery records, jars, collections and invoices. Amrit Jal brings these everyday workflows into one digital workspace.")}</p>
 
           <ul className="mt-5 grid gap-2 sm:mt-6 sm:grid-cols-2">
             {benefits.map((item) => (
@@ -214,13 +192,8 @@ export default function AboutSection() {
           </ul>
 
           <div className="mt-5 rounded-xl border border-[#D6E9E4] bg-gradient-to-r from-[#EAF7F4] to-[#F2F7FA] p-4 sm:mt-6 sm:p-4">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#087E80]">
-              Built around your daily work
-            </p>
-            <p className="mt-1.5 text-[13px] font-bold leading-6 text-[#203A35] sm:text-sm">
-              Aapke business ka har zaroori hisaab, ab ek hi digital workspace
-              mein.
-            </p>
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#087E80]">{amritStaticT("Built around your daily work")}</p>
+            <p className="mt-1.5 text-[13px] font-bold leading-6 text-[#203A35] sm:text-sm">{amritStaticT("Aapke business ka har zaroori hisaab, ab ek hi digital workspace mein.")}</p>
           </div>
         </div>
       </div>

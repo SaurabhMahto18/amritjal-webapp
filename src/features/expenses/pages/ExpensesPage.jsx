@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -59,6 +60,7 @@ const formatDate = (value) => {
 };
 
 export default function ExpensesPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -203,7 +205,7 @@ export default function ExpensesPage() {
             className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2 text-xs font-medium text-emerald-800"
           >
             <span>{success}</span>
-            <button type="button" onClick={() => setSuccess("")} aria-label="Dismiss">
+            <button type="button" onClick={() => setSuccess("")} aria-label={amritStaticT("Dismiss")}>
               <X size={14} />
             </button>
           </div>
@@ -215,7 +217,7 @@ export default function ExpensesPage() {
             className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50/90 px-3.5 py-2 text-xs font-medium text-rose-800"
           >
             <span>{error}</span>
-            <button type="button" onClick={() => setError("")} aria-label="Dismiss">
+            <button type="button" onClick={() => setError("")} aria-label={amritStaticT("Dismiss")}>
               <X size={14} />
             </button>
           </div>
@@ -290,8 +292,8 @@ export default function ExpensesPage() {
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search title, category, payment method, notes..."
-                aria-label="Search expenses"
+                placeholder={amritStaticT("Search title, category, payment method, notes...")}
+                aria-label={amritStaticT("Search expenses")}
                 className="h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 pl-9 pr-3 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 sm:text-sm"
               />
             </div>
@@ -306,7 +308,7 @@ export default function ExpensesPage() {
               }`}
             >
               <SlidersHorizontal size={14} />
-              <span>Filters</span>
+              <span>{amritStaticT("Filters")}</span>
               {activeFilterCount > 0 && (
                 <span className="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-[10px] text-white">
                   {activeFilterCount}
@@ -331,37 +333,31 @@ export default function ExpensesPage() {
                         type="button"
                         onClick={clearFilters}
                         className="text-[11px] font-semibold text-indigo-600 hover:underline"
-                      >
-                        Reset all
-                      </button>
+                      >{amritStaticT("Reset all")}</button>
                     )}
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
-                    <label className="text-[11px] font-medium text-slate-600">
-                      Category
-                      <select
+                    <label className="text-[11px] font-medium text-slate-600">{amritStaticT("Category")}<select
                         value={categoryFilter}
                         onChange={(e) => setCategoryFilter(e.target.value)}
                         className="mt-1 h-9 w-full rounded-xl border border-slate-200 bg-white px-2 text-xs text-slate-800 outline-none focus:border-indigo-600"
                       >
-                        <option value="all">All</option>
+                        <option value="all">{amritStaticT("All")}</option>
                         {CATEGORIES.map((c) => (
                           <option key={c.value} value={c.value}>
-                            {c.label}
+                            {amritStaticT(c.label)}
                           </option>
                         ))}
                       </select>
                     </label>
 
-                    <label className="text-[11px] font-medium text-slate-600">
-                      Payment
-                      <select
+                    <label className="text-[11px] font-medium text-slate-600">{amritStaticT("Payment")}<select
                         value={paymentFilter}
                         onChange={(e) => setPaymentFilter(e.target.value)}
                         className="mt-1 h-9 w-full rounded-xl border border-slate-200 bg-white px-2 text-xs text-slate-800 outline-none focus:border-indigo-600"
                       >
-                        <option value="all">All</option>
+                        <option value="all">{amritStaticT("All")}</option>
                         {Object.entries(PAYMENT_LABELS).map(([val, label]) => (
                           <option key={val} value={val}>
                             {label}
@@ -370,9 +366,7 @@ export default function ExpensesPage() {
                       </select>
                     </label>
 
-                    <label className="text-[11px] font-medium text-slate-600">
-                      From Date
-                      <input
+                    <label className="text-[11px] font-medium text-slate-600">{amritStaticT("From Date")}<input
                         type="date"
                         value={fromDate}
                         max={toDate || undefined}
@@ -381,9 +375,7 @@ export default function ExpensesPage() {
                       />
                     </label>
 
-                    <label className="text-[11px] font-medium text-slate-600">
-                      To Date
-                      <input
+                    <label className="text-[11px] font-medium text-slate-600">{amritStaticT("To Date")}<input
                         type="date"
                         value={toDate}
                         min={fromDate || undefined}
@@ -408,9 +400,7 @@ export default function ExpensesPage() {
                     ? "bg-indigo-600 text-white shadow-2xs"
                     : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
-              >
-                All
-              </button>
+              >{amritStaticT("All")}</button>
 
               {categorySummary.map((item) => {
                 const active = categoryFilter === item.value;
@@ -434,8 +424,7 @@ export default function ExpensesPage() {
             </div>
 
             <span className="shrink-0 text-[11px] font-medium text-slate-400">
-              {filteredExpenses.length} entries
-            </span>
+              {filteredExpenses.length}{" " + amritStaticT("entries")}</span>
           </div>
         </section>
 
@@ -444,9 +433,7 @@ export default function ExpensesPage() {
           {/* Section Sub-Header with Add Expense Button */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 px-4 py-3">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-slate-900">
-                Expense Entries
-              </h2>
+              <h2 className="text-sm font-bold text-slate-900">{amritStaticT("Expense Entries")}</h2>
               <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-600">
                 {filteredExpenses.length}
               </span>
@@ -476,7 +463,7 @@ export default function ExpensesPage() {
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-500">
               <RefreshCw size={16} className="animate-spin text-indigo-600" />
-              <span>Loading expense entries...</span>
+              <span>{amritStaticT("Loading expense entries...")}</span>
             </div>
           ) : error && expenses.length === 0 ? (
             <div className="px-4 py-10 text-center">
@@ -487,9 +474,7 @@ export default function ExpensesPage() {
                 type="button"
                 onClick={loadExpenses}
                 className="mt-3 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"
-              >
-                Retry
-              </button>
+              >{amritStaticT("Retry")}</button>
             </div>
           ) : filteredExpenses.length === 0 ? (
             <div className="px-4 py-10 text-center">
@@ -556,11 +541,11 @@ export default function ExpensesPage() {
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-slate-100 bg-[#faf8f5]/70 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
-                      <th className="px-4 py-3">Date</th>
-                      <th className="px-4 py-3">Description</th>
-                      <th className="px-4 py-3">Category</th>
-                      <th className="px-4 py-3">Payment Mode</th>
-                      <th className="px-4 py-3 text-right">Amount</th>
+                      <th className="px-4 py-3">{amritStaticT("Date")}</th>
+                      <th className="px-4 py-3">{amritStaticT("Description")}</th>
+                      <th className="px-4 py-3">{amritStaticT("Category")}</th>
+                      <th className="px-4 py-3">{amritStaticT("Payment Mode")}</th>
+                      <th className="px-4 py-3 text-right">{amritStaticT("Amount")}</th>
                       <th className="w-12 px-4 py-3 text-right"></th>
                     </tr>
                   </thead>
@@ -604,7 +589,7 @@ export default function ExpensesPage() {
                             type="button"
                             onClick={() => handleDelete(expense)}
                             disabled={Boolean(deletingId)}
-                            title="Delete expense"
+                            title={amritStaticT("Delete expense")}
                             aria-label={`Delete ${expense.title}`}
                             className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
                           >
@@ -629,7 +614,7 @@ export default function ExpensesPage() {
       <button
         type="button"
         onClick={() => navigate("/expenses/new")}
-        aria-label="Add new expense"
+        aria-label={amritStaticT("Add new expense")}
         className="fixed bottom-5 right-4 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95 sm:hidden"
       >
         <Plus size={18} />

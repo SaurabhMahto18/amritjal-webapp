@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { memo, useEffect, useState } from "react";
 import {
   Bell,
@@ -37,6 +38,7 @@ function ChannelCard({
   disabled,
   variant = "indigo",
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const active = checked;
 
   const palette =
@@ -100,7 +102,7 @@ function ChannelCard({
                 : "bg-slate-200/70 text-slate-500"
             }`}
           >
-            {active ? "On" : "Off"}
+            {active ? "On" : amritStaticT("Off")}
           </span>
         </div>
         <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
@@ -183,6 +185,7 @@ function MessageSettingsSection({
   onSave,
   saving = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(DEFAULT_SETTINGS);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -302,18 +305,14 @@ function MessageSettingsSection({
               </span>
 
               {isArchived && (
-                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">
-                  Archived
-                </span>
+                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">{amritStaticT("Archived")}</span>
               )}
             </div>
 
             <h2
               id="message-settings-title"
               className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
-            >
-              Communication Settings
-            </h2>
+            >{amritStaticT("Communication Settings")}</h2>
             <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
               Control delivery updates, payment reminders & channel routing.
             </p>
@@ -351,9 +350,7 @@ function MessageSettingsSection({
           </div>
 
           <div className="min-w-0 px-1">
-            <p className="truncate text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Status
-            </p>
+            <p className="truncate text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Status")}</p>
             <p
               className={`mt-0.5 truncate text-xs sm:text-sm font-extrabold ${
                 activeChannels > 0 ? "text-emerald-300" : "text-amber-300"
@@ -375,9 +372,7 @@ function MessageSettingsSection({
                 className="text-indigo-600"
                 aria-hidden="true"
               />
-              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-                01. Notification Mobile Number
-              </h3>
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("01. Notification Mobile Number")}</h3>
             </div>
 
             {/* Quick Number Sync Chips */}
@@ -412,9 +407,7 @@ function MessageSettingsSection({
             )}
           </div>
 
-          <label htmlFor="notification-mobile" className="sr-only">
-            Notification Mobile Number
-          </label>
+          <label htmlFor="notification-mobile" className="sr-only">{amritStaticT("Notification Mobile Number")}</label>
 
           <div className="flex min-w-0 items-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] transition-all focus-within:border-indigo-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-500/10">
             <span className="flex h-11 shrink-0 items-center gap-1.5 border-r border-[#E6E4DD] px-3 text-xs sm:text-sm font-extrabold text-[#20223A]">
@@ -439,7 +432,7 @@ function MessageSettingsSection({
                   event.target.value.replace(/\D/g, "").slice(0, 10)
                 )
               }
-              placeholder="10-digit mobile number"
+              placeholder={amritStaticT("10-digit mobile number")}
               className="h-11 min-w-0 flex-1 bg-transparent px-3 text-xs sm:text-sm font-bold text-[#20223A] tabular-nums outline-none placeholder:font-normal placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-60"
               disabled={isArchived || saving}
             />
@@ -454,9 +447,7 @@ function MessageSettingsSection({
         <section className="rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-5">
           <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] pb-2.5">
             <div>
-              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-                02. Communication Channels
-              </h3>
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("02. Communication Channels")}</h3>
               <p className="mt-0.5 text-[11px] text-slate-500">
                 Choose preferred messaging channels for this customer.
               </p>
@@ -497,9 +488,7 @@ function MessageSettingsSection({
         <section className="rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-5">
           <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] pb-2.5">
             <div>
-              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-                03. Notification Preferences
-              </h3>
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("03. Notification Preferences")}</h3>
               <p className="mt-0.5 text-[11px] text-slate-500">
                 Select which events trigger customer messages.
               </p>
@@ -524,8 +513,8 @@ function MessageSettingsSection({
                   {form.deliveryNotification &&
                   form.paymentReminder &&
                   form.invoiceNotification
-                    ? "Mute Alerts"
-                    : "Enable All Alerts"}
+                    ? amritStaticT("Mute Alerts")
+                    : amritStaticT("Enable All Alerts")}
                 </button>
               )}
 
@@ -627,12 +616,12 @@ function MessageSettingsSection({
                     className="animate-spin"
                     aria-hidden="true"
                   />
-                  <span>Saving...</span>
+                  <span>{amritStaticT("Saving...")}</span>
                 </>
               ) : (
                 <>
                   <Save size={16} aria-hidden="true" />
-                  <span>Save Message Settings</span>
+                  <span>{amritStaticT("Save Message Settings")}</span>
                 </>
               )}
             </button>

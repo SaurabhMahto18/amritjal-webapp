@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -240,6 +241,7 @@ function SectionCard({ title, description, badge, children }) {
 }
 
 function ReminderDays({ value, onChange }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const options = [1, 3, 7, 14, 30];
 
   function toggleDay(day) {
@@ -266,7 +268,7 @@ function ReminderDays({ value, onChange }) {
                 : "border-slate-200/90 bg-[#faf8f5] text-slate-600 hover:border-indigo-200 hover:bg-white hover:text-indigo-600"
             }`}
           >
-            {day} {day === 1 ? "day" : "days"}
+            {day} {day === 1 ? amritStaticT("day") : amritStaticT("days")}
           </button>
         );
       })}
@@ -279,6 +281,7 @@ function ReminderDays({ value, onChange }) {
 // ======================================
 
 export default function AdminConfiguration() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [settings, setSettings] = useState(DEFAULTS);
   const [original, setOriginal] = useState(DEFAULTS);
   const [activeSection, setActiveSection] = useState("general");
@@ -568,7 +571,7 @@ export default function AdminConfiguration() {
                 size={13}
                 className={refreshing ? "animate-spin" : ""}
               />
-              <span>Refresh</span>
+              <span>{amritStaticT("Refresh")}</span>
             </button>
           </div>
         </div>
@@ -601,7 +604,7 @@ export default function AdminConfiguration() {
 
       {/* MOBILE HORIZONTAL SECTION PILLS (< lg) */}
       <nav
-        aria-label="Configuration sections mobile"
+        aria-label={amritStaticT("Configuration sections mobile")}
         className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] lg:hidden"
       >
         {SECTIONS.map((section) => {
@@ -661,7 +664,7 @@ export default function AdminConfiguration() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold">{section.label}</p>
+                    <p className="truncate text-xs font-bold">{amritStaticT(section.label)}</p>
                     <p
                       className={`truncate text-[10px] ${
                         active ? "text-slate-400" : "text-slate-400"
@@ -729,7 +732,7 @@ export default function AdminConfiguration() {
               description="Configure your public brand name, support desk and default timezone."
             >
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Platform Name" icon={Building2}>
+                <Field label={amritStaticT("Platform Name")} icon={Building2}>
                   <TextInput
                     value={data.platform_name}
                     onChange={(value) =>
@@ -739,7 +742,7 @@ export default function AdminConfiguration() {
                   />
                 </Field>
 
-                <Field label="Support Email" icon={Mail}>
+                <Field label={amritStaticT("Support Email")} icon={Mail}>
                   <TextInput
                     type="email"
                     value={data.support_email}
@@ -750,7 +753,7 @@ export default function AdminConfiguration() {
                   />
                 </Field>
 
-                <Field label="Support Phone" icon={Phone}>
+                <Field label={amritStaticT("Support Phone")} icon={Phone}>
                   <TextInput
                     value={data.support_phone}
                     onChange={(value) =>
@@ -760,7 +763,7 @@ export default function AdminConfiguration() {
                   />
                 </Field>
 
-                <Field label="Website URL" icon={Link2}>
+                <Field label={amritStaticT("Website URL")} icon={Link2}>
                   <TextInput
                     value={data.website_url}
                     onChange={(value) =>
@@ -771,7 +774,7 @@ export default function AdminConfiguration() {
                 </Field>
 
                 <Field
-                  label="Platform Timezone"
+                  label={amritStaticT("Platform Timezone")}
                   icon={Globe}
                   hint="Default timezone used for platform reports and schedules."
                 >
@@ -800,7 +803,7 @@ export default function AdminConfiguration() {
               >
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    <Field label="Currency" icon={IndianRupee}>
+                    <Field label={amritStaticT("Currency")} icon={IndianRupee}>
                       <SelectInput
                         value={data.currency}
                         onChange={(value) =>
@@ -811,7 +814,7 @@ export default function AdminConfiguration() {
                       </SelectInput>
                     </Field>
 
-                    <Field label="Symbol">
+                    <Field label={amritStaticT("Symbol")}>
                       <TextInput
                         value={data.currency_symbol}
                         onChange={(value) =>
@@ -822,7 +825,7 @@ export default function AdminConfiguration() {
                     </Field>
 
                     <div className="col-span-2 sm:col-span-1">
-                      <Field label="GST Rate (%)" icon={Percent}>
+                      <Field label={amritStaticT("GST Rate (%)")} icon={Percent}>
                         <TextInput
                           type="number"
                           value={data.gst_rate}
@@ -852,7 +855,7 @@ export default function AdminConfiguration() {
                 description="Customize default numbering prefix and invoice footer note."
               >
                 <div className="grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
-                  <Field label="Invoice Prefix" icon={FileText}>
+                  <Field label={amritStaticT("Invoice Prefix")} icon={FileText}>
                     <TextInput
                       value={data.invoice_prefix}
                       onChange={(value) =>
@@ -862,7 +865,7 @@ export default function AdminConfiguration() {
                     />
                   </Field>
 
-                  <Field label="Invoice Footer Note">
+                  <Field label={amritStaticT("Invoice Footer Note")}>
                     <textarea
                       rows={2}
                       value={data.invoice_footer}
@@ -889,7 +892,7 @@ export default function AdminConfiguration() {
                 description="Defaults applied when onboarding or provisioning new subscriptions."
               >
                 <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                  <Field label="Default Trial (Days)" icon={Clock3}>
+                  <Field label={amritStaticT("Default Trial (Days)")} icon={Clock3}>
                     <TextInput
                       type="number"
                       value={data.default_trial_days}
@@ -904,7 +907,7 @@ export default function AdminConfiguration() {
                     />
                   </Field>
 
-                  <Field label="Default Billing Cycle" icon={CalendarClock}>
+                  <Field label={amritStaticT("Default Billing Cycle")} icon={CalendarClock}>
                     <SelectInput
                       value={data.default_billing_cycle}
                       onChange={(value) =>
@@ -915,8 +918,8 @@ export default function AdminConfiguration() {
                         )
                       }
                     >
-                      <option value="monthly">Monthly</option>
-                      <option value="yearly">Yearly</option>
+                      <option value="monthly">{amritStaticT("Monthly")}</option>
+                      <option value="yearly">{amritStaticT("Yearly")}</option>
                     </SelectInput>
                   </Field>
                 </div>
@@ -942,7 +945,7 @@ export default function AdminConfiguration() {
                   />
 
                   <Field
-                    label="Expiry Reminder Intervals"
+                    label={amritStaticT("Expiry Reminder Intervals")}
                     hint="Select how many days before expiration reminders are triggered."
                   >
                     <ReminderDays
@@ -1046,7 +1049,7 @@ export default function AdminConfiguration() {
                     }
                   />
 
-                  <Field label="Public Maintenance Notice">
+                  <Field label={amritStaticT("Public Maintenance Notice")}>
                     <textarea
                       rows={3}
                       value={data.maintenance_message}
@@ -1129,7 +1132,7 @@ export default function AdminConfiguration() {
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm shadow-indigo-600/30 transition hover:bg-indigo-500 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <Save size={14} />
-                <span>{saving ? "Saving..." : "Save Changes"}</span>
+                <span>{saving ? amritStaticT("Saving...") : amritStaticT("Save Changes")}</span>
               </button>
             </div>
           </div>

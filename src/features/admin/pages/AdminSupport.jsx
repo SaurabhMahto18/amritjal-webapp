@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search,
@@ -230,6 +231,7 @@ function PriorityBadge({ priority }) {
 }
 
 export default function AdminSupport() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [tickets, setTickets] = useState([]);
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
@@ -552,14 +554,14 @@ export default function AdminSupport() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search subject, business or #ID..."
+              placeholder={amritStaticT("Search subject, business or #ID...")}
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-8 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                aria-label="Clear search"
+                aria-label={amritStaticT("Clear search")}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               >
                 <X size={14} />
@@ -570,14 +572,14 @@ export default function AdminSupport() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label="Filter by status"
+            aria-label={amritStaticT("Filter by status")}
             className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white"
           >
-            <option value="all">All Statuses</option>
+            <option value="all">{amritStaticT("All Statuses")}</option>
             <option value="resolved_group">Resolved & Closed</option>
             {STATUS_OPTIONS.map((item) => (
               <option key={item.value} value={item.value}>
-                {item.label}
+                {amritStaticT(item.label)}
               </option>
             ))}
           </select>
@@ -585,7 +587,7 @@ export default function AdminSupport() {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            aria-label="Filter by priority"
+            aria-label={amritStaticT("Filter by priority")}
             className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white"
           >
             <option value="all">All Priorities</option>
@@ -599,8 +601,7 @@ export default function AdminSupport() {
 
         {(search || statusFilter !== "all" || priorityFilter !== "all") && (
           <div className="flex items-center justify-between border-t border-slate-100 pt-2">
-            <span className="text-[11px] text-slate-400">
-              Showing {filteredTickets.length} matching ticket(s)
+            <span className="text-[11px] text-slate-400">{amritStaticT("Showing") + " "}{filteredTickets.length} matching ticket(s)
             </span>
             <button
               type="button"
@@ -610,9 +611,7 @@ export default function AdminSupport() {
                 setPriorityFilter("all");
               }}
               className="text-xs font-semibold text-emerald-600 hover:text-emerald-800"
-            >
-              Reset filters
-            </button>
+            >{amritStaticT("Reset filters")}</button>
           </div>
         )}
       </div>
@@ -622,9 +621,7 @@ export default function AdminSupport() {
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700">
-              Ticket Queue
-            </h2>
+            <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Ticket Queue")}</h2>
             <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
               {filteredTickets.length}
             </span>
@@ -716,13 +713,13 @@ export default function AdminSupport() {
               <table className="w-full text-left">
                 <thead className="bg-slate-50 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
-                    <th className="px-5 py-3">Ticket</th>
-                    <th className="px-5 py-3">Business</th>
-                    <th className="px-5 py-3">Category</th>
-                    <th className="px-5 py-3">Priority</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3">Created</th>
-                    <th className="px-5 py-3 text-right">Action</th>
+                    <th className="px-5 py-3">{amritStaticT("Ticket")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Business")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Category")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Priority")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Status")}</th>
+                    <th className="px-5 py-3">{amritStaticT("Created")}</th>
+                    <th className="px-5 py-3 text-right">{amritStaticT("Action")}</th>
                   </tr>
                 </thead>
 
@@ -778,9 +775,7 @@ export default function AdminSupport() {
                             openTicket(ticket);
                           }}
                           className="rounded-xl bg-[#090D16] px-3 py-1.5 text-xs font-semibold text-emerald-300 transition group-hover:bg-emerald-500 group-hover:text-slate-950"
-                        >
-                          Open Thread
-                        </button>
+                        >{amritStaticT("Open Thread")}</button>
                       </td>
                     </tr>
                   ))}
@@ -806,7 +801,7 @@ export default function AdminSupport() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Ticket conversation"
+            aria-label={amritStaticT("Ticket conversation")}
             className={`flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-slate-800 bg-white shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:rounded-2xl ${
               modalVisible
                 ? "translate-y-0 scale-100 opacity-100"
@@ -822,9 +817,7 @@ export default function AdminSupport() {
             <div className="flex items-start justify-between gap-3 border-b border-slate-800 bg-[#090D16] px-4 py-3.5 text-white sm:px-6">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-sm font-bold tracking-tight text-white sm:text-base">
-                    Support Thread
-                  </h2>
+                  <h2 className="text-sm font-bold tracking-tight text-white sm:text-base">{amritStaticT("Support Thread")}</h2>
                   <StatusBadge status={selectedTicket.status} />
                   <PriorityBadge priority={selectedTicket.priority} />
                 </div>
@@ -838,7 +831,7 @@ export default function AdminSupport() {
                 type="button"
                 onClick={closeTicket}
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white active:scale-95"
-                aria-label="Close ticket details"
+                aria-label={amritStaticT("Close ticket details")}
               >
                 <X size={18} />
               </button>
@@ -881,7 +874,7 @@ export default function AdminSupport() {
                   {detailLoading ? (
                     <div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-500">
                       <Loader2 size={16} className="animate-spin text-emerald-600" />
-                      <span>Loading conversation...</span>
+                      <span>{amritStaticT("Loading conversation...")}</span>
                     </div>
                   ) : messages.length === 0 ? (
                     <div className="py-6 text-center text-xs text-slate-400">
@@ -917,7 +910,7 @@ export default function AdminSupport() {
                                   <User size={12} />
                                 )}
                                 <span>
-                                  {isAdmin ? "HQ Operator" : "Business"}
+                                  {isAdmin ? "HQ Operator" : amritStaticT("Business")}
                                 </span>
                               </div>
 
@@ -945,9 +938,7 @@ export default function AdminSupport() {
                     onSubmit={handleReply}
                     className="mt-4 border-t border-slate-100 pt-4 pb-[env(safe-area-inset-bottom)]"
                   >
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                      Write Official Reply
-                    </label>
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">{amritStaticT("Write Official Reply")}</label>
 
                     <textarea
                       value={reply}
@@ -968,7 +959,7 @@ export default function AdminSupport() {
                         ) : (
                           <Send size={14} />
                         )}
-                        <span>Send Reply</span>
+                        <span>{amritStaticT("Send Reply")}</span>
                       </button>
                     </div>
                   </form>
@@ -983,9 +974,7 @@ export default function AdminSupport() {
               <aside className="space-y-4 bg-slate-50/80 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5">
                 <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-1">
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      Status
-                    </label>
+                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Status")}</label>
                     <select
                       value={selectedTicket.status}
                       disabled={saving}
@@ -996,16 +985,14 @@ export default function AdminSupport() {
                     >
                       {STATUS_OPTIONS.map((item) => (
                         <option key={item.value} value={item.value}>
-                          {item.label}
+                          {amritStaticT(item.label)}
                         </option>
                       ))}
                     </select>
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      Priority
-                    </label>
+                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Priority")}</label>
                     <select
                       value={selectedTicket.priority}
                       disabled={saving}
@@ -1029,21 +1016,21 @@ export default function AdminSupport() {
                   </p>
 
                   <div className="rounded-xl border border-slate-200/80 bg-white p-2.5">
-                    <p className="text-[10px] text-slate-400">Business</p>
+                    <p className="text-[10px] text-slate-400">{amritStaticT("Business")}</p>
                     <p className="mt-0.5 font-semibold text-slate-800">
                       {selectedTicket.businesses?.name || "Unknown business"}
                     </p>
                   </div>
 
                   <div className="rounded-xl border border-slate-200/80 bg-white p-2.5">
-                    <p className="text-[10px] text-slate-400">Category</p>
+                    <p className="text-[10px] text-slate-400">{amritStaticT("Category")}</p>
                     <p className="mt-0.5 font-semibold text-slate-800">
                       {CATEGORY_LABELS[selectedTicket.category] || "Other"}
                     </p>
                   </div>
 
                   <div className="rounded-xl border border-slate-200/80 bg-white p-2.5">
-                    <p className="text-[10px] text-slate-400">Created At</p>
+                    <p className="text-[10px] text-slate-400">{amritStaticT("Created At")}</p>
                     <p className="mt-0.5 font-medium text-slate-700">
                       {formatDate(selectedTicket.created_at)}
                     </p>
@@ -1062,7 +1049,7 @@ export default function AdminSupport() {
                 {saving && (
                   <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
                     <Loader2 size={13} className="animate-spin" />
-                    <span>Saving update...</span>
+                    <span>{amritStaticT("Saving update...")}</span>
                   </p>
                 )}
               </aside>

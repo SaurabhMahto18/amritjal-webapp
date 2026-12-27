@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -122,6 +123,7 @@ export default function AdminPageHeader({
   onOpenMenu,
   actions,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -152,7 +154,7 @@ export default function AdminPageHeader({
             type="button"
             onClick={onOpenMenu}
             className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-200 transition hover:border-emerald-500/40 hover:bg-emerald-500/15 hover:text-emerald-300 active:scale-95 lg:hidden"
-            aria-label="Open navigation"
+            aria-label={amritStaticT("Open navigation")}
           >
             <Menu size={17} />
           </button>
@@ -162,7 +164,7 @@ export default function AdminPageHeader({
           <button
             type="button"
             onClick={() => (backTo ? navigate(backTo) : navigate(-1))}
-            aria-label="Go back"
+            aria-label={amritStaticT("Go back")}
             className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-95"
           >
             <ArrowLeft size={16} />

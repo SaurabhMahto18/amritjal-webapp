@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import {
   Bluetooth,
@@ -38,6 +39,7 @@ function loadSettings() {
 }
 
 export default function PrinterSettings() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [settings, setSettings] = useState(loadSettings);
 
   const [printer, setPrinter] = useState(null);
@@ -260,9 +262,7 @@ export default function PrinterSettings() {
             </div>
 
             <div>
-              <h1 className="text-2xl font-bold text-[#24262B]">
-                Printer Settings
-              </h1>
+              <h1 className="text-2xl font-bold text-[#24262B]">{amritStaticT("Printer Settings")}</h1>
 
               <p className="text-sm text-gray-500">
                 Amrit Jal Bluetooth thermal printer
@@ -301,12 +301,10 @@ export default function PrinterSettings() {
 
         {/* COMMON SETTINGS */}
         <section className="space-y-4 rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
-          <h2 className="font-bold text-[#24262B]">Print Configuration</h2>
+          <h2 className="font-bold text-[#24262B]">{amritStaticT("Print Configuration")}</h2>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Printer Protocol
-            </label>
+            <label className="mb-2 block text-sm font-medium text-gray-700">{amritStaticT("Printer Protocol")}</label>
 
             <select
               value={settings.protocol}
@@ -318,9 +316,7 @@ export default function PrinterSettings() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Paper Width
-            </label>
+            <label className="mb-2 block text-sm font-medium text-gray-700">{amritStaticT("Paper Width")}</label>
 
             <select
               value={settings.paperWidth}
@@ -336,7 +332,7 @@ export default function PrinterSettings() {
         {/* BLE SETTINGS */}
         <section className="space-y-4 rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-[#24262B]">Bluetooth Printer</h2>
+            <h2 className="font-bold text-[#24262B]">{amritStaticT("Bluetooth Printer")}</h2>
 
             <Bluetooth size={22} />
           </div>
@@ -353,7 +349,7 @@ export default function PrinterSettings() {
               <Search size={19} />
             )}
 
-            {loading ? "Inspecting..." : "Select & Inspect BLE Printer"}
+            {loading ? amritStaticT("Inspecting...") : amritStaticT("Select & Inspect BLE Printer")}
           </button>
 
           {printer && (
@@ -370,9 +366,7 @@ export default function PrinterSettings() {
 
           {report?.writableCharacteristics?.length > 0 && (
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Writable Characteristic
-              </label>
+              <label className="mb-2 block text-sm font-medium text-gray-700">{amritStaticT("Writable Characteristic")}</label>
 
               <select
                 value={selectedCharacteristic}
@@ -393,9 +387,7 @@ export default function PrinterSettings() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-2 block text-xs text-gray-600">
-                Chunk Size
-              </label>
+              <label className="mb-2 block text-xs text-gray-600">{amritStaticT("Chunk Size")}</label>
 
               <input
                 type="number"
@@ -407,9 +399,7 @@ export default function PrinterSettings() {
             </div>
 
             <div>
-              <label className="mb-2 block text-xs text-gray-600">
-                Delay (ms)
-              </label>
+              <label className="mb-2 block text-xs text-gray-600">{amritStaticT("Delay (ms)")}</label>
 
               <input
                 type="number"
@@ -427,14 +417,12 @@ export default function PrinterSettings() {
             disabled={loading || !selectedCharacteristic || !printer}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 p-3 font-semibold text-white disabled:opacity-50"
           >
-            <Plug size={18} />
-            Connect BLE Printer
-          </button>
+            <Plug size={18} />{amritStaticT("Connect BLE Printer")}</button>
         </section>
 
         {/* CONNECTION ACTIONS */}
         <section className="rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
-          <h2 className="mb-4 font-bold text-[#24262B]">Printer Actions</h2>
+          <h2 className="mb-4 font-bold text-[#24262B]">{amritStaticT("Printer Actions")}</h2>
 
           <div className="space-y-3">
             <button
@@ -442,9 +430,7 @@ export default function PrinterSettings() {
               onClick={handleSaveSettings}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#E9CA43] p-3 font-bold text-[#24262B]"
             >
-              <Save size={18} />
-              Save Settings
-            </button>
+              <Save size={18} />{amritStaticT("Save Settings")}</button>
 
             <button
               type="button"
@@ -452,9 +438,7 @@ export default function PrinterSettings() {
               disabled={loading}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-300 p-3 font-semibold text-gray-800 disabled:opacity-50"
             >
-              <Printer size={18} />
-              Print Test Receipt
-            </button>
+              <Printer size={18} />{amritStaticT("Print Test Receipt")}</button>
 
             <button
               type="button"
@@ -462,9 +446,7 @@ export default function PrinterSettings() {
               disabled={loading}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 p-3 font-semibold text-red-600 disabled:opacity-50"
             >
-              <Unplug size={18} />
-              Disconnect Printer
-            </button>
+              <Unplug size={18} />{amritStaticT("Disconnect Printer")}</button>
           </div>
 
           {connected && (
@@ -479,18 +461,14 @@ export default function PrinterSettings() {
         {report && (
           <section className="rounded-2xl border border-[#EDEAE0] bg-white p-5 shadow-sm">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-bold text-[#24262B]">
-                BLE Diagnostic Report
-              </h2>
+              <h2 className="font-bold text-[#24262B]">{amritStaticT("BLE Diagnostic Report")}</h2>
 
               <button
                 type="button"
                 onClick={copyReport}
                 className="flex items-center gap-2 text-sm text-blue-600"
               >
-                <Copy size={16} />
-                Copy
-              </button>
+                <Copy size={16} />{amritStaticT("Copy")}</button>
             </div>
 
             <pre className="max-h-80 overflow-auto rounded-xl bg-gray-100 p-3 text-xs text-gray-800">

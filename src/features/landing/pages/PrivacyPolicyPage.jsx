@@ -1,5 +1,6 @@
+import { PageHeadingArt } from "../components/SubpageIllustration";
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import LandingNavbar from "../../../components/landing/LandingNavbar";
@@ -332,58 +333,29 @@ function PrivacySection({ section }) {
 }
 
 export default function PrivacyPolicyPage() {
-  useEffect(() => {
-    document.title = "Privacy Policy | Amrit Jal";
+  const { t: amritStaticT } = useAmritStaticLanguage();
 
-    const description =
-      "Read the Amrit Jal Privacy Policy covering personal information, business data, customer records, data security, storage, retention and privacy rights.";
-
-    const setMeta = (name, content) => {
-      let element = document.head.querySelector(
-        `meta[name="${name}"]`
-      );
-
-      if (!element) {
-        element = document.createElement("meta");
-        element.setAttribute("name", name);
-        document.head.appendChild(element);
-      }
-
-      element.setAttribute("content", content);
-    };
-
-    setMeta("description", description);
-    setMeta("robots", "index, follow");
-    setMeta("googlebot", "index, follow");
-  }, []);
 
   return (
-    <div className="min-h-screen bg-white text-[#101F35]">
+    <div className="al-home min-h-screen w-full ap-public">
       <LandingNavbar />
 
-      <main>
-        <section className="px-5 py-9 sm:px-8 sm:py-12 lg:px-10">
+      <main className="relative min-w-0">
+        <section className="ap-legal px-5 py-9 sm:px-8 sm:py-12 lg:px-10">
           <div className="mx-auto max-w-[1080px]">
 
             {/* PAGE HEADER */}
-            <div className="border-b border-[#E5E9ED] pb-6">
+            <div className="ap-legal-head border-b border-[#E5E9ED] pb-6">
               <div className="mb-4 flex items-center gap-2 text-xs text-[#64748B]">
-                <Link to="/" className="hover:text-[#087E85]">
-                  Home
-                </Link>
+                <Link to="/" className="hover:text-[#087E85]">{amritStaticT("Home")}</Link>
                 <span>/</span>
-                <span className="text-[#101F35]">
-                  Privacy Policy
-                </span>
+                <span className="text-[#101F35]">{amritStaticT("Privacy Policy")}</span>
               </div>
 
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#087E85]">
-                Legal Information
-              </p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#087E85]">{amritStaticT("Legal Information")}</p>
 
-              <h1 className="mt-3 text-[27px] font-bold tracking-tight text-[#173451] sm:text-[32px]">
-                Privacy Policy
-              </h1>
+              <PageHeadingArt kind="security"/>
+              <h1 className="mt-3 text-[27px] font-bold tracking-tight text-[#173451] sm:text-[32px]">{amritStaticT("Privacy Policy")}</h1>
 
               <p className="mt-4 max-w-4xl text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
                 This Privacy Policy explains how Amrit Jal collects,
@@ -393,9 +365,7 @@ export default function PrivacyPolicyPage() {
                 to understand our information handling practices.
               </p>
 
-              <p className="mt-4 text-xs text-[#8291A2]">
-                Effective date: To be confirmed before publication
-              </p>
+              <p className="mt-4 text-xs text-[#8291A2]">{amritStaticT("Effective date: To be confirmed before publication")}</p>
             </div>
 
             {/* INTRODUCTION */}
@@ -421,21 +391,14 @@ export default function PrivacyPolicyPage() {
 
             {/* TERMS LINK */}
             <div className="mt-8 rounded-xl border border-[#E2E8E8] bg-[#F7F8F5] p-5">
-              <h2 className="text-sm font-bold text-[#173451]">
-                Also read our Terms & Conditions
-              </h2>
+              <h2 className="text-sm font-bold text-[#173451]">{amritStaticT("Also read our Terms & Conditions")}</h2>
 
-              <p className="mt-2 text-sm leading-6 text-[#64748B]">
-                Understand the rules and conditions governing
-                your use of Amrit Jal.
-              </p>
+              <p className="mt-2 text-sm leading-6 text-[#64748B]">{amritStaticT("Understand the rules and conditions governing your use of Amrit Jal.")}</p>
 
               <Link
                 to="/terms"
                 className="mt-3 inline-flex text-sm font-bold text-[#087E85] hover:underline"
-              >
-                Read Terms & Conditions →
-              </Link>
+              >{amritStaticT("Read Terms & Conditions →")}</Link>
             </div>
 
             {/* BACK LINK */}
@@ -443,9 +406,7 @@ export default function PrivacyPolicyPage() {
               <Link
                 to="/"
                 className="text-sm font-semibold text-[#087E85] hover:underline"
-              >
-                ← Back to Amrit Jal
-              </Link>
+              >{amritStaticT("← Back to Amrit Jal")}</Link>
             </div>
           </div>
         </section>

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { AlertCircle, CheckCircle2, CircleAlert, FileSpreadsheet } from "lucide-react";
 
@@ -7,6 +8,7 @@ export default function ImportPreviewTable({
   onContinue,
   isImporting = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const rows = validation?.rows || [];
   const validCount = validation?.validCount || 0;
   const errorCount = validation?.errorCount || 0;
@@ -19,9 +21,7 @@ export default function ImportPreviewTable({
         </div>
 
         <div>
-          <h2 className="text-lg font-bold text-slate-900">
-            Preview Import Data
-          </h2>
+          <h2 className="text-lg font-bold text-slate-900">{amritStaticT("Preview Import Data")}</h2>
           <p className="mt-1 text-sm text-slate-500">
             Review the parsed records and fix validation errors before
             importing.
@@ -66,13 +66,13 @@ export default function ImportPreviewTable({
         <table className="w-full min-w-[850px] border-collapse text-left text-sm">
           <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th className="px-4 py-3">File Row</th>
-              <th className="px-4 py-3">Customer</th>
-              <th className="px-4 py-3">Delivery Date</th>
-              <th className="px-4 py-3">Jar Quantity</th>
-              <th className="px-4 py-3">Rate</th>
-              <th className="px-4 py-3">Amount</th>
-              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">{amritStaticT("File Row")}</th>
+              <th className="px-4 py-3">{amritStaticT("Customer")}</th>
+              <th className="px-4 py-3">{amritStaticT("Delivery Date")}</th>
+              <th className="px-4 py-3">{amritStaticT("Jar Quantity")}</th>
+              <th className="px-4 py-3">{amritStaticT("Rate")}</th>
+              <th className="px-4 py-3">{amritStaticT("Amount")}</th>
+              <th className="px-4 py-3">{amritStaticT("Status")}</th>
             </tr>
           </thead>
 
@@ -173,9 +173,7 @@ export default function ImportPreviewTable({
           onClick={onBack}
           disabled={isImporting}
           className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-        >
-          Back to Mapping
-        </button>
+        >{amritStaticT("Back to Mapping")}</button>
 
         <button
           type="button"
@@ -183,7 +181,7 @@ export default function ImportPreviewTable({
           disabled={validCount === 0 || isImporting}
           className="rounded-xl bg-cyan-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {isImporting ? "Importing..." : `Continue with ${validCount} Valid Rows`}
+          {isImporting ? amritStaticT("Importing...") : `Continue with ${validCount} Valid Rows`}
         </button>
       </div>
     </section>

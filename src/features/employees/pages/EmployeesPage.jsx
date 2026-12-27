@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -42,6 +43,7 @@ function StatusBadge({ status }) {
 }
 
 export default function EmployeesPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const {
     employees = [],
     search,
@@ -223,7 +225,7 @@ export default function EmployeesPage() {
                   <strong className="tabular-nums text-white">
                     {loading ? "—" : employees.length}
                   </strong>
-                  <span className="text-slate-400">Total</span>
+                  <span className="text-slate-400">{amritStaticT("Total")}</span>
                 </span>
 
                 <span className="inline-flex items-center gap-1 text-slate-300">
@@ -231,7 +233,7 @@ export default function EmployeesPage() {
                   <strong className="tabular-nums text-white">
                     {loading ? "—" : activeEmployees.length}
                   </strong>
-                  <span className="text-slate-400">Active</span>
+                  <span className="text-slate-400">{amritStaticT("Active")}</span>
                 </span>
 
                 <span className="inline-flex items-center gap-1 text-slate-300">
@@ -239,7 +241,7 @@ export default function EmployeesPage() {
                   <strong className="tabular-nums text-white">
                     {loading ? "—" : inactiveCount}
                   </strong>
-                  <span className="hidden text-slate-400 xs:inline">Inactive</span>
+                  <span className="hidden text-slate-400 xs:inline">{amritStaticT("Inactive")}</span>
                 </span>
               </div>
             </div>
@@ -250,11 +252,11 @@ export default function EmployeesPage() {
                 type="button"
                 onClick={refresh}
                 disabled={loading}
-                aria-label="Refresh employees"
+                aria-label={amritStaticT("Refresh employees")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-slate-200 transition hover:bg-white/10 disabled:opacity-50 sm:w-auto sm:gap-1.5 sm:px-2.5 sm:text-xs sm:font-medium"
               >
                 <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
-                <span className="hidden sm:inline">Refresh</span>
+                <span className="hidden sm:inline">{amritStaticT("Refresh")}</span>
               </button>
 
               <button
@@ -263,8 +265,8 @@ export default function EmployeesPage() {
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500 active:scale-[0.98]"
               >
                 <Plus size={14} />
-                <span>Add</span>
-                <span className="hidden sm:inline">Employee</span>
+                <span>{amritStaticT("Add")}</span>
+                <span className="hidden sm:inline">{amritStaticT("Employee")}</span>
               </button>
             </div>
           </div>
@@ -281,8 +283,8 @@ export default function EmployeesPage() {
               />
               <input
                 type="search"
-                aria-label="Search employees"
-                placeholder="Search name, mobile or role..."
+                aria-label={amritStaticT("Search employees")}
+                placeholder={amritStaticT("Search name, mobile or role...")}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 className="h-8.5 w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-8.5 pr-3 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-600 focus:bg-white focus:ring-2 focus:ring-indigo-600/10 sm:h-9 sm:text-sm"
@@ -290,25 +292,25 @@ export default function EmployeesPage() {
             </div>
 
             <select
-              aria-label="Filter by employee status"
+              aria-label={amritStaticT("Filter by employee status")}
               value={status}
               onChange={(event) => setStatus(event.target.value)}
               className="h-8.5 shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/10 sm:h-9 sm:min-w-[130px] sm:px-3"
             >
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              <option value="all">{amritStaticT("All Status")}</option>
+              <option value="active">{amritStaticT("Active")}</option>
+              <option value="inactive">{amritStaticT("Inactive")}</option>
             </select>
 
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={clearFilters}
-                aria-label="Clear filters"
+                aria-label={amritStaticT("Clear filters")}
                 className="inline-flex h-8.5 shrink-0 items-center gap-1 rounded-lg bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-100 sm:h-9"
               >
                 <X size={13} />
-                <span className="hidden sm:inline">Clear</span>
+                <span className="hidden sm:inline">{amritStaticT("Clear")}</span>
               </button>
             )}
           </div>
@@ -328,9 +330,7 @@ export default function EmployeesPage() {
           {loading ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <RefreshCw size={20} className="animate-spin text-indigo-600" />
-              <p className="mt-2 text-xs font-medium text-slate-500">
-                Loading employees...
-              </p>
+              <p className="mt-2 text-xs font-medium text-slate-500">{amritStaticT("Loading employees...")}</p>
             </div>
           ) : filteredEmployees.length === 0 ? (
             /* EMPTY STATE */
@@ -339,7 +339,7 @@ export default function EmployeesPage() {
                 <Users size={20} />
               </div>
               <h3 className="mt-2.5 text-sm font-bold text-slate-900">
-                {employees.length === 0 ? "No employees added yet" : "No matching employees"}
+                {employees.length === 0 ? amritStaticT("No employees added yet") : amritStaticT("No matching employees")}
               </h3>
               <p className="mx-auto mt-1 max-w-xs text-xs text-slate-500">
                 {employees.length === 0
@@ -353,16 +353,14 @@ export default function EmployeesPage() {
                   className="mt-3.5 inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
                 >
                   <Plus size={14} />
-                  <span>Add Employee</span>
+                  <span>{amritStaticT("Add Employee")}</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={clearFilters}
                   className="mt-3 text-xs font-semibold text-indigo-600 hover:underline"
-                >
-                  Reset filters
-                </button>
+                >{amritStaticT("Reset filters")}</button>
               )}
             </div>
           ) : (
@@ -408,7 +406,7 @@ export default function EmployeesPage() {
                         type="button"
                         onClick={() => openEditModal(employee)}
                         aria-label={`Edit ${employee.name}`}
-                        title="Edit"
+                        title={amritStaticT("Edit")}
                         className="flex size-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
                       >
                         <Pencil size={13} />
@@ -417,7 +415,7 @@ export default function EmployeesPage() {
                         type="button"
                         onClick={() => setDeletingEmployee(employee)}
                         aria-label={`Delete ${employee.name}`}
-                        title="Delete"
+                        title={amritStaticT("Delete")}
                         className="flex size-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-rose-600 transition hover:border-rose-200 hover:bg-rose-50"
                       >
                         <Trash2 size={13} />
@@ -432,12 +430,12 @@ export default function EmployeesPage() {
                 <table className="w-full min-w-[700px] text-left text-sm">
                   <thead className="bg-slate-50/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
-                      <th className="px-4 py-2.5">Employee</th>
-                      <th className="px-4 py-2.5">Mobile</th>
-                      <th className="px-4 py-2.5">Role</th>
-                      <th className="px-4 py-2.5">Monthly Salary</th>
-                      <th className="px-4 py-2.5">Status</th>
-                      <th className="px-4 py-2.5 text-right">Actions</th>
+                      <th className="px-4 py-2.5">{amritStaticT("Employee")}</th>
+                      <th className="px-4 py-2.5">{amritStaticT("Mobile")}</th>
+                      <th className="px-4 py-2.5">{amritStaticT("Role")}</th>
+                      <th className="px-4 py-2.5">{amritStaticT("Monthly Salary")}</th>
+                      <th className="px-4 py-2.5">{amritStaticT("Status")}</th>
+                      <th className="px-4 py-2.5 text-right">{amritStaticT("Actions")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -486,7 +484,7 @@ export default function EmployeesPage() {
                               type="button"
                               onClick={() => openEditModal(employee)}
                               aria-label={`Edit ${employee.name}`}
-                              title="Edit"
+                              title={amritStaticT("Edit")}
                               className="flex size-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
                             >
                               <Pencil size={13} />
@@ -495,7 +493,7 @@ export default function EmployeesPage() {
                               type="button"
                               onClick={() => setDeletingEmployee(employee)}
                               aria-label={`Delete ${employee.name}`}
-                              title="Delete"
+                              title={amritStaticT("Delete")}
                               className="flex size-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-rose-600 transition hover:border-rose-200 hover:bg-rose-50"
                             >
                               <Trash2 size={13} />
@@ -513,8 +511,7 @@ export default function EmployeesPage() {
           {/* TABLE FOOTER */}
           {!loading && filteredEmployees.length > 0 && (
             <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-3 py-2 text-[11px] text-slate-500 sm:px-4">
-              <span>
-                Showing <strong className="text-slate-700">{filteredEmployees.length}</strong> of{" "}
+              <span>{amritStaticT("Showing") + " "}<strong className="text-slate-700">{filteredEmployees.length}</strong>{" " + amritStaticT("of")}{" "}
                 <strong className="text-slate-700">{employees.length}</strong>
               </span>
               <span className="inline-flex items-center gap-1">
@@ -538,7 +535,7 @@ export default function EmployeesPage() {
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-[#161822] px-4 py-3 text-white sm:px-5">
               <div className="min-w-0">
                 <h2 className="text-sm font-bold sm:text-base">
-                  {editing ? "Edit Employee" : "Add Employee"}
+                  {editing ? amritStaticT("Edit Employee") : amritStaticT("Add Employee")}
                 </h2>
                 <p className="text-[11px] text-slate-400">
                   Staff profile and fixed monthly salary
@@ -548,7 +545,7 @@ export default function EmployeesPage() {
                 type="button"
                 onClick={closeModal}
                 disabled={saving}
-                aria-label="Close modal"
+                aria-label={amritStaticT("Close modal")}
                 className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-50"
               >
                 <X size={15} />
@@ -592,9 +589,7 @@ export default function EmployeesPage() {
                 <Trash2 size={17} />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-bold text-slate-900">
-                  Delete Employee
-                </h3>
+                <h3 className="text-sm font-bold text-slate-900">{amritStaticT("Delete Employee")}</h3>
                 <p className="mt-1 text-xs text-slate-500">
                   Are you sure you want to delete{" "}
                   <strong className="text-slate-800">{deletingEmployee.name}</strong>? This action cannot be undone.
@@ -608,16 +603,14 @@ export default function EmployeesPage() {
                 disabled={deleting}
                 onClick={() => setDeletingEmployee(null)}
                 className="h-8.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-              >
-                Cancel
-              </button>
+              >{amritStaticT("Cancel")}</button>
               <button
                 type="button"
                 disabled={deleting}
                 onClick={confirmDeleteEmployee}
                 className="inline-flex h-8.5 items-center gap-1.5 rounded-lg bg-rose-600 px-3.5 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50"
               >
-                {deleting ? "Deleting..." : "Delete"}
+                {deleting ? amritStaticT("Deleting...") : amritStaticT("Delete")}
               </button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { Save, X, Users, AlertCircle, LoaderCircle, Sparkles } from "lucide-react";
 
@@ -14,6 +15,7 @@ export default function GroupForm({
   onCancel,
   saving = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [name, setName] = useState(initialData?.name || "");
   const [error, setError] = useState("");
 
@@ -62,7 +64,7 @@ export default function GroupForm({
             </span>
           </div>
           <h3 className="mt-0.5 text-sm sm:text-base font-extrabold text-[#20223A]">
-            {initialData ? "Edit Group Details" : "Create New Group"}
+            {initialData ? amritStaticT("Edit Group Details") : amritStaticT("Create New Group")}
           </h3>
           <p className="mt-0.5 text-xs text-slate-500">
             Organize customers by village, area, or daily delivery route.
@@ -76,8 +78,7 @@ export default function GroupForm({
           <label
             htmlFor="groupName"
             className="text-xs sm:text-sm font-extrabold text-[#20223A]"
-          >
-            Group Name <span className="text-rose-600">*</span>
+          >{amritStaticT("Group Name") + " "}<span className="text-rose-600">*</span>
           </label>
           <span className="text-[11px] font-semibold text-slate-400 tabular-nums">
             {name.length}/100
@@ -93,7 +94,7 @@ export default function GroupForm({
             setName(event.target.value);
             if (error) setError("");
           }}
-          placeholder="e.g. Prem Nagar Route"
+          placeholder={amritStaticT("e.g. Prem Nagar Route")}
           maxLength={100}
           autoFocus
           className="h-11 w-full rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3.5 text-xs sm:text-sm font-bold text-[#20223A] outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-60"
@@ -147,7 +148,7 @@ export default function GroupForm({
           className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-4 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-100 disabled:opacity-50"
         >
           <X size={16} aria-hidden="true" />
-          <span>Cancel</span>
+          <span>{amritStaticT("Cancel")}</span>
         </button>
 
         <button
@@ -162,9 +163,9 @@ export default function GroupForm({
           )}
           <span>
             {saving
-              ? "Saving..."
+              ? amritStaticT("Saving...")
               : initialData
-                ? "Update Group"
+                ? amritStaticT("Update Group")
                 : "Create Group"}
           </span>
         </button>

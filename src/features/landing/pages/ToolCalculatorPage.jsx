@@ -1,3 +1,5 @@
+import { PageHeadingArt } from "../components/SubpageIllustration";
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -15,6 +17,7 @@ const DEFAULT_TITLE =
   "Amrit Jal – Water Delivery & Jar Business Management Software";
 
 export default function ToolCalculatorPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { toolId } = useParams();
 
   const tool = useMemo(() => getToolById(toolId), [toolId]);
@@ -100,35 +103,7 @@ export default function ToolCalculatorPage() {
     return "";
   }, [tool, values]);
 
-  useEffect(() => {
-    if (!tool) {
-      document.title = DEFAULT_TITLE;
-      return;
-    }
 
-    document.title = tool.seoTitle;
-
-    const updateMeta = (name, content) => {
-      let meta = document.head.querySelector(
-        `meta[name="${name}"]`
-      );
-
-      if (!meta) {
-        meta = document.createElement("meta");
-        meta.name = name;
-        document.head.appendChild(meta);
-      }
-
-      meta.content = content;
-    };
-
-    updateMeta("description", tool.seoDescription);
-    updateMeta("robots", "index, follow");
-
-    return () => {
-      document.title = DEFAULT_TITLE;
-    };
-  }, [tool]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -149,24 +124,18 @@ export default function ToolCalculatorPage() {
 
   if (!tool) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#F7F9FA]">
+      <div className="al-home min-h-screen w-full ap-public flex flex-col">
         <LandingNavbar />
 
-        <main className="flex flex-1 flex-col items-center justify-center px-5 py-24 text-center">
-          <h1 className="text-[28px] font-bold text-[#173451] sm:text-[32px]">
-            Calculator not found
-          </h1>
+        <main className="relative min-w-0 ap-notfound flex flex-1 flex-col items-center justify-center px-5 py-24 text-center">
+          <h1 className="text-[28px] font-bold text-[#173451] sm:text-[32px]">{amritStaticT("Calculator not found")}</h1>
 
-          <p className="mt-3 text-sm text-[#64748B]">
-            The requested calculator does not exist.
-          </p>
+          <p className="mt-3 text-sm text-[#64748B]">{amritStaticT("The requested calculator does not exist.")}</p>
 
           <Link
             to="/tools"
             className="mt-6 rounded-full bg-[#087E85] px-6 py-3 text-sm font-bold text-white hover:bg-[#06686E]"
-          >
-            Explore all tools
-          </Link>
+          >{amritStaticT("Explore all tools")}</Link>
         </main>
 
         <LandingFooter />
@@ -175,27 +144,23 @@ export default function ToolCalculatorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9FA] text-[#101F35]">
+    <div className="al-home min-h-screen w-full ap-public">
       <LandingNavbar />
 
-      <main>
+      <main className="relative min-w-0">
         {/* HERO */}
-        <section className="tools-hero px-5 pb-8 pt-6 sm:px-8 sm:pb-10 sm:pt-8 lg:px-10">
+        <section className="ap-tools tools-hero px-5 pb-8 pt-6 sm:px-8 sm:pb-10 sm:pt-8 lg:px-10">
           <div className="relative z-10 mx-auto max-w-[1080px]">
 
             <nav
-              aria-label="Breadcrumb"
+              aria-label={amritStaticT("Breadcrumb")}
               className="mb-5 flex flex-wrap items-center gap-2 text-xs font-medium text-[#526171]"
             >
-              <Link to="/" className="transition hover:text-[#087E85]">
-                Home
-              </Link>
+              <Link to="/" className="transition hover:text-[#087E85]">{amritStaticT("Home")}</Link>
 
               <span aria-hidden="true">›</span>
 
-              <Link to="/tools" className="transition hover:text-[#087E85]">
-                Tools
-              </Link>
+              <Link to="/tools" className="transition hover:text-[#087E85]">{amritStaticT("Tools")}</Link>
 
               <span aria-hidden="true">›</span>
 
@@ -214,11 +179,10 @@ export default function ToolCalculatorPage() {
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#DDE8E7] bg-white px-3 py-1.5">
                   <span className="size-1.5 rounded-full bg-[#20C5C4]" />
-                  <span className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#263D55] sm:text-[10px]">
-                    Free tool · No signup
-                  </span>
+                  <span className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#263D55] sm:text-[10px]">{amritStaticT("Free tool · No signup")}</span>
                 </div>
 
+                <PageHeadingArt kind={({water:"home",flask:"tools",truck:"reports",ph:"ph"})[tool.icon]}/>
                 <h1 className="mt-4 text-balance text-[28px] font-bold leading-[1.18] tracking-tight text-[#173451] sm:text-[34px] lg:text-[38px]">
                   {tool.title}
                 </h1>
@@ -232,7 +196,7 @@ export default function ToolCalculatorPage() {
         </section>
 
         {/* COMPACT CALCULATOR */}
-        <section className="bg-[#F7F9FA] px-5 py-7 sm:px-8 sm:py-9">
+        <section className="ap-tools bg-[#F7F9FA] px-5 py-7 sm:px-8 sm:py-9">
           <div className="mx-auto max-w-[920px]">
 
             <div className="rounded-2xl border border-[#E1E8ED] bg-white p-4 shadow-[0_8px_28px_rgba(16,31,53,0.045)] sm:rounded-[20px] sm:p-6">
@@ -336,9 +300,7 @@ export default function ToolCalculatorPage() {
                   </>
                 ) : (
                   <div className="py-5 text-center">
-                    <p className="text-sm font-bold text-[#263D55]">
-                      Your result will appear here
-                    </p>
+                    <p className="text-sm font-bold text-[#263D55]">{amritStaticT("Your result will appear here")}</p>
 
                     <p className="mt-1 text-xs text-[#64748B]">
                       {error || "Enter your details to see the calculation."}
@@ -349,41 +311,31 @@ export default function ToolCalculatorPage() {
 
               {/* RESET */}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[10px] leading-5 text-[#8291A0]">
-                  Results update automatically as you edit the values.
-                </p>
+                <p className="text-[10px] leading-5 text-[#8291A0]">{amritStaticT("Results update automatically as you edit the values.")}</p>
 
                 <button
                   type="button"
                   onClick={handleReset}
                   className="shrink-0 rounded-full border border-[#DDE4E9] px-4 py-2 text-xs font-bold text-[#526171] transition hover:border-[#087E85] hover:text-[#087E85] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087E85]/30"
-                >
-                  Reset
-                </button>
+                >{amritStaticT("Reset")}</button>
               </div>
             </div>
 
-            <p className="mt-3 text-[10px] leading-5 text-[#8291A0]">
-              General estimates only. Not a substitute for professional water testing or advice.
-            </p>
+            <p className="mt-3 text-[10px] leading-5 text-[#8291A0]">{amritStaticT("General estimates only. Not a substitute for professional water testing or advice.")}</p>
           </div>
         </section>
 
         {/* MORE FREE TOOLS */}
-        <section className="bg-[#EEF3F4] px-5 py-9 sm:px-8 sm:py-11 lg:px-10">
+        <section className="ap-tools bg-[#EEF3F4] px-5 py-9 sm:px-8 sm:py-11 lg:px-10">
           <div className="mx-auto max-w-[1080px]">
 
             <div className="mb-6 flex items-center justify-between gap-4">
-              <h2 className="text-xl font-bold tracking-tight text-[#173451] sm:text-[22px]">
-                More free tools
-              </h2>
+              <h2 className="text-xl font-bold tracking-tight text-[#173451] sm:text-[22px]">{amritStaticT("More free tools")}</h2>
 
               <Link
                 to="/tools"
                 className="shrink-0 text-xs font-semibold text-[#263D55] transition hover:text-[#087E85]"
-              >
-                ← All tools
-              </Link>
+              >{amritStaticT("← All tools")}</Link>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

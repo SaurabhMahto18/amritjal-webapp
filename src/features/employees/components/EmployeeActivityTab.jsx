@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Download,
@@ -108,6 +109,7 @@ const PERIODS = [
 ];
 
 export default function EmployeeActivityTab({ employee }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [rows, setRows] = useState([]);
   const [error, setError] = useState("");
   const [period, setPeriod] = useState("all");
@@ -209,7 +211,7 @@ export default function EmployeeActivityTab({ employee }) {
                 className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-40"
               >
                 <Download size={14} />
-                <span>Export CSV</span>
+                <span>{amritStaticT("Export CSV")}</span>
               </button>
 
               <button
@@ -222,7 +224,7 @@ export default function EmployeeActivityTab({ employee }) {
                   size={13}
                   className={loading ? "animate-spin text-indigo-600" : ""}
                 />
-                <span>Refresh</span>
+                <span>{amritStaticT("Refresh")}</span>
               </button>
             </div>
           </section>
@@ -230,9 +232,7 @@ export default function EmployeeActivityTab({ employee }) {
           {/* Compact Activity Breakdown Card */}
           <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
             <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Activity Breakdown
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Activity Breakdown")}</h3>
               <span className="text-[11px] font-semibold text-slate-400">
                 {period === "all" ? "All time" : `${period}d`}
               </span>
@@ -252,7 +252,7 @@ export default function EmployeeActivityTab({ employee }) {
               <div className="flex items-center justify-between">
                 <dt className="flex items-center gap-1.5 text-slate-500">
                   <Edit3 size={13} className="text-indigo-500" />
-                  <span>Updates & Attendance</span>
+                  <span>{amritStaticT("Updates & Attendance")}</span>
                 </dt>
                 <dd className="font-bold tabular-nums text-indigo-600">
                   {breakdown.updated}
@@ -319,7 +319,7 @@ export default function EmployeeActivityTab({ employee }) {
                   className="ml-1 inline-flex h-8 items-center gap-1 rounded-xl bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-100"
                 >
                   <X size={12} />
-                  <span>Reset</span>
+                  <span>{amritStaticT("Reset")}</span>
                 </button>
               )}
             </div>
@@ -333,15 +333,15 @@ export default function EmployeeActivityTab({ employee }) {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search action, note, actor..."
-                aria-label="Search activities"
+                placeholder={amritStaticT("Search action, note, actor...")}
+                aria-label={amritStaticT("Search activities")}
                 className="h-8 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 pl-8 pr-7 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="Clear search"
+                  aria-label={amritStaticT("Clear search")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                 >
                   <X size={12} />
@@ -355,9 +355,7 @@ export default function EmployeeActivityTab({ employee }) {
             {loading && !rows.length ? (
               <div className="flex flex-col items-center justify-center py-10 text-center">
                 <RefreshCw size={19} className="animate-spin text-indigo-600" />
-                <p className="mt-2 text-xs font-medium text-slate-500">
-                  Loading activity...
-                </p>
+                <p className="mt-2 text-xs font-medium text-slate-500">{amritStaticT("Loading activity...")}</p>
               </div>
             ) : filtered.length ? (
               <div className="relative space-y-2.5 pl-4 before:absolute before:bottom-3 before:left-[7px] before:top-3 before:w-px before:bg-slate-200 sm:pl-5 sm:before:left-[9px]">

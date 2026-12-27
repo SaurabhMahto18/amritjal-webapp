@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 
 export default function AuthConfirmedPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [status, setStatus] = useState("verifying");
   const [message, setMessage] = useState(
     "Please wait while we verify your email."
@@ -143,10 +145,10 @@ export default function AuthConfirmedPage() {
         </h1>
 
         <h2 className="mt-3 text-lg font-semibold text-slate-800">
-          {isLoading && "Verifying your email"}
-          {isPending && "Registration under review"}
-          {isExisting && "Account verified"}
-          {isError && "Verification unsuccessful"}
+          {isLoading && amritStaticT("Verifying your email")}
+          {isPending && amritStaticT("Registration under review")}
+          {isExisting && amritStaticT("Account verified")}
+          {isError && amritStaticT("Verification unsuccessful")}
         </h2>
 
         <p className="mt-3 text-sm leading-6 text-slate-600">
@@ -180,9 +182,7 @@ export default function AuthConfirmedPage() {
           <Link
             to="/registration-pending"
             className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-cyan-700 px-6 py-3 font-semibold text-white transition hover:bg-cyan-800"
-          >
-            View registration status
-          </Link>
+          >{amritStaticT("View registration status")}</Link>
         )}
 
         {isExisting && (

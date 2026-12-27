@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   PackageCheck,
@@ -76,6 +77,7 @@ function FormField({
 }
 
 export default function DeliveryPerformanceTab({ employee, month }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(initial);
   const [statusFilter, setStatusFilter] = useState("all");
@@ -241,7 +243,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
           <button
             type="button"
             onClick={() => setSuccess("")}
-            aria-label="Dismiss"
+            aria-label={amritStaticT("Dismiss")}
             className="text-emerald-600 hover:text-emerald-800"
           >
             <X size={14} />
@@ -304,7 +306,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                 className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
               >
                 <Plus size={15} />
-                <span>Record Delivery Trip</span>
+                <span>{amritStaticT("Record Delivery Trip")}</span>
               </button>
             </div>
           </section>
@@ -312,9 +314,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
           {/* Compact Jar Movement Statement */}
           <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
             <div className="mb-2.5 flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Jar Movement Summary
-              </h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Jar Movement Summary")}</h3>
               <span className="text-[11px] font-semibold text-slate-400">
                 {month}
               </span>
@@ -406,15 +406,15 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search trip, area, vehicle..."
-                aria-label="Search trip history"
+                placeholder={amritStaticT("Search trip, area, vehicle...")}
+                aria-label={amritStaticT("Search trip history")}
                 className="h-8 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 pl-8 pr-7 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="Clear search"
+                  aria-label={amritStaticT("Clear search")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                 >
                   <X size={12} />
@@ -487,9 +487,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                           </p>
                         </div>
                         <div>
-                          <p className="text-[9px] font-bold uppercase text-slate-400">
-                            Ret
-                          </p>
+                          <p className="text-[9px] font-bold uppercase text-slate-400">{amritStaticT("Ret")}</p>
                           <p className="text-xs font-extrabold tabular-nums text-slate-700">
                             {Number(r.jars_returned || 0)}
                           </p>
@@ -652,9 +650,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                   <h3
                     id="add-trip-modal-title"
                     className="text-xs font-bold uppercase tracking-wider sm:text-sm"
-                  >
-                    Add Delivery Trip
-                  </h3>
+                  >{amritStaticT("Add Delivery Trip")}</h3>
                   <p className="text-[11px] text-slate-400">
                     Record trip details and jar movement
                   </p>
@@ -665,7 +661,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                 type="button"
                 onClick={() => !busy && setFormOpen(false)}
                 disabled={busy}
-                aria-label="Close dialog"
+                aria-label={amritStaticT("Close dialog")}
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20 disabled:opacity-50"
               >
                 <X size={16} />
@@ -678,14 +674,12 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                 <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <CalendarDays size={15} className="text-indigo-600" />
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Trip Information
-                    </h4>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Trip Information")}</h4>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                     <FormField
-                      label="Trip Date *"
+                      label={amritStaticT("Trip Date *")}
                       type="date"
                       value={form.dispatch_date}
                       onChange={(v) => change("dispatch_date", v)}
@@ -693,21 +687,21 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                     />
 
                     <FormField
-                      label="Trip / Shift"
+                      label={amritStaticT("Trip / Shift")}
                       value={form.trip_label}
                       onChange={(v) => change("trip_label", v)}
-                      placeholder="Morning / Trip 1"
+                      placeholder={amritStaticT("Morning / Trip 1")}
                     />
 
                     <FormField
-                      label="Delivery Area"
+                      label={amritStaticT("Delivery Area")}
                       value={form.area}
                       onChange={(v) => change("area", v)}
-                      placeholder="Area / Locality"
+                      placeholder={amritStaticT("Area / Locality")}
                     />
 
                     <FormField
-                      label="Vehicle Number"
+                      label={amritStaticT("Vehicle Number")}
                       value={form.vehicle_number}
                       onChange={(v) => change("vehicle_number", v)}
                       placeholder="JH-01-AB-1234"
@@ -719,14 +713,12 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                 <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <PackageCheck size={15} className="text-indigo-600" />
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Jar Movement Details
-                    </h4>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Jar Movement Details")}</h4>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
                     <FormField
-                      label="Jars Taken *"
+                      label={amritStaticT("Jars Taken *")}
                       type="number"
                       min="1"
                       step="1"
@@ -737,7 +729,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                     />
 
                     <FormField
-                      label="Delivered"
+                      label={amritStaticT("Delivered")}
                       type="number"
                       min="0"
                       step="1"
@@ -747,7 +739,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                     />
 
                     <FormField
-                      label="Returned"
+                      label={amritStaticT("Returned")}
                       type="number"
                       min="0"
                       step="1"
@@ -757,7 +749,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                     />
 
                     <FormField
-                      label="Damaged"
+                      label={amritStaticT("Damaged")}
                       type="number"
                       min="0"
                       step="1"
@@ -767,7 +759,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                     />
 
                     <FormField
-                      label="Missing"
+                      label={amritStaticT("Missing")}
                       type="number"
                       min="0"
                       step="1"
@@ -825,9 +817,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                 <section className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
                   <div className="mb-2 flex items-center gap-2">
                     <ClipboardList size={15} className="text-indigo-600" />
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Trip Notes
-                    </h4>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Trip Notes")}</h4>
                   </div>
 
                   <textarea
@@ -848,7 +838,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                     className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                   >
                     <RotateCcw size={14} />
-                    <span>Reset</span>
+                    <span>{amritStaticT("Reset")}</span>
                   </button>
 
                   <button
@@ -861,7 +851,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                     ) : (
                       <Plus size={15} />
                     )}
-                    <span>{busy ? "Saving..." : "Save Delivery Trip"}</span>
+                    <span>{busy ? amritStaticT("Saving...") : amritStaticT("Save Delivery Trip")}</span>
                   </button>
                 </div>
               </form>

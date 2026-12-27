@@ -25,14 +25,7 @@ export default function useDeliveries() {
         productData,
         groupData,
         balanceData,
-      ] = await Promise.all([
-        deliveryService.getAll(),
-        deliveryService.getCustomers(),
-        deliveryService.getEmployees(),
-        deliveryService.getProducts(),
-        deliveryService.getGroups(),
-        deliveryService.getCustomerBalances(),
-      ]);
+      ] = await deliveryService.getDeliveryWorkspace();
 
       setDeliveries(deliveryData ?? []);
       setCustomers(customerData ?? []);

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search,
@@ -52,6 +53,7 @@ const formatCurrency = (val) =>
   }).format(Number(val || 0));
 
 export default function WhatsAppCenterPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [customers, setCustomers] = useState([]);
   const [todayLogs, setTodayLogs] = useState([]);
   const [businessName, setBusinessName] = useState("Amrit Jal");
@@ -274,7 +276,7 @@ export default function WhatsAppCenterPage() {
               <CheckCircle2 size={15} className="text-emerald-600" />
               {toast}
             </span>
-            <button type="button" onClick={() => setToast("")} aria-label="Dismiss">
+            <button type="button" onClick={() => setToast("")} aria-label={amritStaticT("Dismiss")}>
               <X size={14} />
             </button>
           </div>
@@ -289,7 +291,7 @@ export default function WhatsAppCenterPage() {
               <AlertCircle size={15} className="text-rose-600" />
               {error}
             </span>
-            <button type="button" onClick={() => setError("")} aria-label="Dismiss">
+            <button type="button" onClick={() => setError("")} aria-label={amritStaticT("Dismiss")}>
               <X size={14} />
             </button>
           </div>
@@ -325,8 +327,7 @@ export default function WhatsAppCenterPage() {
                 {loading ? "—" : `${kpis.totalDueJars} Jars`}
               </p>
               <p className="mt-1 text-[11px] text-slate-400">
-                Held by {kpis.jarCustomersCount} customers
-              </p>
+                Held by {kpis.jarCustomersCount}{" " + amritStaticT("customers")}</p>
             </div>
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
               <Package size={16} />
@@ -399,7 +400,7 @@ export default function WhatsAppCenterPage() {
                     type="search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search customer name, phone, code, area..."
+                    placeholder={amritStaticT("Search customer name, phone, code, area...")}
                     className="h-9 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 pl-9 pr-3 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white"
                   />
                 </div>
@@ -412,7 +413,7 @@ export default function WhatsAppCenterPage() {
                       onChange={(e) => setGroupFilter(e.target.value)}
                       className="bg-transparent text-xs font-semibold text-slate-700 outline-none"
                     >
-                      <option value="all">All Groups</option>
+                      <option value="all">{amritStaticT("All Groups")}</option>
                       {groups.map((g) => (
                         <option key={g.id} value={g.id}>
                           {g.name}
@@ -438,9 +439,7 @@ export default function WhatsAppCenterPage() {
             <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
               <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-bold text-slate-900">
-                    Customer Queue
-                  </h2>
+                  <h2 className="text-sm font-bold text-slate-900">{amritStaticT("Customer Queue")}</h2>
                   <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-600">
                     {filteredCustomers.length}
                   </span>
@@ -457,7 +456,7 @@ export default function WhatsAppCenterPage() {
                     size={17}
                     className="animate-spin text-indigo-600"
                   />
-                  <span>Loading customer queue...</span>
+                  <span>{amritStaticT("Loading customer queue...")}</span>
                 </div>
               ) : filteredCustomers.length === 0 ? (
                 <div className="px-4 py-12 text-center">
@@ -508,9 +507,7 @@ export default function WhatsAppCenterPage() {
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                   <div className="flex items-center gap-2">
                     <History size={15} className="text-emerald-600" />
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Sent Today Log
-                    </h3>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Sent Today Log")}</h3>
                   </div>
                   <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                     {todayLogs.length}

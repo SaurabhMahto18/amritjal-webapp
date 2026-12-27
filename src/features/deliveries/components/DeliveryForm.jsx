@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -93,6 +94,7 @@ export default function DeliveryForm({
   onCancel,
   submitLabel = "Save Delivery",
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(() => getInitialForm(initialData));
 
   const [assignedProducts, setAssignedProducts] = useState([]);
@@ -581,7 +583,7 @@ export default function DeliveryForm({
                 DELIVERY ENTRY
               </div>
               <h2 className="truncate text-base font-extrabold tracking-tight sm:text-2xl">
-                {isEditing ? "Edit Delivery" : "New Delivery"}
+                {isEditing ? amritStaticT("Edit Delivery") : amritStaticT("New Delivery")}
               </h2>
               <p className="mt-0.5 hidden text-xs text-slate-300 sm:block">
                 Select customer, shift, jar quantities, and returns.
@@ -593,7 +595,7 @@ export default function DeliveryForm({
                 <CalendarDays size={15} />
               </div>
               <div>
-                <p className="text-[10px] font-medium text-indigo-200">Date</p>
+                <p className="text-[10px] font-medium text-indigo-200">{amritStaticT("Date")}</p>
                 <p className="text-xs font-bold tabular-nums text-white sm:text-sm">
                   {form.delivery_date || today()}
                 </p>
@@ -625,9 +627,7 @@ export default function DeliveryForm({
                 <ClipboardList size={17} />
               </div>
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wide text-[#20223A] sm:text-sm">
-                  1. Customer & Delivery Schedule
-                </h3>
+                <h3 className="text-xs font-bold uppercase tracking-wide text-[#20223A] sm:text-sm">{amritStaticT("1. Customer & Delivery Schedule")}</h3>
                 <p className="text-[11px] text-slate-500">
                   Payer, date, shift, and assigned staff
                 </p>
@@ -640,8 +640,7 @@ export default function DeliveryForm({
                 <label
                   htmlFor="delivery-customer"
                   className="mb-1 block text-xs font-bold text-[#20223A]"
-                >
-                  Customer <span className="text-red-500">*</span>
+                >{amritStaticT("Customer") + " "}<span className="text-red-500">*</span>
                 </label>
 
                 <select
@@ -684,8 +683,7 @@ export default function DeliveryForm({
                 <label
                   htmlFor="delivery-date"
                   className="mb-1 block text-xs font-bold text-[#20223A]"
-                >
-                  Delivery Date <span className="text-red-500">*</span>
+                >{amritStaticT("Delivery Date") + " "}<span className="text-red-500">*</span>
                 </label>
                 <input
                   id="delivery-date"
@@ -703,8 +701,7 @@ export default function DeliveryForm({
                 <label
                   htmlFor="delivery-shift"
                   className="mb-1 block text-xs font-bold text-[#20223A]"
-                >
-                  Shift <span className="text-red-500">*</span>
+                >{amritStaticT("Shift") + " "}<span className="text-red-500">*</span>
                 </label>
                 <select
                   id="delivery-shift"
@@ -713,9 +710,9 @@ export default function DeliveryForm({
                   onChange={handleFormChange}
                   className={inputClass}
                 >
-                  <option value="morning">Morning</option>
+                  <option value="morning">{amritStaticT("Morning")}</option>
                   <option value="afternoon">Afternoon</option>
-                  <option value="evening">Evening</option>
+                  <option value="evening">{amritStaticT("Evening")}</option>
                   <option value="night">Night</option>
                 </select>
               </div>
@@ -725,8 +722,7 @@ export default function DeliveryForm({
                 <label
                   htmlFor="delivery-booking-time"
                   className="mb-1 block text-xs font-bold text-[#20223A]"
-                >
-                  Time <span className="font-normal text-slate-400">(Opt)</span>
+                >{amritStaticT("Time") + " "}<span className="font-normal text-slate-400">(Opt)</span>
                 </label>
                 <input
                   id="delivery-booking-time"
@@ -743,8 +739,7 @@ export default function DeliveryForm({
                 <label
                   htmlFor="delivery-employee"
                   className="mb-1 block text-xs font-bold text-[#20223A]"
-                >
-                  Staff <span className="font-normal text-slate-400">(Opt)</span>
+                >{amritStaticT("Staff") + " "}<span className="font-normal text-slate-400">(Opt)</span>
                 </label>
                 <select
                   id="delivery-employee"
@@ -783,9 +778,7 @@ export default function DeliveryForm({
                   <Package size={17} />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wide text-[#20223A] sm:text-sm">
-                    2. Delivery Products
-                  </h3>
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-[#20223A] sm:text-sm">{amritStaticT("2. Delivery Products")}</h3>
                   <p className="text-[11px] text-slate-500">
                     Assigned rate plans & jar returns
                   </p>
@@ -799,15 +792,13 @@ export default function DeliveryForm({
                 className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#20223A] px-3 text-xs font-bold text-white shadow-2xs transition hover:bg-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:px-4 sm:text-sm"
               >
                 <Plus size={15} />
-                <span>Add Product</span>
+                <span>{amritStaticT("Add Product")}</span>
               </button>
             </div>
 
             {loadingProducts && (
               <div className="flex items-center gap-2.5 rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5] p-4 text-xs font-medium text-slate-600 sm:text-sm">
-                <RefreshCw size={16} className="animate-spin text-[#4F46E5]" />
-                Loading customer assigned products...
-              </div>
+                <RefreshCw size={16} className="animate-spin text-[#4F46E5]" />{amritStaticT("Loading customer assigned products...")}</div>
             )}
 
             {productError && (
@@ -835,9 +826,7 @@ export default function DeliveryForm({
             {!form.customer_id && (
               <div className="rounded-2xl border border-dashed border-[#E6E3DC] bg-[#FAF9F5]/80 p-6 text-center">
                 <UserRound size={26} className="mx-auto mb-2 text-slate-400" />
-                <p className="text-sm font-bold text-[#20223A]">
-                  Select a customer first
-                </p>
+                <p className="text-sm font-bold text-[#20223A]">{amritStaticT("Select a customer first")}</p>
                 <p className="mt-1 text-xs text-slate-500">
                   Assigned products and rates will load automatically.
                 </p>
@@ -866,9 +855,7 @@ export default function DeliveryForm({
                           Item #{index + 1}
                         </span>
                         {row.isReturnableJar && (
-                          <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-[#4F46E5] ring-1 ring-indigo-200/70">
-                            Returnable Jar
-                          </span>
+                          <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-[#4F46E5] ring-1 ring-indigo-200/70">{amritStaticT("Returnable Jar")}</span>
                         )}
                       </div>
 
@@ -878,16 +865,14 @@ export default function DeliveryForm({
                         className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-50"
                       >
                         <Trash2 size={14} />
-                        <span>Remove</span>
+                        <span>{amritStaticT("Remove")}</span>
                       </button>
                     </div>
 
                     {/* Product Card Body */}
                     <div className="space-y-3 p-3 sm:p-4">
                       <div>
-                        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                          Product
-                        </label>
+                        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500">{amritStaticT("Product")}</label>
                         <select
                           value={row.productId}
                           onChange={(event) =>
@@ -920,13 +905,12 @@ export default function DeliveryForm({
                       <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
                         {/* Delivered Qty with +/- Steppers */}
                         <div>
-                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">
-                            Delivered Qty <span className="text-red-500">*</span>
+                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">{amritStaticT("Delivered Qty") + " "}<span className="text-red-500">*</span>
                           </label>
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
-                              aria-label="Decrease delivered quantity"
+                              aria-label={amritStaticT("Decrease delivered quantity")}
                               onClick={() =>
                                 stepRowValue(row.rowId, "quantity", -1, 1)
                               }
@@ -952,7 +936,7 @@ export default function DeliveryForm({
                             />
                             <button
                               type="button"
-                              aria-label="Increase delivered quantity"
+                              aria-label={amritStaticT("Increase delivered quantity")}
                               onClick={() =>
                                 stepRowValue(row.rowId, "quantity", 1, 1)
                               }
@@ -965,14 +949,12 @@ export default function DeliveryForm({
 
                         {/* Returned Qty with +/- Steppers */}
                         <div>
-                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">
-                            Returned Jars
-                          </label>
+                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">{amritStaticT("Returned Jars")}</label>
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
                               disabled={!row.isReturnableJar}
-                              aria-label="Decrease returned quantity"
+                              aria-label={amritStaticT("Decrease returned quantity")}
                               onClick={() =>
                                 stepRowValue(
                                   row.rowId,
@@ -1005,7 +987,7 @@ export default function DeliveryForm({
                             <button
                               type="button"
                               disabled={!row.isReturnableJar}
-                              aria-label="Increase returned quantity"
+                              aria-label={amritStaticT("Increase returned quantity")}
                               onClick={() =>
                                 stepRowValue(
                                   row.rowId,
@@ -1024,8 +1006,7 @@ export default function DeliveryForm({
 
                         {/* Rate */}
                         <div>
-                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">
-                            Rate (₹) <span className="text-red-500">*</span>
+                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">{amritStaticT("Rate (₹)") + " "}<span className="text-red-500">*</span>
                           </label>
                           <input
                             type="number"
@@ -1047,9 +1028,7 @@ export default function DeliveryForm({
 
                         {/* Line Total */}
                         <div>
-                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">
-                            Item Total
-                          </label>
+                          <label className="mb-1 block text-[11px] font-bold text-[#20223A]">{amritStaticT("Item Total")}</label>
                           <div className="flex h-10 items-center rounded-xl border border-emerald-200/80 bg-emerald-50/70 px-3 sm:h-11">
                             <span className="truncate text-sm font-extrabold tabular-nums text-emerald-700 sm:text-base">
                               {currency.format(rowAmount)}
@@ -1066,16 +1045,14 @@ export default function DeliveryForm({
             {productRows.length > 0 && availableProducts.length > 0 && (
               <div className="mt-3 flex items-center justify-between">
                 <span className="text-xs text-slate-500">
-                  {productRows.length} item{productRows.length === 1 ? "" : "s"} added
+                  {productRows.length}{" " + amritStaticT("item")}{productRows.length === 1 ? "" : "s"} added
                 </span>
                 <button
                   type="button"
                   onClick={addProductRow}
                   className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-50 sm:text-sm"
                 >
-                  <Plus size={15} />
-                  Add another product
-                </button>
+                  <Plus size={15} />{amritStaticT("Add another product")}</button>
               </div>
             )}
 
@@ -1087,9 +1064,7 @@ export default function DeliveryForm({
                   onClick={addProductRow}
                   className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[#4F46E5]/50 bg-indigo-50/50 px-4 py-3.5 text-xs font-bold text-[#4F46E5] transition hover:bg-indigo-50 sm:text-sm"
                 >
-                  <Plus size={16} />
-                  Add your first product
-                </button>
+                  <Plus size={16} />{amritStaticT("Add your first product")}</button>
               )}
           </section>
 
@@ -1147,9 +1122,8 @@ export default function DeliveryForm({
             <label
               htmlFor="delivery-notes"
               className="mb-1 block text-xs font-bold text-[#20223A]"
-            >
-              Delivery Notes{" "}
-              <span className="font-normal text-slate-400">(Optional)</span>
+            >{amritStaticT("Delivery Notes")}{" "}
+              <span className="font-normal text-slate-400">{amritStaticT("(Optional)")}</span>
             </label>
             <textarea
               id="delivery-notes"
@@ -1180,9 +1154,7 @@ export default function DeliveryForm({
               disabled={saving}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#E6E3DC] bg-white px-5 text-sm font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50"
             >
-              <X size={16} />
-              Cancel
-            </button>
+              <X size={16} />{amritStaticT("Cancel")}</button>
 
             <button
               type="submit"
@@ -1194,7 +1166,7 @@ export default function DeliveryForm({
               ) : (
                 <Save size={16} />
               )}
-              {saving ? "Saving Delivery..." : submitLabel}
+              {saving ? amritStaticT("Saving Delivery...") : submitLabel}
             </button>
           </div>
         </div>
@@ -1208,9 +1180,7 @@ export default function DeliveryForm({
           disabled={saving}
           className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-3 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50"
         >
-          <X size={15} />
-          Cancel
-        </button>
+          <X size={15} />{amritStaticT("Cancel")}</button>
 
         <button
           type="submit"
@@ -1222,7 +1192,7 @@ export default function DeliveryForm({
           ) : (
             <Save size={15} />
           )}
-          <span>{saving ? "Saving..." : submitLabel}</span>
+          <span>{saving ? amritStaticT("Saving...") : submitLabel}</span>
         </button>
       </div>
     </form>

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -65,6 +66,7 @@ function IconButton({
 }
 
 function EmptyState({ hasSearch, onReset }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div className="flex flex-col items-center px-5 py-14 text-center">
       <div className="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
@@ -72,7 +74,7 @@ function EmptyState({ hasSearch, onReset }) {
       </div>
 
       <h2 className="mt-4 text-base sm:text-lg font-extrabold tracking-tight text-[#20223A]">
-        {hasSearch ? "No matching customers" : "No customers yet"}
+        {hasSearch ? amritStaticT("No matching customers") : amritStaticT("No customers yet")}
       </h2>
 
       <p className="mt-1.5 max-w-sm text-xs sm:text-sm leading-6 text-slate-500">
@@ -87,17 +89,13 @@ function EmptyState({ hasSearch, onReset }) {
           onClick={onReset}
           className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-4 py-2 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-100 active:scale-95"
         >
-          <RotateCcw size={14} aria-hidden="true" />
-          Clear filters
-        </button>
+          <RotateCcw size={14} aria-hidden="true" />{amritStaticT("Clear filters")}</button>
       ) : (
         <Link
           to="/customers/new"
           className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-95"
         >
-          <UserRoundPlus size={16} aria-hidden="true" />
-          Add Customer
-        </Link>
+          <UserRoundPlus size={16} aria-hidden="true" />{amritStaticT("Add Customer")}</Link>
       )}
     </div>
   );
@@ -115,6 +113,7 @@ function CustomerAvatar({ name }) {
 }
 
 function SwipeToDelete({ children, onDelete, disabled = false }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const startX = useRef(0);
   const [offset, setOffset] = useState(0);
   const revealWidth = 88;
@@ -141,10 +140,10 @@ function SwipeToDelete({ children, onDelete, disabled = false }) {
           onDelete();
         }}
         className="absolute inset-y-0 right-0 flex w-[88px] flex-col items-center justify-center gap-1.5 bg-rose-600 text-white transition hover:bg-rose-700 disabled:opacity-60"
-        aria-label="Delete customer"
+        aria-label={amritStaticT("Delete customer")}
       >
         <Trash2 size={19} aria-hidden="true" />
-        <span className="text-[11px] font-bold">Delete</span>
+        <span className="text-[11px] font-bold">{amritStaticT("Delete")}</span>
       </button>
 
       <div
@@ -173,6 +172,7 @@ function CompactSubscriptionPill({
   onRetry,
   fallbackCount = 0,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const planName =
     usage?.planName || usage?.plan_name || usage?.plan?.name || "Active Plan";
   const used = Number(
@@ -190,16 +190,14 @@ function CompactSubscriptionPill({
 
   return (
     <aside
-      aria-label="Subscription usage summary"
+      aria-label={amritStaticT("Subscription usage summary")}
       className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#2E3154] bg-gradient-to-r from-[#20223A] via-[#272A48] to-[#1D1F35] px-3 py-2 text-white shadow-xs sm:px-4"
     >
       <div className="flex min-w-0 items-center gap-2">
         <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-indigo-500/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-indigo-200 ring-1 ring-indigo-400/30">
-          <Sparkles size={10} className="text-indigo-300" aria-hidden="true" />
-          Subscription
-        </span>
+          <Sparkles size={10} className="text-indigo-300" aria-hidden="true" />{amritStaticT("Subscription")}</span>
         <span className="truncate text-[11px] sm:text-xs font-bold text-white">
-          {loading ? "Checking plan..." : planName}
+          {loading ? amritStaticT("Checking plan...") : planName}
         </span>
       </div>
 
@@ -210,9 +208,7 @@ function CompactSubscriptionPill({
             onClick={onRetry}
             className="inline-flex items-center gap-1 rounded-lg bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-200 hover:bg-rose-500/30"
           >
-            <RotateCcw size={10} aria-hidden="true" />
-            Retry
-          </button>
+            <RotateCcw size={10} aria-hidden="true" />{amritStaticT("Retry")}</button>
         ) : (
           <div className="flex items-center gap-2">
             <span className="text-[10px] sm:text-[11px] font-semibold text-slate-300 tabular-nums">
@@ -237,7 +233,7 @@ function CompactSubscriptionPill({
                 aria-valuenow={percent}
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-label="Customer plan limit usage"
+                aria-label={amritStaticT("Customer plan limit usage")}
                 className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-white/15 sm:block"
               >
                 <div
@@ -259,7 +255,7 @@ function CompactSubscriptionPill({
           to="/subscription"
           className="inline-flex items-center gap-0.5 rounded-lg bg-white/10 px-2 py-1 text-[10px] font-bold text-indigo-200 transition hover:bg-indigo-500 hover:text-white active:scale-95"
         >
-          <span>Plan</span>
+          <span>{amritStaticT("Plan")}</span>
           <ArrowUpRight size={11} aria-hidden="true" />
         </Link>
       </div>
@@ -268,6 +264,7 @@ function CompactSubscriptionPill({
 }
 
 export default function CustomersPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const {
     customers = [],
     loading,
@@ -605,7 +602,7 @@ export default function CustomersPage() {
             <button
               type="button"
               onClick={() => setActionSuccess("")}
-              aria-label="Dismiss success message"
+              aria-label={amritStaticT("Dismiss success message")}
               className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-100"
             >
               <X size={16} />
@@ -628,7 +625,7 @@ export default function CustomersPage() {
             <button
               type="button"
               onClick={() => setActionError("")}
-              aria-label="Dismiss error message"
+              aria-label={amritStaticT("Dismiss error message")}
               className="rounded-lg p-1 text-rose-700 hover:bg-rose-100"
             >
               <X size={16} />
@@ -649,7 +646,7 @@ export default function CustomersPage() {
         {selectedIds.size > 0 && (
           <div
             role="region"
-            aria-label="Bulk customer actions"
+            aria-label={amritStaticT("Bulk customer actions")}
             className="sticky top-2 z-30 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur-xs sm:px-4"
           >
             <div className="flex items-center gap-2.5">
@@ -657,8 +654,7 @@ export default function CustomersPage() {
                 {selectedIds.size}
               </span>
               <span className="text-xs sm:text-sm font-bold text-[#20223A]">
-                {selectedIds.size} customer{selectedIds.size === 1 ? "" : "s"} selected
-              </span>
+                {selectedIds.size}{" " + amritStaticT("customer")}{selectedIds.size === 1 ? "" : "s"}{" " + amritStaticT("selected")}</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -666,9 +662,7 @@ export default function CustomersPage() {
                 type="button"
                 onClick={clearSelection}
                 className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100 active:scale-95"
-              >
-                Clear
-              </button>
+              >{amritStaticT("Clear")}</button>
               <button
                 type="button"
                 disabled={bulkDeleting}
@@ -681,7 +675,7 @@ export default function CustomersPage() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700 active:scale-95 disabled:opacity-50"
               >
                 <Trash2 size={14} aria-hidden="true" />
-                <span>Delete Selected</span>
+                <span>{amritStaticT("Delete Selected")}</span>
               </button>
             </div>
           </div>
@@ -689,7 +683,7 @@ export default function CustomersPage() {
 
         {/* CUSTOMER DIRECTORY CARD */}
         <section
-          aria-label="Customer list"
+          aria-label={amritStaticT("Customer list")}
           className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
         >
           {/* TOOLBAR */}
@@ -705,8 +699,8 @@ export default function CustomersPage() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search by name, mobile, area or customer ID..."
-                  aria-label="Search customers"
+                  placeholder={amritStaticT("Search by name, mobile, area or customer ID...")}
+                  aria-label={amritStaticT("Search customers")}
                   className="h-10 sm:h-11 w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] py-2 pl-10 pr-3 text-xs sm:text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-50"
                 />
               </div>
@@ -721,7 +715,7 @@ export default function CustomersPage() {
                     className="shrink-0 text-indigo-600"
                     aria-hidden="true"
                   />
-                  <span className="truncate">Import CSV</span>
+                  <span className="truncate">{amritStaticT("Import CSV")}</span>
                 </Link>
 
                 <Link
@@ -733,7 +727,7 @@ export default function CustomersPage() {
                     className="shrink-0"
                     aria-hidden="true"
                   />
-                  <span className="truncate">Add Customer</span>
+                  <span className="truncate">{amritStaticT("Add Customer")}</span>
                 </Link>
 
                 {search && (
@@ -742,9 +736,7 @@ export default function CustomersPage() {
                     onClick={clearFilters}
                     className="col-span-2 inline-flex h-9 sm:h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-[#20223A] md:col-span-1"
                   >
-                    <RotateCcw size={14} aria-hidden="true" />
-                    Reset
-                  </button>
+                    <RotateCcw size={14} aria-hidden="true" />{amritStaticT("Reset")}</button>
                 )}
               </div>
             </div>
@@ -772,7 +764,7 @@ export default function CustomersPage() {
                       />
                     )}
                     <span>
-                      {allFilteredSelected ? "Deselect all" : "Select all"}
+                      {allFilteredSelected ? "Deselect all" : amritStaticT("Select all")}
                     </span>
                   </button>
                 )}
@@ -800,12 +792,8 @@ export default function CustomersPage() {
                 className="animate-spin text-indigo-600"
                 aria-hidden="true"
               />
-              <p className="mt-3.5 text-sm font-bold text-[#20223A]">
-                Loading customers...
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Fetching customer profiles and balances.
-              </p>
+              <p className="mt-3.5 text-sm font-bold text-[#20223A]">{amritStaticT("Loading customers...")}</p>
+              <p className="mt-1 text-xs text-slate-400">{amritStaticT("Fetching customer profiles and balances.")}</p>
             </div>
           ) : filteredCustomers.length === 0 ? (
             <EmptyState hasSearch={Boolean(search)} onReset={clearFilters} />
@@ -909,9 +897,7 @@ export default function CustomersPage() {
                             <p className="truncate text-[12px] font-extrabold text-indigo-700 tabular-nums">
                               {financeLoading ? "…" : metrics.jarBalance}
                             </p>
-                            <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
-                              Balance Jar
-                            </p>
+                            <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">{amritStaticT("Balance Jar")}</p>
                           </div>
                           <div className="min-w-0 px-1">
                             <p className="truncate text-[12px] font-extrabold text-[#20223A] tabular-nums">
@@ -919,9 +905,7 @@ export default function CustomersPage() {
                                 ? "…"
                                 : compactCurrency(metrics.pastDue)}
                             </p>
-                            <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
-                              Past Due
-                            </p>
+                            <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">{amritStaticT("Past Due")}</p>
                           </div>
                           <div className="min-w-0 px-1">
                             <p className="truncate text-[12px] font-extrabold text-[#20223A] tabular-nums">
@@ -929,9 +913,7 @@ export default function CustomersPage() {
                                 ? "…"
                                 : compactCurrency(metrics.currentDue)}
                             </p>
-                            <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
-                              Current Due
-                            </p>
+                            <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">{amritStaticT("Current Due")}</p>
                           </div>
                           <div className="min-w-0 px-1">
                             <p
@@ -949,7 +931,7 @@ export default function CustomersPage() {
                             </p>
                             <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
                               {metrics.hasDue
-                                ? "Total Due"
+                                ? amritStaticT("Total Due")
                                 : metrics.hasAdvance
                                   ? "Adv Amt"
                                   : "Settled"}
@@ -975,8 +957,8 @@ export default function CustomersPage() {
                           onClick={toggleSelectAllFiltered}
                           aria-label={
                             allFilteredSelected
-                              ? "Deselect all visible customers"
-                              : "Select all visible customers"
+                              ? amritStaticT("Deselect all visible customers")
+                              : amritStaticT("Select all visible customers")
                           }
                           className="flex size-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-700"
                         >
@@ -990,12 +972,12 @@ export default function CustomersPage() {
                           )}
                         </button>
                       </th>
-                      <th className="px-4 py-3.5">Customer</th>
-                      <th className="px-4 py-3.5">Shift</th>
-                      <th className="px-4 py-3.5">Due / Advance</th>
-                      <th className="px-4 py-3.5">Balance Jar</th>
-                      <th className="px-4 py-3.5">Group</th>
-                      <th className="py-3.5 pl-4 pr-5 text-right">Actions</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Customer")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Shift")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Due / Advance")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Balance Jar")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Group")}</th>
+                      <th className="py-3.5 pl-4 pr-5 text-right">{amritStaticT("Actions")}</th>
                     </tr>
                   </thead>
 
@@ -1045,7 +1027,7 @@ export default function CustomersPage() {
                                 <p className="mt-0.5 text-[11px] text-slate-500">
                                   {customer.code
                                     ? `ID: ${customer.code}`
-                                    : "Customer"}
+                                    : amritStaticT("Customer")}
                                   {customer.phone ? ` · ${customer.phone}` : ""}
                                 </p>
                               </div>
@@ -1058,17 +1040,13 @@ export default function CustomersPage() {
 
                           <td className="px-4 py-3.5">
                             {financeLoading ? (
-                              <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500">
-                                Loading...
-                              </span>
+                              <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500">{amritStaticT("Loading...")}</span>
                             ) : metrics.hasDue ? (
                               <span className="inline-flex rounded-full border border-rose-200/70 bg-rose-50 px-2.5 py-1 text-xs font-bold tabular-nums text-rose-700">
-                                {currency(metrics.totalDue)} Due
-                              </span>
+                                {currency(metrics.totalDue)}{" " + amritStaticT("Due")}</span>
                             ) : metrics.hasAdvance ? (
                               <span className="inline-flex rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-1 text-xs font-extrabold tabular-nums text-emerald-700">
-                                +{currency(metrics.advanceAmount)} Adv
-                              </span>
+                                +{currency(metrics.advanceAmount)}{" " + amritStaticT("Adv")}</span>
                             ) : (
                               <span className="inline-flex rounded-full border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-1 text-xs font-bold tabular-nums text-slate-600">
                                 {currency(0)}
@@ -1128,17 +1106,13 @@ export default function CustomersPage() {
 
               {/* TABLE FOOTER */}
               <footer className="flex flex-col gap-1.5 border-t border-[#F1EFEA] bg-[#FAF9F5]/80 px-4 py-3 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <p>
-                  Showing{" "}
+                <p>{amritStaticT("Showing")}{" "}
                   <strong className="font-bold text-[#20223A]">
                     {filteredCustomers.length}
-                  </strong>{" "}
-                  of{" "}
+                  </strong>{" "}{amritStaticT("of")}{" "}
                   <strong className="font-bold text-[#20223A]">
                     {customers.length}
-                  </strong>{" "}
-                  customers
-                </p>
+                  </strong>{" "}{amritStaticT("customers")}</p>
                 <p className="text-slate-400">
                   Select checkboxes for bulk delete, or click any customer to view profile.
                 </p>
@@ -1177,7 +1151,7 @@ export default function CustomersPage() {
                 ? `Delete ${deleteDialog.ids.length} selected customer${
                     deleteDialog.ids.length === 1 ? "" : "s"
                   }?`
-                : "Permanently delete customer?"}
+                : amritStaticT("Permanently delete customer?")}
             </h2>
 
             <p className="mt-2 text-xs sm:text-sm leading-6 text-slate-600">
@@ -1185,8 +1159,7 @@ export default function CustomersPage() {
                 <>
                   You are about to permanently delete{" "}
                   <strong className="font-bold text-[#20223A]">
-                    {deleteDialog.ids.length} customer
-                    {deleteDialog.ids.length === 1 ? "" : "s"}
+                    {deleteDialog.ids.length}{" " + amritStaticT("customer")}{deleteDialog.ids.length === 1 ? "" : "s"}
                   </strong>
                   . This action cannot be undone and may remove linked records.
                 </>
@@ -1207,9 +1180,7 @@ export default function CustomersPage() {
                 disabled={isDialogBusy}
                 onClick={() => setDeleteDialog(null)}
                 className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-100 active:scale-95 disabled:opacity-50"
-              >
-                Cancel
-              </button>
+              >{amritStaticT("Cancel")}</button>
 
               <button
                 type="button"
@@ -1226,7 +1197,7 @@ export default function CustomersPage() {
                 )}
                 {deleteDialog.mode === "bulk"
                   ? `Delete ${deleteDialog.ids.length} Customers`
-                  : "Delete Customer"}
+                  : amritStaticT("Delete Customer")}
               </button>
             </div>
           </section>

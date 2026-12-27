@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -36,6 +37,7 @@ export default function DeliveryBulkEntry({
   onSubmit,
   onCancel,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [entries, setEntries] = useState({});
   const [loadingPlans, setLoadingPlans] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -408,9 +410,7 @@ export default function DeliveryBulkEntry({
               {item.productName}
             </p>
             {!item.assigned && (
-              <span className="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                Other
-              </span>
+              <span className="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">{amritStaticT("Other")}</span>
             )}
           </div>
 
@@ -424,8 +424,7 @@ export default function DeliveryBulkEntry({
               onClick={() => removeOtherProduct(customer.id, item.productId)}
               className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50"
             >
-              <Trash2 size={12} /> Remove
-            </button>
+              <Trash2 size={12} />{" " + amritStaticT("Remove")}</button>
           )}
         </div>
 
@@ -548,9 +547,7 @@ export default function DeliveryBulkEntry({
             size={24}
             className="mx-auto animate-spin text-[#4F46E5]"
           />
-          <p className="mt-2.5 text-xs font-semibold text-[#20223A] sm:text-sm">
-            Loading customer products...
-          </p>
+          <p className="mt-2.5 text-xs font-semibold text-[#20223A] sm:text-sm">{amritStaticT("Loading customer products...")}</p>
         </div>
       ) : customers.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#E6E3DC] bg-white p-10 text-center text-xs text-slate-500 sm:text-sm">
@@ -619,8 +616,7 @@ export default function DeliveryBulkEntry({
                       </div>
                     </div>
 
-                    <span className="shrink-0 rounded-lg border border-rose-200/80 bg-rose-50 px-2 py-1 text-[11px] font-bold tabular-nums text-rose-700">
-                      Due: {money(balances[customer.id] || 0)}
+                    <span className="shrink-0 rounded-lg border border-rose-200/80 bg-rose-50 px-2 py-1 text-[11px] font-bold tabular-nums text-rose-700">{amritStaticT("Due:") + " "}{money(balances[customer.id] || 0)}
                     </span>
                   </div>
 
@@ -634,9 +630,7 @@ export default function DeliveryBulkEntry({
                   <div className="mt-3 space-y-2.5">
                     <div>
                       <div className="mb-1.5 flex items-center justify-between">
-                        <h4 className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
-                          Assigned Products
-                        </h4>
+                        <h4 className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{amritStaticT("Assigned Products")}</h4>
                         <span className="text-[11px] font-semibold text-slate-400">
                           {assignedItems.length}
                         </span>
@@ -705,7 +699,7 @@ export default function DeliveryBulkEntry({
                                   [customer.id]: event.target.value,
                                 }))
                               }
-                              placeholder="Search other products..."
+                              placeholder={amritStaticT("Search other products...")}
                               className="h-8.5 w-full rounded-lg border border-[#E6E3DC] bg-[#FAF9F5]/70 pl-8 pr-2.5 text-xs text-[#20223A] outline-none focus:border-[#4F46E5] focus:bg-white"
                             />
                           </div>
@@ -721,8 +715,7 @@ export default function DeliveryBulkEntry({
                                     <p className="truncate text-xs font-bold text-[#20223A]">
                                       {item.productName}
                                     </p>
-                                    <p className="text-[11px] text-slate-500">
-                                      Rate: {money(item.unitPrice)}
+                                    <p className="text-[11px] text-slate-500">{amritStaticT("Rate:") + " "}{money(item.unitPrice)}
                                     </p>
                                   </div>
 
@@ -736,9 +729,7 @@ export default function DeliveryBulkEntry({
                                     }
                                     className="inline-flex h-7.5 shrink-0 items-center gap-1 rounded-lg bg-[#20223A] px-2.5 text-[11px] font-bold text-white transition hover:bg-[#4F46E5]"
                                   >
-                                    <Plus size={13} />
-                                    Add
-                                  </button>
+                                    <Plus size={13} />{amritStaticT("Add")}</button>
                                 </div>
                               ))}
                             </div>
@@ -783,9 +774,7 @@ export default function DeliveryBulkEntry({
                 onClick={onCancel}
                 disabled={saving}
                 className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white px-3.5 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50 sm:h-11 sm:px-4 sm:text-sm"
-              >
-                Cancel
-              </button>
+              >{amritStaticT("Cancel")}</button>
             )}
 
             <button

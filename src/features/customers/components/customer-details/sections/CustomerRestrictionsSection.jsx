@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { memo, useEffect, useId, useState } from "react";
 import {
   AlertTriangle,
@@ -93,6 +94,7 @@ function CustomerRestrictionsSection({
   onSave,
   saving = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const idPrefix = useId();
 
   const [form, setForm] = useState(DEFAULT_SETTINGS);
@@ -223,18 +225,14 @@ function CustomerRestrictionsSection({
               </span>
 
               {isArchived && (
-                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">
-                  Archived
-                </span>
+                <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/30">{amritStaticT("Archived")}</span>
               )}
             </div>
 
             <h2
               id={`${idPrefix}-title`}
               className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
-            >
-              Customer Warn / Block
-            </h2>
+            >{amritStaticT("Customer Warn / Block")}</h2>
 
             <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
               Configure overdue payment alerts, credit thresholds & delivery blocks.
@@ -291,9 +289,7 @@ function CustomerRestrictionsSection({
               className="text-amber-600"
               aria-hidden="true"
             />
-            <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-              01. Payment Warning
-            </h3>
+            <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("01. Payment Warning")}</h3>
           </div>
 
           <ToggleRow
@@ -311,9 +307,7 @@ function CustomerRestrictionsSection({
               <label
                 htmlFor={`${idPrefix}-warning-message`}
                 className="mb-1.5 block text-[11px] sm:text-xs font-bold text-[#20223A]"
-              >
-                Warning Message
-                <span className="ml-1 text-rose-500">*</span>
+              >{amritStaticT("Warning Message")}<span className="ml-1 text-rose-500">*</span>
               </label>
 
               <textarea
@@ -365,9 +359,7 @@ function CustomerRestrictionsSection({
             </div>
 
             <div className="min-w-0">
-              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-                02. Outstanding Due Limit
-              </h3>
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("02. Outstanding Due Limit")}</h3>
               <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
                 Set the unpaid balance threshold that triggers a customer warning.
               </p>
@@ -386,7 +378,7 @@ function CustomerRestrictionsSection({
               inputMode="decimal"
               value={form.dueLimit}
               onChange={(event) => updateField("dueLimit", event.target.value)}
-              placeholder="Leave blank for no limit"
+              placeholder={amritStaticT("Leave blank for no limit")}
               className={`${inputClass} tabular-nums`}
               disabled={fieldDisabled}
             />
@@ -409,9 +401,7 @@ function CustomerRestrictionsSection({
                   type="button"
                   onClick={() => updateField("dueLimit", "")}
                   className="rounded-lg px-2 py-1 text-[10px] sm:text-[11px] font-bold text-rose-600 hover:bg-rose-50"
-                >
-                  Clear Limit
-                </button>
+                >{amritStaticT("Clear Limit")}</button>
               )}
             </div>
           )}
@@ -427,9 +417,7 @@ function CustomerRestrictionsSection({
         >
           <div className="flex items-center gap-2 border-b border-[#F1EFEA] py-3">
             <Ban size={16} className="text-rose-600" aria-hidden="true" />
-            <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-              03. Delivery Restriction
-            </h3>
+            <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("03. Delivery Restriction")}</h3>
           </div>
 
           <ToggleRow
@@ -447,9 +435,7 @@ function CustomerRestrictionsSection({
               <label
                 htmlFor={`${idPrefix}-block-reason`}
                 className="mb-1.5 block text-[11px] sm:text-xs font-bold text-[#20223A]"
-              >
-                Block Reason
-                <span className="ml-1 text-rose-500">*</span>
+              >{amritStaticT("Block Reason")}<span className="ml-1 text-rose-500">*</span>
               </label>
 
               <textarea
@@ -541,12 +527,12 @@ function CustomerRestrictionsSection({
                     className="animate-spin"
                     aria-hidden="true"
                   />
-                  <span>Saving...</span>
+                  <span>{amritStaticT("Saving...")}</span>
                 </>
               ) : (
                 <>
                   <Save size={16} aria-hidden="true" />
-                  <span>Save Restrictions</span>
+                  <span>{amritStaticT("Save Restrictions")}</span>
                 </>
               )}
             </button>

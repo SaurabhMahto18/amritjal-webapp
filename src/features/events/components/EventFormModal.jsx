@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -101,6 +102,7 @@ export default function EventFormModal({
   onSave,
   saving = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState("");
 
@@ -310,7 +312,7 @@ export default function EventFormModal({
                 id="event-form-title"
                 className="truncate text-base font-extrabold tracking-tight"
               >
-                {event ? "Update Event" : "Create New Event"}
+                {event ? amritStaticT("Update Event") : amritStaticT("Create New Event")}
               </h2>
               <p className="truncate text-[11px] text-indigo-200">
                 Customer details, event schedule & jar pricing
@@ -322,7 +324,7 @@ export default function EventFormModal({
             type="button"
             onClick={onClose}
             disabled={saving}
-            aria-label="Close form"
+            aria-label={amritStaticT("Close form")}
             className="flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50 touch-manipulation"
           >
             <X size={18} />
@@ -388,7 +390,7 @@ export default function EventFormModal({
           >
             <div className="space-y-3">
               {form.customerType === "existing" ? (
-                <Field label="Select Registered Customer *">
+                <Field label={amritStaticT("Select Registered Customer *")}>
                   <select
                     value={form.customerId}
                     onChange={(e) => update("customerId", e.target.value)}
@@ -408,17 +410,17 @@ export default function EventFormModal({
                 <p className="rounded-xl border border-amber-200/80 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
                   Enter a registered 10-digit mobile number to link this event
                   automatically. Unregistered numbers must be added in{" "}
-                  <strong>Customers</strong> first.
+                  <strong>{amritStaticT("Customers")}</strong> first.
                 </p>
               )}
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label="Customer Name *">
+                <Field label={amritStaticT("Customer Name *")}>
                   <div className="relative">
                     <input
                       value={form.customerName}
                       onChange={(e) => update("customerName", e.target.value)}
-                      placeholder="Customer name"
+                      placeholder={amritStaticT("Customer name")}
                       className={`${inputClass} pr-9`}
                       autoComplete="name"
                       required
@@ -430,7 +432,7 @@ export default function EventFormModal({
                   </div>
                 </Field>
 
-                <Field label="Mobile Number *">
+                <Field label={amritStaticT("Mobile Number *")}>
                   <div className="relative">
                     <input
                       type="tel"
@@ -443,7 +445,7 @@ export default function EventFormModal({
                           e.target.value.replace(/\D/g, "").slice(0, 10)
                         )
                       }
-                      placeholder="10-digit mobile"
+                      placeholder={amritStaticT("10-digit mobile")}
                       className={`${inputClass} pr-9 tabular-nums`}
                       autoComplete="tel"
                       required
@@ -456,7 +458,7 @@ export default function EventFormModal({
                 </Field>
               </div>
 
-              <Field label="Customer Address">
+              <Field label={amritStaticT("Customer Address")}>
                 <AddressField
                   value={form.customerAddress}
                   onChange={(value) => update("customerAddress", value)}
@@ -497,11 +499,11 @@ export default function EventFormModal({
           {/* 2. Event Details & Venue */}
           <SectionCard title="2. Event Schedule & Venue">
             <div className="space-y-3">
-              <Field label="Event Name *">
+              <Field label={amritStaticT("Event Name *")}>
                 <input
                   value={form.eventName}
                   onChange={(e) => update("eventName", e.target.value)}
-                  placeholder="e.g. Sharma Wedding Reception"
+                  placeholder={amritStaticT("e.g. Sharma Wedding Reception")}
                   maxLength={100}
                   className={inputClass}
                   required
@@ -522,7 +524,7 @@ export default function EventFormModal({
               </Field>
 
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                <Field label="Start Date *">
+                <Field label={amritStaticT("Start Date *")}>
                   <div className="relative">
                     <input
                       type="date"
@@ -548,7 +550,7 @@ export default function EventFormModal({
                   </div>
                 </Field>
 
-                <Field label="End Date *">
+                <Field label={amritStaticT("End Date *")}>
                   <div className="relative">
                     <input
                       type="date"
@@ -581,7 +583,7 @@ export default function EventFormModal({
                 </label>
 
                 {!form.sameAsCustomerAddress ? (
-                  <Field label="Event Venue Address *">
+                  <Field label={amritStaticT("Event Venue Address *")}>
                     <AddressField
                       value={form.eventAddress}
                       onChange={(value) => update("eventAddress", value)}
@@ -600,7 +602,7 @@ export default function EventFormModal({
 
           {/* 3. Jar Pricing */}
           <SectionCard title="3. Event Jar Rate">
-            <Field label="Rate Per Jar (₹) *">
+            <Field label={amritStaticT("Rate Per Jar (₹) *")}>
               <div className="relative">
                 <IndianRupee
                   size={15}
@@ -651,9 +653,7 @@ export default function EventFormModal({
               onClick={onClose}
               disabled={saving}
               className="min-h-[44px] flex-1 rounded-xl border border-[#E6E3DC] bg-white text-xs font-semibold text-[#20223A] transition hover:bg-slate-50 disabled:opacity-50 touch-manipulation sm:text-sm"
-            >
-              Cancel
-            </button>
+            >{amritStaticT("Cancel")}</button>
 
             <button
               type="submit"
@@ -663,12 +663,12 @@ export default function EventFormModal({
               {saving ? (
                 <>
                   <LoaderCircle size={16} className="animate-spin" />
-                  <span>Saving...</span>
+                  <span>{amritStaticT("Saving...")}</span>
                 </>
               ) : (
                 <>
                   <Check size={16} />
-                  <span>{event ? "Update Event" : "Save Event"}</span>
+                  <span>{event ? amritStaticT("Update Event") : amritStaticT("Save Event")}</span>
                 </>
               )}
             </button>

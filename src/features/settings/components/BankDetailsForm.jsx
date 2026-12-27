@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import {
   Landmark,
@@ -51,6 +52,7 @@ function maskAccountNumber(num) {
 }
 
 export default function BankDetailsForm() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(INITIAL_FORM);
   const [businessId, setBusinessId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -332,9 +334,7 @@ export default function BankDetailsForm() {
     return (
       <section className="flex min-h-64 items-center justify-center rounded-[22px] border border-[#E6E4DD] bg-white p-8">
         <div className="flex items-center gap-3 text-sm font-medium text-slate-500">
-          <LoaderCircle size={20} className="animate-spin text-[#4F46E5]" />
-          Loading bank details...
-        </div>
+          <LoaderCircle size={20} className="animate-spin text-[#4F46E5]" />{amritStaticT("Loading bank details...")}</div>
       </section>
     );
   }
@@ -350,9 +350,7 @@ export default function BankDetailsForm() {
             </div>
 
             <div>
-              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">
-                Bank Details
-              </h2>
+              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">{amritStaticT("Bank Details")}</h2>
 
               <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
                 Manage the bank information displayed on customer invoices.
@@ -368,14 +366,10 @@ export default function BankDetailsForm() {
             >
               {copiedKey === "all" ? (
                 <>
-                  <Check size={14} className="text-emerald-600" />
-                  Details Copied
-                </>
+                  <Check size={14} className="text-emerald-600" />{amritStaticT("Details Copied")}</>
               ) : (
                 <>
-                  <Copy size={14} />
-                  Copy Bank Details
-                </>
+                  <Copy size={14} />{amritStaticT("Copy Bank Details")}</>
               )}
             </button>
           )}
@@ -403,13 +397,13 @@ export default function BankDetailsForm() {
         {/* Bank Fields */}
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           {/* Account Holder */}
-          <FormField label="Account holder name" required>
+          <FormField label={amritStaticT("Account holder name")} required>
             <input
               value={form.accountHolder}
               onChange={(event) =>
                 updateField("accountHolder", event.target.value)
               }
-              placeholder="Name registered with the bank"
+              placeholder={amritStaticT("Name registered with the bank")}
               className={INPUT_CLASS}
               autoComplete="off"
             />
@@ -422,11 +416,11 @@ export default function BankDetailsForm() {
           </FormField>
 
           {/* Bank Name */}
-          <FormField label="Bank name" required>
+          <FormField label={amritStaticT("Bank name")} required>
             <input
               value={form.bankName}
               onChange={(event) => updateField("bankName", event.target.value)}
-              placeholder="e.g. State Bank of India, HDFC Bank"
+              placeholder={amritStaticT("e.g. State Bank of India, HDFC Bank")}
               className={INPUT_CLASS}
               autoComplete="off"
             />
@@ -440,7 +434,7 @@ export default function BankDetailsForm() {
 
           {/* Account Number */}
           <FormField
-            label="Account number"
+            label={amritStaticT("Account number")}
             required
             badge={
               form.accountNumber && (
@@ -451,12 +445,10 @@ export default function BankDetailsForm() {
                 >
                   {copiedKey === "acc" ? (
                     <>
-                      <Check size={12} /> Copied
-                    </>
+                      <Check size={12} />{" " + amritStaticT("Copied")}</>
                   ) : (
                     <>
-                      <Copy size={12} /> Copy
-                    </>
+                      <Copy size={12} />{" " + amritStaticT("Copy")}</>
                   )}
                 </button>
               )
@@ -473,7 +465,7 @@ export default function BankDetailsForm() {
                     event.target.value.replace(/\D/g, "")
                   )
                 }
-                placeholder="Enter 6–30 digit account number"
+                placeholder={amritStaticT("Enter 6–30 digit account number")}
                 className={`${INPUT_CLASS} pr-12 font-mono`}
                 autoComplete="off"
               />
@@ -484,8 +476,8 @@ export default function BankDetailsForm() {
                 className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-200/70 hover:text-[#20223A]"
                 aria-label={
                   showAccountNumber
-                    ? "Hide account number"
-                    : "Show account number"
+                    ? amritStaticT("Hide account number")
+                    : amritStaticT("Show account number")
                 }
               >
                 {showAccountNumber ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -501,7 +493,7 @@ export default function BankDetailsForm() {
 
           {/* Confirm Account Number */}
           <FormField
-            label="Confirm account number"
+            label={amritStaticT("Confirm account number")}
             required
             badge={
               numbersMatch && (
@@ -522,7 +514,7 @@ export default function BankDetailsForm() {
                     event.target.value.replace(/\D/g, "")
                   )
                 }
-                placeholder="Re-enter account number"
+                placeholder={amritStaticT("Re-enter account number")}
                 className={`${INPUT_CLASS} pr-12 font-mono`}
                 autoComplete="off"
               />
@@ -533,8 +525,8 @@ export default function BankDetailsForm() {
                 className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-200/70 hover:text-[#20223A]"
                 aria-label={
                   showConfirmNumber
-                    ? "Hide confirmation"
-                    : "Show confirmation"
+                    ? amritStaticT("Hide confirmation")
+                    : amritStaticT("Show confirmation")
                 }
               >
                 {showConfirmNumber ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -550,7 +542,7 @@ export default function BankDetailsForm() {
 
           {/* IFSC */}
           <FormField
-            label="IFSC code"
+            label={amritStaticT("IFSC code")}
             required
             badge={
               form.ifsc && (
@@ -563,12 +555,10 @@ export default function BankDetailsForm() {
                 >
                   {copiedKey === "ifsc" ? (
                     <>
-                      <Check size={12} /> Copied
-                    </>
+                      <Check size={12} />{" " + amritStaticT("Copied")}</>
                   ) : (
                     <>
-                      <Copy size={12} /> Copy
-                    </>
+                      <Copy size={12} />{" " + amritStaticT("Copy")}</>
                   )}
                 </button>
               )
@@ -662,7 +652,7 @@ export default function BankDetailsForm() {
               <Save size={16} />
             )}
 
-            {saving ? "Saving..." : "Save Bank Details"}
+            {saving ? amritStaticT("Saving...") : amritStaticT("Save Bank Details")}
           </button>
         </div>
       </section>

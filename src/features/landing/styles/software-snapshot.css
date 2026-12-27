@@ -1,0 +1,20 @@
+/* Product snapshots taken from the actual responsive application using isolated sample records. */
+.al-device-preview{position:relative;width:100%;min-width:0;margin:0;isolation:isolate;--device-frame:#161a24;--device-rim:#536175;--device-metal:#b2bdcb;--device-ink:#53647f}
+html[data-theme=dark] .al-device-preview{--device-frame:#10121a;--device-rim:#667289;--device-metal:#788498;--device-ink:#b7c1d5}
+.al-device-stage{position:relative;display:flex;align-items:flex-end;gap:0;padding:5% 1% 6%;isolation:isolate}
+.al-device-halo{position:absolute;inset:4% 0 2%;z-index:-1;border-radius:40%;background:radial-gradient(ellipse,#24b4e52b 0%,#5369f21e 38%,transparent 72%);pointer-events:none}
+.al-laptop{width:88%;flex:none;min-width:0;filter:drop-shadow(0 15px 13px #14294733)}
+.al-laptop-shell{position:relative;margin:0 4%;padding:2.9% 1.8% 1.8%;border-radius:clamp(6px,1.15vw,16px) clamp(6px,1.15vw,16px) 3px 3px;background:var(--device-frame);border:1px solid var(--device-rim);box-shadow:inset 0 0 0 1px #ffffff12}
+.al-laptop-shell img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;border-radius:3px;background:var(--device-frame)}
+.al-laptop-camera{position:absolute;top:2%;left:50%;width:4px;height:4px;transform:translateX(-50%);background:#64798b;border-radius:50%}
+.al-laptop-base{position:relative;height:clamp(5px,1.2vw,14px);background:linear-gradient(180deg,#e5ebf3 0%,var(--device-metal) 24%,#697887 82%,#3c4654);border-radius:0 0 50% 50% / 0 0 85% 85%;box-shadow:0 3px 4px #0002}
+.al-laptop-base span{position:absolute;top:0;left:39%;width:22%;height:42%;background:#56657670;border-radius:0 0 5px 5px}
+.al-phone{width:25%;flex:none;position:relative;z-index:2;margin-left:-14%;margin-bottom:-2%;filter:drop-shadow(0 10px 12px #132b4a55)}
+.al-phone-shell{position:relative;border:1px solid var(--device-rim);padding:7% 5% 5%;border-radius:clamp(11px,2vw,25px);background:var(--device-frame);box-shadow:inset 0 0 0 1px #ffffff24}
+.al-phone-shell img{display:block;width:100%;height:auto;aspect-ratio:390/844;object-fit:contain;border-radius:clamp(6px,1.35vw,17px);background:var(--device-frame)}
+.al-phone-camera{position:absolute;z-index:1;top:1.6%;left:37%;width:26%;height:1.5%;border-radius:20px;background:#06080c}
+.al-device-labels{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;color:var(--device-ink);font-size:11px;font-weight:650}
+.al-device-labels span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:30px;border:1px solid var(--al-line,#dce4f1);background:var(--al-surface,#fff)}
+.al-device-labels svg{color:var(--al-cyan,#007f9b)}
+.al-device-preview figcaption{font-size:11px;line-height:1.5;text-align:center;color:var(--device-ink);padding:9px 4px}
+@media(max-width:460px){.al-device-stage{padding:5% 0 7%}.al-device-labels{font-size:10px;gap:6px}.al-device-labels span{padding:4px 7px}.al-device-preview figcaption{font-size:10px}}

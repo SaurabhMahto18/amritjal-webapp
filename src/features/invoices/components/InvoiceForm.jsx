@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -144,6 +145,7 @@ export default function InvoiceForm({
   onSubmit,
   onCancel,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(() => ({
     ...initialForm,
     ...initialValues,
@@ -339,14 +341,14 @@ export default function InvoiceForm({
         <SectionHeading
           icon={CalendarDays}
           step="Step 01"
-          title="Customer & Billing Period"
-          description="Select the customer and define the invoice billing dates."
+          title={amritStaticT("Customer & Billing Period")}
+          description={amritStaticT("Select the customer and define the invoice billing dates.")}
         />
 
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
           {/* Quick Customer Filter */}
           <div>
-            <label className={labelClass}>Search Customer</label>
+            <label className={labelClass}>{amritStaticT("Search Customer")}</label>
             <div className="relative">
               <Search
                 size={15}
@@ -357,7 +359,7 @@ export default function InvoiceForm({
                 value={customerQuery}
                 onChange={(e) => setCustomerQuery(e.target.value)}
                 disabled={loading}
-                placeholder="Search by name, code, or phone..."
+                placeholder={amritStaticT("Search by name, code, or phone...")}
                 className={`${inputClass} pl-9`}
               />
             </div>
@@ -365,8 +367,7 @@ export default function InvoiceForm({
 
           {/* Customer Dropdown */}
           <div>
-            <label className={labelClass}>
-              Customer <span className="text-rose-600">*</span>
+            <label className={labelClass}>{amritStaticT("Customer") + " "}<span className="text-rose-600">*</span>
             </label>
 
             <select
@@ -381,7 +382,7 @@ export default function InvoiceForm({
               <option value="">
                 {visibleCustomers.length
                   ? `Select customer (${visibleCustomers.length})...`
-                  : "No matching customers"}
+                  : amritStaticT("No matching customers")}
               </option>
 
               {visibleCustomers.map((customer) => (
@@ -455,8 +456,7 @@ export default function InvoiceForm({
 
           <div className="grid grid-cols-2 gap-2.5 sm:col-span-2 sm:grid-cols-3 sm:gap-4">
             <div>
-              <label className={labelClass}>
-                Invoice Date <span className="text-rose-600">*</span>
+              <label className={labelClass}>{amritStaticT("Invoice Date") + " "}<span className="text-rose-600">*</span>
               </label>
 
               <input
@@ -472,8 +472,7 @@ export default function InvoiceForm({
             </div>
 
             <div>
-              <label className={labelClass}>
-                Period Start <span className="text-rose-600">*</span>
+              <label className={labelClass}>{amritStaticT("Period Start") + " "}<span className="text-rose-600">*</span>
               </label>
 
               <input
@@ -490,8 +489,7 @@ export default function InvoiceForm({
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <label className={labelClass}>
-                Period End <span className="text-rose-600">*</span>
+              <label className={labelClass}>{amritStaticT("Period End") + " "}<span className="text-rose-600">*</span>
               </label>
 
               <input
@@ -515,16 +513,14 @@ export default function InvoiceForm({
         <SectionHeading
           icon={Package}
           step="Step 02"
-          title="Delivery Details"
-          description="Deliveries matching the selected customer and billing period."
+          title={amritStaticT("Delivery Details")}
+          description={amritStaticT("Deliveries matching the selected customer and billing period.")}
         />
 
         {!form.customer_id ? (
           <div className="rounded-2xl border border-dashed border-[#E6E3DC] bg-[#FAF9F5] px-4 py-8 text-center">
             <UserRound className="mx-auto mb-2 text-[#4F46E5]" size={26} />
-            <p className="text-xs font-extrabold text-[#20223A] sm:text-sm">
-              Select a customer first
-            </p>
+            <p className="text-xs font-extrabold text-[#20223A] sm:text-sm">{amritStaticT("Select a customer first")}</p>
             <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">
               Customer delivery records will appear here.
             </p>
@@ -563,8 +559,7 @@ export default function InvoiceForm({
                         {toNumber(delivery.jar_quantity)}
                       </strong>
                     </span>
-                    <span>
-                      Rate: {formatCurrency(delivery.jar_rate)}
+                    <span>{amritStaticT("Rate:") + " "}{formatCurrency(delivery.jar_rate)}
                     </span>
                   </div>
                 </div>
@@ -577,10 +572,10 @@ export default function InvoiceForm({
                 <table className="w-full min-w-[540px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <th className="px-4 py-3.5">Delivery Date</th>
-                      <th className="px-4 py-3.5 text-right">Quantity</th>
-                      <th className="px-4 py-3.5 text-right">Rate</th>
-                      <th className="px-4 py-3.5 text-right">Amount</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Delivery Date")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Quantity")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Rate")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Amount")}</th>
                     </tr>
                   </thead>
 
@@ -612,7 +607,7 @@ export default function InvoiceForm({
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-3.5 py-2.5 text-xs">
               <span className="font-semibold text-slate-600">
                 {filteredDeliveries.length} record(s) ·{" "}
-                <strong className="text-[#4F46E5]">{totalJars} jars</strong>
+                <strong className="text-[#4F46E5]">{totalJars}{" " + amritStaticT("jars")}</strong>
               </span>
               <span className="font-extrabold tabular-nums text-[#20223A]">
                 Subtotal: {formatCurrency(subtotal)}
@@ -627,13 +622,13 @@ export default function InvoiceForm({
         <SectionHeading
           icon={Tag}
           step="Step 03"
-          title="Adjustments & Notes"
-          description="Apply invoice discount, tax and optional remarks."
+          title={amritStaticT("Adjustments & Notes")}
+          description={amritStaticT("Apply invoice discount, tax and optional remarks.")}
         />
 
         <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
           <div>
-            <label className={labelClass}>Discount (₹)</label>
+            <label className={labelClass}>{amritStaticT("Discount (₹)")}</label>
             <div className="relative">
               <IndianRupee
                 size={14}
@@ -657,7 +652,7 @@ export default function InvoiceForm({
           </div>
 
           <div>
-            <label className={labelClass}>Tax (₹)</label>
+            <label className={labelClass}>{amritStaticT("Tax (₹)")}</label>
             <div className="relative">
               <IndianRupee
                 size={14}
@@ -681,7 +676,7 @@ export default function InvoiceForm({
         </div>
 
         <div className="mt-3.5">
-          <label className={labelClass}>Invoice Notes</label>
+          <label className={labelClass}>{amritStaticT("Invoice Notes")}</label>
           <textarea
             rows={2}
             maxLength={2000}
@@ -704,9 +699,7 @@ export default function InvoiceForm({
             <ReceiptText size={18} />
           </div>
           <div>
-            <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">
-              Invoice Summary
-            </h2>
+            <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">{amritStaticT("Invoice Summary")}</h2>
             <p className="text-[11px] text-slate-500">
               Review the calculated invoice amount before saving.
             </p>
@@ -724,14 +717,14 @@ export default function InvoiceForm({
           </div>
 
           <div className="flex items-center justify-between gap-4 text-emerald-700">
-            <span>Discount</span>
+            <span>{amritStaticT("Discount")}</span>
             <span className="font-bold tabular-nums">
               − {formatCurrency(discountAmount)}
             </span>
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <span className="text-slate-600">Tax</span>
+            <span className="text-slate-600">{amritStaticT("Tax")}</span>
             <span className="font-bold tabular-nums text-[#20223A]">
               + {formatCurrency(taxAmount)}
             </span>
@@ -761,9 +754,7 @@ export default function InvoiceForm({
             onClick={onCancel}
             disabled={loading}
             className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white px-5 text-xs font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:cursor-not-allowed disabled:opacity-60 touch-manipulation sm:flex-none sm:text-sm"
-          >
-            Cancel
-          </button>
+          >{amritStaticT("Cancel")}</button>
         )}
 
         <button
@@ -776,7 +767,7 @@ export default function InvoiceForm({
           ) : (
             <Save size={16} />
           )}
-          <span>{loading ? "Saving..." : submitLabel}</span>
+          <span>{loading ? amritStaticT("Saving...") : submitLabel}</span>
         </button>
       </div>
     </form>

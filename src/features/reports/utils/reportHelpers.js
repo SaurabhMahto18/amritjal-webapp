@@ -12,9 +12,6 @@ import {
   IndianRupee,
   Clock,
 } from "lucide-react";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
-import * as XLSX from "xlsx";
 
 export const formatMoney = (value) =>
   new Intl.NumberFormat("en-IN", {
@@ -360,7 +357,8 @@ export function getColumns(reportId) {
   return columns[reportId] || [];
 }
 
-export function exportReportExcel({ rows, columns, reportId, month }) {
+export async function exportReportExcel({ rows, columns, reportId, month }) {
+  const XLSX = await import("xlsx");
   const worksheet = XLSX.utils.json_to_sheet(rows);
 
   worksheet["!cols"] = columns.map(([key, label]) => ({
@@ -397,7 +395,8 @@ function drawAmritJalLogo(doc, x, y) {
   doc.line(cx - 0.9, bottomY - 0.2, cx - 0.5, bottomY + 1.1);
 }
 
-export function exportReportPdf({ rows, columns, reportId, reportLabel, month }) {
+export async function exportReportPdf({ rows, columns, reportId, reportLabel, month }) {
+  const [{ jsPDF }, { autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
   const isLandscape = columns.length > 5;
   const doc = new jsPDF({
     orientation: isLandscape ? "landscape" : "portrait",

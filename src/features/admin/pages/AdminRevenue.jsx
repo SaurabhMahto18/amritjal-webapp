@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   useCallback,
   useEffect,
@@ -662,6 +663,7 @@ function downloadCSV(transactions) {
 // =====================================================
 
 function EditPaymentModal({ payment, onClose, onSave, saving }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState({
     amount: String(payment.amount ?? ""),
     currency: payment.currency || "INR",
@@ -732,11 +734,8 @@ function EditPaymentModal({ payment, onClose, onSave, saving }) {
               <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                 Payment Management
               </p>
-              <h2 className="mt-0.5 text-lg font-bold text-white sm:text-xl">
-                Edit Payment Record
-              </h2>
-              <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
-                ID: {payment.id}
+              <h2 className="mt-0.5 text-lg font-bold text-white sm:text-xl">{amritStaticT("Edit Payment Record")}</h2>
+              <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">{amritStaticT("ID:") + " "}{payment.id}
               </p>
             </div>
 
@@ -744,7 +743,7 @@ function EditPaymentModal({ payment, onClose, onSave, saving }) {
               type="button"
               onClick={onClose}
               disabled={saving}
-              aria-label="Close modal"
+              aria-label={amritStaticT("Close modal")}
               className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:bg-white/15 hover:text-white disabled:opacity-50"
             >
               <FiX size={17} />
@@ -753,7 +752,7 @@ function EditPaymentModal({ payment, onClose, onSave, saving }) {
         </header>
 
         <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2 sm:p-6">
-          <Field label="Amount (INR)">
+          <Field label={amritStaticT("Amount (INR)")}>
             <input
               type="number"
               min="0"
@@ -765,7 +764,7 @@ function EditPaymentModal({ payment, onClose, onSave, saving }) {
             />
           </Field>
 
-          <Field label="Currency">
+          <Field label={amritStaticT("Currency")}>
             <select
               value={form.currency}
               onChange={(e) => updateField("currency", e.target.value)}
@@ -775,43 +774,43 @@ function EditPaymentModal({ payment, onClose, onSave, saving }) {
             </select>
           </Field>
 
-          <Field label="Payment Status">
+          <Field label={amritStaticT("Payment Status")}>
             <select
               value={form.payment_status}
               onChange={(e) => updateField("payment_status", e.target.value)}
               className={inputClass}
             >
-              <option value="pending">Pending</option>
+              <option value="pending">{amritStaticT("Pending")}</option>
               <option value="successful">Successful</option>
-              <option value="failed">Failed</option>
+              <option value="failed">{amritStaticT("Failed")}</option>
               <option value="refunded">Refunded</option>
-              <option value="rejected">Rejected</option>
+              <option value="rejected">{amritStaticT("Rejected")}</option>
             </select>
           </Field>
 
-          <Field label="Payment Method">
+          <Field label={amritStaticT("Payment Method")}>
             <select
               value={form.payment_method}
               onChange={(e) => updateField("payment_method", e.target.value)}
               className={inputClass}
             >
               <option value="upi">UPI</option>
-              <option value="bank_transfer">Bank Transfer</option>
-              <option value="cash">Cash</option>
-              <option value="other">Other</option>
+              <option value="bank_transfer">{amritStaticT("Bank Transfer")}</option>
+              <option value="cash">{amritStaticT("Cash")}</option>
+              <option value="other">{amritStaticT("Other")}</option>
             </select>
           </Field>
 
-          <Field label="Payment Provider">
+          <Field label={amritStaticT("Payment Provider")}>
             <input
               value={form.payment_provider}
               onChange={(e) => updateField("payment_provider", e.target.value)}
-              placeholder="e.g. UPI / Razorpay / Bank"
+              placeholder={amritStaticT("e.g. UPI / Razorpay / Bank")}
               className={inputClass}
             />
           </Field>
 
-          <Field label="Provider Payment ID">
+          <Field label={amritStaticT("Provider Payment ID")}>
             <input
               value={form.provider_payment_id}
               onChange={(e) =>
@@ -821,7 +820,7 @@ function EditPaymentModal({ payment, onClose, onSave, saving }) {
             />
           </Field>
 
-          <Field label="Reference / UTR Number">
+          <Field label={amritStaticT("Reference / UTR Number")}>
             <input
               value={form.reference_no}
               onChange={(e) => updateField("reference_no", e.target.value)}
@@ -829,7 +828,7 @@ function EditPaymentModal({ payment, onClose, onSave, saving }) {
             />
           </Field>
 
-          <Field label="Paid At">
+          <Field label={amritStaticT("Paid At")}>
             <input
               type="datetime-local"
               value={form.paid_at}
@@ -838,20 +837,20 @@ function EditPaymentModal({ payment, onClose, onSave, saving }) {
             />
           </Field>
 
-          <Field label="Billing Cycle">
+          <Field label={amritStaticT("Billing Cycle")}>
             <select
               value={form.billing_cycle}
               onChange={(e) => updateField("billing_cycle", e.target.value)}
               className={inputClass}
             >
               <option value="">Not specified</option>
-              <option value="monthly">Monthly</option>
-              <option value="yearly">Yearly</option>
+              <option value="monthly">{amritStaticT("Monthly")}</option>
+              <option value="yearly">{amritStaticT("Yearly")}</option>
             </select>
           </Field>
 
           <div className="sm:col-span-2">
-            <Field label="Admin Notes">
+            <Field label={amritStaticT("Admin Notes")}>
               <textarea
                 rows={3}
                 value={form.notes}
@@ -885,16 +884,14 @@ function EditPaymentModal({ payment, onClose, onSave, saving }) {
             onClick={onClose}
             disabled={saving}
             className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm"
-          >
-            Cancel
-          </button>
+          >{amritStaticT("Cancel")}</button>
 
           <button
             type="submit"
             disabled={saving}
             className="min-h-10 rounded-xl bg-[#090D16] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 disabled:opacity-50 sm:text-sm"
           >
-            {saving ? "Saving Changes…" : "Save Changes"}
+            {saving ? amritStaticT("Saving Changes…") : amritStaticT("Save Changes")}
           </button>
         </footer>
       </form>
@@ -907,6 +904,7 @@ function EditPaymentModal({ payment, onClose, onSave, saving }) {
 // =====================================================
 
 function DeletePaymentModal({ payment, onClose, onConfirm, deleting }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [acknowledged, setAcknowledged] = useState(false);
   const isSuccessful = payment.payment_status === "successful";
 
@@ -936,9 +934,7 @@ function DeletePaymentModal({ payment, onClose, onConfirm, deleting }) {
               <h2
                 id="delete-payment-title"
                 className="text-base font-bold text-white sm:text-lg"
-              >
-                Delete Payment Record?
-              </h2>
+              >{amritStaticT("Delete Payment Record?")}</h2>
             </div>
           </div>
         </div>
@@ -954,19 +950,19 @@ function DeletePaymentModal({ payment, onClose, onConfirm, deleting }) {
 
           <div className="mt-4 space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50 p-3.5 text-xs sm:text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Amount</span>
+              <span className="text-slate-500">{amritStaticT("Amount")}</span>
               <strong className="font-bold text-slate-900">
                 {formatCurrency(payment.amount)}
               </strong>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Status</span>
+              <span className="text-slate-500">{amritStaticT("Status")}</span>
               <StatusBadge status={payment.payment_status} />
             </div>
 
             <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500">Reference</span>
+              <span className="text-slate-500">{amritStaticT("Reference")}</span>
               <strong className="break-all text-right font-mono text-xs text-slate-700">
                 {getPaymentReference(payment)}
               </strong>
@@ -999,9 +995,7 @@ function DeletePaymentModal({ payment, onClose, onConfirm, deleting }) {
               onClick={onClose}
               disabled={deleting}
               className="min-h-10 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
-            >
-              Cancel
-            </button>
+            >{amritStaticT("Cancel")}</button>
 
             <button
               type="button"
@@ -1009,7 +1003,7 @@ function DeletePaymentModal({ payment, onClose, onConfirm, deleting }) {
               disabled={deleting || (isSuccessful && !acknowledged)}
               className="min-h-10 flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
             >
-              {deleting ? "Deleting…" : "Delete Payment"}
+              {deleting ? amritStaticT("Deleting…") : amritStaticT("Delete Payment")}
             </button>
           </div>
         </div>
@@ -1023,6 +1017,7 @@ function DeletePaymentModal({ payment, onClose, onConfirm, deleting }) {
 // =====================================================
 
 export default function AdminRevenue() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
 
   const [analytics, setAnalytics] = useState(null);
@@ -1357,7 +1352,7 @@ export default function AdminRevenue() {
 
   return (
     <section
-      aria-label="Revenue and payment analytics"
+      aria-label={amritStaticT("Revenue and payment analytics")}
       className="w-full min-w-0 space-y-4 sm:space-y-5"
     >
       {/* Keyframe animations */}
@@ -1398,7 +1393,7 @@ export default function AdminRevenue() {
           <button
             type="button"
             onClick={() => setSuccessMessage("")}
-            aria-label="Dismiss message"
+            aria-label={amritStaticT("Dismiss message")}
             className="rounded-lg p-1 text-emerald-700/70 hover:bg-emerald-100"
           >
             <FiX size={15} />
@@ -1419,9 +1414,7 @@ export default function AdminRevenue() {
             type="button"
             onClick={() => loadAnalytics()}
             className="rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-800 hover:bg-rose-200"
-          >
-            Retry
-          </button>
+          >{amritStaticT("Retry")}</button>
         </div>
       )}
 
@@ -1439,9 +1432,9 @@ export default function AdminRevenue() {
         analytics && (
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <MetricCard
-              title="Total Revenue"
+              title={amritStaticT("Total Revenue")}
               rawNumber={analytics.totalRevenue}
-              subtitle="Verified in selected range"
+              subtitle={amritStaticT("Verified in selected range")}
               icon={<FiCreditCard size={17} />}
               heroDark
               active={activeView === "overview"}
@@ -1449,7 +1442,7 @@ export default function AdminRevenue() {
               delay={0}
             />
             <MetricCard
-              title="This Month"
+              title={amritStaticT("This Month")}
               rawNumber={analytics.thisMonthRevenue}
               subtitle={
                 change === null
@@ -1461,7 +1454,7 @@ export default function AdminRevenue() {
               delay={45}
             />
             <MetricCard
-              title="Pending Verification"
+              title={amritStaticT("Pending Verification")}
               rawNumber={analytics.pendingAmount}
               subtitle={`${analytics.statusCounts.pending} awaiting review`}
               icon={<FiClock size={17} />}
@@ -1479,7 +1472,7 @@ export default function AdminRevenue() {
               delay={90}
             />
             <MetricCard
-              title="Refunded & Failed"
+              title={amritStaticT("Refunded & Failed")}
               rawNumber={
                 (Number(analytics.refundedAmount) || 0) +
                 (Number(analytics.failedAmount) || 0)
@@ -1505,7 +1498,7 @@ export default function AdminRevenue() {
           {/* Clean 2-Tab Switcher */}
           <div
             role="tablist"
-            aria-label="Revenue views"
+            aria-label={amritStaticT("Revenue views")}
             className="grid grid-cols-2 gap-1.5 sm:flex"
           >
             <button
@@ -1583,7 +1576,7 @@ export default function AdminRevenue() {
               className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 sm:text-sm"
             >
               <FiPlus size={14} />
-              <span>Record Payment</span>
+              <span>{amritStaticT("Record Payment")}</span>
             </button>
           </div>
         </div>
@@ -1600,7 +1593,7 @@ export default function AdminRevenue() {
                 setSelectedMonth(null);
                 setStartDate(e.target.value);
               }}
-              aria-label="Start date"
+              aria-label={amritStaticT("Start date")}
               className="h-9 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-emerald-500 focus:bg-white"
             />
             <span className="text-xs text-slate-400">to</span>
@@ -1614,7 +1607,7 @@ export default function AdminRevenue() {
                 setSelectedMonth(null);
                 setEndDate(e.target.value);
               }}
-              aria-label="End date"
+              aria-label={amritStaticT("End date")}
               className="h-9 rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-emerald-500 focus:bg-white"
             />
 
@@ -1623,9 +1616,7 @@ export default function AdminRevenue() {
                 type="button"
                 onClick={resetFilters}
                 className="text-xs font-bold text-emerald-700 hover:text-emerald-800"
-              >
-                Reset
-              </button>
+              >{amritStaticT("Reset")}</button>
             )}
           </div>
 
@@ -1650,9 +1641,7 @@ export default function AdminRevenue() {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                  Monthly Revenue Trajectory
-                </h2>
+                <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Monthly Revenue Trajectory")}</h2>
                 <span className="hidden text-[11px] text-slate-400 sm:inline">
                   (Click any bar to inspect month)
                 </span>
@@ -1682,9 +1671,7 @@ export default function AdminRevenue() {
             >
               <div className="mb-4 flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-indigo-500" />
-                <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                  Plan-Wise Revenue
-                </h2>
+                <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Plan-Wise Revenue")}</h2>
               </div>
 
               {analytics.planRevenue.length === 0 ? (
@@ -1701,8 +1688,7 @@ export default function AdminRevenue() {
                             {plan.name}
                           </p>
                           <p className="text-[11px] text-slate-400">
-                            {plan.transactions} transactions
-                          </p>
+                            {plan.transactions}{" " + amritStaticT("transactions")}</p>
                         </div>
 
                         <p className="shrink-0 text-xs font-extrabold tabular-nums text-emerald-700 sm:text-sm">
@@ -1732,9 +1718,7 @@ export default function AdminRevenue() {
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-teal-500" />
-                  <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                    Payment Channel Mix
-                  </h2>
+                  <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Payment Channel Mix")}</h2>
                 </div>
                 <span className="text-[11px] text-slate-400">Verified share</span>
               </div>
@@ -1788,9 +1772,7 @@ export default function AdminRevenue() {
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                    Status Summary
-                  </h2>
+                  <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Status Summary")}</h2>
                 </div>
                 <span className="text-[11px] text-slate-400">Tap to filter</span>
               </div>
@@ -1831,9 +1813,7 @@ export default function AdminRevenue() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                Payment Directory
-              </h2>
+              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Payment Directory")}</h2>
               <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
                 {filteredTransactions.length}
               </span>
@@ -1857,7 +1837,7 @@ export default function AdminRevenue() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <FiDownload size={13} />
-              <span>Export CSV</span>
+              <span>{amritStaticT("Export CSV")}</span>
             </button>
           </div>
 
@@ -1869,7 +1849,7 @@ export default function AdminRevenue() {
               </span>
               <input
                 type="search"
-                placeholder="Search business, plan, UTR…"
+                placeholder={amritStaticT("Search business, plan, UTR…")}
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
@@ -1886,15 +1866,15 @@ export default function AdminRevenue() {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                aria-label="Filter by payment status"
+                aria-label={amritStaticT("Filter by payment status")}
                 className={inputClass}
               >
-                <option value="all">All Statuses</option>
+                <option value="all">{amritStaticT("All Statuses")}</option>
                 <option value="successful">Successful</option>
-                <option value="pending">Pending</option>
-                <option value="failed">Failed</option>
+                <option value="pending">{amritStaticT("Pending")}</option>
+                <option value="failed">{amritStaticT("Failed")}</option>
                 <option value="refunded">Refunded</option>
-                <option value="rejected">Rejected</option>
+                <option value="rejected">{amritStaticT("Rejected")}</option>
               </select>
             </div>
 
@@ -1905,14 +1885,14 @@ export default function AdminRevenue() {
                   setMethodFilter(e.target.value);
                   setPage(1);
                 }}
-                aria-label="Filter by payment method"
+                aria-label={amritStaticT("Filter by payment method")}
                 className={inputClass}
               >
                 <option value="all">All Methods</option>
                 <option value="upi">UPI</option>
-                <option value="cash">Cash</option>
-                <option value="bank_transfer">Bank Transfer</option>
-                <option value="other">Other</option>
+                <option value="cash">{amritStaticT("Cash")}</option>
+                <option value="bank_transfer">{amritStaticT("Bank Transfer")}</option>
+                <option value="other">{amritStaticT("Other")}</option>
               </select>
             </div>
 
@@ -1923,7 +1903,7 @@ export default function AdminRevenue() {
                   setSortBy(e.target.value);
                   setPage(1);
                 }}
-                aria-label="Sort transactions"
+                aria-label={amritStaticT("Sort transactions")}
                 className={inputClass}
               >
                 <option value="newest">Sort: Latest First</option>
@@ -1961,25 +1941,19 @@ export default function AdminRevenue() {
 
                     <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200/70 bg-slate-50/80 p-2 text-center">
                       <div>
-                        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Amount
-                        </p>
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Amount")}</p>
                         <p className="mt-0.5 text-xs font-extrabold tabular-nums text-emerald-700">
                           {formatCurrency(payment.amount)}
                         </p>
                       </div>
                       <div className="border-x border-slate-200/70">
-                        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Method
-                        </p>
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Method")}</p>
                         <p className="mt-0.5 truncate text-xs font-semibold text-slate-800">
                           {paymentMethodLabel(payment.payment_method)}
                         </p>
                       </div>
                       <div>
-                        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Reference
-                        </p>
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Reference")}</p>
                         <p className="mt-0.5 truncate font-mono text-[11px] font-medium text-slate-700">
                           {getPaymentReference(payment)}
                         </p>
@@ -1996,7 +1970,7 @@ export default function AdminRevenue() {
                         <FiCheck size={14} />
                         <span>
                           {isVerifying
-                            ? "Verifying…"
+                            ? amritStaticT("Verifying…")
                             : "Quick Verify & Mark Successful"}
                         </span>
                       </button>
@@ -2008,27 +1982,21 @@ export default function AdminRevenue() {
                         onClick={() => setSelectedPayment(payment)}
                         className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                       >
-                        <FiEye size={13} />
-                        View
-                      </button>
+                        <FiEye size={13} />{amritStaticT("View")}</button>
 
                       <button
                         type="button"
                         onClick={() => setEditingPayment(payment)}
                         className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#090D16] py-2 text-xs font-bold text-white transition hover:bg-slate-800"
                       >
-                        <FiEdit3 size={13} className="text-emerald-400" />
-                        Edit
-                      </button>
+                        <FiEdit3 size={13} className="text-emerald-400" />{amritStaticT("Edit")}</button>
 
                       <button
                         type="button"
                         onClick={() => setDeletingPayment(payment)}
                         className="inline-flex items-center justify-center gap-1 rounded-xl border border-rose-200 bg-rose-50 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white"
                       >
-                        <FiTrash2 size={13} />
-                        Delete
-                      </button>
+                        <FiTrash2 size={13} />{amritStaticT("Delete")}</button>
                     </div>
                   </article>
                 );
@@ -2041,14 +2009,14 @@ export default function AdminRevenue() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <tr>
-                  <th className="px-5 py-3.5">Business</th>
-                  <th className="px-4 py-3.5">Plan</th>
-                  <th className="px-4 py-3.5">Amount</th>
-                  <th className="px-4 py-3.5">Date</th>
-                  <th className="px-4 py-3.5">Method</th>
-                  <th className="px-4 py-3.5">Reference</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Actions</th>
+                  <th className="px-5 py-3.5">{amritStaticT("Business")}</th>
+                  <th className="px-4 py-3.5">{amritStaticT("Plan")}</th>
+                  <th className="px-4 py-3.5">{amritStaticT("Amount")}</th>
+                  <th className="px-4 py-3.5">{amritStaticT("Date")}</th>
+                  <th className="px-4 py-3.5">{amritStaticT("Method")}</th>
+                  <th className="px-4 py-3.5">{amritStaticT("Reference")}</th>
+                  <th className="px-4 py-3.5">{amritStaticT("Status")}</th>
+                  <th className="px-5 py-3.5 text-right">{amritStaticT("Actions")}</th>
                 </tr>
               </thead>
 
@@ -2102,7 +2070,7 @@ export default function AdminRevenue() {
                               className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50"
                             >
                               <FiCheck size={12} />
-                              {isVerifying ? "…" : "Verify"}
+                              {isVerifying ? "…" : amritStaticT("Verify")}
                             </button>
                           )}
 
@@ -2111,27 +2079,21 @@ export default function AdminRevenue() {
                             onClick={() => setSelectedPayment(payment)}
                             className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                           >
-                            <FiEye size={12} />
-                            View
-                          </button>
+                            <FiEye size={12} />{amritStaticT("View")}</button>
 
                           <button
                             type="button"
                             onClick={() => setEditingPayment(payment)}
                             className="inline-flex items-center gap-1 rounded-xl bg-[#090D16] px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800"
                           >
-                            <FiEdit3 size={12} className="text-emerald-400" />
-                            Edit
-                          </button>
+                            <FiEdit3 size={12} className="text-emerald-400" />{amritStaticT("Edit")}</button>
 
                           <button
                             type="button"
                             onClick={() => setDeletingPayment(payment)}
                             className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white"
                           >
-                            <FiTrash2 size={12} />
-                            Delete
-                          </button>
+                            <FiTrash2 size={12} />{amritStaticT("Delete")}</button>
                         </div>
                       </td>
                     </tr>
@@ -2154,8 +2116,7 @@ export default function AdminRevenue() {
 
           {/* PAGINATION FOOTER */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-4 py-3 sm:px-5">
-            <p className="text-xs text-slate-500">
-              Showing{" "}
+            <p className="text-xs text-slate-500">{amritStaticT("Showing")}{" "}
               <strong className="font-bold text-slate-800">
                 {filteredTransactions.length === 0
                   ? 0
@@ -2164,9 +2125,7 @@ export default function AdminRevenue() {
               –
               <strong className="font-bold text-slate-800">
                 {Math.min(page * pageSize, filteredTransactions.length)}
-              </strong>{" "}
-              of {filteredTransactions.length} payments
-            </p>
+              </strong>{" "}{amritStaticT("of") + " "}{filteredTransactions.length}{" " + amritStaticT("payments")}</p>
 
             <div className="flex gap-2">
               <button
@@ -2174,9 +2133,7 @@ export default function AdminRevenue() {
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
                 disabled={page === 1}
                 className="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Previous
-              </button>
+              >{amritStaticT("Previous")}</button>
 
               <button
                 type="button"
@@ -2185,9 +2142,7 @@ export default function AdminRevenue() {
                 }
                 disabled={page >= totalPages}
                 className="rounded-xl bg-[#090D16] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-35"
-              >
-                Next
-              </button>
+              >{amritStaticT("Next")}</button>
             </div>
           </div>
         </section>
@@ -2227,11 +2182,8 @@ export default function AdminRevenue() {
                   <h2
                     id="payment-detail-title"
                     className="mt-0.5 text-lg font-bold text-white sm:text-xl"
-                  >
-                    Payment Details
-                  </h2>
-                  <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
-                    ID: {selectedPayment.id}
+                  >{amritStaticT("Payment Details")}</h2>
+                  <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">{amritStaticT("ID:") + " "}{selectedPayment.id}
                   </p>
                 </div>
 
@@ -2242,13 +2194,13 @@ export default function AdminRevenue() {
                     className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 px-3 py-2 text-xs font-bold text-emerald-300 ring-1 ring-emerald-500/35 transition hover:bg-emerald-500/30"
                   >
                     <FiPrinter size={14} />
-                    <span>Print Receipt</span>
+                    <span>{amritStaticT("Print Receipt")}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setSelectedPayment(null)}
-                    aria-label="Close payment details"
+                    aria-label={amritStaticT("Close payment details")}
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/15 hover:text-white"
                   >
                     <FiX size={17} />
@@ -2271,9 +2223,7 @@ export default function AdminRevenue() {
               </div>
 
               <div>
-                <h3 className="mb-3 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Metadata & Audit Trail
-                </h3>
+                <h3 className="mb-3 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Metadata & Audit Trail")}</h3>
 
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <DetailItem
@@ -2332,9 +2282,7 @@ export default function AdminRevenue() {
 
               {selectedPayment.notes && (
                 <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-3.5">
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Admin Notes
-                  </p>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Admin Notes")}</p>
                   <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-slate-700 sm:text-sm">
                     {selectedPayment.notes}
                   </p>
@@ -2350,9 +2298,7 @@ export default function AdminRevenue() {
                   setSelectedPayment(null);
                 }}
                 className="flex-1 rounded-xl bg-[#090D16] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 sm:text-sm"
-              >
-                Edit Payment
-              </button>
+              >{amritStaticT("Edit Payment")}</button>
 
               <button
                 type="button"
@@ -2361,17 +2307,13 @@ export default function AdminRevenue() {
                   setSelectedPayment(null);
                 }}
                 className="flex-1 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white sm:text-sm"
-              >
-                Delete
-              </button>
+              >{amritStaticT("Delete")}</button>
 
               <button
                 type="button"
                 onClick={() => setSelectedPayment(null)}
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto sm:text-sm"
-              >
-                Close
-              </button>
+              >{amritStaticT("Close")}</button>
             </footer>
           </section>
         </div>

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { memo, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -159,6 +160,7 @@ function SummaryCard({ label, value, description, icon: Icon, tone }) {
 }
 
 function ProductBalanceCard({ product }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const name = getProductName(product);
   const delivered = getDelivered(product);
   const returned = getReturned(product);
@@ -211,21 +213,21 @@ function ProductBalanceCard({ product }) {
 
       <div className="mt-3 grid grid-cols-3 divide-x divide-[#ECEAE2] rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] py-2 text-center">
         <div className="min-w-0 px-1">
-          <p className="text-[10px] font-semibold text-slate-500">Delivered</p>
+          <p className="text-[10px] font-semibold text-slate-500">{amritStaticT("Delivered")}</p>
           <p className="mt-0.5 text-xs sm:text-sm font-extrabold tabular-nums text-[#20223A]">
             {formatNumber(delivered)}
           </p>
         </div>
 
         <div className="min-w-0 px-1">
-          <p className="text-[10px] font-semibold text-slate-500">Returned</p>
+          <p className="text-[10px] font-semibold text-slate-500">{amritStaticT("Returned")}</p>
           <p className="mt-0.5 text-xs sm:text-sm font-extrabold tabular-nums text-[#20223A]">
             {formatNumber(returned)}
           </p>
         </div>
 
         <div className="min-w-0 px-1">
-          <p className="text-[10px] font-semibold text-slate-500">Balance</p>
+          <p className="text-[10px] font-semibold text-slate-500">{amritStaticT("Balance")}</p>
           <p
             className={`mt-0.5 text-xs sm:text-sm font-extrabold tabular-nums ${
               balance > 0
@@ -250,6 +252,7 @@ function UnbalancedProductsSection({
   error = "",
   onRefresh,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [search, setSearch] = useState("");
   const [balanceFilter, setBalanceFilter] = useState("all");
   const [sortBy, setSortBy] = useState("balance-desc");
@@ -413,9 +416,7 @@ function UnbalancedProductsSection({
               <h2
                 id="unbalanced-products-title"
                 className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
-              >
-                Unbalanced Products
-              </h2>
+              >{amritStaticT("Unbalanced Products")}</h2>
 
               <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
                 {customer?.name
@@ -433,7 +434,7 @@ function UnbalancedProductsSection({
                 className="inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 text-xs font-bold text-white transition hover:bg-white/20 active:scale-95"
               >
                 <ArrowDownToLine size={14} aria-hidden="true" />
-                <span className="hidden sm:inline">Export CSV</span>
+                <span className="hidden sm:inline">{amritStaticT("Export CSV")}</span>
               </button>
             )}
 
@@ -449,7 +450,7 @@ function UnbalancedProductsSection({
                   className={loading ? "animate-spin" : ""}
                   aria-hidden="true"
                 />
-                <span>Refresh</span>
+                <span>{amritStaticT("Refresh")}</span>
               </button>
             )}
           </div>
@@ -485,9 +486,7 @@ function UnbalancedProductsSection({
             className="animate-spin text-indigo-600"
             aria-hidden="true"
           />
-          <p className="mt-3 text-sm font-bold text-[#20223A]">
-            Loading product balances...
-          </p>
+          <p className="mt-3 text-sm font-bold text-[#20223A]">{amritStaticT("Loading product balances...")}</p>
         </div>
       ) : error ? (
         <div
@@ -509,9 +508,7 @@ function UnbalancedProductsSection({
               type="button"
               onClick={onRefresh}
               className="shrink-0 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700"
-            >
-              Retry
-            </button>
+            >{amritStaticT("Retry")}</button>
           )}
         </div>
       ) : (
@@ -519,33 +516,33 @@ function UnbalancedProductsSection({
           {/* SUMMARY METRICS (2x2 Mobile, 4-col Desktop) */}
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
             <SummaryCard
-              label="Tracked Items"
+              label={amritStaticT("Tracked Items")}
               value={safeProducts.length}
-              description="Products with jar activity"
+              description={amritStaticT("Products with jar activity")}
               icon={Package}
               tone="indigo"
             />
 
             <SummaryCard
-              label="Total Delivered"
+              label={amritStaticT("Total Delivered")}
               value={summary.totalDelivered}
-              description="Containers sent out"
+              description={amritStaticT("Containers sent out")}
               icon={ArrowUpRight}
               tone="amber"
             />
 
             <SummaryCard
-              label="Total Returned"
+              label={amritStaticT("Total Returned")}
               value={summary.totalReturned}
-              description="Empty containers received"
+              description={amritStaticT("Empty containers received")}
               icon={ArrowDownLeft}
               tone="emerald"
             />
 
             <SummaryCard
-              label="With Customer"
+              label={amritStaticT("With Customer")}
               value={summary.customerHas}
-              description="Unreturned containers due"
+              description={amritStaticT("Unreturned containers due")}
               icon={Boxes}
               tone="rose"
             />
@@ -575,7 +572,7 @@ function UnbalancedProductsSection({
               {/* Pill Filter Tabs */}
               <div
                 role="group"
-                aria-label="Filter by container balance status"
+                aria-label={amritStaticT("Filter by container balance status")}
                 className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {[
@@ -613,7 +610,7 @@ function UnbalancedProductsSection({
                           : "text-slate-600 hover:text-[#20223A]"
                       }`}
                     >
-                      <span>{tab.label}</span>
+                      <span>{amritStaticT(tab.label)}</span>
                       <span
                         className={`rounded-full px-1.5 py-0.2 text-[10px] tabular-nums ${
                           active
@@ -641,8 +638,8 @@ function UnbalancedProductsSection({
                     type="search"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search product or SKU..."
-                    aria-label="Search products"
+                    placeholder={amritStaticT("Search product or SKU...")}
+                    aria-label={amritStaticT("Search products")}
                     className="h-9 sm:h-10 w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-9 pr-8 text-xs sm:text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
                   />
 
@@ -650,7 +647,7 @@ function UnbalancedProductsSection({
                     <button
                       type="button"
                       onClick={() => setSearch("")}
-                      aria-label="Clear search"
+                      aria-label={amritStaticT("Clear search")}
                       className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-200/60 hover:text-[#20223A]"
                     >
                       <X size={13} />
@@ -667,7 +664,7 @@ function UnbalancedProductsSection({
                   <select
                     value={sortBy}
                     onChange={(event) => setSortBy(event.target.value)}
-                    aria-label="Sort products"
+                    aria-label={amritStaticT("Sort products")}
                     className="h-9 sm:h-10 w-full appearance-none rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-8 pr-3 text-xs font-bold text-[#20223A] outline-none focus:border-indigo-500 focus:bg-white"
                   >
                     <option value="balance-desc">Highest Balance</option>
@@ -686,7 +683,7 @@ function UnbalancedProductsSection({
                   className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-50"
                 >
                   <RotateCcw size={13} aria-hidden="true" />
-                  <span>Reset Filters</span>
+                  <span>{amritStaticT("Reset Filters")}</span>
                 </button>
               </div>
             )}
@@ -695,12 +692,10 @@ function UnbalancedProductsSection({
           {/* PRODUCT LIST */}
           <section className="min-w-0 space-y-3">
             <div className="flex items-center justify-between gap-3 px-0.5">
-              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">
-                Product-wise Container Balance
-              </h3>
+              <h3 className="text-xs sm:text-sm font-extrabold text-[#20223A]">{amritStaticT("Product-wise Container Balance")}</h3>
 
               <span className="rounded-full border border-[#ECEAE2] bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-600 tabular-nums">
-                {filteredProducts.length} of {safeProducts.length}
+                {filteredProducts.length}{" " + amritStaticT("of") + " "}{safeProducts.length}
               </span>
             </div>
 
@@ -730,9 +725,7 @@ function UnbalancedProductsSection({
                   type="button"
                   onClick={resetFilters}
                   className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700"
-                >
-                  Clear filters
-                </button>
+                >{amritStaticT("Clear filters")}</button>
               </div>
             ) : (
               <>
@@ -752,11 +745,11 @@ function UnbalancedProductsSection({
                     <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                       <thead>
                         <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                          <th className="px-5 py-3.5">Product</th>
-                          <th className="px-5 py-3.5 text-right">Delivered</th>
-                          <th className="px-5 py-3.5 text-right">Returned</th>
-                          <th className="px-5 py-3.5 text-right">Balance</th>
-                          <th className="px-5 py-3.5 text-right">Status</th>
+                          <th className="px-5 py-3.5">{amritStaticT("Product")}</th>
+                          <th className="px-5 py-3.5 text-right">{amritStaticT("Delivered")}</th>
+                          <th className="px-5 py-3.5 text-right">{amritStaticT("Returned")}</th>
+                          <th className="px-5 py-3.5 text-right">{amritStaticT("Balance")}</th>
+                          <th className="px-5 py-3.5 text-right">{amritStaticT("Status")}</th>
                         </tr>
                       </thead>
 

@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -57,6 +58,7 @@ const formatDate = (value) => {
 };
 
 export default function EventDetailsPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { eventId } = useParams();
   const navigate = useNavigate();
 
@@ -338,7 +340,7 @@ export default function EventDetailsPage() {
       <main className="flex min-h-[100dvh] items-center justify-center bg-[#FAF9F5]">
         <div className="flex items-center gap-2.5 text-xs font-semibold text-[#20223A] sm:text-sm">
           <RefreshCw size={18} className="animate-spin text-[#4F46E5]" />
-          <span>Loading event workspace...</span>
+          <span>{amritStaticT("Loading event workspace...")}</span>
         </div>
       </main>
     );
@@ -351,9 +353,7 @@ export default function EventDetailsPage() {
           <CalendarDays size={28} />
         </div>
 
-        <h1 className="mt-3.5 text-lg font-extrabold text-[#20223A]">
-          Event not found
-        </h1>
+        <h1 className="mt-3.5 text-lg font-extrabold text-[#20223A]">{amritStaticT("Event not found")}</h1>
 
         <p className="mt-1 max-w-xs text-xs text-slate-500 sm:text-sm">
           This event may have been removed or is no longer available.
@@ -364,9 +364,7 @@ export default function EventDetailsPage() {
           onClick={() => navigate("/events")}
           className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#4338CA] sm:text-sm"
         >
-          <ArrowLeft size={16} />
-          Back to Events
-        </button>
+          <ArrowLeft size={16} />{amritStaticT("Back to Events")}</button>
       </main>
     );
   }
@@ -448,15 +446,15 @@ export default function EventDetailsPage() {
                 className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 text-xs font-semibold text-white transition hover:bg-white/15"
               >
                 <ArrowLeft size={14} />
-                <span>Events</span>
+                <span>{amritStaticT("Events")}</span>
               </button>
 
               <div className="flex items-center gap-1.5">
                 {customerPhone && (
                   <a
                     href={`tel:${customerPhone}`}
-                    aria-label="Call customer"
-                    title="Call customer"
+                    aria-label={amritStaticT("Call customer")}
+                    title={amritStaticT("Call customer")}
                     className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 text-xs font-semibold text-white transition hover:bg-white/15"
                   >
                     <Phone size={13} className="text-indigo-200" />
@@ -469,19 +467,19 @@ export default function EventDetailsPage() {
                     href={`https://wa.me{whatsappNumber}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="WhatsApp customer"
-                    title="Chat on WhatsApp"
+                    aria-label={amritStaticT("WhatsApp customer")}
+                    title={amritStaticT("Chat on WhatsApp")}
                     className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/20 px-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30"
                   >
                     <MessageCircle size={13} />
-                    <span className="hidden sm:inline">WhatsApp</span>
+                    <span className="hidden sm:inline">{amritStaticT("WhatsApp")}</span>
                   </a>
                 )}
 
                 <button
                   type="button"
                   onClick={handleShareEventSummary}
-                  title="Share event summary"
+                  title={amritStaticT("Share event summary")}
                   className="inline-flex h-8.5 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 text-xs font-semibold text-indigo-100 transition hover:bg-white/15"
                 >
                   <Share2 size={13} />
@@ -555,7 +553,7 @@ export default function EventDetailsPage() {
         {/* Desktop Pill Navigation */}
         <nav
           className="hidden rounded-2xl border border-[#E6E3DC] bg-white p-1.5 shadow-2xs sm:block"
-          aria-label="Event navigation"
+          aria-label={amritStaticT("Event navigation")}
         >
           <div className="flex items-center gap-1.5">
             {TABS.map(({ id, label, icon: Icon }) => {
@@ -600,7 +598,7 @@ export default function EventDetailsPage() {
       {/* Compact Mobile Bottom Navigation Bar */}
       <nav
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E6E3DC] bg-white/95 px-1.5 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(32,34,58,0.08)] backdrop-blur-md sm:hidden"
-        aria-label="Event navigation"
+        aria-label={amritStaticT("Event navigation")}
       >
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
           {TABS.map(({ id, label, icon: Icon }) => {

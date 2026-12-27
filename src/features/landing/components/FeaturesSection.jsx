@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { useEffect, useState } from "react";
 import {
@@ -128,6 +129,7 @@ function PreviewPanel({ children }) {
 }
 
 function PreviewHeading({ icon: Icon, title, subtitle }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -149,9 +151,7 @@ function PreviewHeading({ icon: Icon, title, subtitle }) {
         </div>
       </div>
 
-      <span className="shrink-0 rounded-full border border-[#D8EDEC] bg-white px-2.5 py-1 text-[9px] font-bold text-[#087E80]">
-        Preview
-      </span>
+      <span className="shrink-0 rounded-full border border-[#D8EDEC] bg-white px-2.5 py-1 text-[9px] font-bold text-[#087E80]">{amritStaticT("Preview")}</span>
     </div>
   );
 }
@@ -161,6 +161,7 @@ function PreviewHeading({ icon: Icon, title, subtitle }) {
 ----------------------------------------- */
 
 function DeliveryPreview() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const items = [
     { label: "Delivery records", icon: ClipboardList },
     { label: "Customer history", icon: Users },
@@ -195,9 +196,7 @@ function DeliveryPreview() {
 
       <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#E7EEF1] bg-white p-2.5">
         <CalendarDays size={15} className="shrink-0 text-[#087E80]" />
-        <span className="text-[10px] font-medium text-[#647989]">
-          Customer-wise delivery records
-        </span>
+        <span className="text-[10px] font-medium text-[#647989]">{amritStaticT("Customer-wise delivery records")}</span>
       </div>
     </PreviewPanel>
   );
@@ -208,6 +207,7 @@ function DeliveryPreview() {
 ----------------------------------------- */
 
 function BillingPreview() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <PreviewPanel>
       <PreviewHeading
@@ -218,23 +218,17 @@ function BillingPreview() {
 
       <div className="mt-4 space-y-3 rounded-lg border border-[#E7EEF1] bg-white p-3">
         <div className="flex items-center justify-between text-[10px]">
-          <span className="text-[#8395A3]">Customer</span>
-          <span className="font-semibold text-[#344E60]">
-            Customer account
-          </span>
+          <span className="text-[#8395A3]">{amritStaticT("Customer")}</span>
+          <span className="font-semibold text-[#344E60]">{amritStaticT("Customer account")}</span>
         </div>
 
         <div className="flex items-center justify-between text-[10px]">
-          <span className="text-[#8395A3]">Billing period</span>
-          <span className="font-semibold text-[#344E60]">
-            Monthly
-          </span>
+          <span className="text-[#8395A3]">{amritStaticT("Billing period")}</span>
+          <span className="font-semibold text-[#344E60]">{amritStaticT("Monthly")}</span>
         </div>
 
         <div className="flex items-center justify-between border-t border-dashed border-[#DFE8EC] pt-3">
-          <span className="text-[10px] font-bold text-[#526878]">
-            Invoice total
-          </span>
+          <span className="text-[10px] font-bold text-[#526878]">{amritStaticT("Invoice total")}</span>
           <span className="text-sm font-extrabold text-[#087E80]">
             ₹ —
           </span>
@@ -303,6 +297,7 @@ function CustomerPreview() {
 ----------------------------------------- */
 
 function InventoryPreview() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const items = [
     "Stock records",
     "Jar tracking",
@@ -323,12 +318,8 @@ function InventoryPreview() {
         </span>
 
         <div>
-          <p className="text-[11px] font-bold text-[#344E60]">
-            Jar operations
-          </p>
-          <p className="mt-1 text-[9px] leading-4 text-[#8395A3]">
-            Monitor inventory records and stock movement
-          </p>
+          <p className="text-[11px] font-bold text-[#344E60]">{amritStaticT("Jar operations")}</p>
+          <p className="mt-1 text-[9px] leading-4 text-[#8395A3]">{amritStaticT("Monitor inventory records and stock movement")}</p>
         </div>
       </div>
 
@@ -392,6 +383,7 @@ function PaymentsPreview() {
 ----------------------------------------- */
 
 function ReportsPreview() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const heights = [35, 55, 42, 72, 58, 88, 68, 95, 74, 82, 60, 90];
 
   return (
@@ -404,9 +396,7 @@ function ReportsPreview() {
 
       <div className="mt-4 rounded-lg border border-[#E7EEF1] bg-white p-3">
         <div className="flex items-center justify-between">
-          <p className="text-[10px] font-bold text-[#526878]">
-            Business insights
-          </p>
+          <p className="text-[10px] font-bold text-[#526878]">{amritStaticT("Business insights")}</p>
           <ChartNoAxesCombined
             size={17}
             className="text-[#087E80]"
@@ -423,9 +413,7 @@ function ReportsPreview() {
           ))}
         </div>
 
-        <p className="mt-2 text-[9px] text-[#8395A3]">
-          Illustrative report visual
-        </p>
+        <p className="mt-2 text-[9px] text-[#8395A3]">{amritStaticT("Illustrative report visual")}</p>
       </div>
     </PreviewPanel>
   );
@@ -472,6 +460,7 @@ function EmployeePreview() {
 ----------------------------------------- */
 
 function CommunicationPreview() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <PreviewPanel>
       <div className="flex items-center gap-3">
@@ -480,12 +469,8 @@ function CommunicationPreview() {
         </span>
 
         <div className="min-w-0">
-          <p className="text-[11px] font-bold text-[#344E60]">
-            Customer communication
-          </p>
-          <p className="mt-1 text-[9px] leading-4 text-[#8395A3]">
-            Tools for customer updates and follow-ups.
-          </p>
+          <p className="text-[11px] font-bold text-[#344E60]">{amritStaticT("Customer communication")}</p>
+          <p className="mt-1 text-[9px] leading-4 text-[#8395A3]">{amritStaticT("Tools for customer updates and follow-ups.")}</p>
         </div>
       </div>
 
@@ -568,6 +553,7 @@ const featureDetails = {
 };
 
 function FeatureBentoCard({ feature, onSelect }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const Icon = feature.icon;
 
   return (
@@ -590,8 +576,7 @@ function FeatureBentoCard({ feature, onSelect }) {
       <div className="flex w-full items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <FeatureIcon icon={Icon} />
-          <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#0C9295]">
-            FEATURE {feature.number}
+          <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#0C9295]">{amritStaticT("FEATURE") + " "}{feature.number}
           </span>
         </div>
         <span className="text-lg font-extrabold text-[#E8EFF2]">
@@ -606,9 +591,7 @@ function FeatureBentoCard({ feature, onSelect }) {
         {feature.description}
       </p>
 
-      <span className="mt-auto flex items-center gap-1.5 pt-3 text-[10px] font-bold text-[#087E80]">
-        Explore feature
-        <ArrowUpRight
+      <span className="mt-auto flex items-center gap-1.5 pt-3 text-[10px] font-bold text-[#087E80]">{amritStaticT("Explore feature")}<ArrowUpRight
           size={13}
           className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
         />
@@ -619,6 +602,7 @@ function FeatureBentoCard({ feature, onSelect }) {
 }
 
 function FeatureDetailsModal({ feature, onClose }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const Icon = feature?.icon;
   const Preview = feature ? previews[feature.type] : null;
 
@@ -656,7 +640,7 @@ function FeatureDetailsModal({ feature, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close feature details"
+          aria-label={amritStaticT("Close feature details")}
           className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full border border-[#E3ECEF] bg-white text-[#526878] transition hover:bg-[#F1F7F8] hover:text-[#087E80] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#087E80]/20"
         >
           <X size={18} />
@@ -665,8 +649,7 @@ function FeatureDetailsModal({ feature, onClose }) {
         <div className="flex items-start gap-3 pr-10">
           <FeatureIcon icon={Icon} />
           <div className="min-w-0">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#0C9295]">
-              FEATURE {feature.number} · AMRIT JAL
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#0C9295]">{amritStaticT("FEATURE") + " "}{feature.number} · AMRIT JAL
             </p>
             <h3
               id="feature-modal-title"
@@ -686,17 +669,13 @@ function FeatureDetailsModal({ feature, onClose }) {
             <span className="flex size-7 items-center justify-center rounded-lg bg-[#EAF8F7] text-[#087E80]">
               <Sparkles size={15} />
             </span>
-            <p className="text-xs font-extrabold text-[#183449]">
-              Feature overview
-            </p>
+            <p className="text-xs font-extrabold text-[#183449]">{amritStaticT("Feature overview")}</p>
           </div>
           {Preview && <Preview />}
         </div>
 
         <div className="mt-5">
-          <h4 className="text-sm font-extrabold text-[#071B2D]">
-            What you can do
-          </h4>
+          <h4 className="text-sm font-extrabold text-[#071B2D]">{amritStaticT("What you can do")}</h4>
           <ul className="mt-3 space-y-3">
             {(featureDetails[feature.type] || []).map((item) => (
               <li key={item} className="flex items-start gap-2.5 text-xs leading-5 text-[#526878]">
@@ -712,16 +691,12 @@ function FeatureDetailsModal({ feature, onClose }) {
             type="button"
             onClick={onClose}
             className="min-h-10 rounded-xl border border-[#DCE7EC] px-4 text-xs font-bold text-[#526878] transition hover:bg-[#F5F9FC]"
-          >
-            Close
-          </button>
+          >{amritStaticT("Close")}</button>
           <a
             href="#contact"
             onClick={onClose}
             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#087E80] px-4 text-xs font-bold text-white transition hover:bg-[#06696B]"
-          >
-            Book a Free Demo
-            <ArrowUpRight size={14} />
+          >{amritStaticT("Book a Free Demo")}<ArrowUpRight size={14} />
           </a>
         </div>
       </div>
@@ -734,6 +709,7 @@ function FeatureDetailsModal({ feature, onClose }) {
 ----------------------------------------- */
 
 export default function FeaturesSection() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [selectedFeature, setSelectedFeature] = useState(null);
 
   return (
@@ -747,31 +723,23 @@ export default function FeaturesSection() {
           <div className="max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#DCEBEF] bg-[#F5FAFA] px-3 py-1.5">
               <Sparkles size={13} className="text-[#087E80]" />
-              <span className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#087E80]">
-                Everything your business needs
-              </span>
+              <span className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#087E80]">{amritStaticT("Everything your business needs")}</span>
             </div>
 
             <h2
               id="features-heading"
               className="text-balance text-[32px] font-extrabold leading-[1.12] tracking-[-0.045em] text-[#071B2D] sm:text-[42px] lg:text-[48px]"
-            >
-              One platform. Complete business{" "}
-              <span className="text-[#0C9295]">control.</span>
+            >{amritStaticT("One platform. Complete business")}{" "}
+              <span className="text-[#0C9295]">{amritStaticT("control.")}</span>
             </h2>
 
-            <p className="mt-3 max-w-xl text-sm leading-6 text-[#718596]">
-              Manage customers, deliveries, inventory, billing and everyday
-              operations — all in one connected workspace.
-            </p>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[#718596]">{amritStaticT("Manage customers, deliveries, inventory, billing and everyday operations — all in one connected workspace.")}</p>
           </div>
 
           <a
             href="#contact"
             className="group inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-[#087E80] px-4 text-xs font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#06696B] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#087E80]/20 lg:self-end"
-          >
-            Book a Free Demo
-            <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          >{amritStaticT("Book a Free Demo")}<ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>
         </div>
 
@@ -791,12 +759,8 @@ export default function FeaturesSection() {
               <Check size={16} />
             </span>
             <div>
-              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#183449]">
-                Also included in your workspace
-              </h3>
-              <p className="mt-0.5 text-[10px] text-[#8395A3]">
-                More tools to keep your daily operations organised.
-              </p>
+              <h3 className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#183449]">{amritStaticT("Also included in your workspace")}</h3>
+              <p className="mt-0.5 text-[10px] text-[#8395A3]">{amritStaticT("More tools to keep your daily operations organised.")}</p>
             </div>
           </div>
 

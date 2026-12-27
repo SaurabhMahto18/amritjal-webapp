@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -17,6 +18,7 @@ import CustomerForm from "../components/CustomerForm";
 import { useCustomers } from "../hooks/useCustomers";
 
 export default function CustomerCreatePage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
   const { createCustomer } = useCustomers();
 
@@ -93,7 +95,7 @@ export default function CustomerCreatePage() {
       <div className="mx-auto max-w-5xl space-y-3 sm:space-y-5">
         {/* TOP NAVIGATION BAR */}
         <nav
-          aria-label="Breadcrumb"
+          aria-label={amritStaticT("Breadcrumb")}
           className="flex items-center justify-between"
         >
           <Link
@@ -142,9 +144,7 @@ export default function CustomerCreatePage() {
                   </span>
                 </div>
 
-                <h1 className="mt-1.5 text-lg font-extrabold tracking-tight text-white sm:text-2xl lg:text-3xl">
-                  Add New Customer
-                </h1>
+                <h1 className="mt-1.5 text-lg font-extrabold tracking-tight text-white sm:text-2xl lg:text-3xl">{amritStaticT("Add New Customer")}</h1>
 
                 <p className="mt-1 max-w-xl text-[11px] leading-4 text-slate-300 sm:text-xs sm:leading-5">
                   Create a customer profile, configure jar pricing, and set the
@@ -178,9 +178,7 @@ export default function CustomerCreatePage() {
               <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-white/10 text-emerald-300">
                 <Wallet size={13} aria-hidden="true" />
               </span>
-              <span className="truncate text-[10px] sm:text-xs font-semibold text-slate-200">
-                Opening Due
-              </span>
+              <span className="truncate text-[10px] sm:text-xs font-semibold text-slate-200">{amritStaticT("Opening Due")}</span>
             </div>
           </div>
         </header>
@@ -206,7 +204,7 @@ export default function CustomerCreatePage() {
             <button
               type="button"
               onClick={() => setError("")}
-              aria-label="Dismiss error"
+              aria-label={amritStaticT("Dismiss error")}
               className="shrink-0 rounded-lg p-1 text-rose-700 hover:bg-rose-100"
             >
               <X size={16} />
@@ -216,14 +214,12 @@ export default function CustomerCreatePage() {
 
         {/* FORM SECTION */}
         <section
-          aria-label="Customer registration form"
+          aria-label={amritStaticT("Customer registration form")}
           className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
         >
           <div className="flex flex-col gap-2 border-b border-[#F1EFEA] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-[#20223A]">
-                Customer Registration Form
-              </h2>
+              <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Customer Registration Form")}</h2>
               <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500">
                 Enter the details below to create a new customer account.
               </p>

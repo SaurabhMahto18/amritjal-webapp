@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "npm run generate:seo && vite build",
     "preview": "vite preview",
-    "generate:seo": "node scripts/generate-seo-files.mjs"
+    "generate:seo": "node scripts/generate-seo-files.mjs",
+    "postbuild": "node scripts/generate-seo-files.mjs --dist"
   },
   "dependencies": {
     "@ascentio-it/capacitor-bluetooth-serial": "^8.0.1",

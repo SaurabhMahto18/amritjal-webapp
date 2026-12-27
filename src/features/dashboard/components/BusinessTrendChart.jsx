@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import { ChartNoAxesCombined, X } from "lucide-react";
 
@@ -191,6 +192,7 @@ function TrendChart({ data, activeTab, selectedPeriod, onSelectPeriod }) {
 }
 
 export default function BusinessTrendChart({ data }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [activeTab, setActiveTab] = useState("overview");
   const [period, setPeriod] = useState("monthly");
   const [selectedPeriod, setSelectedPeriod] = useState(null);
@@ -215,9 +217,7 @@ export default function BusinessTrendChart({ data }) {
       <div className="px-3 py-3 sm:px-4 lg:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[13px] sm:text-[15px] font-bold tracking-tight text-[#20223A]">
-              Financial performance
-            </h2>
+            <h2 className="text-[13px] sm:text-[15px] font-bold tracking-tight text-[#20223A]">{amritStaticT("Financial performance")}</h2>
             <p className="text-[10px] sm:text-[11px] text-slate-500">
               Tap any bar group to inspect period details
             </p>
@@ -269,7 +269,7 @@ export default function BusinessTrendChart({ data }) {
                       : "border border-[#E6E4DD] bg-white text-slate-600 hover:border-indigo-200 hover:text-[#20223A]"
                   }`}
                 >
-                  {tab.label}
+                  {amritStaticT(tab.label)}
                 </button>
               );
             })}
@@ -282,8 +282,7 @@ export default function BusinessTrendChart({ data }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-[11px] sm:text-xs font-bold text-[#20223A]">
-              {activeLabel} trend
-            </h3>
+              {activeLabel}{" " + amritStaticT("trend")}</h3>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               {activeSeries.map((key) => (
@@ -312,9 +311,7 @@ export default function BusinessTrendChart({ data }) {
               <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                 <ChartNoAxesCombined size={20} />
               </span>
-              <h3 className="mt-2.5 text-xs sm:text-sm font-bold text-[#20223A]">
-                Nothing to chart yet
-              </h3>
+              <h3 className="mt-2.5 text-xs sm:text-sm font-bold text-[#20223A]">{amritStaticT("Nothing to chart yet")}</h3>
               <p className="mt-1 max-w-sm text-[11px] text-slate-500">
                 Financial records for this {period} view will appear here.
               </p>
@@ -326,9 +323,7 @@ export default function BusinessTrendChart({ data }) {
         <aside className="flex flex-col justify-between rounded-2xl border border-[#ECEAE2] bg-white p-3 sm:p-3.5 shadow-2xs">
           <div>
             <div className="flex items-center justify-between gap-2 border-b border-[#F1EFEA] pb-2">
-              <h3 className="text-[11px] sm:text-xs font-bold text-[#20223A]">
-                Period totals
-              </h3>
+              <h3 className="text-[11px] sm:text-xs font-bold text-[#20223A]">{amritStaticT("Period totals")}</h3>
               <span className="rounded-full bg-[#FAF9F5] px-2 py-0.5 text-[9px] font-semibold text-slate-500 border border-[#ECEAE2]">
                 {chartData.length} {chartData.length === 1 ? "period" : "periods"}
               </span>
@@ -386,7 +381,7 @@ export default function BusinessTrendChart({ data }) {
             <button
               type="button"
               onClick={() => setSelectedPeriod(null)}
-              aria-label="Clear selected period"
+              aria-label={amritStaticT("Clear selected period")}
               className="rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-[#20223A] active:scale-95"
             >
               <X size={14} />

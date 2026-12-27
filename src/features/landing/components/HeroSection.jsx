@@ -1,5 +1,7 @@
 
 "use client";
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
+
 
 import { useState } from "react";
 import {
@@ -13,6 +15,7 @@ import {
 } from "lucide-react";
 
 export default function HeroSection() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -41,44 +44,28 @@ export default function HeroSection() {
 
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-4 py-2">
             <Droplets size={15} className="text-cyan-300" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.13em] text-cyan-100 sm:text-[11px]">
-              Smart Water Business Platform
-            </span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.13em] text-cyan-100 sm:text-[11px]">{amritStaticT("Smart Water Business Platform")}</span>
           </div>
 
-          <h1 className="text-[43px] font-bold leading-[1.08] tracking-[-0.055em] sm:text-[57px] lg:text-[66px] xl:text-[72px]">
-            Manage Your
-            <br />
-            Water Business
-            <br />
-            <span className="text-[#25D5DE]">
-              Effortlessly.
-            </span>
+          <h1 className="text-[43px] font-bold leading-[1.08] tracking-[-0.055em] sm:text-[57px] lg:text-[66px] xl:text-[72px]">{amritStaticT("Manage Your")}<br />{amritStaticT("Water Business")}<br />
+            <span className="text-[#25D5DE]">{amritStaticT("Effortlessly.")}</span>
           </h1>
 
-          <p className="mt-6 max-w-[470px] text-[14px] leading-7 text-[#C2D9E0] sm:text-[17px] sm:leading-8">
-            Manage customers, daily deliveries, jar inventory,
-            billing, payments and expenses — all from one
-            powerful business management platform.
-          </p>
+          <p className="mt-6 max-w-[470px] text-[14px] leading-7 text-[#C2D9E0] sm:text-[17px] sm:leading-8">{amritStaticT("Manage customers, daily deliveries, jar inventory, billing, payments and expenses — all from one powerful business management platform.")}</p>
 
           {/* CTA */}
           <div className="mt-8 flex flex-col gap-3 min-[430px]:flex-row">
             <a
               href="/signup"
               className="group inline-flex min-h-[54px] items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-[#082F40] transition hover:-translate-y-0.5 hover:bg-cyan-50"
-            >
-              Start 30-Day Free Trial
-              <ArrowRight size={18} className="transition group-hover:translate-x-1" />
+            >{amritStaticT("Start 30-Day Free Trial")}<ArrowRight size={18} className="transition group-hover:translate-x-1" />
             </a>
 
             <a
               href="#features"
               className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-xl border border-white/30 px-6 text-sm font-semibold text-white transition hover:bg-white/10"
             >
-              <Play size={16} />
-              Explore Platform
-            </a>
+              <Play size={16} />{amritStaticT("Explore Platform")}</a>
           </div>
 
           {/* Trust points */}
@@ -92,12 +79,8 @@ export default function HeroSection() {
           </div>
 
           <div className="mt-10 border-l-2 border-[#20CAD5] pl-4">
-            <p className="text-sm font-semibold text-white">
-              Har delivery ka hisaab.
-            </p>
-            <p className="mt-1 text-xs text-white/55">
-              Har jar par nazar. Har payment ka record.
-            </p>
+            <p className="text-sm font-semibold text-white">{amritStaticT("Har delivery ka hisaab.")}</p>
+            <p className="mt-1 text-xs text-white/55">{amritStaticT("Har jar par nazar. Har payment ka record.")}</p>
           </div>
         </div>
 
@@ -112,7 +95,7 @@ export default function HeroSection() {
 
             <img
               src="/images/landing/dashboard-desktop.png"
-              alt="Amrit Jal desktop dashboard"
+              alt={amritStaticT("Amrit Jal desktop dashboard")}
               className="block h-auto w-full object-contain"
               loading="eager"
               fetchPriority="high"
@@ -125,7 +108,7 @@ export default function HeroSection() {
 
             <img
               src="/images/landing/dashboard-mobile.png"
-              alt="Amrit Jal mobile dashboard"
+              alt={amritStaticT("Amrit Jal mobile dashboard")}
               className="block h-auto w-full object-contain"
               loading="eager"
             />
@@ -138,12 +121,8 @@ export default function HeroSection() {
               <ArrowUpRight size={21} />
             </span>
             <div>
-              <p className="text-xs font-bold text-[#263E42]">
-                Business Dashboard
-              </p>
-              <p className="mt-1 text-[10px] text-[#8A9997]">
-                Everything in one place
-              </p>
+              <p className="text-xs font-bold text-[#263E42]">{amritStaticT("Business Dashboard")}</p>
+              <p className="mt-1 text-[10px] text-[#8A9997]">{amritStaticT("Everything in one place")}</p>
             </div>
           </div>
 

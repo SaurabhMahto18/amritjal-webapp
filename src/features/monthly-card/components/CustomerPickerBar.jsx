@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useMemo, useState, useRef, useEffect } from "react";
 import {
   Search,
@@ -17,6 +18,7 @@ export default function CustomerPickerBar({
   onSelectCustomer,
   loading = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [search, setSearch] = useState("");
   const [groupFilter, setGroupFilter] = useState("all");
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -113,7 +115,7 @@ export default function CustomerPickerBar({
                 <div className="flex flex-wrap items-center gap-1.5">
                   <p className="truncate text-xs sm:text-sm font-extrabold text-[#20223A]">
                     {loading
-                      ? "Loading customers..."
+                      ? amritStaticT("Loading customers...")
                       : selectedCustomer?.name || "Select a customer"}
                   </p>
                   {selectedCustomer?.code && (
@@ -165,7 +167,7 @@ export default function CustomerPickerBar({
                   setGroupFilter(e.target.value);
                   setDropdownOpen(true);
                 }}
-                aria-label="Filter by customer group"
+                aria-label={amritStaticT("Filter by customer group")}
                 className="bg-transparent text-xs font-bold text-[#20223A] outline-none"
               >
                 <option value="all">All Groups ({customers.length})</option>
@@ -183,8 +185,8 @@ export default function CustomerPickerBar({
               type="button"
               onClick={() => handleStepCustomer(-1)}
               disabled={filteredCustomers.length <= 1}
-              title="Previous customer"
-              aria-label="Previous customer"
+              title={amritStaticT("Previous customer")}
+              aria-label={amritStaticT("Previous customer")}
               className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40"
             >
               <ChevronLeft size={16} />
@@ -194,8 +196,8 @@ export default function CustomerPickerBar({
               type="button"
               onClick={() => handleStepCustomer(1)}
               disabled={filteredCustomers.length <= 1}
-              title="Next customer"
-              aria-label="Next customer"
+              title={amritStaticT("Next customer")}
+              aria-label={amritStaticT("Next customer")}
               className="flex size-9 items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-40"
             >
               <ChevronRight size={16} />
@@ -214,7 +216,7 @@ export default function CustomerPickerBar({
               autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search customer by name, phone, code, or area..."
+              placeholder={amritStaticT("Search customer by name, phone, code, or area...")}
               className="min-w-0 flex-1 bg-transparent text-xs font-medium text-[#20223A] outline-none placeholder:text-slate-400"
             />
             {search && (

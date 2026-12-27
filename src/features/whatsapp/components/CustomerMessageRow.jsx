@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   Send,
   Copy,
@@ -24,6 +25,7 @@ export default function CustomerMessageRow({
   onCopyMessage,
   onSendWhatsApp,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <article
       onClick={() => onSelectPreview(customer)}
@@ -99,16 +101,14 @@ export default function CustomerMessageRow({
         >
           {customer.dueAmount > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-rose-600">
-              <IndianRupee size={11} />
-              Due {currency(customer.dueAmount)}
+              <IndianRupee size={11} />{amritStaticT("Due") + " "}{currency(customer.dueAmount)}
             </span>
           )}
 
           {customer.dueJars > 0 && (
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-amber-800">
               <Package size={11} />
-              {customer.dueJars} Jars
-            </span>
+              {customer.dueJars}{" " + amritStaticT("Jars")}</span>
           )}
 
           {customer.todayDelivery && (
@@ -121,18 +121,18 @@ export default function CustomerMessageRow({
           <button
             type="button"
             onClick={() => onCopyMessage(customer)}
-            title="Copy formatted message"
+            title={amritStaticT("Copy formatted message")}
             className="inline-flex h-8 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-95"
           >
             {isCopied ? (
               <>
                 <Check size={13} className="text-emerald-600" />
-                <span className="text-emerald-700">Copied</span>
+                <span className="text-emerald-700">{amritStaticT("Copied")}</span>
               </>
             ) : (
               <>
                 <Copy size={13} />
-                <span className="hidden sm:inline">Copy</span>
+                <span className="hidden sm:inline">{amritStaticT("Copy")}</span>
               </>
             )}
           </button>
@@ -144,7 +144,7 @@ export default function CustomerMessageRow({
             className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300"
           >
             <Send size={12} />
-            <span>WhatsApp</span>
+            <span>{amritStaticT("WhatsApp")}</span>
           </button>
         </div>
       </div>

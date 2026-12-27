@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Users,
@@ -156,21 +157,19 @@ function RoleBadge({ role }) {
 }
 
 function StatusBadge({ isActive }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return isActive ? (
     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
-      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-      Active
-    </span>
+      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{amritStaticT("Active")}</span>
   ) : (
     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200/80">
-      <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-      Inactive
-    </span>
+      <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />{amritStaticT("Inactive")}</span>
   );
 }
 
 // Bottom-Sheet Modal on mobile + Obsidian Header on desktop
 function Modal({ tag = "HQ Console", title, description, onClose, children, size = "max-w-lg" }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div
       className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-sm sm:items-center sm:p-4"
@@ -203,7 +202,7 @@ function Modal({ tag = "HQ Console", title, description, onClose, children, size
               type="button"
               onClick={onClose}
               className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 transition hover:bg-white/15 hover:text-white"
-              aria-label="Close modal"
+              aria-label={amritStaticT("Close modal")}
             >
               <X size={17} />
             </button>
@@ -312,6 +311,7 @@ function StatCard({
 }
 
 export default function AdminUsers() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [admins, setAdmins] = useState([]);
   const [permissions, setPermissions] = useState([]);
   const [currentUserId, setCurrentUserId] = useState(null);
@@ -553,7 +553,7 @@ export default function AdminUsers() {
 
   return (
     <section
-      aria-label="Admin users and permissions"
+      aria-label={amritStaticT("Admin users and permissions")}
       className="w-full min-w-0 space-y-4 sm:space-y-5"
     >
       {/* Keyframe animations */}
@@ -585,7 +585,7 @@ export default function AdminUsers() {
           <button
             type="button"
             onClick={() => setError("")}
-            aria-label="Dismiss error"
+            aria-label={amritStaticT("Dismiss error")}
             className="rounded-lg p-1 text-rose-700/70 hover:bg-rose-100"
           >
             <X size={15} />
@@ -603,7 +603,7 @@ export default function AdminUsers() {
           <button
             type="button"
             onClick={() => setNotice("")}
-            aria-label="Dismiss message"
+            aria-label={amritStaticT("Dismiss message")}
             className="rounded-lg p-1 text-emerald-700/70 hover:bg-emerald-100"
           >
             <X size={15} />
@@ -614,9 +614,9 @@ export default function AdminUsers() {
       {/* TOP 4 KPI ROW (1st Card Obsidian Hero + 3 Crisp White Cards) */}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
-          title="Total Administrators"
+          title={amritStaticT("Total Administrators")}
           value={stats.total}
-          subtitle="Registered HQ operators"
+          subtitle={amritStaticT("Registered HQ operators")}
           icon={Users}
           heroDark
           active={
@@ -633,9 +633,9 @@ export default function AdminUsers() {
         />
 
         <StatCard
-          title="Active Admins"
+          title={amritStaticT("Active Admins")}
           value={stats.active}
-          subtitle="Currently enabled accounts"
+          subtitle={amritStaticT("Currently enabled accounts")}
           icon={CheckCircle2}
           tone="emerald"
           active={activeTab === "admins" && statusFilter === "active"}
@@ -649,9 +649,9 @@ export default function AdminUsers() {
         />
 
         <StatCard
-          title="Inactive Admins"
+          title={amritStaticT("Inactive Admins")}
           value={stats.inactive}
-          subtitle="Access disabled"
+          subtitle={amritStaticT("Access disabled")}
           icon={XCircle}
           tone="rose"
           active={activeTab === "admins" && statusFilter === "inactive"}
@@ -665,9 +665,9 @@ export default function AdminUsers() {
         />
 
         <StatCard
-          title="Super Admins"
+          title={amritStaticT("Super Admins")}
           value={stats.superAdmins}
-          subtitle="Full-clearance operators"
+          subtitle={amritStaticT("Full-clearance operators")}
           icon={ShieldCheck}
           tone="indigo"
           active={activeTab === "admins" && roleFilter === "super_admin"}
@@ -692,7 +692,7 @@ export default function AdminUsers() {
           {/* Clean 2-Tab Switcher */}
           <div
             role="tablist"
-            aria-label="Admin user views"
+            aria-label={amritStaticT("Admin user views")}
             className="grid grid-cols-2 gap-1.5 sm:flex"
           >
             <button
@@ -758,8 +758,8 @@ export default function AdminUsers() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search administrator email or UUID…"
-                  aria-label="Search platform administrators"
+                  placeholder={amritStaticT("Search administrator email or UUID…")}
+                  aria-label={amritStaticT("Search platform administrators")}
                   className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-3 focus:ring-emerald-500/15 sm:text-sm"
                 />
               </div>
@@ -768,7 +768,7 @@ export default function AdminUsers() {
                 <select
                   value={roleFilter}
                   onChange={(event) => setRoleFilter(event.target.value)}
-                  aria-label="Filter by role"
+                  aria-label={amritStaticT("Filter by role")}
                   className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white sm:text-sm"
                 >
                   <option value="all">All Roles</option>
@@ -784,10 +784,10 @@ export default function AdminUsers() {
                 <select
                   value={statusFilter}
                   onChange={(event) => setStatusFilter(event.target.value)}
-                  aria-label="Filter by status"
+                  aria-label={amritStaticT("Filter by status")}
                   className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-medium text-slate-700 outline-none transition focus:border-emerald-500 focus:bg-white sm:text-sm"
                 >
-                  <option value="all">All Statuses</option>
+                  <option value="all">{amritStaticT("All Statuses")}</option>
                   <option value="active">Active Only</option>
                   <option value="inactive">Inactive Only</option>
                 </select>
@@ -795,8 +795,7 @@ export default function AdminUsers() {
             </div>
 
             <div className="flex items-center justify-between text-xs text-slate-500">
-              <p>
-                Showing{" "}
+              <p>{amritStaticT("Showing")}{" "}
                 <strong className="font-bold text-slate-900">
                   {filteredAdmins.length}
                 </strong>{" "}
@@ -812,9 +811,7 @@ export default function AdminUsers() {
                     setStatusFilter("all");
                   }}
                   className="font-bold text-emerald-700 transition hover:text-emerald-800"
-                >
-                  Reset filters
-                </button>
+                >{amritStaticT("Reset filters")}</button>
               )}
             </div>
           </>
@@ -831,9 +828,7 @@ export default function AdminUsers() {
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                Administrator Directory
-              </h2>
+              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Administrator Directory")}</h2>
               <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70">
                 {filteredAdmins.length}
               </span>
@@ -862,9 +857,7 @@ export default function AdminUsers() {
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#090D16] text-emerald-400">
                 <Users size={22} />
               </div>
-              <h3 className="mt-3.5 text-sm font-bold text-slate-900">
-                No administrators found
-              </h3>
+              <h3 className="mt-3.5 text-sm font-bold text-slate-900">{amritStaticT("No administrators found")}</h3>
               <p className="mt-1 max-w-xs text-xs text-slate-500">
                 Adjust your search query or clear active role/status filters.
               </p>
@@ -877,9 +870,7 @@ export default function AdminUsers() {
                     setStatusFilter("all");
                   }}
                   className="mt-3.5 rounded-xl bg-[#090D16] px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
-                >
-                  Reset filters
-                </button>
+                >{amritStaticT("Reset filters")}</button>
               )}
             </div>
           ) : (
@@ -903,9 +894,7 @@ export default function AdminUsers() {
                                 {admin.email}
                               </h3>
                               {isSelf && (
-                                <span className="shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-700 ring-1 ring-emerald-200">
-                                  You
-                                </span>
+                                <span className="shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-700 ring-1 ring-emerald-200">{amritStaticT("You")}</span>
                               )}
                             </div>
                             <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
@@ -919,8 +908,7 @@ export default function AdminUsers() {
 
                       <div className="flex items-center justify-between gap-2">
                         <RoleBadge role={admin.role} />
-                        <span className="text-[11px] text-slate-400">
-                          Added {formatDate(admin.created_at)}
+                        <span className="text-[11px] text-slate-400">{amritStaticT("Added") + " "}{formatDate(admin.created_at)}
                         </span>
                       </div>
 
@@ -930,9 +918,7 @@ export default function AdminUsers() {
                           onClick={() => setSelectedAdmin(admin)}
                           className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-[#090D16] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
                         >
-                          <Edit3 size={13} className="text-emerald-400" />
-                          Manage Access
-                        </button>
+                          <Edit3 size={13} className="text-emerald-400" />{amritStaticT("Manage Access")}</button>
                       </div>
                     </article>
                   );
@@ -944,11 +930,11 @@ export default function AdminUsers() {
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     <tr>
-                      <th className="px-5 py-3.5">Administrator</th>
-                      <th className="px-4 py-3.5">Role</th>
-                      <th className="px-4 py-3.5">Status</th>
-                      <th className="px-4 py-3.5">Added On</th>
-                      <th className="px-5 py-3.5 text-right">Action</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Administrator")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Role")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Status")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Added On")}</th>
+                      <th className="px-5 py-3.5 text-right">{amritStaticT("Action")}</th>
                     </tr>
                   </thead>
 
@@ -972,9 +958,7 @@ export default function AdminUsers() {
                                     {admin.email}
                                   </p>
                                   {isSelf && (
-                                    <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-700 ring-1 ring-emerald-200">
-                                      You
-                                    </span>
+                                    <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-700 ring-1 ring-emerald-200">{amritStaticT("You")}</span>
                                   )}
                                 </div>
                                 <p className="mt-0.5 max-w-[240px] truncate font-mono text-[11px] text-slate-400">
@@ -1005,9 +989,7 @@ export default function AdminUsers() {
                               <ShieldCheck
                                 size={13}
                                 className="text-emerald-400"
-                              />
-                              Manage Access
-                            </button>
+                              />{amritStaticT("Manage Access")}</button>
                           </td>
                         </tr>
                       );
@@ -1019,12 +1001,10 @@ export default function AdminUsers() {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/50 px-4 py-3 text-xs text-slate-400 sm:px-5">
-            <span>
-              Showing{" "}
+            <span>{amritStaticT("Showing")}{" "}
               <strong className="font-semibold text-slate-700">
                 {filteredAdmins.length}
-              </strong>{" "}
-              of {admins.length} administrators
+              </strong>{" "}{amritStaticT("of") + " "}{admins.length} administrators
             </span>
             <span>Access is enforced via role-based permissions.</span>
           </div>
@@ -1040,9 +1020,7 @@ export default function AdminUsers() {
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-5">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-indigo-500" />
-              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                Role Permission Matrix
-              </h2>
+              <h2 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Role Permission Matrix")}</h2>
             </div>
             <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-500">
               Read-Only
@@ -1053,9 +1031,7 @@ export default function AdminUsers() {
             <table className="w-full min-w-[780px] text-left">
               <thead className="border-b border-slate-100 bg-slate-50/70">
                 <tr>
-                  <th className="px-5 py-3.5 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Capability / Permission
-                  </th>
+                  <th className="px-5 py-3.5 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Capability / Permission")}</th>
                   {Object.entries(ROLES).map(([role, config]) => (
                     <th key={role} className="px-4 py-3.5 text-center">
                       <RoleBadge role={role} />
@@ -1120,8 +1096,7 @@ export default function AdminUsers() {
         >
           <form onSubmit={handleInvite} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                Email Address <span className="text-rose-500">*</span>
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">{amritStaticT("Email Address") + " "}<span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <Mail
@@ -1140,9 +1115,7 @@ export default function AdminUsers() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                Assign Clearance Role
-              </label>
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">{amritStaticT("Assign Clearance Role")}</label>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {Object.entries(ROLES).map(([roleKey, cfg]) => {
                   const Icon = cfg.icon;
@@ -1195,16 +1168,14 @@ export default function AdminUsers() {
                 onClick={() => setShowInvite(false)}
                 disabled={saving}
                 className="min-h-10 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:text-sm"
-              >
-                Cancel
-              </button>
+              >{amritStaticT("Cancel")}</button>
               <button
                 type="submit"
                 disabled={saving}
                 className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-emerald-700 disabled:opacity-50 sm:text-sm"
               >
                 <Mail size={15} />
-                {saving ? "Sending Invite…" : "Send Invitation"}
+                {saving ? amritStaticT("Sending Invite…") : amritStaticT("Send Invitation")}
               </button>
             </div>
           </form>
@@ -1229,8 +1200,7 @@ export default function AdminUsers() {
                   <p className="break-all text-xs font-bold text-slate-900 sm:text-sm">
                     {selectedAdmin.email}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    Added {formatDate(selectedAdmin.created_at)}
+                  <p className="mt-0.5 text-[11px] text-slate-500">{amritStaticT("Added") + " "}{formatDate(selectedAdmin.created_at)}
                   </p>
                 </div>
               </div>
@@ -1250,9 +1220,7 @@ export default function AdminUsers() {
               >
                 {copiedId ? (
                   <>
-                    <Check size={12} className="text-emerald-600" />
-                    Copied
-                  </>
+                    <Check size={12} className="text-emerald-600" />{amritStaticT("Copied")}</>
                 ) : (
                   <>
                     <Copy size={12} />
@@ -1263,9 +1231,7 @@ export default function AdminUsers() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-slate-700">
-                Platform Role
-              </label>
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">{amritStaticT("Platform Role")}</label>
               <select
                 value={selectedAdmin.role}
                 disabled={saving || selectedAdmin.user_id === currentUserId}
@@ -1313,7 +1279,7 @@ export default function AdminUsers() {
                 }`}
               >
                 <Power size={13} />
-                {selectedAdmin.is_active ? "Deactivate" : "Activate"}
+                {selectedAdmin.is_active ? amritStaticT("Deactivate") : amritStaticT("Activate")}
               </button>
             </div>
 
@@ -1322,9 +1288,7 @@ export default function AdminUsers() {
                 type="button"
                 onClick={() => setSelectedAdmin(null)}
                 className="min-h-10 rounded-xl bg-[#090D16] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 sm:text-sm"
-              >
-                Done
-              </button>
+              >{amritStaticT("Done")}</button>
             </div>
           </div>
         </Modal>

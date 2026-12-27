@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useRef } from "react";
 import {
   Headphones,
@@ -12,6 +13,7 @@ export default function TicketConversation({
   messages = [],
   loading = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -24,9 +26,7 @@ export default function TicketConversation({
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
           <MessageSquare size={17} className="animate-pulse" />
         </span>
-        <p className="text-xs font-medium text-slate-500">
-          Loading messages...
-        </p>
+        <p className="text-xs font-medium text-slate-500">{amritStaticT("Loading messages...")}</p>
       </div>
     );
   }
@@ -51,7 +51,7 @@ export default function TicketConversation({
 
   return (
     <div
-      aria-label="Support conversation"
+      aria-label={amritStaticT("Support conversation")}
       className="max-h-[420px] space-y-1.5 overflow-y-auto px-1 py-1 sm:max-h-[480px]"
     >
       {messages.map((message, index) => {
@@ -105,7 +105,7 @@ export default function TicketConversation({
                         <span>Support Team</span>
                       </>
                     ) : (
-                      <span>You</span>
+                      <span>{amritStaticT("You")}</span>
                     )}
                   </span>
                 )}

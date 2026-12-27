@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -106,6 +107,7 @@ export default function EventDeliveryTab({
   error: parentError = "",
   onRefresh,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [screen, setScreen] = useState("transactions");
   const [editingTx, setEditingTx] = useState(null);
 
@@ -586,7 +588,7 @@ export default function EventDeliveryTab({
                 setScreen("transactions");
                 resetForm();
               }}
-              aria-label="Go back"
+              aria-label={amritStaticT("Go back")}
               className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/15 touch-manipulation"
             >
               <ArrowLeft size={18} />
@@ -596,11 +598,11 @@ export default function EventDeliveryTab({
               <h2 className="truncate text-base font-extrabold tracking-tight sm:text-lg">
                 {isEditing
                   ? deliveredScreen
-                    ? "Edit Delivered Jars"
-                    : "Edit Received Jars"
+                    ? amritStaticT("Edit Delivered Jars")
+                    : amritStaticT("Edit Received Jars")
                   : deliveredScreen
-                  ? "Record Delivered Jars"
-                  : "Record Received Jars"}
+                  ? amritStaticT("Record Delivered Jars")
+                  : amritStaticT("Record Received Jars")}
               </h2>
               <p className="truncate text-[11px] text-indigo-200 sm:text-xs">
                 {event?.eventName || event?.event_name || "Event jar movement"}
@@ -634,7 +636,7 @@ export default function EventDeliveryTab({
             {/* Step 1: Select Date or Confirmed Booking */}
             <div className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/70 p-3.5 sm:p-4">
               {deliveredScreen || isEditing ? (
-                <Field label="1. Confirmed Booking Slot *">
+                <Field label={amritStaticT("1. Confirmed Booking Slot *")}>
                   <select
                     value={selectedBookingId}
                     disabled={isEditing}
@@ -666,7 +668,7 @@ export default function EventDeliveryTab({
                 </Field>
               ) : (
                 <div className="space-y-3">
-                  <Field label="1. Select Return Date *">
+                  <Field label={amritStaticT("1. Select Return Date *")}>
                     <input
                       type="date"
                       value={selectedDate}
@@ -689,7 +691,7 @@ export default function EventDeliveryTab({
                       </span>
                     </div>
                   ) : (
-                    <Field label="Select Confirmed Booking *">
+                    <Field label={amritStaticT("Select Confirmed Booking *")}>
                       <select
                         value={selectedBookingId}
                         onChange={(e) => {
@@ -732,7 +734,7 @@ export default function EventDeliveryTab({
                 </div>
 
                 {availableProducts.length > 0 ? (
-                  <Field label="2. Returnable Jar Product *">
+                  <Field label={amritStaticT("2. Returnable Jar Product *")}>
                     <select
                       value={selectedProductId}
                       disabled={isEditing}
@@ -764,16 +766,14 @@ export default function EventDeliveryTab({
                 {!deliveredScreen && selectedEligibleItem && (
                   <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800">
                     <span>
-                      Max returnable: {selectedEligibleItem.outstanding} jars
-                    </span>
+                      Max returnable: {selectedEligibleItem.outstanding}{" " + amritStaticT("jars")}</span>
                     <button
                       type="button"
                       onClick={() =>
                         setQuantity(String(selectedEligibleItem.outstanding))
                       }
                       className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-700"
-                    >
-                      Receive All ({selectedEligibleItem.outstanding})
+                    >{amritStaticT("Receive All (")}{selectedEligibleItem.outstanding})
                     </button>
                   </div>
                 )}
@@ -781,13 +781,13 @@ export default function EventDeliveryTab({
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {/* Jar Quantity with Steppers */}
                   <div>
-                    <label className={labelClass}>3. Jar Quantity *</label>
+                    <label className={labelClass}>{amritStaticT("3. Jar Quantity *")}</label>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         disabled={!selectedProductId || saving}
                         onClick={() => stepQuantity(-1)}
-                        aria-label="Decrease jar quantity"
+                        aria-label={amritStaticT("Decrease jar quantity")}
                         className="flex size-[44px] shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] disabled:opacity-40 touch-manipulation"
                       >
                         <Minus size={16} />
@@ -809,7 +809,7 @@ export default function EventDeliveryTab({
                         type="button"
                         disabled={!selectedProductId || saving}
                         onClick={() => stepQuantity(1)}
-                        aria-label="Increase jar quantity"
+                        aria-label={amritStaticT("Increase jar quantity")}
                         className="flex size-[44px] shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-indigo-50 hover:text-[#4F46E5] disabled:opacity-40 touch-manipulation"
                       >
                         <Plus size={16} />
@@ -834,7 +834,7 @@ export default function EventDeliveryTab({
                   </div>
 
                   {/* Transaction Date */}
-                  <Field label="Transaction Date">
+                  <Field label={amritStaticT("Transaction Date")}>
                     <input
                       type="date"
                       value={selectedDate}
@@ -863,7 +863,7 @@ export default function EventDeliveryTab({
               disabled={saving}
               className="min-h-[44px] flex-1 rounded-xl border border-[#E6E3DC] bg-white px-4 text-xs font-semibold text-[#20223A] transition hover:bg-slate-50 disabled:opacity-50 touch-manipulation sm:flex-none sm:text-sm"
             >
-              {isEditing ? "Cancel" : "Reset"}
+              {isEditing ? amritStaticT("Cancel") : amritStaticT("Reset")}
             </button>
 
             <button
@@ -882,12 +882,12 @@ export default function EventDeliveryTab({
               )}
               <span>
                 {saving
-                  ? "Saving..."
+                  ? amritStaticT("Saving...")
                   : isEditing
-                  ? "Update Movement"
+                  ? amritStaticT("Update Movement")
                   : deliveredScreen
-                  ? "Save Delivered Jars"
-                  : "Save Received Jars"}
+                  ? amritStaticT("Save Delivered Jars")
+                  : amritStaticT("Save Received Jars")}
               </span>
             </button>
           </div>
@@ -926,9 +926,7 @@ export default function EventDeliveryTab({
       <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
         <div className="rounded-2xl border border-[#E6E3DC] bg-white p-3 shadow-2xs sm:p-4">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs">
-              Delivered
-            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs">{amritStaticT("Delivered")}</p>
             <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-50 text-[#4F46E5] sm:size-8">
               <Truck size={15} />
             </span>
@@ -943,9 +941,7 @@ export default function EventDeliveryTab({
 
         <div className="rounded-2xl border border-[#E6E3DC] bg-white p-3 shadow-2xs sm:p-4">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs">
-              Received
-            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs">{amritStaticT("Received")}</p>
             <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 sm:size-8">
               <RotateCcw size={15} />
             </span>
@@ -960,9 +956,7 @@ export default function EventDeliveryTab({
 
         <div className="rounded-2xl border border-[#20223A] bg-[#20223A] p-3 text-white shadow-sm sm:p-4">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-200 sm:text-xs">
-              Pending
-            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-200 sm:text-xs">{amritStaticT("Pending")}</p>
             <span className="flex size-7 items-center justify-center rounded-lg bg-white/10 text-amber-300 sm:size-8">
               <Package size={15} />
             </span>
@@ -980,9 +974,7 @@ export default function EventDeliveryTab({
       <div className="fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom))] z-30 border-t border-[#E6E3DC] bg-white/95 px-3 py-2 shadow-[0_-4px_16px_rgba(32,34,58,0.06)] backdrop-blur-md sm:static sm:rounded-2xl sm:border sm:bg-white sm:p-3.5 sm:shadow-2xs">
         <div className="flex items-center justify-between gap-2.5">
           <div className="hidden sm:block">
-            <p className="text-xs font-bold text-[#20223A]">
-              Record Physical Jar Movement
-            </p>
+            <p className="text-xs font-bold text-[#20223A]">{amritStaticT("Record Physical Jar Movement")}</p>
             <p className="text-[11px] text-slate-500">
               Log jars delivered to venue or empty jars collected back
             </p>
@@ -1025,9 +1017,7 @@ export default function EventDeliveryTab({
       <section className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white pb-14 shadow-2xs sm:pb-0">
         <div className="flex items-center justify-between gap-3 border-b border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3 sm:px-5">
           <div>
-            <h3 className="text-sm font-extrabold text-[#20223A]">
-              Jar Movement History
-            </h3>
+            <h3 className="text-sm font-extrabold text-[#20223A]">{amritStaticT("Jar Movement History")}</h3>
             <p className="text-[11px] text-slate-500">
               {history.length} recorded movement{history.length === 1 ? "" : "s"}
             </p>
@@ -1037,7 +1027,7 @@ export default function EventDeliveryTab({
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            aria-label="Refresh transactions"
+            aria-label={amritStaticT("Refresh transactions")}
             className="flex size-9 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50"
           >
             <RefreshCw
@@ -1050,7 +1040,7 @@ export default function EventDeliveryTab({
         {loading || bookingsLoading ? (
           <div className="flex min-h-40 items-center justify-center gap-2 text-xs font-semibold text-slate-500 sm:text-sm">
             <LoaderCircle size={18} className="animate-spin text-[#4F46E5]" />
-            <span>Loading jar transactions...</span>
+            <span>{amritStaticT("Loading jar transactions...")}</span>
           </div>
         ) : history.length === 0 ? (
           <div className="px-5 py-12 text-center">
@@ -1109,7 +1099,7 @@ export default function EventDeliveryTab({
                                 : "bg-emerald-50 text-emerald-700"
                             }`}
                           >
-                            {delivered ? "Delivered" : "Received"}
+                            {delivered ? amritStaticT("Delivered") : amritStaticT("Received")}
                           </span>
                         </div>
 
@@ -1140,9 +1130,7 @@ export default function EventDeliveryTab({
                         {delivered ? "+" : "−"}
                         {Number(transaction.quantity || 0)}
                       </p>
-                      <p className="text-[10px] font-semibold uppercase text-slate-400">
-                        jars
-                      </p>
+                      <p className="text-[10px] font-semibold uppercase text-slate-400">{amritStaticT("jars")}</p>
                     </div>
                   </div>
 
@@ -1155,7 +1143,7 @@ export default function EventDeliveryTab({
                       className="inline-flex h-8 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-2.5 text-xs font-semibold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] disabled:opacity-50 touch-manipulation"
                     >
                       <Pencil size={12} />
-                      <span>Edit</span>
+                      <span>{amritStaticT("Edit")}</span>
                     </button>
 
                     <button
@@ -1169,7 +1157,7 @@ export default function EventDeliveryTab({
                       ) : (
                         <Trash2 size={12} />
                       )}
-                      <span>{isDeleting ? "Deleting..." : "Delete"}</span>
+                      <span>{isDeleting ? amritStaticT("Deleting...") : amritStaticT("Delete")}</span>
                     </button>
                   </div>
                 </article>

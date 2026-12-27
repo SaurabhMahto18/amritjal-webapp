@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AlertCircle, CalendarDays, LoaderCircle } from "lucide-react";
 
@@ -8,6 +9,7 @@ import CustomerMonthlyCardSection from "../../customers/components/customer-deta
 import CustomerPickerBar from "../components/CustomerPickerBar";
 
 export default function MonthlyCardPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [customers, setCustomers] = useState([]);
@@ -21,6 +23,7 @@ export default function MonthlyCardPage() {
   const [transactions, setTransactions] = useState([]);
   const [deliveriesLoading, setDeliveriesLoading] = useState(false);
   const [deliveriesError, setDeliveriesError] = useState("");
+  const deliveryRequest = useRef(0);
 
   // Load active customers list
   const loadCustomers = useCallback(async () => {
@@ -73,8 +76,10 @@ export default function MonthlyCardPage() {
 
   // Load deliveries for selected customer
   const loadCustomerDeliveries = useCallback(async () => {
+    const request = ++deliveryRequest.current;
     if (!selectedCustomerId) {
       setTransactions([]);
+      setDeliveriesLoading(false);
       return;
     }
 
@@ -82,10 +87,7 @@ export default function MonthlyCardPage() {
     setDeliveriesError("");
 
     try {
-      const [deliveryRows, productRows] = await Promise.all([
-        deliveryService.getAll({ customerId: selectedCustomerId }),
-        deliveryService.getProducts(),
-      ]);
+      const [deliveryRows, productRows] = await deliveryService.getMonthlyCardWorkspace(selectedCustomerId);
 
       const productMap = new Map(
         (productRows || []).map((p) => [p.id, p.name])
@@ -103,18 +105,20 @@ export default function MonthlyCardPage() {
         })),
       }));
 
-      setTransactions(enriched);
+      if (request === deliveryRequest.current) setTransactions(enriched);
     } catch (err) {
+      if (request !== deliveryRequest.current) return;
       setDeliveriesError(
         err?.message || "Unable to load customer monthly deliveries."
       );
     } finally {
-      setDeliveriesLoading(false);
+      if (request === deliveryRequest.current) setDeliveriesLoading(false);
     }
   }, [selectedCustomerId]);
 
   useEffect(() => {
     loadCustomerDeliveries();
+    return () => { deliveryRequest.current++; };
   }, [loadCustomerDeliveries]);
 
   const handleDeleteDelivery = async (deliveryId) => {
@@ -143,16 +147,14 @@ export default function MonthlyCardPage() {
       ) : customersLoading ? (
         <div className="flex items-center justify-center gap-2.5 rounded-[24px] border border-[#E6E4DD] bg-white p-12 text-xs sm:text-sm font-bold text-[#20223A]">
           <LoaderCircle size={18} className="animate-spin text-indigo-600" />
-          <span>Loading monthly register...</span>
+          <span>{amritStaticT("Loading monthly register...")}</span>
         </div>
       ) : !selectedCustomer ? (
         <div className="rounded-[24px] border border-dashed border-[#E6E4DD] bg-white px-4 py-14 text-center">
           <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
             <CalendarDays size={24} />
           </div>
-          <h3 className="mt-3 text-sm font-extrabold text-[#20223A]">
-            No customer selected
-          </h3>
+          <h3 className="mt-3 text-sm font-extrabold text-[#20223A]">{amritStaticT("No customer selected")}</h3>
           <p className="mt-1 text-xs text-slate-500">
             Select a customer above to view and manage their monthly delivery card.
           </p>

@@ -1,11 +1,14 @@
 
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { LoaderCircle, ShieldAlert, RefreshCw } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import AppStatePage from "../../../components/common/AppStatePage";
+import { useLanguage } from "../../../i18n/LanguageProvider";
 
 import { useAuthContext } from "../providers/AuthProvider";
 import SuspendedBusinessPage from "../pages/SuspendedBusinessPage";
 
 function AccessLoader({ message }) {
+  const { t } = useLanguage();
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
       <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white px-8 py-7 shadow-sm">
@@ -14,7 +17,7 @@ function AccessLoader({ message }) {
           className="animate-spin text-teal-700"
         />
         <p className="mt-4 text-sm font-medium text-slate-700">
-          {message}
+          {t(message)}
         </p>
       </div>
     </main>
@@ -35,7 +38,7 @@ export default function ProtectedRoute() {
   const location = useLocation();
 
   if (loading) {
-    return <AccessLoader message="Session check ho raha hai..." />;
+    return <AccessLoader message="Checking your session..." />;
   }
 
   if (!isAuthenticated) {
@@ -52,46 +55,13 @@ export default function ProtectedRoute() {
   // Do not unmount the application during background verification.
   if (!businessAccess && (accessLoading || !accessError)) {
     return (
-      <AccessLoader message="Business access verify ho raha hai..." />
+      <AccessLoader message="Verifying business access..." />
     );
   }
 
-  // Fail closed if access is unavailable.
+  // Fail closed if access is unavailable; display only generic verification copy.
   if (accessError || !businessAccess) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <section className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-7 text-center shadow-sm">
-          <ShieldAlert
-            size={36}
-            className="mx-auto text-amber-600"
-          />
-
-          <h1 className="mt-4 text-xl font-bold text-slate-900">
-            Business access unavailable
-          </h1>
-
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            We could not verify your business access. Application access
-            is blocked until verification succeeds.
-          </p>
-
-          {accessError && (
-            <p className="mt-3 break-words text-xs text-red-600">
-              {accessError}
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={refreshBusinessAccess}
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-700"
-          >
-            <RefreshCw size={16} />
-            Retry verification
-          </button>
-        </section>
-      </main>
-    );
+    return <AppStatePage kind="access" onRetry={refreshBusinessAccess} retrying={accessLoading} />;
   }
 
   if (isBusinessSuspended) {

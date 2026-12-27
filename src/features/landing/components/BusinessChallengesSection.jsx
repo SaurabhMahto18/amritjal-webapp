@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import {
   ClipboardList,
@@ -70,6 +71,7 @@ const accentStyles = {
 };
 
 export default function BusinessChallengesSection() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <section
       id="business-challenges"
@@ -86,27 +88,17 @@ export default function BusinessChallengesSection() {
         <div className="min-w-0">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#DCEBEF] bg-white px-3.5 py-2 shadow-sm">
             <Sparkles size={14} className="text-[#0C9295]" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#087E80]">
-              A smarter way to manage
-            </span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#087E80]">{amritStaticT("A smarter way to manage")}</span>
           </div>
 
           <h2
             id="business-challenges-heading"
             className="max-w-[570px] text-[34px] font-extrabold leading-[1.13] tracking-[-0.045em] text-[#071B2D] sm:text-[43px] lg:text-[46px] xl:text-[51px]"
-          >
-            Your water business deserves{" "}
-            <span className="text-[#0C9295]">
-              better management.
-            </span>
+          >{amritStaticT("Your water business deserves")}{" "}
+            <span className="text-[#0C9295]">{amritStaticT("better management.")}</span>
           </h2>
 
-          <p className="mt-5 max-w-[490px] text-[14px] leading-7 text-[#647789] sm:text-[15px]">
-            Registers, spreadsheets and scattered messages make
-            everyday work harder than it needs to be. Bring your
-            customers, deliveries, inventory and payments together
-            with Amrit Jal.
-          </p>
+          <p className="mt-5 max-w-[490px] text-[14px] leading-7 text-[#647789] sm:text-[15px]">{amritStaticT("Registers, spreadsheets and scattered messages make everyday work harder than it needs to be. Bring your customers, deliveries, inventory and payments together with Amrit Jal.")}</p>
 
           {/* Highlight */}
           <div className="mt-6 flex max-w-[470px] items-center gap-3 rounded-2xl border border-[#DCEBEF] bg-white p-4 shadow-[0_5px_20px_rgba(7,27,45,0.035)]">
@@ -115,12 +107,8 @@ export default function BusinessChallengesSection() {
             </div>
 
             <div>
-              <p className="text-[13px] font-bold text-[#071B2D]">
-                Everything in one workspace
-              </p>
-              <p className="mt-0.5 text-xs leading-5 text-[#718395]">
-                Less manual work. More control over your business.
-              </p>
+              <p className="text-[13px] font-bold text-[#071B2D]">{amritStaticT("Everything in one workspace")}</p>
+              <p className="mt-0.5 text-xs leading-5 text-[#718395]">{amritStaticT("Less manual work. More control over your business.")}</p>
             </div>
           </div>
 
@@ -128,9 +116,7 @@ export default function BusinessChallengesSection() {
           <a
             href="#features"
             className="group mt-7 inline-flex min-h-[48px] items-center gap-3 rounded-xl bg-[#087E80] px-5 text-[13px] font-bold text-white shadow-[0_8px_20px_rgba(8,126,128,0.17)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#06696B] hover:shadow-[0_12px_25px_rgba(8,126,128,0.22)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#087E80]/20"
-          >
-            Explore the solution
-            <ArrowRight
+          >{amritStaticT("Explore the solution")}<ArrowRight
               size={16}
               className="transition-transform group-hover:translate-x-1"
             />
@@ -143,17 +129,11 @@ export default function BusinessChallengesSection() {
           {/* Comparison heading */}
           <div className="mb-4 flex items-center justify-between gap-3 px-1">
             <div>
-              <p className="text-[13px] font-bold text-[#071B2D]">
-                The difference is clear
-              </p>
-              <p className="mt-1 text-[11px] text-[#8191A0]">
-                From scattered work to organised operations
-              </p>
+              <p className="text-[13px] font-bold text-[#071B2D]">{amritStaticT("The difference is clear")}</p>
+              <p className="mt-1 text-[11px] text-[#8191A0]">{amritStaticT("From scattered work to organised operations")}</p>
             </div>
 
-            <span className="hidden rounded-full border border-[#DCEBEF] bg-white px-3 py-1.5 text-[10px] font-bold text-[#087E80] sm:inline-flex">
-              BEFORE / AFTER
-            </span>
+            <span className="hidden rounded-full border border-[#DCEBEF] bg-white px-3 py-1.5 text-[10px] font-bold text-[#087E80] sm:inline-flex">{amritStaticT("BEFORE / AFTER")}</span>
           </div>
 
           <div className="space-y-3">
@@ -177,12 +157,11 @@ export default function BusinessChallengesSection() {
                       <div className="min-w-0">
                         <div className="mb-1.5 flex items-center gap-2">
                           <span className="text-[9px] font-extrabold uppercase tracking-[0.13em] text-[#9AA7B2]">
-                            {String(index + 1).padStart(2, "0")} / Before
-                          </span>
+                            {String(index + 1).padStart(2, "0")}{" " + amritStaticT("/ Before")}</span>
                         </div>
 
                         <h3 className="text-[13px] font-bold text-[#263B4D]">
-                          {item.title}
+                          {amritStaticT(item.title)}
                         </h3>
 
                         <p className="mt-1.5 text-[11px] leading-[1.7] text-[#81909E] sm:text-xs">
@@ -199,9 +178,7 @@ export default function BusinessChallengesSection() {
 
                       <div className="min-w-0">
                         <div className="mb-1.5 flex items-center gap-2">
-                          <span className="text-[9px] font-extrabold uppercase tracking-[0.13em] text-[#087E80]">
-                            With Amrit Jal
-                          </span>
+                          <span className="text-[9px] font-extrabold uppercase tracking-[0.13em] text-[#087E80]">{amritStaticT("With Amrit Jal")}</span>
                         </div>
 
                         <p className="text-[11px] font-semibold leading-[1.7] text-[#385B60] sm:text-xs">
@@ -220,9 +197,7 @@ export default function BusinessChallengesSection() {
           {/* Bottom note */}
           <div className="mt-4 flex items-center gap-2 px-1">
             <FileText size={14} className="shrink-0 text-[#0C9295]" />
-            <p className="text-[11px] font-medium text-[#8191A0]">
-              One connected platform for your everyday water business.
-            </p>
+            <p className="text-[11px] font-medium text-[#8191A0]">{amritStaticT("One connected platform for your everyday water business.")}</p>
           </div>
         </div>
       </div>

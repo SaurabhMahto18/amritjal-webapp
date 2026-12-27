@@ -1,8 +1,10 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 export default function PublicSubscriptionPage({
   checkoutPath = "/subscription/checkout",
   loginPath = "/login",
   contactPath = "/contact",
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
   const initialTabSetRef = useRef(false);
 
@@ -410,12 +412,9 @@ export default function PublicSubscriptionPage({
           <div className="relative flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div className="max-w-xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                Amrit Jal · Subscription Centre
-              </span>
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />{amritStaticT("Amrit Jal · Subscription Centre")}</span>
 
-              <h1 className="mt-2 text-xl font-extrabold tracking-tight text-white sm:text-3xl">
-                Water Jar Business{" "}
+              <h1 className="mt-2 text-xl font-extrabold tracking-tight text-white sm:text-3xl">{amritStaticT("Water Jar Business")}{" "}
                 <span className="text-amber-400">Management Plans</span>
               </h1>
 
@@ -432,32 +431,26 @@ export default function PublicSubscriptionPage({
                     type="button"
                     onClick={() => navigate(loginPath)}
                     className="h-9 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-500"
-                  >
-                    Sign in
-                  </button>
+                  >{amritStaticT("Sign in")}</button>
                   <button
                     type="button"
                     onClick={() => navigate(contactPath)}
                     className="h-9 rounded-xl border border-white/15 bg-white/5 px-4 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
-                  >
-                    Contact sales
-                  </button>
+                  >{amritStaticT("Contact sales")}</button>
                 </>
               ) : (
                 <button
                   type="button"
                   onClick={() => navigate(contactPath)}
                   className="h-9 rounded-xl border border-white/15 bg-white/5 px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
-                >
-                  Need help? Contact support ↗
-                </button>
+                >{amritStaticT("Need help? Contact support ↗")}</button>
               )}
             </div>
           </div>
 
           {tabs.length > 1 && (
             <nav
-              aria-label="Subscription workspace"
+              aria-label={amritStaticT("Subscription workspace")}
               className="relative mt-4 flex flex-wrap gap-1.5 border-t border-white/10 pt-3.5"
             >
               {tabs.map((item) => {
@@ -497,7 +490,7 @@ export default function PublicSubscriptionPage({
             <button
               type="button"
               onClick={() => setToastSuccess("")}
-              aria-label="Dismiss"
+              aria-label={amritStaticT("Dismiss")}
             >
               <Icon name="close" size={14} />
             </button>
@@ -518,7 +511,7 @@ export default function PublicSubscriptionPage({
                   className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
                 >
                   <Icon name="refresh" size={13} />
-                  <span>Refresh</span>
+                  <span>{amritStaticT("Refresh")}</span>
                 </button>
               }
             />
@@ -549,7 +542,7 @@ export default function PublicSubscriptionPage({
                     className="inline-flex h-8 items-center gap-1 rounded-xl border border-amber-300 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-amber-50"
                   >
                     <Icon name="upload" size={12} />
-                    <span>Proof</span>
+                    <span>{amritStaticT("Proof")}</span>
                   </button>
 
                   <button
@@ -558,7 +551,7 @@ export default function PublicSubscriptionPage({
                     className="inline-flex h-8 items-center gap-1 rounded-xl bg-indigo-600 px-3 text-[11px] font-semibold text-white hover:bg-indigo-700"
                   >
                     <Icon name="edit" size={12} />
-                    <span>Edit</span>
+                    <span>{amritStaticT("Edit")}</span>
                   </button>
 
                   <button
@@ -568,7 +561,7 @@ export default function PublicSubscriptionPage({
                     className="inline-flex h-8 items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
                   >
                     <Icon name="trash" size={12} />
-                    <span>Delete</span>
+                    <span>{amritStaticT("Delete")}</span>
                   </button>
                 </div>
               </div>
@@ -591,9 +584,7 @@ export default function PublicSubscriptionPage({
             <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Recent Payments
-                  </h3>
+                  <h3 className="text-sm font-bold text-slate-900">{amritStaticT("Recent Payments")}</h3>
                   <p className="text-[11px] text-slate-500">
                     Your latest subscription transactions
                   </p>
@@ -603,15 +594,11 @@ export default function PublicSubscriptionPage({
                   type="button"
                   onClick={() => setTab("payments")}
                   className="text-xs font-semibold text-indigo-600 hover:underline"
-                >
-                  View all ↗
-                </button>
+                >{amritStaticT("View all ↗")}</button>
               </div>
 
               {loadingPayments ? (
-                <p className="mt-3 text-xs text-slate-500">
-                  Loading recent payments...
-                </p>
+                <p className="mt-3 text-xs text-slate-500">{amritStaticT("Loading recent payments...")}</p>
               ) : payments.length === 0 ? (
                 <p className="mt-3 text-xs text-slate-500">
                   No payment records found.
@@ -653,32 +640,32 @@ export default function PublicSubscriptionPage({
                               <button
                                 type="button"
                                 onClick={() => handleUploadProof(payment)}
-                                title="Upload or replace payment proof"
+                                title={amritStaticT("Upload or replace payment proof")}
                                 className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-[#faf8f5] px-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
                               >
                                 <Icon name="upload" size={11} />
-                                <span>Proof</span>
+                                <span>{amritStaticT("Proof")}</span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => openEditModal(payment)}
-                                title="Edit pending payment"
+                                title={amritStaticT("Edit pending payment")}
                                 className="inline-flex h-7 items-center gap-1 rounded-lg bg-indigo-50 px-2 text-[11px] font-semibold text-indigo-600 hover:bg-indigo-100"
                               >
                                 <Icon name="edit" size={11} />
-                                <span>Edit</span>
+                                <span>{amritStaticT("Edit")}</span>
                               </button>
 
                               <button
                                 type="button"
                                 disabled={deletingId === payment.id}
                                 onClick={() => handleDeletePending(payment)}
-                                title="Delete pending payment"
+                                title={amritStaticT("Delete pending payment")}
                                 className="inline-flex h-7 items-center gap-1 rounded-lg bg-rose-50 px-2 text-[11px] font-semibold text-rose-600 hover:bg-rose-100 disabled:opacity-50"
                               >
                                 <Icon name="trash" size={11} />
-                                <span>Delete</span>
+                                <span>{amritStaticT("Delete")}</span>
                               </button>
                             </div>
                           )}
@@ -701,9 +688,7 @@ export default function PublicSubscriptionPage({
                   <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
                     Plans & Pricing
                   </p>
-                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">
-                    Choose the right customer capacity
-                  </h2>
+                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">{amritStaticT("Choose the right customer capacity")}</h2>
                 </div>
 
                 {/* Monthly / Yearly Switch */}
@@ -727,9 +712,7 @@ export default function PublicSubscriptionPage({
                               ? "bg-white/20 text-white"
                               : "bg-emerald-50 text-emerald-700"
                           }`}
-                        >
-                          2 Mo Free
-                        </span>
+                        >{amritStaticT("2 Mo Free")}</span>
                       )}
                     </button>
                   ))}
@@ -785,9 +768,7 @@ export default function PublicSubscriptionPage({
                   type="button"
                   onClick={() => setPlanTier("all")}
                   className="mt-3 text-xs font-bold text-indigo-600 hover:underline"
-                >
-                  Show all plans
-                </button>
+                >{amritStaticT("Show all plans")}</button>
               </div>
             ) : (
               <div className="grid items-stretch gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -824,7 +805,7 @@ export default function PublicSubscriptionPage({
                 onClick={() => navigate(contactPath)}
                 className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
               >
-                <span>Contact sales</span>
+                <span>{amritStaticT("Contact sales")}</span>
                 <Icon name="arrow" size={13} />
               </button>
             </div>
@@ -845,7 +826,7 @@ export default function PublicSubscriptionPage({
                   className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
                 >
                   <Icon name="refresh" size={13} />
-                  <span>Refresh</span>
+                  <span>{amritStaticT("Refresh")}</span>
                 </button>
               }
             />
@@ -865,7 +846,7 @@ export default function PublicSubscriptionPage({
 
         {/* Compact Footer */}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-4 text-[11px] text-slate-400">
-          <p>© {new Date().getFullYear()} Amrit Jal · Subscription Centre</p>
+          <p>© {new Date().getFullYear()}{" " + amritStaticT("Amrit Jal · Subscription Centre")}</p>
           <p>All prices in INR · Manual payments subject to verification</p>
         </footer>
       </div>
@@ -890,15 +871,13 @@ export default function PublicSubscriptionPage({
               <h3
                 id="public-edit-pending-title"
                 className="text-xs font-bold uppercase tracking-wider sm:text-sm"
-              >
-                Edit Pending Payment
-              </h3>
+              >{amritStaticT("Edit Pending Payment")}</h3>
 
               <button
                 type="button"
                 disabled={savingEdit}
                 onClick={() => setEditingPayment(null)}
-                aria-label="Close modal"
+                aria-label={amritStaticT("Close modal")}
                 className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20"
               >
                 <Icon name="close" size={15} />
@@ -908,9 +887,7 @@ export default function PublicSubscriptionPage({
             <form onSubmit={handleSaveEdit} className="space-y-3.5 p-4">
               <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs">
                 <div>
-                  <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Payment Method
-                  </span>
+                  <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Payment Method")}</span>
                   <div className="grid grid-cols-2 gap-2">
                     {[
                       ["upi", "UPI"],
@@ -936,9 +913,7 @@ export default function PublicSubscriptionPage({
                   <label
                     htmlFor="public-edit-utr"
                     className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500"
-                  >
-                    UTR / Transaction Reference
-                  </label>
+                  >{amritStaticT("UTR / Transaction Reference")}</label>
                   <input
                     id="public-edit-utr"
                     type="text"
@@ -946,7 +921,7 @@ export default function PublicSubscriptionPage({
                     maxLength={120}
                     value={editRef}
                     onChange={(e) => setEditRef(e.target.value)}
-                    placeholder="Enter updated UTR or transaction ID"
+                    placeholder={amritStaticT("Enter updated UTR or transaction ID")}
                     className="h-10 w-full rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 font-mono text-xs text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10"
                   />
                 </div>
@@ -958,16 +933,14 @@ export default function PublicSubscriptionPage({
                   disabled={savingEdit}
                   onClick={() => setEditingPayment(null)}
                   className="h-9 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
+                >{amritStaticT("Cancel")}</button>
 
                 <button
                   type="submit"
                   disabled={savingEdit || !editRef.trim()}
                   className="h-9 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700 disabled:opacity-50"
                 >
-                  {savingEdit ? "Saving..." : "Save Changes"}
+                  {savingEdit ? amritStaticT("Saving...") : amritStaticT("Save Changes")}
                 </button>
               </div>
             </form>

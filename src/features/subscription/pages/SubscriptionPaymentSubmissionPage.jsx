@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -20,6 +21,7 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
 export default function SubscriptionPaymentSubmissionPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
@@ -135,7 +137,7 @@ export default function SubscriptionPaymentSubmissionPage() {
             <button
               type="button"
               onClick={() => navigate("/subscription")}
-              aria-label="Back to subscription"
+              aria-label={amritStaticT("Back to subscription")}
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-indigo-600 shadow-2xs transition hover:bg-indigo-50/50"
             >
               <ArrowLeft size={14} />
@@ -143,9 +145,7 @@ export default function SubscriptionPaymentSubmissionPage() {
             </button>
 
             <div>
-              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                Submit Payment Proof
-              </h1>
+              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">{amritStaticT("Submit Payment Proof")}</h1>
               <p className="text-[11px] text-slate-500">
                 Upload your UPI or bank transfer screenshot
               </p>
@@ -190,18 +190,18 @@ export default function SubscriptionPaymentSubmissionPage() {
               <button
                 type="button"
                 onClick={handleCopyId}
-                aria-label="Copy payment ID"
+                aria-label={amritStaticT("Copy payment ID")}
                 className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-white/10 px-2.5 text-[11px] font-semibold text-slate-200 transition hover:bg-white/20"
               >
                 {copied ? (
                   <>
                     <Check size={12} className="text-emerald-400" />
-                    <span>Copied</span>
+                    <span>{amritStaticT("Copied")}</span>
                   </>
                 ) : (
                   <>
                     <Copy size={12} />
-                    <span>Copy</span>
+                    <span>{amritStaticT("Copy")}</span>
                   </>
                 )}
               </button>
@@ -299,15 +299,13 @@ export default function SubscriptionPaymentSubmissionPage() {
                     disabled={saving}
                     onClick={() => fileInputRef.current?.click()}
                     className="h-7 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-                  >
-                    Replace
-                  </button>
+                  >{amritStaticT("Replace")}</button>
 
                   <button
                     type="button"
                     disabled={saving}
                     onClick={() => setFile(null)}
-                    aria-label="Remove screenshot"
+                    aria-label={amritStaticT("Remove screenshot")}
                     className="flex h-7 w-7 items-center justify-center rounded-lg border border-rose-200/80 bg-rose-50 text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
                   >
                     <X size={13} />
@@ -318,7 +316,7 @@ export default function SubscriptionPaymentSubmissionPage() {
               <div className="overflow-hidden rounded-xl border border-slate-200/70 bg-white p-2">
                 <img
                   src={preview}
-                  alt="Selected payment proof"
+                  alt={amritStaticT("Selected payment proof")}
                   className="mx-auto max-h-72 w-full rounded-lg object-contain"
                 />
               </div>
@@ -353,7 +351,7 @@ export default function SubscriptionPaymentSubmissionPage() {
               <button
                 type="button"
                 onClick={() => setError("")}
-                aria-label="Dismiss error"
+                aria-label={amritStaticT("Dismiss error")}
               >
                 <X size={14} />
               </button>

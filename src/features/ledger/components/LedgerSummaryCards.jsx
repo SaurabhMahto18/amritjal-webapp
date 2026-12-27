@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { Scale, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 
 const DEFAULT_CURRENCY = "INR";
@@ -97,6 +98,7 @@ export default function LedgerSummaryCards({
   closingBalance,
   currency = DEFAULT_CURRENCY,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const opening = Number(openingBalance) || 0;
   const debit = Number(totalDebit) || 0;
   const credit = Number(totalCredit) || 0;
@@ -143,7 +145,7 @@ export default function LedgerSummaryCards({
 
   return (
     <section
-      aria-label="Ledger summary"
+      aria-label={amritStaticT("Ledger summary")}
       className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4"
     >
       {cards.map((card) => (

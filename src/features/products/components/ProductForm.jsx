@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
   Save,
@@ -42,6 +43,7 @@ export default function ProductForm({
   onCancel,
   saving = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
 
@@ -168,7 +170,7 @@ export default function ProductForm({
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Product Name" required>
+        <Field label={amritStaticT("Product Name")} required>
           <input
             name="name"
             value={form.name}
@@ -177,15 +179,13 @@ export default function ProductForm({
             maxLength={150}
             disabled={saving}
             className={inputClass}
-            placeholder="e.g. 20L Mineral Water Jar"
+            placeholder={amritStaticT("e.g. 20L Mineral Water Jar")}
           />
         </Field>
 
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-xs font-extrabold text-[#20223A]">
-              SKU / Product Code
-            </label>
+            <label className="text-xs font-extrabold text-[#20223A]">{amritStaticT("SKU / Product Code")}</label>
             <button
               type="button"
               onClick={generateSku}
@@ -203,11 +203,11 @@ export default function ProductForm({
             maxLength={80}
             disabled={saving}
             className={inputClass}
-            placeholder="Optional product code"
+            placeholder={amritStaticT("Optional product code")}
           />
         </div>
 
-        <Field label="Category">
+        <Field label={amritStaticT("Category")}>
           <select
             name="category"
             value={form.category}
@@ -217,13 +217,13 @@ export default function ProductForm({
           >
             {categories.map((category) => (
               <option key={category.value} value={category.value}>
-                {category.label}
+                {amritStaticT(category.label)}
               </option>
             ))}
           </select>
         </Field>
 
-        <Field label="Unit">
+        <Field label={amritStaticT("Unit")}>
           <select
             name="unit"
             value={form.unit}
@@ -235,11 +235,11 @@ export default function ProductForm({
             <option value="bottle">Bottle</option>
             <option value="piece">Piece</option>
             <option value="pack">Pack</option>
-            <option value="unit">Unit</option>
+            <option value="unit">{amritStaticT("Unit")}</option>
           </select>
         </Field>
 
-        <Field label="Cost Price (₹)" required>
+        <Field label={amritStaticT("Cost Price (₹)")} required>
           <input
             name="costPrice"
             type="number"
@@ -254,7 +254,7 @@ export default function ProductForm({
           />
         </Field>
 
-        <Field label="Selling Price (₹)" required>
+        <Field label={amritStaticT("Selling Price (₹)")} required>
           <input
             name="sellingPrice"
             type="number"
@@ -269,7 +269,7 @@ export default function ProductForm({
           />
         </Field>
 
-        <Field label="Current Stock" required>
+        <Field label={amritStaticT("Current Stock")} required>
           <input
             name="stockQuantity"
             type="number"
@@ -314,7 +314,7 @@ export default function ProductForm({
         </div>
 
         <div className="sm:col-span-2">
-          <Field label="Description">
+          <Field label={amritStaticT("Description")}>
             <textarea
               name="description"
               value={form.description}
@@ -337,7 +337,7 @@ export default function ProductForm({
           className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-5 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-100 disabled:opacity-50"
         >
           <X size={16} />
-          <span>Cancel</span>
+          <span>{amritStaticT("Cancel")}</span>
         </button>
 
         <button
@@ -352,10 +352,10 @@ export default function ProductForm({
           )}
           <span>
             {saving
-              ? "Saving..."
+              ? amritStaticT("Saving...")
               : initialData
-                ? "Update Product"
-                : "Save Product"}
+                ? amritStaticT("Update Product")
+                : amritStaticT("Save Product")}
           </span>
         </button>
       </div>

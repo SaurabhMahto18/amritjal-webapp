@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import {
   UserRound,
@@ -203,6 +204,7 @@ export default function CustomerForm({
   onCancel,
   submitting = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState(() => ({
     ...initialValues,
     ...initialData,
@@ -440,29 +442,29 @@ export default function CustomerForm({
       <section className="overflow-hidden rounded-2xl border border-[#E6E4DD] bg-white shadow-2xs">
         <SectionHeading
           icon={UserRound}
-          title="Customer Information"
-          description="Basic profile, contact numbers & delivery schedule"
+          title={amritStaticT("Customer Information")}
+          description={amritStaticT("Basic profile, contact numbers & delivery schedule")}
           badge="Step 1"
         />
 
         <div className="grid grid-cols-1 gap-3.5 p-3.5 sm:grid-cols-2 sm:gap-5 sm:p-6">
           <Field
-            label="Full Name"
+            label={amritStaticT("Full Name")}
             name="name"
             value={form.name}
             onChange={handleChange}
-            placeholder="Enter full name"
+            placeholder={amritStaticT("Enter full name")}
             icon={UserRound}
             autoComplete="name"
             required
           />
 
           <Field
-            label="Mobile No"
+            label={amritStaticT("Mobile No")}
             name="phone"
             value={form.phone}
             onChange={handlePhoneChange}
-            placeholder="10-digit mobile number"
+            placeholder={amritStaticT("10-digit mobile number")}
             icon={Phone}
             type="tel"
             inputMode="numeric"
@@ -474,9 +476,7 @@ export default function CustomerForm({
           {/* Billing Mobile No */}
           <div className="rounded-xl border border-[#ECEAE2] bg-[#FAF9F5]/70 p-3 sm:col-span-2 sm:p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <label htmlFor="billingPhone" className="text-[11px] sm:text-xs font-bold text-[#20223A]">
-                Billing Mobile No
-                <span className="ml-1 text-rose-500" aria-hidden="true">
+              <label htmlFor="billingPhone" className="text-[11px] sm:text-xs font-bold text-[#20223A]">{amritStaticT("Billing Mobile No")}<span className="ml-1 text-rose-500" aria-hidden="true">
                   *
                 </span>
               </label>
@@ -496,12 +496,12 @@ export default function CustomerForm({
             </div>
 
             <Field
-              label="Billing Mobile No"
+              label={amritStaticT("Billing Mobile No")}
               hideLabel
               name="billingPhone"
               value={form.sameBillingPhone ? form.phone : form.billingPhone}
               onChange={handleBillingPhoneChange}
-              placeholder="10-digit billing mobile number"
+              placeholder={amritStaticT("10-digit billing mobile number")}
               icon={Phone}
               type="tel"
               inputMode="numeric"
@@ -534,7 +534,7 @@ export default function CustomerForm({
           />
 
           <Field
-            label="Email"
+            label={amritStaticT("Email")}
             name="email"
             value={form.email}
             onChange={handleChange}
@@ -545,21 +545,21 @@ export default function CustomerForm({
           />
 
           <Field
-            label="Area / Mohalla"
+            label={amritStaticT("Area / Mohalla")}
             name="area"
             value={form.area}
             onChange={handleChange}
-            placeholder="e.g. Main Market"
+            placeholder={amritStaticT("e.g. Main Market")}
             icon={Navigation}
             autoComplete="address-level2"
           />
 
           <Field
-            label="Full Address"
+            label={amritStaticT("Full Address")}
             name="address"
             value={form.address}
             onChange={handleChange}
-            placeholder="House number, street, landmark"
+            placeholder={amritStaticT("House number, street, landmark")}
             icon={MapPin}
             autoComplete="street-address"
           />
@@ -568,16 +568,14 @@ export default function CustomerForm({
           <div className="min-w-0">
             <span className={labelClass}>
               <span className="inline-flex items-center gap-1.5">
-                <Clock size={13} className="text-indigo-600" aria-hidden="true" />
-                Delivery Shift
-                <span className="text-rose-500" aria-hidden="true">
+                <Clock size={13} className="text-indigo-600" aria-hidden="true" />{amritStaticT("Delivery Shift")}<span className="text-rose-500" aria-hidden="true">
                   *
                 </span>
               </span>
             </span>
             <div
               role="group"
-              aria-label="Delivery Shift"
+              aria-label={amritStaticT("Delivery Shift")}
               className="grid grid-cols-4 gap-1.5"
             >
               {["Morning", "Afternoon", "Evening", "Night"].map((value) => {
@@ -607,16 +605,14 @@ export default function CustomerForm({
           <div className="min-w-0">
             <span className={labelClass}>
               <span className="inline-flex items-center gap-1.5">
-                <Bell size={13} className="text-indigo-600" aria-hidden="true" />
-                Payment Reminder
-                <span className="text-rose-500" aria-hidden="true">
+                <Bell size={13} className="text-indigo-600" aria-hidden="true" />{amritStaticT("Payment Reminder")}<span className="text-rose-500" aria-hidden="true">
                   *
                 </span>
               </span>
             </span>
             <div
               role="group"
-              aria-label="Payment Reminder"
+              aria-label={amritStaticT("Payment Reminder")}
               className="grid grid-cols-3 gap-1.5"
             >
               {["Daily", "Weekly", "Monthly"].map((value) => {
@@ -663,14 +659,14 @@ export default function CustomerForm({
       <section className="overflow-hidden rounded-2xl border border-[#E6E4DD] bg-white shadow-2xs">
         <SectionHeading
           icon={Wallet}
-          title="Pricing & Account"
-          description="Set default per-jar rate and starting ledger balance"
+          title={amritStaticT("Pricing & Account")}
+          description={amritStaticT("Set default per-jar rate and starting ledger balance")}
           badge="Step 2"
         />
 
         <div className="grid grid-cols-2 gap-3 p-3.5 sm:gap-5 sm:p-6">
           <Field
-            label="Price Per Jar (₹)"
+            label={amritStaticT("Price Per Jar (₹)")}
             name="jarRate"
             value={form.jarRate}
             onChange={handleChange}
@@ -685,7 +681,7 @@ export default function CustomerForm({
           />
 
           <Field
-            label="Opening Balance (₹)"
+            label={amritStaticT("Opening Balance (₹)")}
             name="openingBalance"
             value={form.openingBalance}
             onChange={handleChange}
@@ -720,15 +716,13 @@ export default function CustomerForm({
       <section className="overflow-hidden rounded-2xl border border-[#E6E4DD] bg-white shadow-2xs">
         <SectionHeading
           icon={FileText}
-          title="Additional Notes"
-          description="Optional delivery instructions or landmarks"
+          title={amritStaticT("Additional Notes")}
+          description={amritStaticT("Optional delivery instructions or landmarks")}
           badge="Optional"
         />
 
         <div className="p-3.5 sm:p-6">
-          <label htmlFor="notes" className={labelClass}>
-            Notes
-          </label>
+          <label htmlFor="notes" className={labelClass}>{amritStaticT("Notes")}</label>
 
           <textarea
             id="notes"
@@ -763,7 +757,7 @@ export default function CustomerForm({
                 className="inline-flex h-10 sm:h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-4 text-xs sm:text-sm font-bold text-[#20223A] transition hover:bg-slate-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <ArrowLeft size={15} aria-hidden="true" />
-                <span>Cancel</span>
+                <span>{amritStaticT("Cancel")}</span>
               </button>
             )}
 
@@ -789,7 +783,7 @@ export default function CustomerForm({
                 <Save size={16} aria-hidden="true" />
               )}
 
-              <span>{submitting ? "Saving..." : "Save Customer"}</span>
+              <span>{submitting ? amritStaticT("Saving...") : amritStaticT("Save Customer")}</span>
             </button>
           </div>
         </div>

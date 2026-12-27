@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../i18n/LanguageProvider";
 
 import { useEffect, useState } from "react";
 import {
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 
 export default function PWAInstallPrompt() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [visible, setVisible] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
@@ -121,9 +123,7 @@ export default function PWAInstallPrompt() {
 
           <div className="min-w-0 flex-1">
 
-            <h3 className="font-bold text-slate-900">
-              Install Amrit Jal
-            </h3>
+            <h3 className="font-bold text-slate-900">{amritStaticT("Install Amrit Jal")}</h3>
 
             <p className="mt-1 text-sm leading-5 text-slate-500">
               Add Amrit Jal to your home screen for quick access
@@ -139,16 +139,14 @@ export default function PWAInstallPrompt() {
               >
                 <Download size={16} />
 
-                {isIOS ? "Add to Home Screen" : "Download App"}
+                {isIOS ? amritStaticT("Add to Home Screen") : amritStaticT("Download App")}
               </button>
 
               <button
                 type="button"
                 onClick={handleDismiss}
                 className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100"
-              >
-                Not now
-              </button>
+              >{amritStaticT("Not now")}</button>
 
             </div>
           </div>
@@ -156,7 +154,7 @@ export default function PWAInstallPrompt() {
           <button
             type="button"
             onClick={handleDismiss}
-            aria-label="Close install banner"
+            aria-label={amritStaticT("Close install banner")}
             className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
           >
             <X size={19} />
@@ -174,14 +172,12 @@ export default function PWAInstallPrompt() {
 
             <div className="flex items-center justify-between gap-3">
 
-              <h3 className="text-lg font-bold text-slate-900">
-                Add Amrit Jal to Home Screen
-              </h3>
+              <h3 className="text-lg font-bold text-slate-900">{amritStaticT("Add Amrit Jal to Home Screen")}</h3>
 
               <button
                 type="button"
                 onClick={() => setShowIOSHelp(false)}
-                aria-label="Close instructions"
+                aria-label={amritStaticT("Close instructions")}
                 className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
               >
                 <X size={20} />
@@ -234,9 +230,7 @@ export default function PWAInstallPrompt() {
               type="button"
               onClick={() => setShowIOSHelp(false)}
               className="mt-6 w-full rounded-xl bg-cyan-700 p-3 font-bold text-white transition hover:bg-cyan-800"
-            >
-              Got it
-            </button>
+            >{amritStaticT("Got it")}</button>
 
           </div>
         </div>

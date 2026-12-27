@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import {
   Filter,
@@ -218,6 +219,7 @@ function LoadingState() {
 ---------------------------------- */
 
 function EmptyState({ filtered, onReset }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div className="px-4 py-12 text-center">
       <span className="mx-auto flex size-13 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100">
@@ -225,7 +227,7 @@ function EmptyState({ filtered, onReset }) {
       </span>
 
       <p className="mt-3.5 text-sm sm:text-base font-extrabold text-[#20223A]">
-        {filtered ? "No matching transactions" : "No ledger entries yet"}
+        {filtered ? amritStaticT("No matching transactions") : "No ledger entries yet"}
       </p>
 
       <p className="mx-auto mt-1 max-w-xs text-xs text-slate-500">
@@ -241,7 +243,7 @@ function EmptyState({ filtered, onReset }) {
           className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-indigo-700"
         >
           <RotateCcw size={13} aria-hidden="true" />
-          <span>Reset Filters</span>
+          <span>{amritStaticT("Reset Filters")}</span>
         </button>
       )}
     </div>
@@ -253,6 +255,7 @@ function EmptyState({ filtered, onReset }) {
 ---------------------------------- */
 
 function TransactionCard({ entry }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const debit = getDebit(entry);
   const credit = getCredit(entry);
   const balance = getBalance(entry);
@@ -272,8 +275,7 @@ function TransactionCard({ entry }) {
           </p>
 
           {getReference(entry) && (
-            <p className="mt-0.5 break-all text-[10px] font-medium text-slate-500">
-              Ref: {getReference(entry)}
+            <p className="mt-0.5 break-all text-[10px] font-medium text-slate-500">{amritStaticT("Ref:") + " "}{getReference(entry)}
             </p>
           )}
         </div>
@@ -291,7 +293,7 @@ function TransactionCard({ entry }) {
         <div className="min-w-0 px-1.5">
           <p className="flex items-center justify-center gap-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
             <ArrowUpRight size={10} className="text-rose-500" aria-hidden="true" />
-            <span>Debit</span>
+            <span>{amritStaticT("Debit")}</span>
           </p>
 
           <p className="mt-0.5 truncate text-[11px] font-extrabold text-rose-600 tabular-nums">
@@ -306,7 +308,7 @@ function TransactionCard({ entry }) {
               className="text-emerald-600"
               aria-hidden="true"
             />
-            <span>Credit</span>
+            <span>{amritStaticT("Credit")}</span>
           </p>
 
           <p className="mt-0.5 truncate text-[11px] font-extrabold text-emerald-700 tabular-nums">
@@ -315,9 +317,7 @@ function TransactionCard({ entry }) {
         </div>
 
         <div className="min-w-0 px-1.5">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-            Balance
-          </p>
+          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Balance")}</p>
 
           <p className="mt-0.5 truncate text-[11px] font-extrabold text-[#20223A] tabular-nums">
             {balance !== undefined && balance !== null
@@ -335,17 +335,18 @@ function TransactionCard({ entry }) {
 ---------------------------------- */
 
 function DesktopLedgerTable({ entries }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div className="hidden overflow-x-auto md:block">
       <table className="w-full min-w-[850px] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            <th className="px-5 py-3.5">Date</th>
-            <th className="px-5 py-3.5">Particulars</th>
-            <th className="px-5 py-3.5">Type</th>
-            <th className="px-5 py-3.5 text-right">Debit</th>
-            <th className="px-5 py-3.5 text-right">Credit</th>
-            <th className="px-5 py-3.5 text-right">Balance</th>
+            <th className="px-5 py-3.5">{amritStaticT("Date")}</th>
+            <th className="px-5 py-3.5">{amritStaticT("Particulars")}</th>
+            <th className="px-5 py-3.5">{amritStaticT("Type")}</th>
+            <th className="px-5 py-3.5 text-right">{amritStaticT("Debit")}</th>
+            <th className="px-5 py-3.5 text-right">{amritStaticT("Credit")}</th>
+            <th className="px-5 py-3.5 text-right">{amritStaticT("Balance")}</th>
           </tr>
         </thead>
 
@@ -372,8 +373,7 @@ function DesktopLedgerTable({ entries }) {
                   </p>
 
                   {getReference(entry) && (
-                    <p className="mt-0.5 text-[11px] text-slate-400">
-                      Ref: {getReference(entry)}
+                    <p className="mt-0.5 text-[11px] text-slate-400">{amritStaticT("Ref:") + " "}{getReference(entry)}
                     </p>
                   )}
                 </td>
@@ -424,6 +424,7 @@ export default function CustomerLedgerSection({
   loading = false,
   error = "",
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [showFilters, setShowFilters] = useState(false);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -588,16 +589,13 @@ export default function CustomerLedgerSection({
                 </span>
 
                 <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200 tabular-nums">
-                  {filteredEntries.length} Entries
-                </span>
+                  {filteredEntries.length}{" " + amritStaticT("Entries")}</span>
               </div>
 
               <h2
                 id="customer-ledger-heading"
                 className="mt-1.5 text-base sm:text-xl font-extrabold tracking-tight text-white"
-              >
-                Customer Ledger
-              </h2>
+              >{amritStaticT("Customer Ledger")}</h2>
 
               <p className="mt-0.5 text-[11px] sm:text-xs text-slate-300">
                 {customer?.name
@@ -614,7 +612,7 @@ export default function CustomerLedgerSection({
               className="inline-flex h-9 sm:h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-bold text-[#20223A] shadow-2xs transition hover:bg-indigo-50 active:scale-95"
             >
               <ArrowDownToLine size={14} aria-hidden="true" />
-              <span>Export CSV</span>
+              <span>{amritStaticT("Export CSV")}</span>
             </button>
           )}
         </div>
@@ -633,7 +631,7 @@ export default function CustomerLedgerSection({
           {/* Type Pill Tabs */}
           <div
             role="group"
-            aria-label="Filter ledger by transaction type"
+            aria-label={amritStaticT("Filter ledger by transaction type")}
             className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {[
@@ -656,7 +654,7 @@ export default function CustomerLedgerSection({
                       : "text-slate-600 hover:text-[#20223A]"
                   }`}
                 >
-                  {tab.label}
+                  {amritStaticT(tab.label)}
                 </button>
               );
             })}
@@ -674,15 +672,15 @@ export default function CustomerLedgerSection({
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search particulars or ref..."
-                aria-label="Search ledger entries"
+                placeholder={amritStaticT("Search particulars or ref...")}
+                aria-label={amritStaticT("Search ledger entries")}
                 className="h-10 w-full min-w-0 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] pl-9 pr-8 text-xs sm:text-sm text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  aria-label="Clear search"
+                  aria-label={amritStaticT("Clear search")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-200/60 hover:text-[#20223A]"
                 >
                   <X size={13} />
@@ -714,11 +712,11 @@ export default function CustomerLedgerSection({
               <button
                 type="button"
                 onClick={resetFilters}
-                title="Reset filters"
+                title={amritStaticT("Reset filters")}
                 className="inline-flex h-10 shrink-0 items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-[#20223A]"
               >
                 <RotateCcw size={14} aria-hidden="true" />
-                <span className="hidden sm:inline">Reset</span>
+                <span className="hidden sm:inline">{amritStaticT("Reset")}</span>
               </button>
             )}
           </div>
@@ -728,9 +726,7 @@ export default function CustomerLedgerSection({
         {showFilters && (
           <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#F1EFEA] pt-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold text-slate-600">
-                From Date
-              </label>
+              <label className="mb-1.5 block text-[11px] font-bold text-slate-600">{amritStaticT("From Date")}</label>
 
               <input
                 type="date"
@@ -742,9 +738,7 @@ export default function CustomerLedgerSection({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[11px] font-bold text-slate-600">
-                To Date
-              </label>
+              <label className="mb-1.5 block text-[11px] font-bold text-slate-600">{amritStaticT("To Date")}</label>
 
               <input
                 type="date"
@@ -762,9 +756,7 @@ export default function CustomerLedgerSection({
       <section className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]">
         <div className="flex items-center justify-between gap-2 border-b border-[#F1EFEA] px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
-            <h3 className="text-sm sm:text-base font-extrabold text-[#20223A]">
-              Payment & Ledger History
-            </h3>
+            <h3 className="text-sm sm:text-base font-extrabold text-[#20223A]">{amritStaticT("Payment & Ledger History")}</h3>
 
             <p className="mt-0.5 text-[11px] text-slate-500">
               {customer?.name
@@ -774,7 +766,7 @@ export default function CustomerLedgerSection({
           </div>
 
           <span className="shrink-0 rounded-full border border-[#ECEAE2] bg-[#FAF9F5] px-2.5 py-0.5 text-[11px] font-bold text-slate-600 tabular-nums">
-            {loading ? "Loading" : `${filteredEntries.length} entries`}
+            {loading ? amritStaticT("Loading") : `${filteredEntries.length} entries`}
           </span>
         </div>
 
@@ -785,9 +777,7 @@ export default function CustomerLedgerSection({
             <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-100">
               <AlertCircle size={22} aria-hidden="true" />
             </div>
-            <p className="mt-3 text-sm font-extrabold text-[#20223A]">
-              Unable to load ledger
-            </p>
+            <p className="mt-3 text-sm font-extrabold text-[#20223A]">{amritStaticT("Unable to load ledger")}</p>
             <p className="mt-1 text-xs text-rose-600">{error}</p>
           </div>
         ) : filteredEntries.length === 0 ? (
@@ -810,19 +800,15 @@ export default function CustomerLedgerSection({
         )}
 
         <div className="flex items-center justify-between gap-2 border-t border-[#F1EFEA] bg-[#FAF9F5] px-4 py-2.5 text-[11px] font-medium text-slate-500 sm:px-5">
-          <span>
-            Showing {loading ? "—" : filteredEntries.length} of{" "}
-            {safeEntries.length} entries
-          </span>
+          <span>{amritStaticT("Showing") + " "}{loading ? "—" : filteredEntries.length}{" " + amritStaticT("of")}{" "}
+            {safeEntries.length}{" " + amritStaticT("entries")}</span>
 
           {hasActiveFilters && (
             <button
               type="button"
               onClick={resetFilters}
               className="font-bold text-indigo-700 hover:underline"
-            >
-              Clear filters
-            </button>
+            >{amritStaticT("Clear filters")}</button>
           )}
         </div>
       </section>

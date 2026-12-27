@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { Users, UserSearch } from "lucide-react";
 import CustomerListItem from "./CustomerListItem";
 import CustomerPagination from "./CustomerPagination";
@@ -12,6 +13,7 @@ export default function CustomerList({
   onPageChange,
   loading = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
       {/* HEADER */}
@@ -21,9 +23,7 @@ export default function CustomerList({
             <Users size={15} />
           </div>
           <div>
-            <h2 className="text-xs font-bold tracking-wider text-slate-800 uppercase">
-              Customer Directory
-            </h2>
+            <h2 className="text-xs font-bold tracking-wider text-slate-800 uppercase">{amritStaticT("Customer Directory")}</h2>
           </div>
         </div>
 
@@ -54,9 +54,7 @@ export default function CustomerList({
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
               <UserSearch size={22} />
             </div>
-            <p className="mt-3 text-sm font-bold text-slate-800">
-              No customers found
-            </p>
+            <p className="mt-3 text-sm font-bold text-slate-800">{amritStaticT("No customers found")}</p>
             <p className="mt-1 max-w-[220px] text-xs text-slate-400">
               Try clearing your search query or switching customer groups.
             </p>

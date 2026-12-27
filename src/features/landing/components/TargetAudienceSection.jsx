@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState } from "react";
 import {
   Droplet,
@@ -77,6 +78,7 @@ const audiences = [
 const capabilityIcons = [Users, Package, Receipt];
 
 function AudienceCard({ audience, active, onSelect }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const Icon = audience.icon;
 
   return (
@@ -132,7 +134,7 @@ function AudienceCard({ audience, active, onSelect }) {
           className="text-[10px] font-extrabold uppercase tracking-[0.12em]"
           style={{ color: active ? audience.accent : "#84918B" }}
         >
-          {active ? "Currently selected" : "Explore business type"}
+          {active ? amritStaticT("Currently selected") : amritStaticT("Explore business type")}
         </span>
         <span
           className={[
@@ -154,6 +156,7 @@ function AudienceCard({ audience, active, onSelect }) {
 }
 
 export default function TargetAudienceSection() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
   const activeAudience = audiences[activeIndex];
   const ActiveIcon = activeAudience.icon;
@@ -178,24 +181,16 @@ export default function TargetAudienceSection() {
         <header className="mx-auto max-w-[720px] text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5">
             <span className="size-1.5 rounded-full bg-[#087E80]" />
-            <span className="text-[9px] font-extrabold uppercase tracking-[0.17em] text-[#087E80]">
-              Who we serve
-            </span>
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.17em] text-[#087E80]">{amritStaticT("Who we serve")}</span>
           </div>
 
           <h2
             id="audience-heading"
             className="mt-4 text-balance text-[28px] font-black leading-[1.12] tracking-[-0.04em] text-[#F2F8F6] sm:text-[36px] lg:text-[42px]"
-          >
-            Built for the way
-            <span className="block text-[#087E80]">your water business works.</span>
+          >{amritStaticT("Built for the way")}<span className="block text-[#087E80]">{amritStaticT("your water business works.")}</span>
           </h2>
 
-          <p className="mx-auto mt-3 max-w-[600px] text-[12px] leading-6 text-[#A6BBB5] sm:text-[14px]">
-            From local water jar suppliers to expanding distribution agencies,
-            Amrit Jal brings your everyday customer, delivery and business
-            operations into one organised place.
-          </p>
+          <p className="mx-auto mt-3 max-w-[600px] text-[12px] leading-6 text-[#A6BBB5] sm:text-[14px]">{amritStaticT("From local water jar suppliers to expanding distribution agencies, Amrit Jal brings your everyday customer, delivery and business operations into one organised place.")}</p>
         </header>
 
         <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:mt-8 lg:grid-cols-4 lg:gap-3">
@@ -227,9 +222,7 @@ export default function TargetAudienceSection() {
               </span>
 
               <div className="min-w-0">
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#8FA9A1]">
-                  Selected business type
-                </p>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#8FA9A1]">{amritStaticT("Selected business type")}</p>
                 <h3 className="mt-1 text-base font-extrabold tracking-tight text-[#F2F8F6] sm:text-lg">
                   {activeAudience.title}
                 </h3>
@@ -240,9 +233,7 @@ export default function TargetAudienceSection() {
             </div>
 
             <div>
-              <p className="mb-2.5 text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#8FA9A1]">
-                Workflows that matter
-              </p>
+              <p className="mb-2.5 text-[9px] font-extrabold uppercase tracking-[0.15em] text-[#8FA9A1]">{amritStaticT("Workflows that matter")}</p>
               <div className="grid gap-2 sm:grid-cols-3">
                 {activeAudience.capabilities.map((item, index) => {
                   const CapabilityIcon = capabilityIcons[index];
@@ -275,21 +266,15 @@ export default function TargetAudienceSection() {
               <Sparkles size={18} />
             </span>
             <div>
-              <p className="text-[13px] font-extrabold text-[#EAF3F0]">
-                One platform. Different business needs.
-              </p>
-              <p className="mt-1 text-[11px] leading-5 text-[#9BB0A9]">
-                Keep your water delivery business organised as it grows.
-              </p>
+              <p className="text-[13px] font-extrabold text-[#EAF3F0]">{amritStaticT("One platform. Different business needs.")}</p>
+              <p className="mt-1 text-[11px] leading-5 text-[#9BB0A9]">{amritStaticT("Keep your water delivery business organised as it grows.")}</p>
             </div>
           </div>
 
           <a
             href="#contact"
             className="group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0D9F9B] px-5 text-xs font-bold text-white shadow-[0_6px_16px_rgba(8,126,128,0.16)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#0B8582] hover:shadow-[0_9px_22px_rgba(8,126,128,0.22)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#087E80]/20 sm:w-auto"
-          >
-            Talk to our team
-            <ArrowUpRight
+          >{amritStaticT("Talk to our team")}<ArrowUpRight
               size={15}
               className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />

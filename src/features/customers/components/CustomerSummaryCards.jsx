@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import {
   Users,
@@ -102,6 +103,7 @@ export default function CustomerSummaryCards({
   totalCollected = 0,
   totalOutstanding = 0,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const cards = [
     {
       title: "Total Customers",
@@ -151,7 +153,7 @@ export default function CustomerSummaryCards({
 
   return (
     <section
-      aria-label="Customer summary"
+      aria-label={amritStaticT("Customer summary")}
       className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6"
     >
       {cards.map((card) => (

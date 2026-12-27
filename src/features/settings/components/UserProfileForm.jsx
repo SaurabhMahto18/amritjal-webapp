@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import {
   UserRound,
@@ -39,6 +40,7 @@ function Field({ label, required, children, error }) {
 }
 
 export default function UserProfileForm() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const { user, loading: authLoading, refreshSession } = useAuth();
   const fileInputRef = useRef(null);
 
@@ -195,9 +197,7 @@ export default function UserProfileForm() {
     return (
       <div className="flex min-h-64 items-center justify-center rounded-[22px] border border-[#E6E4DD] bg-white">
         <LoaderCircle className="animate-spin text-[#4F46E5]" size={24} />
-        <span className="ml-3 text-sm font-medium text-slate-500">
-          Loading profile...
-        </span>
+        <span className="ml-3 text-sm font-medium text-slate-500">{amritStaticT("Loading profile...")}</span>
       </div>
     );
   }
@@ -213,9 +213,7 @@ export default function UserProfileForm() {
             </div>
 
             <div>
-              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">
-                User Profile
-              </h2>
+              <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">{amritStaticT("User Profile")}</h2>
               <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
                 Manage your personal account information and OTP preferences.
               </p>
@@ -237,7 +235,7 @@ export default function UserProfileForm() {
               {profileImage ? (
                 <img
                   src={profileImage}
-                  alt="Profile preview"
+                  alt={amritStaticT("Profile preview")}
                   className="size-full object-cover"
                 />
               ) : (
@@ -258,9 +256,7 @@ export default function UserProfileForm() {
                   onClick={() => fileInputRef.current?.click()}
                   className="inline-flex items-center gap-2 rounded-xl bg-[#25294D] px-4 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-indigo-700"
                 >
-                  <Camera size={15} />
-                  Choose Photo
-                </button>
+                  <Camera size={15} />{amritStaticT("Choose Photo")}</button>
 
                 {profileImage !== savedAvatar && (
                   <button
@@ -268,9 +264,7 @@ export default function UserProfileForm() {
                     onClick={handleResetPhoto}
                     className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50"
                   >
-                    <X size={14} />
-                    Reset
-                  </button>
+                    <X size={14} />{amritStaticT("Reset")}</button>
                 )}
               </div>
 
@@ -296,26 +290,24 @@ export default function UserProfileForm() {
 
           {/* Personal Information */}
           <div>
-            <h3 className="text-sm font-bold text-[#20223A] sm:text-base">
-              Personal Information
-            </h3>
+            <h3 className="text-sm font-bold text-[#20223A] sm:text-base">{amritStaticT("Personal Information")}</h3>
             <p className="mt-0.5 text-xs text-slate-500">
               Keep your name, contact number, and role up to date.
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
-            <Field label="Full Name" required error={errors.fullName}>
+            <Field label={amritStaticT("Full Name")} required error={errors.fullName}>
               <input
                 value={form.fullName}
                 onChange={(e) => updateField("fullName", e.target.value)}
-                placeholder="Enter your full name"
+                placeholder={amritStaticT("Enter your full name")}
                 className={INPUT_CLASS}
                 autoComplete="name"
               />
             </Field>
 
-            <Field label="Mobile Number" error={errors.mobileNumber}>
+            <Field label={amritStaticT("Mobile Number")} error={errors.mobileNumber}>
               <div className="relative">
                 <Phone
                   size={16}
@@ -326,14 +318,14 @@ export default function UserProfileForm() {
                   type="tel"
                   value={form.mobileNumber}
                   onChange={(e) => updateField("mobileNumber", e.target.value)}
-                  placeholder="Enter mobile number"
+                  placeholder={amritStaticT("Enter mobile number")}
                   className={`${INPUT_CLASS} pl-10`}
                   autoComplete="tel"
                 />
               </div>
             </Field>
 
-            <Field label="Email Address">
+            <Field label={amritStaticT("Email Address")}>
               <div className="relative">
                 <Mail
                   size={16}
@@ -353,11 +345,11 @@ export default function UserProfileForm() {
               </span>
             </Field>
 
-            <Field label="Employee Role">
+            <Field label={amritStaticT("Employee Role")}>
               <input
                 value={form.employeeRole}
                 onChange={(e) => updateField("employeeRole", e.target.value)}
-                placeholder="e.g. Agency Owner, Manager"
+                placeholder={amritStaticT("e.g. Agency Owner, Manager")}
                 className={INPUT_CLASS}
               />
 
@@ -375,9 +367,7 @@ export default function UserProfileForm() {
               </span>
 
               <div>
-                <h3 className="text-sm font-bold text-[#20223A]">
-                  Mobile Verification Preference
-                </h3>
+                <h3 className="text-sm font-bold text-[#20223A]">{amritStaticT("Mobile Verification Preference")}</h3>
 
                 <p className="mt-0.5 text-xs text-slate-500">
                   Select your preferred channel for receiving OTP alerts.
@@ -483,7 +473,7 @@ export default function UserProfileForm() {
                 <Save size={16} />
               )}
 
-              {saving ? "Saving..." : "Save Profile"}
+              {saving ? amritStaticT("Saving...") : amritStaticT("Save Profile")}
             </button>
           </div>
         </div>

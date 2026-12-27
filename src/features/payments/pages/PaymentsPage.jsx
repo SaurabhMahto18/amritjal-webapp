@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
@@ -88,6 +89,7 @@ function CustomerAvatar({ name }) {
 }
 
 function ModalShell({ title, subtitle, onClose, children, footer }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-[#20223A]/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
@@ -106,7 +108,7 @@ function ModalShell({ title, subtitle, onClose, children, footer }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={amritStaticT("Close")}
             className="ml-3 rounded-xl p-2 text-slate-500 transition hover:bg-black/5 hover:text-[#20223A]"
           >
             <X size={19} />
@@ -139,6 +141,7 @@ function DetailRow({ label, value, mono = false }) {
 }
 
 function PaymentReceipt({ payment, receiverName, onClose }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!payment) return null;
 
   return (
@@ -152,16 +155,13 @@ function PaymentReceipt({ payment, receiverName, onClose }) {
             type="button"
             onClick={onClose}
             className="min-h-10 rounded-xl border border-[#E6E3DC] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            Close
-          </button>
+          >{amritStaticT("Close")}</button>
           <button
             type="button"
             onClick={() => window.print()}
             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4338CA]"
           >
-            <Printer size={16} /> Print Receipt
-          </button>
+            <Printer size={16} />{" " + amritStaticT("Print Receipt")}</button>
         </>
       }
     >
@@ -170,9 +170,7 @@ function PaymentReceipt({ payment, receiverName, onClose }) {
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70">
             <CheckCircle2 size={28} />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Payment Receipt
-          </p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{amritStaticT("Payment Receipt")}</p>
           <p className="mt-1 text-3xl font-extrabold tabular-nums text-emerald-600">
             {currency(payment.amount)}
           </p>
@@ -211,6 +209,7 @@ function PaymentReceipt({ payment, receiverName, onClose }) {
 }
 
 function PaymentDetails({ payment, receiverName, onClose, onEdit, onDelete, onPrint }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!payment) return null;
 
   return (
@@ -225,22 +224,19 @@ function PaymentDetails({ payment, receiverName, onClose, onEdit, onDelete, onPr
             onClick={onEdit}
             className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-[#4F46E5] transition hover:bg-indigo-100/70 sm:text-sm"
           >
-            <Pencil size={15} /> Edit
-          </button>
+            <Pencil size={15} />{" " + amritStaticT("Edit")}</button>
           <button
             type="button"
             onClick={onDelete}
             className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100/70 sm:text-sm"
           >
-            <Trash2 size={15} /> Delete
-          </button>
+            <Trash2 size={15} />{" " + amritStaticT("Delete")}</button>
           <button
             type="button"
             onClick={onPrint}
             className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#4F46E5] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#4338CA] sm:text-sm"
           >
-            <Printer size={15} /> Receipt
-          </button>
+            <Printer size={15} />{" " + amritStaticT("Receipt")}</button>
         </div>
       }
     >
@@ -285,6 +281,7 @@ function PaymentDetails({ payment, receiverName, onClose, onEdit, onDelete, onPr
 }
 
 function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const now = new Date();
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
     .toISOString()
@@ -354,9 +351,7 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
             onClick={onClose}
             disabled={saving}
             className="min-h-10 flex-1 rounded-xl border border-[#E6E3DC] bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-          >
-            Cancel
-          </button>
+          >{amritStaticT("Cancel")}</button>
           <button
             form="add-payment-form"
             type="submit"
@@ -364,7 +359,7 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
             className="inline-flex min-h-10 flex-[1.4] items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4338CA] disabled:opacity-60"
           >
             {saving && <LoaderCircle size={15} className="animate-spin" />}
-            {saving ? "Saving..." : "Save Payment"}
+            {saving ? amritStaticT("Saving...") : amritStaticT("Save Payment")}
           </button>
         </div>
       }
@@ -381,13 +376,12 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
 
         <section className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/50 p-3.5">
           <div className="mb-2.5 flex items-center justify-between">
-            <h3 className="text-xs font-bold text-[#20223A]">1. Collection Details</h3>
+            <h3 className="text-xs font-bold text-[#20223A]">{amritStaticT("1. Collection Details")}</h3>
             <span className="text-[10px] font-medium text-slate-400">Customer & amount</span>
           </div>
           <div className="space-y-2.5">
             <div>
-              <label htmlFor="add-payment-customer" className={labelClass}>
-                Customer <span className="text-red-600">*</span>
+              <label htmlFor="add-payment-customer" className={labelClass}>{amritStaticT("Customer") + " "}<span className="text-red-600">*</span>
               </label>
               <select
                 id="add-payment-customer"
@@ -397,7 +391,7 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
                 onChange={(e) => updateField("customerId", e.target.value)}
                 className={inputClass}
               >
-                <option value="">Select customer</option>
+                <option value="">{amritStaticT("Select customer")}</option>
                 {customers.map((customer) => (
                   <option key={customer.id} value={customer.id}>
                     {customer.name}
@@ -414,8 +408,7 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="add-payment-amount" className={labelClass}>
-                  Amount (₹) <span className="text-red-600">*</span>
+                <label htmlFor="add-payment-amount" className={labelClass}>{amritStaticT("Amount (₹)") + " "}<span className="text-red-600">*</span>
                 </label>
                 <input
                   id="add-payment-amount"
@@ -432,8 +425,7 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
                 />
               </div>
               <div>
-                <label htmlFor="add-payment-date" className={labelClass}>
-                  Payment Date <span className="text-red-600">*</span>
+                <label htmlFor="add-payment-date" className={labelClass}>{amritStaticT("Payment Date") + " "}<span className="text-red-600">*</span>
                 </label>
                 <input
                   id="add-payment-date"
@@ -449,9 +441,7 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
             </div>
 
             <div>
-              <label htmlFor="add-payment-employee" className={labelClass}>
-                Received By
-              </label>
+              <label htmlFor="add-payment-employee" className={labelClass}>{amritStaticT("Received By")}</label>
               <select
                 id="add-payment-employee"
                 value={form.employeeId}
@@ -472,14 +462,13 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
 
         <section className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F5]/50 p-3.5">
           <div className="mb-2.5 flex items-center justify-between">
-            <h3 className="text-xs font-bold text-[#20223A]">2. Payment Information</h3>
+            <h3 className="text-xs font-bold text-[#20223A]">{amritStaticT("2. Payment Information")}</h3>
             <span className="text-[10px] font-medium text-slate-400">Mode & reference</span>
           </div>
           <div className="space-y-2.5">
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="add-payment-method" className={labelClass}>
-                  Payment Mode <span className="text-red-600">*</span>
+                <label htmlFor="add-payment-method" className={labelClass}>{amritStaticT("Payment Mode") + " "}<span className="text-red-600">*</span>
                 </label>
                 <select
                   id="add-payment-method"
@@ -496,9 +485,7 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
                 </select>
               </div>
               <div>
-                <label htmlFor="add-payment-reference" className={labelClass}>
-                  Reference No.
-                </label>
+                <label htmlFor="add-payment-reference" className={labelClass}>{amritStaticT("Reference No.")}</label>
                 <input
                   id="add-payment-reference"
                   maxLength={120}
@@ -506,14 +493,13 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
                   disabled={saving}
                   onChange={(e) => updateField("referenceNo", e.target.value)}
                   className={inputClass}
-                  placeholder="UPI / Transaction ID"
+                  placeholder={amritStaticT("UPI / Transaction ID")}
                 />
               </div>
             </div>
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <label htmlFor="add-payment-notes" className={`${labelClass} mb-0`}>
-                  Notes <span className="font-normal text-slate-400">(Optional)</span>
+                <label htmlFor="add-payment-notes" className={`${labelClass} mb-0`}>{amritStaticT("Notes") + " "}<span className="font-normal text-slate-400">{amritStaticT("(Optional)")}</span>
                 </label>
                 <span className="text-[10px] text-slate-400">{form.notes.length}/500</span>
               </div>
@@ -550,6 +536,7 @@ function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
 }
 
 function PaymentEditModal({ payment, customers, employees, onClose, onSave, saving }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [form, setForm] = useState({
     customerId: payment.customerId || "",
     employeeId: payment.employeeId || "",
@@ -603,18 +590,14 @@ function PaymentEditModal({ payment, customers, employees, onClose, onSave, savi
             onClick={onClose}
             disabled={saving}
             className="min-h-10 rounded-xl border border-[#E6E3DC] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-          >
-            Cancel
-          </button>
+          >{amritStaticT("Cancel")}</button>
           <button
             form="payment-edit-form"
             type="submit"
             disabled={saving}
             className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4338CA] disabled:opacity-60"
           >
-            {saving && <LoaderCircle size={15} className="animate-spin" />}
-            Save Changes
-          </button>
+            {saving && <LoaderCircle size={15} className="animate-spin" />}{amritStaticT("Save Changes")}</button>
         </>
       }
     >
@@ -631,9 +614,7 @@ function PaymentEditModal({ payment, customers, employees, onClose, onSave, savi
           <label
             htmlFor="edit-payment-customer"
             className="mb-1 block text-xs font-semibold text-[#20223A]"
-          >
-            Customer
-          </label>
+          >{amritStaticT("Customer")}</label>
           <select
             id="edit-payment-customer"
             required
@@ -641,7 +622,7 @@ function PaymentEditModal({ payment, customers, employees, onClose, onSave, savi
             onChange={(e) => updateField("customerId", e.target.value)}
             className={inputClass}
           >
-            <option value="">Select customer</option>
+            <option value="">{amritStaticT("Select customer")}</option>
             {customers.map((customer) => (
               <option key={customer.id} value={customer.id}>
                 {customer.name}
@@ -656,9 +637,7 @@ function PaymentEditModal({ payment, customers, employees, onClose, onSave, savi
             <label
               htmlFor="edit-payment-amount"
               className="mb-1 block text-xs font-semibold text-[#20223A]"
-            >
-              Amount (₹)
-            </label>
+            >{amritStaticT("Amount (₹)")}</label>
             <input
               id="edit-payment-amount"
               required
@@ -674,9 +653,7 @@ function PaymentEditModal({ payment, customers, employees, onClose, onSave, savi
             <label
               htmlFor="edit-payment-date"
               className="mb-1 block text-xs font-semibold text-[#20223A]"
-            >
-              Payment Date
-            </label>
+            >{amritStaticT("Payment Date")}</label>
             <input
               id="edit-payment-date"
               required
@@ -693,9 +670,7 @@ function PaymentEditModal({ payment, customers, employees, onClose, onSave, savi
             <label
               htmlFor="edit-payment-method"
               className="mb-1 block text-xs font-semibold text-[#20223A]"
-            >
-              Payment Mode
-            </label>
+            >{amritStaticT("Payment Mode")}</label>
             <select
               id="edit-payment-method"
               value={form.method}
@@ -713,9 +688,7 @@ function PaymentEditModal({ payment, customers, employees, onClose, onSave, savi
             <label
               htmlFor="edit-payment-employee"
               className="mb-1 block text-xs font-semibold text-[#20223A]"
-            >
-              Received By
-            </label>
+            >{amritStaticT("Received By")}</label>
             <select
               id="edit-payment-employee"
               value={form.employeeId}
@@ -736,16 +709,14 @@ function PaymentEditModal({ payment, customers, employees, onClose, onSave, savi
           <label
             htmlFor="edit-payment-reference"
             className="mb-1 block text-xs font-semibold text-[#20223A]"
-          >
-            Reference Number
-          </label>
+          >{amritStaticT("Reference Number")}</label>
           <input
             id="edit-payment-reference"
             maxLength={120}
             value={form.referenceNo}
             onChange={(e) => updateField("referenceNo", e.target.value)}
             className={inputClass}
-            placeholder="Transaction / cheque reference"
+            placeholder={amritStaticT("Transaction / cheque reference")}
           />
         </div>
 
@@ -753,9 +724,7 @@ function PaymentEditModal({ payment, customers, employees, onClose, onSave, savi
           <label
             htmlFor="edit-payment-notes"
             className="mb-1 block text-xs font-semibold text-[#20223A]"
-          >
-            Notes
-          </label>
+          >{amritStaticT("Notes")}</label>
           <textarea
             id="edit-payment-notes"
             maxLength={500}
@@ -814,6 +783,7 @@ function SummaryCard({ label, value, count, accent = false }) {
   );
 }
 export default function PaymentsPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const location = useLocation();
 
   const [payments, setPayments] = useState([]);
@@ -1118,7 +1088,7 @@ export default function PaymentsPage() {
             </div>
             <button
               type="button"
-              aria-label="Dismiss success message"
+              aria-label={amritStaticT("Dismiss success message")}
               onClick={() => setSuccess("")}
               className="text-emerald-700 hover:text-emerald-900"
             >
@@ -1135,7 +1105,7 @@ export default function PaymentsPage() {
             <span>{error}</span>
             <button
               type="button"
-              aria-label="Dismiss error"
+              aria-label={amritStaticT("Dismiss error")}
               onClick={() => setError("")}
               className="text-red-600 hover:text-red-800"
             >
@@ -1146,23 +1116,23 @@ export default function PaymentsPage() {
 
         {/* Executive Summary Strip */}
         <section
-          aria-label="Collection summary"
+          aria-label={amritStaticT("Collection summary")}
           className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4"
         >
           <SummaryCard
-            label="Total Collected"
+            label={amritStaticT("Total Collected")}
             value={stats.total}
             count={visiblePayments.length}
             accent
           />
-          <SummaryCard label="Cash" value={stats.cash} count={stats.cashCount} />
+          <SummaryCard label={amritStaticT("Cash")} value={stats.cash} count={stats.cashCount} />
           <SummaryCard
-            label="UPI & Digital"
+            label={amritStaticT("UPI & Digital")}
             value={stats.digital}
             count={stats.digitalCount}
           />
           <SummaryCard
-            label="Cheque & Other"
+            label={amritStaticT("Cheque & Other")}
             value={stats.other}
             count={stats.otherCount}
           />
@@ -1181,8 +1151,8 @@ export default function PaymentsPage() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search customer, mobile, receiver, reference..."
-                  aria-label="Search payments"
+                  placeholder={amritStaticT("Search customer, mobile, receiver, reference...")}
+                  aria-label={amritStaticT("Search payments")}
                   className="h-10 w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/60 pl-10 pr-3 text-xs text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-50 sm:h-11 sm:text-sm"
                 />
               </div>
@@ -1198,7 +1168,7 @@ export default function PaymentsPage() {
                 }`}
               >
                 <Filter size={15} />
-                <span>Filters</span>
+                <span>{amritStaticT("Filters")}</span>
                 {activeFilterCount > 0 && (
                   <span className="rounded-full bg-[#4F46E5] px-1.5 py-0.5 text-[10px] font-bold text-white">
                     {activeFilterCount}
@@ -1218,15 +1188,13 @@ export default function PaymentsPage() {
                 disabled={visiblePayments.length === 0}
                 className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#E6E3DC] bg-white px-4 text-sm font-semibold text-[#20223A] transition hover:bg-[#FAF9F5] disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <Download size={16} /> Export CSV
-              </button>
+                <Download size={16} />{" " + amritStaticT("Export CSV")}</button>
               <button
                 type="button"
                 onClick={() => setShowAddPayment(true)}
                 className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#4F46E5] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4338CA]"
               >
-                <Plus size={17} /> Record Payment
-              </button>
+                <Plus size={17} />{" " + amritStaticT("Record Payment")}</button>
             </div>
           </div>
 
@@ -1236,9 +1204,7 @@ export default function PaymentsPage() {
                 <label
                   htmlFor="paymentFilterDate"
                   className="mb-1 block text-[11px] font-semibold text-[#20223A] sm:text-xs"
-                >
-                  Payment Date
-                </label>
+                >{amritStaticT("Payment Date")}</label>
                 <div className="relative">
                   <CalendarDays
                     size={14}
@@ -1258,9 +1224,7 @@ export default function PaymentsPage() {
                 <label
                   htmlFor="paymentFilterMethod"
                   className="mb-1 block text-[11px] font-semibold text-[#20223A] sm:text-xs"
-                >
-                  Payment Mode
-                </label>
+                >{amritStaticT("Payment Mode")}</label>
                 <select
                   id="paymentFilterMethod"
                   value={filterMethod}
@@ -1281,9 +1245,7 @@ export default function PaymentsPage() {
                   type="button"
                   onClick={clearFilters}
                   className="col-span-2 justify-self-start rounded-xl px-3 py-2 text-xs font-semibold text-[#4F46E5] transition hover:bg-indigo-50 sm:col-span-1"
-                >
-                  Clear filters
-                </button>
+                >{amritStaticT("Clear filters")}</button>
               )}
             </div>
           )}
@@ -1294,14 +1256,14 @@ export default function PaymentsPage() {
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-2.5 px-4 py-16 text-slate-500">
               <LoaderCircle size={28} className="animate-spin text-[#4F46E5]" />
-              <p className="text-xs font-medium">Loading payment records...</p>
+              <p className="text-xs font-medium">{amritStaticT("Loading payment records...")}</p>
             </div>
           ) : visiblePayments.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
               <div className="mb-3 rounded-2xl bg-indigo-50 p-3.5 text-[#4F46E5]">
                 <Wallet size={28} />
               </div>
-              <h2 className="text-base font-bold text-[#20223A]">No payments found</h2>
+              <h2 className="text-base font-bold text-[#20223A]">{amritStaticT("No payments found")}</h2>
               <p className="mt-1 max-w-sm text-xs text-slate-500">
                 {hasFilters
                   ? "No payment records match your active search or filters."
@@ -1313,17 +1275,14 @@ export default function PaymentsPage() {
                     type="button"
                     onClick={clearFilters}
                     className="rounded-xl border border-[#E6E3DC] bg-white px-4 py-2 text-xs font-semibold text-[#20223A] hover:bg-[#FAF9F5]"
-                  >
-                    Clear filters
-                  </button>
+                  >{amritStaticT("Clear filters")}</button>
                 )}
                 <button
                   type="button"
                   onClick={() => setShowAddPayment(true)}
                   className="inline-flex min-h-9.5 items-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#4338CA]"
                 >
-                  <Plus size={15} /> Record Payment
-                </button>
+                  <Plus size={15} />{" " + amritStaticT("Record Payment")}</button>
               </div>
             </div>
           ) : (
@@ -1384,12 +1343,12 @@ export default function PaymentsPage() {
                 <table className="w-full min-w-[780px] table-auto text-left text-sm">
                   <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-xs font-bold uppercase tracking-wider text-slate-500">
                     <tr>
-                      <th className="px-5 py-3.5">Customer</th>
-                      <th className="px-5 py-3.5">Received By</th>
-                      <th className="px-5 py-3.5 text-right">Amount</th>
-                      <th className="px-5 py-3.5">Mode</th>
-                      <th className="px-5 py-3.5">Date</th>
-                      <th className="px-5 py-3.5 text-right">Actions</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Customer")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Received By")}</th>
+                      <th className="px-5 py-3.5 text-right">{amritStaticT("Amount")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Mode")}</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Date")}</th>
+                      <th className="px-5 py-3.5 text-right">{amritStaticT("Actions")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E6E3DC]/70">
@@ -1447,8 +1406,8 @@ export default function PaymentsPage() {
                               <button
                                 type="button"
                                 onClick={() => setSelectedPayment(payment)}
-                                aria-label="View payment"
-                                title="View details"
+                                aria-label={amritStaticT("View payment")}
+                                title={amritStaticT("View details")}
                                 className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-[#20223A]"
                               >
                                 <Eye size={16} />
@@ -1456,8 +1415,8 @@ export default function PaymentsPage() {
                               <button
                                 type="button"
                                 onClick={() => openEdit(payment)}
-                                aria-label="Edit payment"
-                                title="Edit"
+                                aria-label={amritStaticT("Edit payment")}
+                                title={amritStaticT("Edit")}
                                 className="rounded-lg p-2 text-[#4F46E5] transition hover:bg-indigo-50"
                               >
                                 <Pencil size={16} />
@@ -1465,8 +1424,8 @@ export default function PaymentsPage() {
                               <button
                                 type="button"
                                 onClick={() => openDelete(payment)}
-                                aria-label="Delete payment"
-                                title="Delete"
+                                aria-label={amritStaticT("Delete payment")}
+                                title={amritStaticT("Delete")}
                                 className="rounded-lg p-2 text-red-600 transition hover:bg-red-50"
                               >
                                 <Trash2 size={16} />
@@ -1474,8 +1433,8 @@ export default function PaymentsPage() {
                               <button
                                 type="button"
                                 onClick={() => openReceipt(payment)}
-                                aria-label="Print receipt"
-                                title="Print receipt"
+                                aria-label={amritStaticT("Print receipt")}
+                                title={amritStaticT("Print receipt")}
                                 className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-[#20223A]"
                               >
                                 <Printer size={16} />
@@ -1491,8 +1450,7 @@ export default function PaymentsPage() {
 
               {/* Footer Record Count */}
               <div className="flex items-center justify-between gap-2 border-t border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3 sm:px-5">
-                <p className="text-xs text-slate-500">
-                  Showing{" "}
+                <p className="text-xs text-slate-500">{amritStaticT("Showing")}{" "}
                   <span className="font-bold text-[#20223A]">{visiblePayments.length}</span>{" "}
                   payment record{visiblePayments.length === 1 ? "" : "s"}
                 </p>
@@ -1501,9 +1459,7 @@ export default function PaymentsPage() {
                     type="button"
                     onClick={clearFilters}
                     className="text-xs font-semibold text-[#4F46E5] hover:underline"
-                  >
-                    Reset filters
-                  </button>
+                  >{amritStaticT("Reset filters")}</button>
                 )}
               </div>
             </>
@@ -1517,8 +1473,7 @@ export default function PaymentsPage() {
         onClick={() => setShowAddPayment(true)}
         className="fixed bottom-5 right-4 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-[#4F46E5] px-5 text-sm font-semibold text-white shadow-lg shadow-indigo-950/25 transition hover:bg-[#4338CA] active:scale-95 md:hidden"
       >
-        <Plus size={18} /> Add Payment
-      </button>
+        <Plus size={18} />{" " + amritStaticT("Add Payment")}</button>
 
       {/* Modals */}
       {showAddPayment && (
@@ -1565,18 +1520,14 @@ export default function PaymentsPage() {
                 disabled={deletingPayment}
                 onClick={() => setDeleteTarget(null)}
                 className="min-h-10 rounded-xl border border-[#E6E3DC] bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Cancel
-              </button>
+              >{amritStaticT("Cancel")}</button>
               <button
                 type="button"
                 disabled={deletingPayment}
                 onClick={confirmDelete}
                 className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
               >
-                {deletingPayment && <LoaderCircle size={15} className="animate-spin" />}
-                Delete Payment
-              </button>
+                {deletingPayment && <LoaderCircle size={15} className="animate-spin" />}{amritStaticT("Delete Payment")}</button>
             </>
           }
         >

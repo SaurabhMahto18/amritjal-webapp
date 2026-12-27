@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -328,6 +329,7 @@ function CurrencySummaryBlock({
 -------------------------------- */
 
 export default function AdminDashboard() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -532,7 +534,7 @@ export default function AdminDashboard() {
                   hour: "2-digit",
                   minute: "2-digit",
                 })} IST`
-              : "Connecting..."}
+              : amritStaticT("Connecting...")}
           </span>
         </div>
       </div>
@@ -628,9 +630,7 @@ export default function AdminDashboard() {
       {/* CORE KPI GRID */}
       <section>
         <div className="mb-2.5 flex items-center justify-between">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-600">
-            Platform Metrics
-          </h2>
+          <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-600">{amritStaticT("Platform Metrics")}</h2>
           <span className="text-[11px] text-slate-400">Tap card to inspect</span>
         </div>
 
@@ -701,9 +701,7 @@ export default function AdminDashboard() {
       <section className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 sm:text-sm">
-              Subscription & Account Health
-            </h2>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 sm:text-sm">{amritStaticT("Subscription & Account Health")}</h2>
             <p className="text-[11px] text-slate-400">
               Live status distribution across businesses & plans
             </p>
@@ -713,7 +711,7 @@ export default function AdminDashboard() {
             to="/admin/subscriptions"
             className="inline-flex items-center gap-1 rounded-xl bg-[#090D16] px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500 hover:text-slate-950"
           >
-            <span>Manage</span>
+            <span>{amritStaticT("Manage")}</span>
             <ArrowUpRight size={13} />
           </Link>
         </div>
@@ -739,9 +737,7 @@ export default function AdminDashboard() {
 
         <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
           <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-3">
-            <p className="text-[11px] font-semibold text-emerald-700">
-              Active Subs
-            </p>
+            <p className="text-[11px] font-semibold text-emerald-700">{amritStaticT("Active Subs")}</p>
             <p className="mt-1 font-mono text-lg font-bold text-emerald-950 sm:text-xl">
               {loading ? "—" : formatNumber(activeSubscriptions)}
             </p>
@@ -792,9 +788,7 @@ export default function AdminDashboard() {
           <div className="space-y-2.5 border-b border-slate-100 px-4 py-3 sm:px-5">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 sm:text-sm">
-                  Recent Businesses
-                </h2>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 sm:text-sm">{amritStaticT("Recent Businesses")}</h2>
                 <p className="text-[11px] text-slate-400">
                   Latest onboarded accounts
                 </p>
@@ -821,14 +815,14 @@ export default function AdminDashboard() {
                     type="text"
                     value={bizSearch}
                     onChange={(e) => setBizSearch(e.target.value)}
-                    placeholder="Filter recent businesses..."
+                    placeholder={amritStaticT("Filter recent businesses...")}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white"
                   />
                   {bizSearch && (
                     <button
                       type="button"
                       onClick={() => setBizSearch("")}
-                      aria-label="Clear filter"
+                      aria-label={amritStaticT("Clear filter")}
                       className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                     >
                       <X size={13} />
@@ -943,9 +937,7 @@ export default function AdminDashboard() {
         <section className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs sm:p-5 xl:col-span-5">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 sm:text-sm">
-                Command Shortcuts
-              </h2>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 sm:text-sm">{amritStaticT("Command Shortcuts")}</h2>
               <p className="text-[11px] text-slate-400">
                 Direct access to HQ modules
               </p>
@@ -976,7 +968,7 @@ export default function AdminDashboard() {
 
                   <div className="mt-2.5">
                     <p className="truncate text-xs font-bold text-slate-900">
-                      {item.title}
+                      {amritStaticT(item.title)}
                     </p>
                     <p className="mt-0.5 truncate text-[10px] text-slate-500">
                       {item.subtitle}

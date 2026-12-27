@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -21,6 +22,7 @@ export default function EventBookingModal({
   onClose,
   onSubmit,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   useEffect(() => {
     if (!open) return undefined;
 
@@ -94,7 +96,7 @@ export default function EventBookingModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Back to event"
+              aria-label={amritStaticT("Back to event")}
               className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/15 touch-manipulation sm:hidden"
             >
               <ArrowLeft size={18} />
@@ -109,7 +111,7 @@ export default function EventBookingModal({
                 id="event-booking-title"
                 className="truncate text-base font-extrabold tracking-tight sm:text-lg"
               >
-                {isEditing ? "Edit Order Booking" : "Create Order Booking"}
+                {isEditing ? amritStaticT("Edit Order Booking") : amritStaticT("Create Order Booking")}
               </h2>
 
               <p className="flex items-center gap-1.5 truncate text-[11px] text-indigo-200 sm:text-xs">
@@ -122,7 +124,7 @@ export default function EventBookingModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={amritStaticT("Close modal")}
             className="flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-300 transition hover:bg-white/10 hover:text-white touch-manipulation"
           >
             <X size={18} />

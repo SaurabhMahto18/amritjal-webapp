@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BarChart3,
   Download,
@@ -23,11 +24,14 @@ import {
 } from "../utils/reportHelpers";
 
 export default function ReportsPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [month, setMonth] = useState(getCurrentMonth);
   const [selectedReport, setSelectedReport] = useState("monthlySales");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const exportBusy = useRef(false);
   const [showMobileExport, setShowMobileExport] = useState(false);
 
   // SEO Meta Tags
@@ -102,32 +106,31 @@ export default function ReportsPage() {
     activeGroup.items.find((item) => item.id === selectedReport)?.label ||
     "Report";
 
-  const handleExportExcel = () => {
+  const runExport = async (download, options) => {
+    if (exportBusy.current) return;
     if (!selectedRows.length) {
-      setError("No records available to export.");
+      setError(amritStaticT("No records available to export."));
       return;
     }
-    exportReportExcel({
-      rows: selectedRows,
-      columns,
-      reportId: selectedReport,
-      month,
-    });
+    exportBusy.current = true;
+    setExporting(true);
+    setError("");
+    try {
+      await download(options);
+    } catch {
+      setError(amritStaticT("Unable to export report. Please try again."));
+    } finally {
+      exportBusy.current = false;
+      setExporting(false);
+    }
   };
 
-  const handleExportPdf = () => {
-    if (!selectedRows.length) {
-      setError("No records available to export.");
-      return;
-    }
-    exportReportPdf({
-      rows: selectedRows,
-      columns,
-      reportId: selectedReport,
-      reportLabel: selectedLabel,
-      month,
-    });
-  };
+  const handleExportExcel = () => runExport(exportReportExcel, {
+    rows: selectedRows, columns, reportId: selectedReport, month,
+  });
+  const handleExportPdf = () => runExport(exportReportPdf, {
+    rows: selectedRows, columns, reportId: selectedReport, reportLabel: selectedLabel, month,
+  });
 
   return (
     <main className="min-h-screen bg-[#faf8f5] text-slate-900">
@@ -163,16 +166,14 @@ export default function ReportsPage() {
               type="button"
               onClick={() => setMonth(getCurrentMonth())}
               className="h-9 shrink-0 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              This Month
-            </button>
+            >{amritStaticT("This Month")}</button>
 
             <button
               type="button"
               onClick={load}
               disabled={loading}
               aria-label="Refresh reports"
-              title="Refresh"
+              title={amritStaticT("Refresh")}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
             >
               <RefreshCw
@@ -199,13 +200,11 @@ export default function ReportsPage() {
                 type="button"
                 onClick={load}
                 className="font-bold text-rose-700 underline"
-              >
-                Retry
-              </button>
+              >{amritStaticT("Retry")}</button>
               <button
                 type="button"
                 onClick={() => setError("")}
-                aria-label="Dismiss error"
+                aria-label={amritStaticT("Dismiss error")}
               >
                 <X size={14} />
               </button>
@@ -323,7 +322,7 @@ export default function ReportsPage() {
                   <button
                     type="button"
                     onClick={handleExportExcel}
-                    disabled={!selectedRows.length}
+                    disabled={exporting || !selectedRows.length} aria-busy={exporting}
                     className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
                   >
                     <FileSpreadsheet size={14} className="text-emerald-600" />
@@ -333,7 +332,7 @@ export default function ReportsPage() {
                   <button
                     type="button"
                     onClick={handleExportPdf}
-                    disabled={!selectedRows.length}
+                    disabled={exporting || !selectedRows.length} aria-busy={exporting}
                     className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-40"
                   >
                     <Download size={14} />
@@ -377,7 +376,7 @@ export default function ReportsPage() {
                     handleExportExcel();
                     setShowMobileExport(false);
                   }}
-                  disabled={!selectedRows.length}
+                  disabled={exporting || !selectedRows.length} aria-busy={exporting}
                   className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-[#faf8f5] disabled:opacity-40"
                 >
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
@@ -392,7 +391,7 @@ export default function ReportsPage() {
                     handleExportPdf();
                     setShowMobileExport(false);
                   }}
-                  disabled={!selectedRows.length}
+                  disabled={exporting || !selectedRows.length} aria-busy={exporting}
                   className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-[#faf8f5] disabled:opacity-40"
                 >
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
@@ -412,7 +411,7 @@ export default function ReportsPage() {
             className="fixed bottom-5 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95"
           >
             {showMobileExport ? <X size={18} /> : <Download size={17} />}
-            <span>{showMobileExport ? "Close" : "Export"}</span>
+            <span>{showMobileExport ? amritStaticT("Close") : "Export"}</span>
           </button>
         </div>
       )}

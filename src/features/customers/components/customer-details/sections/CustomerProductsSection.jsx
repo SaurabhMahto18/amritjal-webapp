@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -65,6 +66,7 @@ function Message({ type = "error", children }) {
 }
 
 function QuantityControl({ value, onChange, disabled = false }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const quantity = Number(value) || 0;
 
   return (
@@ -74,7 +76,7 @@ function QuantityControl({ value, onChange, disabled = false }) {
         disabled={disabled || quantity <= 0}
         onClick={() => onChange(String(Math.max(0, quantity - 1)))}
         className="flex h-full w-10 shrink-0 items-center justify-center text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700 active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
-        aria-label="Decrease quantity"
+        aria-label={amritStaticT("Decrease quantity")}
       >
         <Minus size={15} strokeWidth={2.3} aria-hidden="true" />
       </button>
@@ -88,7 +90,7 @@ function QuantityControl({ value, onChange, disabled = false }) {
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
         className="h-full min-w-0 flex-1 border-x border-[#E6E4DD] bg-white text-center text-xs sm:text-sm font-extrabold text-[#20223A] tabular-nums outline-none disabled:bg-slate-50"
-        aria-label="Quantity"
+        aria-label={amritStaticT("Quantity")}
       />
 
       <button
@@ -96,7 +98,7 @@ function QuantityControl({ value, onChange, disabled = false }) {
         disabled={disabled}
         onClick={() => onChange(String(quantity + 1))}
         className="flex h-full w-10 shrink-0 items-center justify-center text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700 active:scale-90 disabled:opacity-35"
-        aria-label="Increase quantity"
+        aria-label={amritStaticT("Increase quantity")}
       >
         <Plus size={15} strokeWidth={2.3} aria-hidden="true" />
       </button>
@@ -110,6 +112,7 @@ export default function CustomerProductsSection({
   isArchived = false,
   customerServiceApi,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [assignments, setAssignments] = useState([]);
   const [availableProducts, setAvailableProducts] = useState([]);
 
@@ -339,9 +342,7 @@ export default function CustomerProductsSection({
         <div className="flex size-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
           <RefreshCw size={22} className="animate-spin" aria-hidden="true" />
         </div>
-        <p className="text-xs sm:text-sm font-bold text-[#20223A]">
-          Loading customer products...
-        </p>
+        <p className="text-xs sm:text-sm font-bold text-[#20223A]">{amritStaticT("Loading customer products...")}</p>
       </div>
     );
   }
@@ -366,9 +367,7 @@ export default function CustomerProductsSection({
                 Rate Card
               </span>
 
-              <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
-                Assigned Products
-              </h2>
+              <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">{amritStaticT("Assigned Products")}</h2>
 
               <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-indigo-100 tabular-nums">
                 {assignments.length} assigned
@@ -448,9 +447,7 @@ export default function CustomerProductsSection({
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-3">
             <div>
-              <h3 className="text-sm font-extrabold text-[#20223A] sm:text-base">
-                Assign New Product
-              </h3>
+              <h3 className="text-sm font-extrabold text-[#20223A] sm:text-base">{amritStaticT("Assign New Product")}</h3>
               <p className="mt-0.5 text-xs text-slate-500">
                 Select a product and configure its customer rate.
               </p>
@@ -499,7 +496,7 @@ export default function CustomerProductsSection({
                     value={unitPrice}
                     onChange={(event) => setUnitPrice(event.target.value)}
                     className={`${inputClass} tabular-nums`}
-                    placeholder="Enter price"
+                    placeholder={amritStaticT("Enter price")}
                     required
                   />
                 </ProductField>
@@ -515,7 +512,7 @@ export default function CustomerProductsSection({
                       setDefaultQuantity(event.target.value)
                     }
                     className={`${inputClass} tabular-nums`}
-                    placeholder="Enter quantity"
+                    placeholder={amritStaticT("Enter quantity")}
                     required
                   />
                 </ProductField>
@@ -532,7 +529,7 @@ export default function CustomerProductsSection({
                   ) : (
                     <Save size={16} />
                   )}
-                  <span>{saving ? "Saving..." : "Save Assignment"}</span>
+                  <span>{saving ? amritStaticT("Saving...") : amritStaticT("Save Assignment")}</span>
                 </button>
 
                 <button
@@ -540,9 +537,7 @@ export default function CustomerProductsSection({
                   onClick={resetForm}
                   disabled={saving}
                   className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] px-5 text-xs sm:text-sm font-bold text-[#20223A] hover:bg-slate-100 disabled:opacity-50 sm:w-auto"
-                >
-                  Cancel
-                </button>
+                >{amritStaticT("Cancel")}</button>
               </div>
             </>
           )}
@@ -561,15 +556,15 @@ export default function CustomerProductsSection({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Filter assigned products..."
-            aria-label="Filter assigned products"
+            placeholder={amritStaticT("Filter assigned products...")}
+            aria-label={amritStaticT("Filter assigned products")}
             className="h-10 w-full rounded-xl border border-[#E6E4DD] bg-white pl-9 pr-8 text-xs sm:text-sm text-[#20223A] shadow-2xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch("")}
-              aria-label="Clear search"
+              aria-label={amritStaticT("Clear search")}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-[#20223A]"
             >
               <X size={13} />
@@ -585,9 +580,7 @@ export default function CustomerProductsSection({
             <Package size={27} />
           </div>
 
-          <h3 className="mt-4 text-base font-extrabold text-[#20223A]">
-            No Products Assigned
-          </h3>
+          <h3 className="mt-4 text-base font-extrabold text-[#20223A]">{amritStaticT("No Products Assigned")}</h3>
 
           <p className="mx-auto mt-2 max-w-sm text-xs sm:text-sm leading-6 text-slate-500">
             Assign products to manage this customer's delivery rates and
@@ -614,9 +607,7 @@ export default function CustomerProductsSection({
             type="button"
             onClick={() => setSearch("")}
             className="mt-2.5 text-xs font-bold text-indigo-600 underline"
-          >
-            Clear search
-          </button>
+          >{amritStaticT("Clear search")}</button>
         </div>
       ) : (
         <div className="grid min-w-0 grid-cols-1 gap-3 xl:grid-cols-2">
@@ -712,9 +703,7 @@ export default function CustomerProductsSection({
                         className="space-y-4"
                       >
                         <div>
-                          <h4 className="text-sm font-extrabold text-[#20223A]">
-                            Edit Product Assignment
-                          </h4>
+                          <h4 className="text-sm font-extrabold text-[#20223A]">{amritStaticT("Edit Product Assignment")}</h4>
                           <p className="mt-1 text-xs text-slate-500">
                             Update price and default delivery quantity.
                           </p>
@@ -756,7 +745,7 @@ export default function CustomerProductsSection({
                             ) : (
                               <Save size={16} />
                             )}
-                            <span>{saving ? "Saving..." : "Save Changes"}</span>
+                            <span>{saving ? amritStaticT("Saving...") : amritStaticT("Save Changes")}</span>
                           </button>
 
                           <button
@@ -764,9 +753,7 @@ export default function CustomerProductsSection({
                             onClick={() => setEditingId("")}
                             disabled={saving}
                             className="h-11 w-full rounded-xl border border-[#E6E4DD] bg-white px-4 text-xs sm:text-sm font-bold text-[#20223A] hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
-                          >
-                            Cancel
-                          </button>
+                          >{amritStaticT("Cancel")}</button>
                         </div>
                       </form>
                     ) : (
@@ -782,9 +769,7 @@ export default function CustomerProductsSection({
                           </div>
 
                           <div className="rounded-xl border border-[#ECEAE2] bg-white p-3">
-                            <p className="text-xs text-slate-500">
-                              Daily Delivered Quantity
-                            </p>
+                            <p className="text-xs text-slate-500">{amritStaticT("Daily Delivered Quantity")}</p>
                             <p className="mt-1 text-base font-extrabold text-[#20223A] tabular-nums">
                               {item.defaultQuantity ?? 0}
                             </p>
@@ -803,8 +788,7 @@ export default function CustomerProductsSection({
                         {!isArchived &&
                           (confirmingRemove ? (
                             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50/90 p-3">
-                              <span className="text-xs font-bold text-rose-900">
-                                Remove {item.productName}?
+                              <span className="text-xs font-bold text-rose-900">{amritStaticT("Remove") + " "}{item.productName}?
                               </span>
                               <div className="flex items-center gap-2">
                                 <button
@@ -812,9 +796,7 @@ export default function CustomerProductsSection({
                                   disabled={saving}
                                   onClick={() => setConfirmRemoveId("")}
                                   className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700"
-                                >
-                                  Cancel
-                                </button>
+                                >{amritStaticT("Cancel")}</button>
                                 <button
                                   type="button"
                                   disabled={saving}
@@ -823,7 +805,7 @@ export default function CustomerProductsSection({
                                   }
                                   className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700"
                                 >
-                                  {saving ? "Removing..." : "Confirm"}
+                                  {saving ? amritStaticT("Removing...") : amritStaticT("Confirm")}
                                 </button>
                               </div>
                             </div>
@@ -836,7 +818,7 @@ export default function CustomerProductsSection({
                                 className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#E6E4DD] bg-white px-3 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 active:scale-95 disabled:opacity-50 sm:text-sm"
                               >
                                 <Pencil size={15} />
-                                <span>Edit</span>
+                                <span>{amritStaticT("Edit")}</span>
                               </button>
 
                               <button
@@ -846,7 +828,7 @@ export default function CustomerProductsSection({
                                 className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-3 text-xs font-bold text-rose-600 transition hover:bg-rose-600 hover:text-white active:scale-95 disabled:opacity-50 sm:text-sm"
                               >
                                 <Trash2 size={15} />
-                                <span>Deactivate</span>
+                                <span>{amritStaticT("Deactivate")}</span>
                               </button>
                             </div>
                           ))}

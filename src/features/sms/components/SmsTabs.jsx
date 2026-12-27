@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   MessageSquare,
   BarChart3,
@@ -11,6 +12,7 @@ export default function SmsTabs({
   badgeText,
   badgeTone = "slate",
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const isUsage = activeTab === "usage";
 
   const resolvedTitle =
@@ -85,9 +87,7 @@ export default function SmsTabs({
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          <SlidersHorizontal className="h-4 w-4" />
-          Customer Preferences
-        </button>
+          <SlidersHorizontal className="h-4 w-4" />{amritStaticT("Customer Preferences")}</button>
 
         <button
           type="button"
@@ -98,9 +98,7 @@ export default function SmsTabs({
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          <BarChart3 className="h-4 w-4" />
-          Delivery & Usage Logs
-        </button>
+          <BarChart3 className="h-4 w-4" />{amritStaticT("Delivery & Usage Logs")}</button>
       </div>
     </div>
   );

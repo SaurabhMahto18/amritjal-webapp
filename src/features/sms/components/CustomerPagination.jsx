@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   ChevronLeft,
   ChevronRight,
@@ -11,6 +12,7 @@ export default function CustomerPagination({
   totalCustomers = 0,
   onPageChange,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!totalCustomers || totalPages <= 1) return null;
 
   const getPages = () => {
@@ -36,8 +38,7 @@ export default function CustomerPagination({
 
   return (
     <div className="flex w-full items-center justify-between gap-2 overflow-x-auto px-3.5 py-3">
-      <p className="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500">
-        Page <strong className="font-bold text-slate-800">{page}</strong> of{" "}
+      <p className="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500">{amritStaticT("Page") + " "}<strong className="font-bold text-slate-800">{page}</strong>{" " + amritStaticT("of")}{" "}
         <strong className="font-bold text-slate-800">{totalPages}</strong>
       </p>
 
@@ -47,7 +48,7 @@ export default function CustomerPagination({
           className={navButtonClass}
           disabled={page === 1}
           onClick={() => onPageChange?.(1)}
-          aria-label="First page"
+          aria-label={amritStaticT("First page")}
         >
           <ChevronsLeft className="h-3.5 w-3.5" />
         </button>
@@ -57,7 +58,7 @@ export default function CustomerPagination({
           className={navButtonClass}
           disabled={page === 1}
           onClick={() => onPageChange?.(page - 1)}
-          aria-label="Previous page"
+          aria-label={amritStaticT("Previous page")}
         >
           <ChevronLeft className="h-3.5 w-3.5" />
         </button>
@@ -92,7 +93,7 @@ export default function CustomerPagination({
           className={navButtonClass}
           disabled={page === totalPages}
           onClick={() => onPageChange?.(page + 1)}
-          aria-label="Next page"
+          aria-label={amritStaticT("Next page")}
         >
           <ChevronRight className="h-3.5 w-3.5" />
         </button>
@@ -102,7 +103,7 @@ export default function CustomerPagination({
           className={navButtonClass}
           disabled={page === totalPages}
           onClick={() => onPageChange?.(totalPages)}
-          aria-label="Last page"
+          aria-label={amritStaticT("Last page")}
         >
           <ChevronsRight className="h-3.5 w-3.5" />
         </button>

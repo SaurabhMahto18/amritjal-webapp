@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import {
   Gem,
@@ -73,6 +74,7 @@ function MetaTile({ icon: Icon, label, value, highlight = false, fullWidth = fal
 }
 
 export default function BusinessSubscriptionHistory({ subscription }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const [barMounted, setBarMounted] = useState(false);
 
   useEffect(() => {
@@ -86,9 +88,7 @@ export default function BusinessSubscriptionHistory({ subscription }) {
         <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#faf8f5] text-indigo-600 ring-1 ring-slate-200/80">
           <Gem size={20} />
         </div>
-        <h2 className="mt-3 text-sm font-bold text-slate-900 sm:text-base">
-          No Subscription Found
-        </h2>
+        <h2 className="mt-3 text-sm font-bold text-slate-900 sm:text-base">{amritStaticT("No Subscription Found")}</h2>
         <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500">
           No active or historical subscription record is attached to this business yet.
         </p>
@@ -115,9 +115,7 @@ export default function BusinessSubscriptionHistory({ subscription }) {
       {/* SECTION HEADER */}
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-sm font-bold tracking-tight text-slate-900 sm:text-base">
-            Subscription Details
-          </h2>
+          <h2 className="text-sm font-bold tracking-tight text-slate-900 sm:text-base">{amritStaticT("Subscription Details")}</h2>
           <p className="text-[11px] text-slate-500 sm:text-xs">
             Current plan, capacity & access rules
           </p>
@@ -144,9 +142,7 @@ export default function BusinessSubscriptionHistory({ subscription }) {
 
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[11px] font-medium text-slate-400">
-                Current Plan
-              </p>
+              <p className="text-[11px] font-medium text-slate-400">{amritStaticT("Current Plan")}</p>
               <p className="mt-1 truncate text-lg font-bold tracking-tight text-white sm:text-xl">
                 {plan?.name || "Unknown Plan"}
               </p>
@@ -170,9 +166,7 @@ export default function BusinessSubscriptionHistory({ subscription }) {
             )}
             {subscription.is_complimentary && (
               <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
-                <Gift size={11} />
-                Complimentary
-              </span>
+                <Gift size={11} />{amritStaticT("Complimentary")}</span>
             )}
           </div>
         </div>
@@ -299,9 +293,7 @@ export default function BusinessSubscriptionHistory({ subscription }) {
           <History size={15} />
         </div>
         <div className="min-w-0">
-          <h3 className="text-xs font-bold text-slate-800 sm:text-sm">
-            Historical Subscription Changes
-          </h3>
+          <h3 className="text-xs font-bold text-slate-800 sm:text-sm">{amritStaticT("Historical Subscription Changes")}</h3>
           <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500 sm:text-xs">
             Plan upgrades, extensions, and admin overrides will appear here once
             the subscription audit-log feed is connected.

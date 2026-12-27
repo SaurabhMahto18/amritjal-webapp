@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { CalendarRange, AlertCircle } from "lucide-react";
 import { WEEKDAYS } from "../utils/smsConstants";
 
@@ -6,6 +7,7 @@ export default function WeekdaySelector({
   onChange,
   disabled = false,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const selected = value.map(Number);
 
   const toggleDay = (day) => {
@@ -36,7 +38,7 @@ export default function WeekdaySelector({
           }
           className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-[#4F46E5] transition hover:bg-indigo-100 disabled:opacity-50"
         >
-          {selected.length === 7 ? "Clear all" : "Select all"}
+          {selected.length === 7 ? amritStaticT("Clear all") : amritStaticT("Select all")}
         </button>
       </div>
 

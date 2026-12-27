@@ -1,0 +1,118 @@
+/* Pricing-page-only presentation; actual plans, billing and links remain in PricingPage. */
+.ap-public.ap-pricing-page {
+  --pp-section: #f1f6fc;
+  --pp-comparison: #f9fbfe;
+  --pp-benefits: #eaf3f9;
+  --pp-faq: #f7f5ff;
+  --pp-cta: #f1f6fc;
+}
+html[data-theme="dark"] .ap-public.ap-pricing-page {
+  --pp-section: #080e18;
+  --pp-comparison: #0a0b13;
+  --pp-benefits: #070f16;
+  --pp-faq: #0c0b15;
+  --pp-cta: #060810;
+}
+.ap-public.ap-pricing-page main>section.ap-pricing-plans {
+  background:radial-gradient(ellipse at 50% 0, color-mix(in srgb,var(--al-cyan) 7%,transparent) 0,transparent 38%),var(--pp-section)!important;
+  border-block:1px solid var(--al-line);
+}
+.ap-public.ap-pricing-page main>section.ap-pricing-comparison {background:var(--pp-comparison)!important;}
+.ap-public.ap-pricing-page main>section.ap-pricing-benefits {background:linear-gradient(145deg,var(--pp-benefits),var(--pp-section))!important;border-block:1px solid var(--al-line);}
+.ap-public.ap-pricing-page main>section.ap-pricing-faq {background:radial-gradient(ellipse at 8% 11%,color-mix(in srgb,var(--al-accent) 7%,transparent),transparent 40%),var(--pp-faq)!important;}
+.ap-public.ap-pricing-page main>section.ap-pricing-final {background:var(--pp-cta)!important;}
+
+.ap-price-grid {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:stretch;}
+.ap-price-grid>.ap-price-plan-card {
+  --pa:#066e85; --pa-fill:#0789a7;
+  --pa-bg:color-mix(in srgb,var(--pa-fill) 8%,var(--al-surface));
+  --pa-light:color-mix(in srgb,var(--pa-fill) 18%,var(--al-surface));
+  --pa-line:color-mix(in srgb,var(--pa-fill) 27%,var(--al-line));
+  --pa-glow:color-mix(in srgb,var(--pa-fill) 10%,transparent);
+  grid-column:span 3;
+  display:flex;flex-direction:column;min-width:0;position:relative;isolation:isolate;
+  padding:17px;overflow:hidden;
+  border:1px solid var(--al-line);border-radius:20px;
+  background:linear-gradient(160deg,var(--pa-bg) 0,var(--al-surface) 27%);
+  color:var(--al-text);box-shadow:0 5px 18px #1c345009;
+  transition:border-color .22s,box-shadow .22s,transform .22s;
+}
+.ap-price-grid>.ap-price-plan-card::before {content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--pa-fill),color-mix(in srgb,var(--pa-fill) 18%,transparent));z-index:-1;}
+.ap-price-grid>.ap-price-plan-card:hover {transform:translateY(-3px);border-color:var(--pa-line);box-shadow:0 10px 24px var(--pa-glow);}
+.ap-public.ap-pricing-page .ap-price-plan-card[data-popular="true"] {border:2px solid var(--pa-fill)!important;box-shadow:0 9px 28px var(--pa-glow)!important;}
+
+.ap-price-plan-card[data-plan="free_start"] {--pa:#087582;--pa-fill:#0b9caf;}
+.ap-price-plan-card[data-plan="growth_starter"] {--pa:#3358bf;--pa-fill:#5378d7;}
+.ap-price-plan-card[data-plan="growth"] {--pa:#4e35bd;--pa-fill:#7156e7;}
+.ap-price-plan-card[data-plan="growth_pro"] {--pa:#047a54;--pa-fill:#119a71;}
+.ap-price-plan-card[data-plan="growth_business"] {--pa:#8e4e0a;--pa-fill:#c68126;}
+.ap-price-plan-card[data-plan="growth_enterprise"] {--pa:#24578f;--pa-fill:#3579bb;}
+.ap-price-plan-card[data-plan="scale"] {--pa:#964d99;--pa-fill:#ab63ad;}
+html[data-theme="dark"] .ap-price-plan-card[data-plan="free_start"] {--pa:#61dcef;--pa-fill:#1b9db4;}
+html[data-theme="dark"] .ap-price-plan-card[data-plan="growth_starter"] {--pa:#a4bbff;--pa-fill:#7088e8;}
+html[data-theme="dark"] .ap-price-plan-card[data-plan="growth"] {--pa:#c2b1ff;--pa-fill:#9275fb;}
+html[data-theme="dark"] .ap-price-plan-card[data-plan="growth_pro"] {--pa:#76dfb2;--pa-fill:#28ac7e;}
+html[data-theme="dark"] .ap-price-plan-card[data-plan="growth_business"] {--pa:#ffc987;--pa-fill:#c48a45;}
+html[data-theme="dark"] .ap-price-plan-card[data-plan="growth_enterprise"] {--pa:#a1ceff;--pa-fill:#5699db;}
+html[data-theme="dark"] .ap-price-plan-card[data-plan="scale"] {--pa:#e8acf0;--pa-fill:#bd74c4;}
+
+.ap-price-card-head {display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:10px;align-items:start;min-height:108px;}
+.ap-price-head-copy {min-width:0;}
+.ap-price-head-copy h3 {font-weight:850;font-size:clamp(1rem,1.22vw,1.16rem);line-height:1.25;letter-spacing:-.025em;margin:0;}
+.ap-price-head-copy p {margin:7px 0 0;font-size:12px;line-height:1.56;color:var(--al-muted);overflow-wrap:anywhere;}
+.ap-price-popular {display:inline-flex;align-items:center;gap:4px;padding:4px 7px;margin-bottom:7px;border-radius:6px;background:var(--pa-fill);color:white;font-size:9px;font-weight:800;line-height:1.2;text-transform:uppercase;letter-spacing:.045em;}
+html[data-theme="dark"] .ap-price-popular {color:#171126;}
+.ap-price-art {color:var(--pa);width:100%;aspect-ratio:1;max-width:108px;border:1px solid var(--pa-line);background:linear-gradient(145deg,var(--pa-bg),var(--pa-light));border-radius:15px;display:grid;place-items:center;overflow:hidden;}
+.ap-price-artwork {display:block;width:90%;height:90%;}
+.ap-price-billing {margin:6px 0 0;padding:13px 0 12px;border-top:1px solid var(--al-line);border-bottom:1px solid var(--al-line);}
+.ap-price-label {margin:0;font-size:10px;line-height:1.5;letter-spacing:.105em;text-transform:uppercase;font-weight:780;color:var(--al-muted);}
+.ap-price-amount {display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0;margin-top:4px;}
+.ap-price-number {font-size:clamp(1.6rem,2.05vw,2.1rem);font-weight:900;letter-spacing:-.05em;line-height:1.15;white-space:nowrap;color:var(--al-text);}
+.ap-price-period {font-size:11px;color:var(--al-muted);font-weight:600;}
+.ap-price-annual {font-size:10px;font-weight:750;line-height:1.4;color:var(--pa);margin:4px 0 0;}
+.ap-price-customer-cap {display:flex;align-items:center;gap:8px;font-size:12px;font-weight:750;color:var(--pa);border:1px solid var(--pa-line);background:var(--pa-bg);border-radius:10px;padding:9px 10px;margin-top:12px;}
+.ap-price-cap-icon {flex:0 0 auto;}
+.ap-price-feature-box {flex:1;padding:14px 0 10px;}
+.ap-price-feature-box ul {display:grid;gap:7px;margin:11px 0 0;padding:0;list-style:none;}
+.ap-price-feature-box li {display:flex;align-items:flex-start;gap:8px;color:var(--al-muted);font-size:12px;line-height:1.5;}
+.ap-price-check {flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;background:var(--pa-bg);color:var(--pa);border:1px solid var(--pa-line);border-radius:6px;}
+.ap-price-cta {margin-top:8px;align-self:stretch;}
+.ap-pricing-page .ap-price-btn,.ap-pricing-page a.ap-price-button {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;width:100%;padding:10px 12px;border:1px solid var(--pa-line);border-radius:10px;background:var(--pa-bg);color:var(--pa);font-size:12px;font-weight:800;text-decoration:none;transition:background .2s,color .2s;}
+.ap-pricing-page a.ap-price-button:hover {background:var(--pa);color:var(--al-surface);border-color:var(--pa);}
+.ap-pricing-page .ap-price-plan-card[data-popular="true"] a.ap-price-button {background:var(--pa-fill);border-color:var(--pa-fill);color:#fff;}
+html[data-theme="dark"] .ap-pricing-page .ap-price-plan-card[data-popular="true"] a.ap-price-button {color:#150d25;}
+.ap-pricing-page .ap-price-plan-card[data-popular="true"] a.ap-price-button:hover {background:var(--pa);border-color:var(--pa);color:var(--al-surface);}
+
+.ap-pricing-page .ap-price-plan-card[data-plan="scale"] {grid-column:span 6;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-content:start;}
+.ap-price-plan-card[data-plan="scale"]>.ap-price-card-head {grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr) 90px;min-height:104px;}
+.ap-price-plan-card[data-plan="scale"]>.ap-price-billing {grid-column:1;grid-row:2;}
+.ap-price-plan-card[data-plan="scale"]>.ap-price-feature-box {grid-column:2;grid-row:1/span 2;padding:7px 0 7px 14px;border-left:1px solid var(--al-line);align-self:stretch;}
+.ap-price-plan-card[data-plan="scale"]>.ap-price-cta {grid-column:1/-1;grid-row:3;align-self:end;padding-top:6px;}
+.ap-price-plan-card[data-plan="scale"] {grid-template-rows:auto 1fr auto;}
+.ap-pricing-page .ap-price-benefit-card {display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:10px;align-items:center;padding:16px!important;}
+.ap-price-benefit-card>.ap-price-benefit-copy {grid-column:1;grid-row:1;min-width:0;}
+.ap-public.ap-pricing-page .ap-price-benefit-card>.ap-art {grid-column:2;grid-row:1;aspect-ratio:1;width:88px!important;height:auto!important;margin:0!important;border-radius:12px;overflow:hidden;}
+
+@media(max-width:1119px) {
+ .ap-price-grid>.ap-price-plan-card {grid-column:span 4;}
+ .ap-pricing-page .ap-price-plan-card[data-plan="scale"] {grid-column:1/-1;}
+}
+@media(max-width:810px) {
+ .ap-price-grid>.ap-price-plan-card {grid-column:span 6;}
+ .ap-pricing-page .ap-price-benefit-card {grid-template-columns:minmax(0,1fr) 76px;}
+ .ap-public.ap-pricing-page .ap-price-benefit-card>.ap-art {width:76px!important;}
+}
+@media(max-width:540px) {
+ .ap-price-grid {grid-template-columns:1fr;gap:12px;}
+ .ap-price-grid>.ap-price-plan-card,.ap-pricing-page .ap-price-plan-card[data-plan="scale"] {grid-column:1;display:flex;padding:15px;}
+ .ap-price-plan-card[data-plan="scale"]>.ap-price-feature-box {border-left:0;padding:14px 0 10px;}
+ .ap-price-card-head,.ap-price-plan-card[data-plan="scale"]>.ap-price-card-head {grid-template-columns:minmax(0,1fr) 82px;min-height:0;align-items:center;}
+ .ap-price-card-head h3 {font-size:17px;}
+ .ap-price-number {font-size:28px;}
+ .ap-price-art {max-width:82px;}
+ .ap-price-feature-box ul {gap:6px;}
+ .ap-price-cta {margin-top:5px;padding-top:0!important;}
+}
+@media(prefers-reduced-motion:reduce) {
+ .ap-price-plan-card,.ap-price-button {transition:none!important;transform:none!important;}
+}

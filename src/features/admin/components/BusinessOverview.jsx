@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState } from "react";
 import {
   Building2,
@@ -70,6 +71,7 @@ function DetailItem({ icon: Icon, label, value, mono = false, copyable = false, 
 }
 
 export default function BusinessOverview({ business }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   if (!business) return null;
 
   const address = [
@@ -135,8 +137,7 @@ export default function BusinessOverview({ business }) {
                   </span>
                 )}
                 {business.created_at && (
-                  <span className="hidden rounded-md bg-white/10 px-2 py-0.5 text-slate-300 sm:inline-block">
-                    Joined {formatDate(business.created_at)}
+                  <span className="hidden rounded-md bg-white/10 px-2 py-0.5 text-slate-300 sm:inline-block">{amritStaticT("Joined") + " "}{formatDate(business.created_at)}
                   </span>
                 )}
               </div>

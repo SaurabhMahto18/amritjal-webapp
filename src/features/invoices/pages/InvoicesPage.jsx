@@ -1,3 +1,4 @@
+import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   useCallback,
   useDeferredValue,
@@ -225,6 +226,7 @@ function CustomerAvatar({ name, compact = false }) {
 }
 
 function MobileCompactSummary({ summary, loading }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const collectionPct =
     summary.total > 0
       ? Math.min(100, Math.round((summary.paid / summary.total) * 100))
@@ -289,18 +291,14 @@ function MobileCompactSummary({ summary, loading }) {
         </div>
 
         <div className="min-w-0 border-l border-white/10 px-1.5 py-2">
-          <p className="text-[8px] font-bold uppercase tracking-wider text-amber-300">
-            Due
-          </p>
+          <p className="text-[8px] font-bold uppercase tracking-wider text-amber-300">{amritStaticT("Due")}</p>
           <p className="mt-0.5 truncate text-[11px] font-extrabold tabular-nums text-amber-400">
             {loading ? "—" : compactCurrency(summary.due)}
           </p>
         </div>
 
         <div className="min-w-0 border-l border-white/10 px-1.5 py-2">
-          <p className="text-[8px] font-bold uppercase tracking-wider text-teal-300">
-            Advance
-          </p>
+          <p className="text-[8px] font-bold uppercase tracking-wider text-teal-300">{amritStaticT("Advance")}</p>
           <p className="mt-0.5 truncate text-[11px] font-extrabold tabular-nums text-teal-300">
             {loading
               ? "—"
@@ -311,9 +309,7 @@ function MobileCompactSummary({ summary, loading }) {
         </div>
 
         <div className="min-w-0 border-l border-white/10 px-1.5 py-2">
-          <p className="text-[8px] font-bold uppercase tracking-wider text-indigo-200">
-            Unpaid
-          </p>
+          <p className="text-[8px] font-bold uppercase tracking-wider text-indigo-200">{amritStaticT("Unpaid")}</p>
           <p className="mt-0.5 truncate text-[11px] font-extrabold tabular-nums text-white">
             {loading ? "—" : summary.unpaid}
           </p>
@@ -329,6 +325,7 @@ function DesktopExecutiveHeader({
   onExportCsv,
   hasInvoices,
 }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const collectionPct =
     summary.total > 0
       ? Math.min(100, Math.round((summary.paid / summary.total) * 100))
@@ -363,9 +360,7 @@ function DesktopExecutiveHeader({
                 )}
               </div>
 
-              <h1 className="mt-1.5 text-xl font-extrabold tracking-tight text-white lg:text-2xl">
-                Invoices & Customer Statements
-              </h1>
+              <h1 className="mt-1.5 text-xl font-extrabold tracking-tight text-white lg:text-2xl">{amritStaticT("Invoices & Customer Statements")}</h1>
               <p className="mt-0.5 text-xs text-slate-300">
                 Track billed amounts, collected payments, pending dues & extra customer advances
               </p>
@@ -380,7 +375,7 @@ function DesktopExecutiveHeader({
               className="inline-flex h-10.5 items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 text-xs font-bold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Download size={15} />
-              <span>Export CSV</span>
+              <span>{amritStaticT("Export CSV")}</span>
             </button>
 
             <Link
@@ -520,6 +515,7 @@ function DesktopExecutiveHeader({
 }
 
 function InvoiceMobileCard({ invoice, onOpen, onDelete, deleting }) {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const status = getStatus(invoice);
   const canDelete = Number(invoice.paidAmount || 0) <= 0 && status !== "Paid";
   const hasAdvance = Number(invoice.advanceAmount || 0) > 0;
@@ -567,18 +563,14 @@ function InvoiceMobileCard({ invoice, onOpen, onDelete, deleting }) {
 
       <div className="mt-2.5 grid grid-cols-3 gap-1.5 rounded-xl border border-[#E6E3DC]/70 bg-[#FAF9F5] px-2.5 py-2">
         <div className="min-w-0">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-            Total
-          </p>
+          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Total")}</p>
           <p className="mt-0.5 truncate text-xs font-extrabold tabular-nums text-[#20223A]">
             {currency(invoice.totalAmount)}
           </p>
         </div>
 
         <div className="min-w-0 border-l border-[#E6E3DC] pl-2">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-            Paid
-          </p>
+          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Paid")}</p>
           <p className="mt-0.5 truncate text-xs font-extrabold tabular-nums text-emerald-700">
             {currency(invoice.paidAmount)}
           </p>
@@ -586,7 +578,7 @@ function InvoiceMobileCard({ invoice, onOpen, onDelete, deleting }) {
 
         <div className="min-w-0 border-l border-[#E6E3DC] pl-2 text-right">
           <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-            {hasAdvance ? "Advance" : "Due"}
+            {hasAdvance ? amritStaticT("Advance") : amritStaticT("Due")}
           </p>
           <p
             className={`mt-0.5 truncate text-xs font-extrabold tabular-nums ${
@@ -634,7 +626,7 @@ function InvoiceMobileCard({ invoice, onOpen, onDelete, deleting }) {
           to={`/invoices/${invoice.id}`}
           className="inline-flex h-8.5 flex-1 items-center justify-center gap-1 rounded-xl bg-[#4F46E5] px-3 text-[11px] font-bold text-white shadow-2xs transition hover:bg-[#4338CA] touch-manipulation"
         >
-          <span>View</span>
+          <span>{amritStaticT("View")}</span>
           <ArrowUpRight size={13} />
         </Link>
 
@@ -645,7 +637,7 @@ function InvoiceMobileCard({ invoice, onOpen, onDelete, deleting }) {
             className="inline-flex h-8.5 items-center justify-center gap-1 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-3 text-[11px] font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5] touch-manipulation"
           >
             <Pencil size={12} />
-            <span>Edit</span>
+            <span>{amritStaticT("Edit")}</span>
           </Link>
         )}
 
@@ -655,8 +647,8 @@ function InvoiceMobileCard({ invoice, onOpen, onDelete, deleting }) {
           disabled={!canDelete || deleting}
           title={
             !canDelete
-              ? "Invoices with recorded payments cannot be deleted"
-              : "Delete invoice"
+              ? amritStaticT("Invoices with recorded payments cannot be deleted")
+              : amritStaticT("Delete invoice")
           }
           aria-label={`Delete invoice ${invoice.invoiceNumber || ""}`}
           className="inline-flex size-8.5 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-50/70 text-rose-600 transition hover:bg-rose-100 disabled:opacity-40 touch-manipulation"
@@ -677,6 +669,7 @@ function InvoiceMobileCard({ invoice, onOpen, onDelete, deleting }) {
 // ========================================
 
 export default function InvoicesPage() {
+  const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
 
   const [invoices, setInvoices] = useState([]);
@@ -1184,8 +1177,7 @@ export default function InvoicesPage() {
               onClick={() => void loadInvoices()}
               className="inline-flex shrink-0 items-center gap-1 font-bold"
             >
-              <RefreshCw size={13} /> Retry
-            </button>
+              <RefreshCw size={13} />{" " + amritStaticT("Retry")}</button>
           </div>
         )}
 
@@ -1212,15 +1204,15 @@ export default function InvoicesPage() {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search customer, invoice no, phone..."
-                aria-label="Search invoices"
+                placeholder={amritStaticT("Search customer, invoice no, phone...")}
+                aria-label={amritStaticT("Search invoices")}
                 className="h-9.5 w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/70 pl-9 pr-8 text-xs text-[#20223A] outline-none transition placeholder:text-slate-400 focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-50 sm:h-10.5 sm:text-sm"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  aria-label="Clear search"
+                  aria-label={amritStaticT("Clear search")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-[#20223A]"
                 >
                   <X size={14} />
@@ -1239,7 +1231,7 @@ export default function InvoicesPage() {
               }`}
             >
               <SlidersHorizontal size={15} />
-              <span className="hidden sm:inline">Filters</span>
+              <span className="hidden sm:inline">{amritStaticT("Filters")}</span>
               {hasActiveFilters && (
                 <span className="size-1.5 rounded-full bg-[#4F46E5]" />
               )}
@@ -1255,8 +1247,8 @@ export default function InvoicesPage() {
               type="button"
               onClick={() => void loadInvoices()}
               disabled={loading}
-              aria-label="Refresh invoices"
-              title="Refresh"
+              aria-label={amritStaticT("Refresh invoices")}
+              title={amritStaticT("Refresh")}
               className="flex size-9.5 shrink-0 items-center justify-center rounded-xl border border-[#E6E3DC] bg-white text-[#20223A] transition hover:bg-[#FAF9F5] disabled:opacity-50 touch-manipulation sm:size-10.5"
             >
               <RefreshCw
@@ -1282,7 +1274,7 @@ export default function InvoicesPage() {
                       : "border-[#E6E3DC] bg-[#FAF9F5]/60 text-slate-600 hover:border-indigo-200 hover:bg-white hover:text-[#20223A]"
                   }`}
                 >
-                  {option.label}
+                  {amritStaticT(option.label)}
                 </button>
               );
             })}
@@ -1308,7 +1300,7 @@ export default function InvoicesPage() {
                           : "border-[#E6E3DC] bg-[#FAF9F5]/70 text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
                       }`}
                     >
-                      {option.label}
+                      {amritStaticT(option.label)}
                     </button>
                   ))}
                 </div>
@@ -1316,9 +1308,7 @@ export default function InvoicesPage() {
 
               {dateFilter === "custom" && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <label className="text-[11px] font-bold uppercase tracking-wide text-[#20223A]">
-                    From date
-                    <input
+                  <label className="text-[11px] font-bold uppercase tracking-wide text-[#20223A]">{amritStaticT("From date")}<input
                       type="date"
                       value={startDate}
                       max={endDate || undefined}
@@ -1326,9 +1316,7 @@ export default function InvoicesPage() {
                       className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F5]/70 px-3 text-xs font-semibold text-[#20223A] outline-none focus:border-[#4F46E5] focus:bg-white sm:text-sm"
                     />
                   </label>
-                  <label className="text-[11px] font-bold uppercase tracking-wide text-[#20223A]">
-                    To date
-                    <input
+                  <label className="text-[11px] font-bold uppercase tracking-wide text-[#20223A]">{amritStaticT("To date")}<input
                       type="date"
                       value={endDate}
                       min={startDate || undefined}
@@ -1347,7 +1335,7 @@ export default function InvoicesPage() {
                     className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-[#4F46E5] hover:bg-indigo-50"
                   >
                     <RotateCcw size={13} />
-                    <span>Reset filters</span>
+                    <span>{amritStaticT("Reset filters")}</span>
                   </button>
                 </div>
               )}
@@ -1373,7 +1361,7 @@ export default function InvoicesPage() {
                 setActionMessage("");
               }}
               className="shrink-0 rounded-md p-0.5 opacity-70 hover:opacity-100"
-              aria-label="Dismiss message"
+              aria-label={amritStaticT("Dismiss message")}
             >
               <XCircle size={16} />
             </button>
@@ -1388,15 +1376,11 @@ export default function InvoicesPage() {
                 <ReceiptText size={17} />
               </div>
               <div className="min-w-0">
-                <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">
-                  Invoice Records
-                </h2>
-                <p className="text-[11px] text-slate-500">
-                  Showing{" "}
+                <h2 className="text-sm font-extrabold text-[#20223A] sm:text-base">{amritStaticT("Invoice Records")}</h2>
+                <p className="text-[11px] text-slate-500">{amritStaticT("Showing")}{" "}
                   <strong className="text-[#20223A]">
                     {visibleInvoices.length}
-                  </strong>{" "}
-                  of {filteredInvoices.length} invoice
+                  </strong>{" "}{amritStaticT("of") + " "}{filteredInvoices.length} invoice
                   {filteredInvoices.length === 1 ? "" : "s"}
                 </p>
               </div>
@@ -1407,16 +1391,14 @@ export default function InvoicesPage() {
                 type="button"
                 onClick={resetFilters}
                 className="shrink-0 text-xs font-bold text-[#4F46E5] hover:underline"
-              >
-                Clear filters
-              </button>
+              >{amritStaticT("Clear filters")}</button>
             )}
           </div>
 
           {loading ? (
             <div className="flex min-h-52 flex-col items-center justify-center gap-2.5 text-slate-500">
               <RefreshCw size={22} className="animate-spin text-[#4F46E5]" />
-              <p className="text-xs font-semibold">Loading invoices...</p>
+              <p className="text-xs font-semibold">{amritStaticT("Loading invoices...")}</p>
             </div>
           ) : filteredInvoices.length === 0 ? (
             <div className="flex min-h-56 flex-col items-center justify-center px-5 py-12 text-center">
@@ -1425,8 +1407,8 @@ export default function InvoicesPage() {
               </div>
               <h3 className="mt-3 text-sm font-extrabold text-[#20223A]">
                 {invoices.length === 0
-                  ? "No invoices created yet"
-                  : "No matching invoices"}
+                  ? amritStaticT("No invoices created yet")
+                  : amritStaticT("No matching invoices")}
               </h3>
               <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">
                 {invoices.length === 0
@@ -1440,8 +1422,7 @@ export default function InvoicesPage() {
                   onClick={resetFilters}
                   className="mt-4 inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#E6E3DC] bg-white px-4 text-xs font-bold text-[#20223A] hover:bg-[#FAF9F5]"
                 >
-                  <RotateCcw size={14} /> Clear filters
-                </button>
+                  <RotateCcw size={14} />{" " + amritStaticT("Clear filters")}</button>
               ) : (
                 <Link
                   to="/invoices/new"
@@ -1471,13 +1452,13 @@ export default function InvoicesPage() {
                 <table className="w-full min-w-[1000px] text-left text-sm">
                   <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
-                      <th className="px-5 py-3.5">Customer / Invoice</th>
-                      <th className="px-4 py-3.5">Invoice Date</th>
-                      <th className="px-4 py-3.5 text-right">Total Amount</th>
-                      <th className="px-4 py-3.5 text-right">Amount Paid</th>
-                      <th className="px-4 py-3.5 text-right">Due / Advance</th>
-                      <th className="px-4 py-3.5">Status</th>
-                      <th className="px-5 py-3.5 text-right">Actions</th>
+                      <th className="px-5 py-3.5">{amritStaticT("Customer / Invoice")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Invoice Date")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Total Amount")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Amount Paid")}</th>
+                      <th className="px-4 py-3.5 text-right">{amritStaticT("Due / Advance")}</th>
+                      <th className="px-4 py-3.5">{amritStaticT("Status")}</th>
+                      <th className="px-5 py-3.5 text-right">{amritStaticT("Actions")}</th>
                     </tr>
                   </thead>
 
@@ -1549,8 +1530,7 @@ export default function InvoicesPage() {
                           <td className="whitespace-nowrap px-4 py-3.5 text-right font-extrabold tabular-nums">
                             {hasAdvance ? (
                               <span className="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700 ring-1 ring-emerald-200/70">
-                                +{currency(invoice.advanceAmount)} Adv
-                              </span>
+                                +{currency(invoice.advanceAmount)}{" " + amritStaticT("Adv")}</span>
                             ) : (
                               <span
                                 className={
@@ -1581,7 +1561,7 @@ export default function InvoicesPage() {
                                 }`}
                                 className="inline-flex h-8.5 items-center gap-1 rounded-xl border border-[#E6E3DC] bg-white px-2.5 text-xs font-semibold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
                               >
-                                <span>Open</span>
+                                <span>{amritStaticT("Open")}</span>
                                 <ArrowUpRight size={13} />
                               </Link>
 
@@ -1607,8 +1587,8 @@ export default function InvoicesPage() {
                                 }
                                 title={
                                   Number(invoice.paidAmount || 0) > 0
-                                    ? "Invoices with recorded payments cannot be deleted"
-                                    : "Delete invoice"
+                                    ? amritStaticT("Invoices with recorded payments cannot be deleted")
+                                    : amritStaticT("Delete invoice")
                                 }
                                 aria-label={`Delete invoice ${
                                   invoice.invoiceNumber || ""
@@ -1642,20 +1622,15 @@ export default function InvoicesPage() {
                       setVisibleLimit((prev) => prev + PAGE_BATCH_SIZE)
                     }
                     className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#E6E3DC] bg-[#FAF9F5] px-5 text-xs font-bold text-[#20223A] transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-[#4F46E5]"
-                  >
-                    Load More ({filteredInvoices.length - visibleLimit}{" "}
-                    remaining)
-                  </button>
+                  >{amritStaticT("Load More (")}{filteredInvoices.length - visibleLimit}{" "}{amritStaticT("remaining)")}</button>
                 </div>
               )}
 
               <div className="flex items-center justify-between gap-2 border-t border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3 text-xs font-medium text-slate-500 sm:px-5">
-                <p>
-                  Showing{" "}
+                <p>{amritStaticT("Showing")}{" "}
                   <strong className="text-[#20223A]">
                     {visibleInvoices.length}
-                  </strong>{" "}
-                  of {filteredInvoices.length} invoice record(s)
+                  </strong>{" "}{amritStaticT("of") + " "}{filteredInvoices.length} invoice record(s)
                 </p>
                 <p className="text-slate-400">Amounts in INR (₹)</p>
               </div>
