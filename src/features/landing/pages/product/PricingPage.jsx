@@ -3,7 +3,9 @@ import "../../styles/pricing-cards.css";
 import { PricingPreview, FAQArt } from "../../components/LandingIllustrations";
 import { useLanguage as useAmritStaticLanguage } from "../../../../i18n/LanguageProvider";
 
-import { useMemo, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { getActivePlans } from "../../../subscription/services/subscriptionService";
+import { referencePlanCatalog, resolvePublicPlanCatalog } from "./publicPlanCatalog.js";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -21,136 +23,17 @@ import {
   Droplets,
   Zap,
   HelpCircle,
+  RefreshCw,
 } from "lucide-react";
 
 import LandingNavbar from "../../../../components/landing/LandingNavbar";
 import LandingFooter from "../../../../components/landing/LandingFooter";
 
-const plans = [
-  {
-    id: "free_start",
-    name: "Free Start",
-    customers: 25,
-    monthly: 0,
-    yearly: 0,
-    description: "A simple starting point for small water businesses.",
-    features: [
-      "Up to 25 customers",
-      "Customer management",
-      "Delivery management",
-      "Basic jar management",
-      "Payment records",
-      "Business overview",
-    ],
-  },
-  {
-    id: "growth_starter",
-    name: "Growth Starter",
-    customers: 50,
-    monthly: 59,
-    yearly: 590,
-    description: "For businesses ready to organise daily operations.",
-    features: [
-      "Up to 50 customers",
-      "Customer management",
-      "Delivery management",
-      "Jar inventory management",
-      "Payment tracking",
-      "Business records",
-    ],
-  },
-  {
-    id: "growth",
-    name: "Growth",
-    customers: 100,
-    monthly: 109,
-    yearly: 1090,
-    description: "For growing businesses managing more customers.",
-    popular: true,
-    features: [
-      "Up to 100 customers",
-      "Customer management",
-      "Delivery management",
-      "Jar inventory management",
-      "Payment and billing records",
-      "Expense management",
-      "Business reports",
-    ],
-  },
-  {
-    id: "growth_pro",
-    name: "Growth Pro",
-    customers: 250,
-    monthly: 349,
-    yearly: 3490,
-    description: "More capacity for established delivery businesses.",
-    features: [
-      "Up to 250 customers",
-      "Customer management",
-      "Delivery management",
-      "Jar inventory management",
-      "Payment and billing records",
-      "Expense management",
-      "Business reports",
-    ],
-  },
-  {
-    id: "growth_business",
-    name: "Growth Business",
-    customers: 500,
-    monthly: 699,
-    yearly: 6990,
-    description: "For larger operations with a growing customer base.",
-    features: [
-      "Up to 500 customers",
-      "Customer management",
-      "Delivery management",
-      "Jar inventory management",
-      "Payment and billing records",
-      "Expense management",
-      "Business reports",
-    ],
-  },
-  {
-    id: "growth_enterprise",
-    name: "Growth Enterprise",
-    customers: 1000,
-    monthly: 1299,
-    yearly: 12990,
-    description: "For high-volume water distribution businesses.",
-    features: [
-      "Up to 1,000 customers",
-      "Customer management",
-      "Delivery management",
-      "Jar inventory management",
-      "Payment and billing records",
-      "Expense management",
-      "Business reports",
-    ],
-  },
-  {
-    id: "scale",
-    name: "Scale",
-    customers: "Custom",
-    monthly: null,
-    yearly: null,
-    description: "Flexible pricing for large-scale operations.",
-    features: [
-      "Custom customer capacity",
-      "Business-specific requirements",
-      "Distribution operations",
-      "Flexible business setup",
-      "Custom pricing discussion",
-      "Contact our team",
-    ],
-  },
-];
-
 const faqs = [
   {
     question: "Which Amrit Jal plan should I choose?",
     answer:
-      "Choose a plan according to the number of customers you manage. Free Start is suitable for smaller businesses, while the Growth plans support progressively larger customer bases. Scale is available for custom requirements.",
+      "Choose a plan according to the current customer capacity listed in your account. Confirm the active price, billing cycle and feature access before choosing a subscription.",
   },
   {
     question: "What is the difference between monthly and yearly billing?",
@@ -170,20 +53,16 @@ const faqs = [
   {
     question: "Is there a free plan?",
     answer:
-      "Yes. The Free Start plan is listed with a price of ₹0 and supports up to 25 customers.",
+      "Look for a currently available plan with zero pricing. Confirm its customer capacity and eligibility in your account.",
   },
   {
     question: "How can I get custom pricing?",
     answer:
-      "Choose the Scale plan and contact the Amrit Jal team to discuss your business requirements and custom pricing.",
+      "If a custom-price plan is available, contact the Amrit Jal team to discuss your capacity and business requirements.",
   },
 ];
 
-const formatPrice = (price) => {
-  if (price === null) return "Custom";
-
-  return `₹${new Intl.NumberFormat("en-IN").format(price)}`;
-};
+const formatPrice = (price) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(price);
 
 function SectionLabel({ children }) {
   return (
@@ -196,7 +75,7 @@ function SectionLabel({ children }) {
 
 /* Seven capacity-themed vector motifs. Decorative, never a claim about features. */
 function PlanArtwork({ kind }) {
-  const id = `price-art-${kind}`;
+  const id = "price-art-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const van = (
     <g stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
       <rect x="20" y="35" width="43" height="29" rx="5" fill="var(--pa-fill)" />
@@ -285,6 +164,12 @@ function PlanArtwork({ kind }) {
           <path d="M49 47c-7-14-19-8-19 1s12 15 19 1c7 14 18 8 18-1s-11-15-18-1z" stroke="var(--pa-fill)" strokeWidth="3.7" strokeLinecap="round" strokeLinejoin="round"/>
           <circle cx="79" cy="48" r="4" fill="var(--pa-fill)" /><circle cx="17" cy="48" r="4" fill="var(--pa-fill)" />
         </>}
+        {!["free_start","growth_starter","growth","growth_pro","growth_business","growth_enterprise","scale"].includes(kind) && <>
+          <rect x="22" y="20" width="52" height="57" rx="9" fill="var(--al-surface)" stroke="currentColor" strokeWidth="1.6"/>
+          <path d="M32 33h31M32 42h22M32 51h27" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" opacity=".55"/>
+          <circle cx="64" cy="67" r="12" fill="var(--pa-fill)" stroke="var(--al-surface)" strokeWidth="2"/>
+          <path d="m59 67 4 4 7-8" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+        </>}
       </svg>
     </div>
   );
@@ -293,15 +178,21 @@ function PlanArtwork({ kind }) {
 function PricingCard({ plan, billingCycle }) {
   const { t: amritStaticT } = useAmritStaticLanguage();
   const isYearly = billingCycle === "yearly";
-  const isCustom = plan.id === "scale";
+  const isCustom = plan.isCustom;
   const price = isYearly ? plan.yearly : plan.monthly;
-  const isFree = plan.monthly === 0;
+  const isFree = !isCustom && price === 0;
+  const alternatePrice = isYearly ? plan.monthly : plan.yearly;
+  const alternateLabel = isYearly ? "Monthly" : "Yearly";
+  const alternateAmount = alternatePrice === null ? amritStaticT("Unavailable") : formatPrice(alternatePrice);
+  const customerLabel = plan.customers !== null
+    ? `Up to ${plan.customers.toLocaleString("en-IN")} customers`
+    : amritStaticT(isCustom ? "Custom customer capacity" : "Customer capacity unavailable");
 
   return (
-    <article className="ap-plan-card ap-price-plan-card" data-popular={Boolean(plan.popular)} data-plan={plan.id}>
+    <article className="ap-plan-card ap-price-plan-card" data-popular={Boolean(plan.popular)} data-plan={plan.id} data-reference={plan.reference}>
       <div className="ap-price-card-head">
         <div className="ap-price-head-copy">
-          {plan.popular && <span className="ap-price-popular"><Sparkles size={12}/>{amritStaticT("Most Popular")}</span>}
+          {plan.popular && <span className="ap-price-popular"><Sparkles size={12}/>{amritStaticT("Featured plan")}</span>}
           <h3>{plan.name}</h3>
           <p>{plan.description}</p>
         </div>
@@ -309,37 +200,36 @@ function PricingCard({ plan, billingCycle }) {
       </div>
 
       <div className="ap-price-billing">
-        <p className="ap-price-label">{isCustom ? amritStaticT("Flexible pricing") : amritStaticT("Plan price")}</p>
+        <p className="ap-price-label">{isCustom ? amritStaticT("Flexible pricing") : amritStaticT(plan.reference ? "Reference price" : "Plan price")}</p>
         <div className="ap-price-amount">
-          <span className="ap-price-number">{formatPrice(price)}</span>
-          {!isCustom && <span className="ap-price-period">/ {isYearly ? amritStaticT("year") : amritStaticT("month")}</span>}
+          <span className="ap-price-number">{isCustom ? amritStaticT("Custom") : price === null ? amritStaticT("Unavailable") : formatPrice(price)}</span>
+          {!isCustom && price !== null && <span className="ap-price-period">/ {isYearly ? amritStaticT("year") : amritStaticT("month")}</span>}
         </div>
-        {!isCustom && isYearly && !isFree && <p className="ap-price-annual">{amritStaticT("Annual billing")}</p>}
+        {!isCustom && isYearly && !isFree && price !== null && <p className="ap-price-annual">{amritStaticT("Annual billing")}</p>}
         <div className="ap-price-customer-cap">
           <Users size={17} className="ap-price-cap-icon"/>
-          <span>{typeof plan.customers === "number" ? `Up to ${plan.customers} customers` : amritStaticT("Custom customer capacity")}</span>
+          <span>{customerLabel}</span>
         </div>
       </div>
 
       <div className="ap-price-feature-box">
-        <p className="ap-price-label">{amritStaticT("Plan includes")}</p>
+        <p className="ap-price-label">{amritStaticT("Plan details")}</p>
         <ul>
-          {plan.features.map((feature) => (
-            <li key={feature}><span className="ap-price-check"><Check size={12} strokeWidth={2.5}/></span><span>{feature}</span></li>
-          ))}
+          <li><span className="ap-price-check"><Check size={12}/></span><span>{isCustom ? amritStaticT("Custom pricing discussion") : `${amritStaticT(alternateLabel)}: ${alternateAmount}`}</span></li>
+          <li><span className="ap-price-check"><ShieldCheck size={13}/></span><span>{amritStaticT("Feature access and eligibility depend on the selected subscription.")}</span></li>
+          {plan.reference && <li><span className="ap-price-check"><HelpCircle size={13}/></span><span>{amritStaticT("Reference details only. Confirm availability in your account.")}</span></li>}
         </ul>
       </div>
       <div className="ap-price-cta">
         {isCustom ? (
           <a href="mailto:care.amritjal@gmail.com" className="ap-price-button">{amritStaticT("Contact Sales")}<ArrowUpRight size={16}/></a>
         ) : (
-          <Link to="/signup" className="ap-price-button">{isFree ? amritStaticT("Start for Free") : amritStaticT("Choose Plan")}<ArrowRight size={16}/></Link>
+          <Link to="/signup" className="ap-price-button">{amritStaticT(plan.reference || price === null ? "Check plan availability" : isFree ? "Start for Free" : "Choose Plan")}<ArrowRight size={16}/></Link>
         )}
       </div>
     </article>
   );
 }
-
 
 function ComparisonTable() {
   const { t: amritStaticT } = useAmritStaticLanguage();
@@ -357,7 +247,7 @@ function ComparisonTable() {
     <div className="overflow-hidden rounded-[22px] border border-[#E5EBEF] bg-white shadow-sm">
       <div className="border-b border-[#E5EBEF] px-5 py-5 sm:px-7">
         <h3 className="text-lg font-extrabold text-[#173451]">{amritStaticT("Plan features at a glance")}</h3>
-        <p className="mt-1 text-xs text-[#718596]">{amritStaticT("Review the business capabilities listed for Amrit Jal plans.")}</p>
+        <p className="mt-1 text-xs text-[#718596]">{amritStaticT("These are workspace capabilities, not guaranteed access for a particular subscription.")}</p>
       </div>
 
       <div className="divide-y divide-[#EDF1F3]">
@@ -409,10 +299,31 @@ function FAQItem({ item, index }) {
 export default function PricingPage() {
   const { t: amritStaticT } = useAmritStaticLanguage();
   const [billingCycle, setBillingCycle] = useState("monthly");
+  const [catalog, setCatalog] = useState({ status: "loading", plans: [] });
+  const [retry, setRetry] = useState(0);
 
-  const visiblePlans = useMemo(() => plans, []);
+  useEffect(() => {
+    let disposed = false;
+    let finished = false;
+    setCatalog({ status: "loading", plans: [] });
+    const finish = (next) => {
+      if (disposed || finished) return;
+      finished = true;
+      clearTimeout(timer);
+      setCatalog(next);
+    };
+    const timer = setTimeout(() => finish(referencePlanCatalog()), 10000);
+    Promise.resolve()
+      .then(getActivePlans)
+      .then((rows) => finish(resolvePublicPlanCatalog(rows)))
+      .catch(() => finish(referencePlanCatalog()));
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+    };
+  }, [retry]);
 
-
+  const visiblePlans = catalog.plans;
 
   return (
     <div className="al-home min-h-screen w-full ap-public ap-pricing-page">
@@ -436,12 +347,12 @@ export default function PricingPage() {
 
             <div className="mx-auto max-w-3xl text-center">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A8C5D1]">
-                <Sparkles size={13} className="text-[#13B8BA]" />{amritStaticT("Simple & transparent pricing")}</span>
+                <Sparkles size={13} className="text-[#13B8BA]" />{amritStaticT("Review your subscription options")}</span>
 
               <h1 className="mt-6 text-[38px] font-black leading-[1.1] tracking-[-0.045em] text-white sm:text-5xl lg:text-[58px]">{amritStaticT("Choose the right plan")}<span className="block text-[#13B8BA]">{amritStaticT("for your business.")}</span>
               </h1>
 
-              <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#A7B8C5] sm:text-base sm:leading-8">{amritStaticT("Start with the essentials and choose the customer capacity that matches your water delivery business. Simple plans for every stage of growth.")}</p>
+              <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#A7B8C5] sm:text-base sm:leading-8">{amritStaticT("Review subscription prices and customer capacities to find the option that fits your water delivery business.")}</p>
 
               <div className="mt-8 flex flex-wrap justify-center gap-5 text-xs font-medium text-[#A7B8C5]">
                 <span className="flex items-center gap-2">
@@ -495,8 +406,25 @@ export default function PricingPage() {
               </div>
             </div>
 
+            {/* Actual public catalog is authoritative; app fallback is reference only. */}
+            {catalog.status === "loading" && (
+              <div className="ap-price-catalog-status" role="status" aria-live="polite">
+                <span className="ap-price-catalog-icon"><RefreshCw size={18}/></span>
+                <div><strong>{amritStaticT("Loading current plans…")}</strong><p>{amritStaticT("Checking the active subscription catalog.")}</p></div>
+              </div>
+            )}
+            {catalog.status === "reference" && (
+              <div className="ap-price-catalog-status ap-price-catalog-reference" role="status" aria-live="polite">
+                <span className="ap-price-catalog-icon"><HelpCircle size={20}/></span>
+                <div>
+                  <strong>{amritStaticT("Live pricing is unavailable")}</strong>
+                  <p>{amritStaticT("These are reference prices from the app's fallback catalog, not confirmed current offers. Sign in to check active plans, prices and feature access before choosing a subscription.")}</p>
+                </div>
+                <div className="ap-price-catalog-actions"><Link to="/login" className="ap-price-catalog-retry">{amritStaticT("Sign in")}</Link><button type="button" className="ap-price-catalog-retry" onClick={() => setRetry(value => value + 1)}><RefreshCw size={14}/>{amritStaticT("Retry")}</button></div>
+              </div>
+            )}
             {/* PLAN GRID */}
-            <div className="ap-price-grid">
+            <div className="ap-price-grid" data-plan-count={visiblePlans.length}>
               {visiblePlans.map((plan) => (
                 <PricingCard
                   key={plan.id}
@@ -506,7 +434,7 @@ export default function PricingPage() {
               ))}
             </div>
 
-            <p className="mx-auto mt-7 max-w-3xl text-center text-[10px] leading-5 text-[#8291A0]">{amritStaticT("Prices are displayed in Indian Rupees (INR). Applicable taxes, subscription conditions and plan-specific availability should be confirmed during checkout.")}</p>
+            <p className="mx-auto mt-7 max-w-3xl text-center text-[10px] leading-5 text-[#8291A0]">{amritStaticT("Prices are displayed in Indian Rupees (INR). Confirm the current price, customer limits, any applicable taxes and plan-specific access in your account before choosing a subscription.")}</p>
           </div>
         </section>
 
@@ -518,7 +446,7 @@ export default function PricingPage() {
 
               <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Understand your plan")}</h2>
 
-              <p className="mt-3 text-sm leading-7 text-[#718596]">{amritStaticT("Review the key business capabilities available across the Amrit Jal platform.")}</p>
+              <p className="mt-3 text-sm leading-7 text-[#718596]">{amritStaticT("Review actual workspace capabilities. Feature access depends on the selected plan.")}</p>
 
 
             <div className="ap-compare-art"><PricingPreview/></div>
@@ -548,7 +476,7 @@ export default function PricingPage() {
                   icon: Users,
                   title: "Customer-based plans",
                   description:
-                    "Choose customer capacity according to your business requirements.",
+                    "Review customer capacity according to your business requirements.",
                 },
                 {
                   icon: ShieldCheck,
@@ -626,7 +554,7 @@ export default function PricingPage() {
                 <Link
                   to="/signup"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#13B8BA] px-6 text-sm font-extrabold text-[#071B2D] transition hover:bg-[#32CDCE]"
-                >{amritStaticT("Start Free")}<ArrowRight size={17} />
+                >{amritStaticT("Create account")}<ArrowRight size={17} />
                 </Link>
 
                 <a

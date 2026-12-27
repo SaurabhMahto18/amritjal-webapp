@@ -29,7 +29,7 @@ export default function LandingFooter(){
   <div className="al-shell">
    <div className="al-footer-brand-row flex flex-wrap items-center justify-between gap-4">
     <div className="flex flex-wrap items-center gap-4 min-w-0"><LandingBrand/><p>{t("Water jar, bottle and can delivery management software.")}</p></div>
-    <div className="al-footer-actions flex items-center gap-2 flex-wrap"><Link className="al-button secondary" to="/login">{t("Business Login")}</Link><Link className="al-button primary" to="/signup">{t("Create account")}<ArrowRight size={16}/></Link></div>
+    <div className="al-footer-actions flex items-center gap-2 flex-wrap"><Link className="al-button secondary" to="/login">{t("Business Login")}</Link><Link className="al-button secondary" to="/customer/login">{t("Customer Login")}</Link><Link className="al-button primary" to="/signup">{t("Create account")}<ArrowRight size={16}/></Link></div>
    </div>
    <div className="al-footer-categories grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-6">
     {groups.map(({title,Icon,tone,links})=><nav className={"al-footer-category al-footer-category-"+tone+" min-w-0"} key={title} aria-label={t(title)}>

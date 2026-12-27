@@ -116,3 +116,32 @@ html[data-theme="dark"] .ap-pricing-page .ap-price-plan-card[data-popular="true"
 @media(prefers-reduced-motion:reduce) {
  .ap-price-plan-card,.ap-price-button {transition:none!important;transform:none!important;}
 }
+
+/* Explicit catalog source state; reference plans are not confirmed active offers. */
+.ap-price-catalog-status {display:flex;align-items:center;gap:13px;max-width:100%;margin:0 0 15px;padding:12px 15px;border:1px solid var(--al-line);border-radius:14px;background:var(--al-surface);color:var(--al-text);}
+.ap-price-catalog-status>div {flex:1;min-width:0;}
+.ap-price-catalog-status strong {font-size:13px;line-height:1.4;display:block;}
+.ap-price-catalog-status p {font-size:12px;line-height:1.55;color:var(--al-muted);margin:5px 0 0;}
+.ap-price-catalog-icon {flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--al-accent);background:var(--al-subtle);}
+.ap-price-catalog-reference {border-color:#e2b75c;background:color-mix(in srgb,#d79222 7%,var(--al-surface));}
+.ap-price-catalog-reference .ap-price-catalog-icon {color:#946000;background:color-mix(in srgb,#d79222 14%,var(--al-surface));}
+html[data-theme="dark"] .ap-price-catalog-reference {border-color:#896533;}
+html[data-theme="dark"] .ap-price-catalog-reference .ap-price-catalog-icon {color:#f6c67d;}
+.ap-price-catalog-retry {flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--al-line);border-radius:9px;padding:8px 10px;color:var(--al-text);background:var(--al-surface);font-size:12px;font-weight:700;}
+.ap-price-catalog-retry:hover {border-color:var(--al-accent);}
+.ap-price-plan-card[data-reference="true"] .ap-price-billing>.ap-price-label {color:var(--pa);}
+.ap-price-number {white-space:normal;overflow-wrap:anywhere;}
+@media(min-width:811px) {
+ .ap-pricing-page .ap-price-grid[data-plan-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr));}
+ .ap-pricing-page .ap-price-grid[data-plan-count="6"]>.ap-price-plan-card {grid-column:span 1;display:flex;}
+ .ap-pricing-page .ap-price-grid[data-plan-count="6"] .ap-price-plan-card[data-plan="scale"]>.ap-price-feature-box {border-left:0;padding:14px 0 10px;}
+}
+@media(min-width:541px) and (max-width:810px) {
+ .ap-pricing-page .ap-price-grid[data-plan-count="6"]{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .ap-pricing-page .ap-price-grid[data-plan-count="6"]>.ap-price-plan-card {grid-column:span 1;display:flex;}
+ .ap-pricing-page .ap-price-grid[data-plan-count="6"] .ap-price-plan-card[data-plan="scale"]>.ap-price-feature-box {border-left:0;padding:14px 0 10px;}
+}
+@media(max-width:540px){.ap-price-catalog-status{align-items:flex-start;flex-wrap:wrap}.ap-price-catalog-status>div{flex:1 1 calc(100% - 50px)}.ap-price-catalog-retry{margin-left:47px}}
+
+.ap-price-catalog-status>.ap-price-catalog-actions {flex:0 0 auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+@media(max-width:650px){.ap-price-catalog-status{align-items:flex-start;flex-wrap:wrap}.ap-price-catalog-status>.ap-price-catalog-actions{margin-left:47px;min-width:0}.ap-price-catalog-status>.ap-price-catalog-actions .ap-price-catalog-retry{margin-left:0}}

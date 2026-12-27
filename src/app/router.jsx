@@ -99,6 +99,7 @@ const RegistrationRequestsPage = lazyRoute(() => import("../features/admin/pages
 // ========================================
 
 const LoginPage = lazyRoute(() => import("../features/auth/pages/LoginPage"));
+const CustomerAccessPage = lazyRoute(() => import("../features/customer-portal/CustomerAccessPage"));
 const SignupPage = lazyRoute(() => import("../features/auth/pages/SignupPage"));
 const ResetPasswordPage = lazyRoute(() => import("../features/auth/pages/ResetPasswordPage"));
 const ProtectedRoute = lazyRoute(() => import("../features/auth/components/ProtectedRoute"));
@@ -349,6 +350,7 @@ const warmableRoutes = [
   ["/routes", RoutesPage],
   ["/tools", ToolsPage],
   ["/login", LoginPage],
+  ["/customer/login", CustomerAccessPage],
   ["/terms", TermsPage],
   ["/refund-cancellation-policy", RefundCancellationPage],
   ["/cookie-policy", CookiePolicyPage],
@@ -675,6 +677,8 @@ export default function AppRouter() {
         {/* =====================================
             AUTHENTICATION
         ===================================== */}
+
+        <Route path="/customer/login" element={<CustomerAccessPage />} />
 
         <Route
           path="/login"
