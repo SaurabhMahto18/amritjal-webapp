@@ -1,0 +1,58 @@
+/* Shared by the canonical payment/event modals and dashboard quick forms.
+   Explicit HTML preference keeps portals consistent even outside workspace. */
+.amrit-form-overlay {
+  --amrit-modal-surface: #fff;
+  --amrit-modal-header: #f5f8ff;
+  --amrit-modal-text: #0f172a;
+  --amrit-modal-muted: #475569;
+  --amrit-modal-border: #dfe7f3;
+  --amrit-modal-hover: #e9efff;
+  background-color: rgba(15,23,42,.48);
+}
+html[data-theme="dark"]:not([data-theme-document]) .amrit-form-overlay {
+  --amrit-modal-surface: #161822;
+  --amrit-modal-header: #202335;
+  --amrit-modal-text: #eef0f7;
+  --amrit-modal-muted: #bac1d2;
+  --amrit-modal-border: #33384c;
+  --amrit-modal-hover: #293047;
+  background-color: rgba(0,0,0,.72);
+}
+html:not([data-theme-document]) .amrit-form-overlay .amrit-form-panel {
+  background-color: var(--amrit-modal-surface);
+  color: var(--amrit-modal-text);
+  border-color: var(--amrit-modal-border);
+}
+html:not([data-theme-document]) .amrit-form-overlay .amrit-form-header {
+  background-color: var(--amrit-modal-header);
+  color: var(--amrit-modal-text);
+  border-bottom: 1px solid var(--amrit-modal-border);
+}
+html:not([data-theme-document]) .amrit-form-header :is(h1,h2,h3) {
+  color: var(--amrit-modal-text);
+}
+html:not([data-theme-document]) .amrit-form-header p {
+  color: var(--amrit-modal-muted);
+}
+html:not([data-theme-document]) .amrit-form-header button {
+  color: var(--amrit-modal-muted);
+}
+html:not([data-theme-document]) .amrit-form-header button:hover:not(:disabled) {
+  background: var(--amrit-modal-hover);
+  color: var(--amrit-modal-text);
+}
+html:not([data-theme-document]) .amrit-form-panel > footer {
+  background-color: var(--amrit-modal-header);
+  border-color: var(--amrit-modal-border);
+}
+html[data-theme="dark"]:not([data-theme-document]) .amrit-form-panel :is(input,textarea,select):not([type="checkbox"],[type="radio"],[type="range"],[type="file"]) {
+  color-scheme: dark;
+  color: var(--amrit-modal-text);
+}
+html[data-theme="dark"]:not([data-theme-document]) .amrit-form-panel select option {
+  color: var(--amrit-modal-text);
+  background-color: var(--amrit-modal-surface);
+}
+html[data-theme="light"] .amrit-form-panel :is(input,textarea,select):not([type="checkbox"],[type="radio"],[type="range"],[type="file"]) { color-scheme: light; }
+html[data-theme="light"] .amrit-form-panel select option { color: #0f172a; background-color:#fff; }
+@media print { .amrit-quick-action-root { display: none !important; } }

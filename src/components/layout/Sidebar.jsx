@@ -40,6 +40,30 @@ import {
   PanelLeftClose,
 } from "lucide-react";
 
+const SIDEBAR_MOTION_CSS = `
+.owner-layout { --sidebar-width:280px; --sidebar-duration:320ms; --sidebar-easing:cubic-bezier(.25,.8,.25,1); display:flex; width:100%; min-height:100dvh; }
+.owner-layout[data-collapsed="true"] { --sidebar-width:76px; }
+.owner-sidebar-shell { flex:0 0 var(--sidebar-width); width:var(--sidebar-width); min-width:0; overflow:hidden; transition:flex-basis var(--sidebar-duration) var(--sidebar-easing),width var(--sidebar-duration) var(--sidebar-easing); }
+.owner-main-content { flex:1 1 0%; min-width:0; }
+.amrit-owner-sidebar { --motion:320ms cubic-bezier(.25,.8,.25,1); --label-width:200px; --label-opacity:1; --label-x:0px; --menu-gap:10px; }
+.amrit-owner-sidebar[data-collapsed="true"] { --label-width:0px; --label-opacity:0; --label-x:-8px; --menu-gap:0px; }
+.amrit-owner-sidebar .amrit-sidebar-brand-header { justify-content:flex-start; gap:0; padding-inline:14px; transition:padding var(--motion); }
+.amrit-owner-sidebar[data-collapsed="true"] .amrit-sidebar-brand-header { padding-inline:18px; }
+.amrit-sidebar-wordmark { display:flex; align-items:center; gap:var(--menu-gap); min-width:0; transition:gap var(--motion); }
+.amrit-owner-sidebar .amrit-sidebar-wordmark-text,.amrit-owner-sidebar .sidebar-motion-label { max-width:var(--label-width); opacity:var(--label-opacity); transform:translateX(var(--label-x)); white-space:nowrap; overflow:hidden; transition:max-width var(--motion),transform var(--motion),opacity 180ms ease; }
+.amrit-owner-sidebar .amrit-sidebar-action-controls { max-width:80px; overflow:hidden; opacity:var(--label-opacity); transition:max-width var(--motion),opacity 180ms ease; }
+.amrit-owner-sidebar[data-collapsed="true"] .amrit-sidebar-action-controls { max-width:0; pointer-events:none; }
+.amrit-owner-sidebar .sidebar-menu-item { justify-content:flex-start; gap:var(--menu-gap); padding-inline:10px; overflow:hidden; transition:gap var(--motion),padding var(--motion),background-color 150ms,color 150ms; }
+.amrit-owner-sidebar[data-collapsed="true"] .sidebar-menu-item { padding-inline:0; gap:0; }
+.amrit-owner-sidebar .sidebar-menu-icon { width:34px; height:32px; margin-left:0; transition:margin-left var(--motion),background-color 150ms,color 150ms; }
+.amrit-owner-sidebar[data-collapsed="true"] .sidebar-menu-icon { margin-left:12px; }
+.amrit-owner-sidebar .sidebar-group-heading { position:relative; height:16px; overflow:hidden; }
+.amrit-owner-sidebar .sidebar-group-heading h2 { opacity:var(--label-opacity); transition:opacity 180ms ease; }
+.amrit-owner-sidebar .sidebar-group-heading::after { content:""; position:absolute; left:50%; top:50%; width:24px; height:1px; background:currentColor; opacity:0; transform:translateX(-50%); transition:opacity 180ms ease; }
+.amrit-owner-sidebar[data-collapsed="true"] .sidebar-group-heading::after { opacity:.25; }
+@media(prefers-reduced-motion:reduce){.owner-sidebar-shell,.amrit-owner-sidebar *{transition:none!important;animation:none!important;}}
+`;
+
 const COMPACT_LOGO_PATH = "/amrit-jal-logo-180.png";
 const STORAGE_KEY = "amrit_jal_sidebar_order_v4";
 
@@ -278,12 +302,14 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
       data-collapsed={collapsed ? "true" : "false"}
       className="amrit-owner-sidebar relative flex h-full w-full min-h-0 max-w-full flex-col overflow-hidden border-r border-indigo-500/15 bg-gradient-to-b from-[#0E1019] via-[#131624] to-[#0B0D14] text-slate-300 antialiased"
     >
+      <style>{SIDEBAR_MOTION_CSS}</style>
+
       {/* Subtle Ambient Top Glow */}
       <div className="pointer-events-none absolute -left-10 -top-12 size-40 rounded-full bg-indigo-500/15 blur-3xl" />
 
       {/* BRAND LOGO HEADER */}
       <div
-        className={`relative flex h-[84px] shrink-0 items-center border-b border-white/[0.07] bg-white/[0.015] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`amrit-sidebar-brand-header relative flex h-[84px] shrink-0 items-center border-b border-white/[0.07] bg-white/[0.015] ${
           collapsed
             ? "justify-center gap-0 px-2"
             : "justify-between gap-2 px-3.5"
@@ -297,8 +323,8 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
           aria-expanded={collapsed ? false : undefined}
           aria-label={t(collapsed ? "Expand sidebar" : "Go to Dashboard")}
           title={collapsed ? t("Expand sidebar") : "Amrit Jal Dashboard"}
-          className={`group flex items-center rounded-xl transition-all duration-200 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
-            collapsed ? "justify-center" : "min-w-0 flex-1 py-1"
+          className={`group flex items-center rounded-xl transition-[opacity,background-color] duration-150 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
+            "min-w-0 flex-1 py-1 sidebar-brand-link"
           }`}
         >
           <span className="amrit-sidebar-wordmark">
@@ -319,11 +345,12 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
         </Link>
 
         {/* ACTION CONTROLS */}
-        <div className="flex shrink-0 items-center gap-1.5">
-          {!collapsed && (
+        <div className="amrit-sidebar-action-controls flex shrink-0 items-center gap-1.5">
+          {(
             <button
               type="button"
               onClick={() => setEditOrder((prev) => !prev)}
+              tabIndex={collapsed ? -1 : 0}
               title={editOrder ? t("Done reordering") : t("Reorder menu")}
               aria-label={editOrder ? t("Done reordering") : t("Reorder menu")}
               aria-pressed={editOrder}
@@ -338,13 +365,14 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
           )}
 
           {/* Only expanded desktop sidebars show the squeeze control. */}
-          {!collapsed && !mobile && (
+          {!mobile && (
             <button
               type="button"
               onClick={toggleCollapsed}
               title={t("Squeeze sidebar (icons only)")}
               aria-label={t("Squeeze sidebar")}
-              aria-expanded={true}
+              aria-expanded={!collapsed}
+              tabIndex={collapsed ? -1 : 0}
               className="hidden size-7.5 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-200 hover:border-indigo-400/40 hover:bg-indigo-600 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 lg:flex"
             >
               <PanelLeftClose size={14} aria-hidden="true" />
@@ -403,17 +431,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
 
           return (
             <section key={group.id} aria-labelledby={headingId}>
-              {collapsed ? (
-                <div
-                  title={t(group.title)}
-                  className="mx-auto mb-2 h-px w-6 rounded-full bg-indigo-400/20 transition-all duration-200"
-                >
-                  <span id={headingId} className="sr-only">
-                    {t(group.title)}
-                  </span>
-                </div>
-              ) : (
-                <div className="mb-1.5 flex items-center gap-2 px-2">
+                <div className="sidebar-group-heading mb-1.5 flex items-center gap-2 px-2">
                   <h2
                     id={headingId}
                     className="whitespace-nowrap text-[10px] font-extrabold uppercase tracking-[0.15em] text-slate-400/80"
@@ -450,7 +468,6 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
                     </div>
                   )}
                 </div>
-              )}
 
               <ul className="space-y-1">
                 {group.items.map(
@@ -503,10 +520,8 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
                           title={t(label)}
                           aria-label={t(label)}
                           className={({ isActive }) =>
-                            `group relative flex min-h-[38px] items-center rounded-xl transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
-                              collapsed
-                                ? "justify-center px-0 py-1.5"
-                                : "gap-2.5 px-2.5 py-1.5 text-[12.5px] font-semibold"
+                            `sidebar-menu-item group relative flex min-h-[38px] items-center rounded-xl transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
+                              "py-1.5 text-[12.5px] font-semibold"
                             } ${
                               isActive
                                 ? "bg-gradient-to-r from-indigo-600 to-indigo-500/90 text-white shadow-[0_6px_18px_-4px_rgba(79,70,229,0.55)] ring-1 ring-white/15"
@@ -526,7 +541,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
                               <span
                                 aria-hidden="true"
                                 className={`relative flex shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
-                                  collapsed ? "size-8.5" : "size-7"
+                                  "sidebar-menu-icon"
                                 } ${
                                   isActive
                                     ? collapsed
@@ -536,7 +551,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
                                 }`}
                               >
                                 <Icon
-                                  size={collapsed ? 17 : 15}
+                                  size={17}
                                   strokeWidth={2.1}
                                 />
 
@@ -549,10 +564,8 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
 
                               {/* Smooth Text Fade & Width Collapse */}
                               <div
-                                className={`flex min-w-0 items-center overflow-hidden transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                                  collapsed
-                                    ? "max-w-0 opacity-0"
-                                    : "max-w-[180px] flex-1 opacity-100"
+                                className={`sidebar-motion-label flex min-w-0 items-center overflow-hidden ${
+                                  "flex-1"
                                 }`}
                               >
                                 <span className="min-w-0 flex-1 truncate">
@@ -607,22 +620,20 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
           onClick={onLogout}
           title={t("Sign out")}
           aria-label={t("Sign out")}
-          className={`group flex h-9.5 w-full items-center rounded-xl text-xs font-semibold text-slate-300 transition-all duration-200 hover:bg-rose-500/15 hover:text-rose-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-rose-500/40 ${
-            collapsed ? "justify-center px-0" : "gap-2.5 px-2.5"
+          className={`sidebar-menu-item group flex h-9.5 w-full items-center rounded-xl text-xs font-semibold text-slate-300 transition-all duration-200 hover:bg-rose-500/15 hover:text-rose-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-rose-500/40 ${
+            ""
           }`}
         >
           <span
             aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-slate-400 transition-colors group-hover:bg-rose-500/20 group-hover:text-rose-300"
+            className="sidebar-menu-icon flex shrink-0 items-center justify-center rounded-lg bg-white/[0.05] text-slate-400 transition-colors group-hover:bg-rose-500/20 group-hover:text-rose-300"
           >
             <LogOut size={14} />
           </span>
 
           <div
-            className={`flex min-w-0 items-center overflow-hidden transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              collapsed
-                ? "max-w-0 opacity-0"
-                : "max-w-[180px] flex-1 opacity-100"
+            className={`sidebar-motion-label flex min-w-0 items-center overflow-hidden ${
+              "flex-1"
             }`}
           >
             <span className="flex-1 truncate text-left">{t("Sign out")}</span>

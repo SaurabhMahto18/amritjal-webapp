@@ -568,7 +568,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#EEF2F6] text-slate-900">
+    <div className="amrit-admin-workspace min-h-screen bg-[#EEF2F6] text-slate-900" style={{ "--amrit-admin-sidebar-width": sidebarCollapsed ? "74px" : "248px" }}>
       {/* MOBILE DRAWER BACKDROP */}
       <div
         aria-hidden="true"
@@ -585,7 +585,7 @@ export default function AdminLayout() {
       ====================================== */}
       <aside
         aria-label={amritStaticT("Super admin sidebar")}
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-800/90 bg-[#090D16] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`amrit-admin-sidebar fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-800/90 bg-[#090D16] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           mobileMenuOpen
             ? "w-[264px] max-w-[84vw] translate-x-0 shadow-2xl"
             : "-translate-x-full lg:translate-x-0"
@@ -603,8 +603,7 @@ export default function AdminLayout() {
               <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#090D16] bg-emerald-400" />
             </div>
 
-            {!sidebarCollapsed && (
-              <div className="min-w-0">
+            <div className={`min-w-0 ${sidebarCollapsed ? "lg:hidden" : ""}`}>
                 <div className="flex items-center gap-1.5">
                   <h1 className="truncate text-sm font-extrabold tracking-tight text-white">
                     Amrit Jal
@@ -617,7 +616,6 @@ export default function AdminLayout() {
                   {t("Super Admin")}
                 </p>
               </div>
-            )}
           </div>
 
           <button
@@ -660,13 +658,10 @@ export default function AdminLayout() {
         <div className="flex-1 space-y-4 overflow-y-auto px-2.5 py-3.5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.12)_transparent]">
           {navGroups.map((group) => (
             <div key={group.title}>
-              {!sidebarCollapsed ? (
-                <p className="mb-1.5 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                  {t(group.title)}
-                </p>
-              ) : (
-                <div className="mx-auto mb-2 h-px w-6 bg-slate-800" />
-              )}
+              <p className={`mb-1.5 px-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 ${sidebarCollapsed ? "lg:hidden" : ""}`}>
+                {t(group.title)}
+              </p>
+              {sidebarCollapsed && <div className="mx-auto mb-2 hidden h-px w-6 bg-slate-800 lg:block" />}
 
               <nav aria-label={t(group.title)} className="space-y-1">
                 {group.items.map((item) => {
@@ -754,12 +749,12 @@ export default function AdminLayout() {
           MAIN CONTENT SHELL
       ====================================== */}
       <div
-        className={`flex min-h-screen flex-col pb-16 transition-all duration-300 lg:pb-0 ${
+        className={`amrit-admin-content flex min-h-screen min-w-0 flex-col pb-16 lg:pb-0 ${
           sidebarCollapsed ? "lg:pl-[74px]" : "lg:pl-62"
         }`}
       >
         {/* OBSIDIAN COMMAND HEADER */}
-        <div className="sticky top-0 z-30 bg-[#EEF2F6]/85 px-2.5 pt-2 backdrop-blur-md sm:px-5 sm:pt-3 lg:px-7">
+        <div className="amrit-admin-header-wrap sticky top-0 z-30 bg-[#EEF2F6]/85 px-2.5 pt-2 backdrop-blur-md sm:px-5 sm:pt-3 lg:px-7">
           <div className="mx-auto max-w-[1440px]">
             <AdminPageHeader
               title={t(activeItem?.label)}
@@ -817,7 +812,7 @@ export default function AdminLayout() {
         {/* MOBILE OBSIDIAN QUICK-DOCK (< lg) */}
         <nav
           aria-label={amritStaticT("Mobile quick navigation")}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-[#090D16]/95 px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+          className="amrit-admin-mobile-dock fixed inset-x-0 bottom-0 z-30 border-t border-slate-800 bg-[#090D16]/95 px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
         >
           <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
             {mobileQuickDock.map((item) => {

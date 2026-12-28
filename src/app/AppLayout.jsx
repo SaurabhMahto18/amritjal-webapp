@@ -260,12 +260,12 @@ export default function AppLayout() {
       style={{ "--sidebar-width": sidebarCollapsed ? "76px" : "264px" }}
       className="amrit-owner-workspace min-h-screen bg-[#F3F5F8] lg:flex"
     >
-      {/* Desktop navigation (silk-smooth 500ms glide) */}
+      {/* The desktop rail, page and dashboard dock share one animated width. */}
       <aside className="amrit-desktop-sidebar fixed inset-y-0 left-0 z-40 hidden h-dvh w-[var(--sidebar-width)] overflow-hidden print:hidden lg:block">
         <Sidebar onNavigate={closeMobileMenu} onLogout={handleLogout} collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} />
       </aside>
 
-      {/* Main content area (locked in exact frame sync via --sidebar-width) */}
+      {/* Main content follows the same inherited width, with no extra transition. */}
       <div className="amrit-workspace-content min-w-0 flex-1 lg:ml-[var(--sidebar-width)]">
         <Topbar
           pageTitle={pageTitle}
@@ -303,7 +303,7 @@ export default function AppLayout() {
             type="button"
             aria-label="Close menu"
             onClick={closeMobileMenu}
-            className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
+            className="amrit-mobile-drawer-close absolute right-4 top-4 flex size-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
           >
             <X size={20} />
           </button>

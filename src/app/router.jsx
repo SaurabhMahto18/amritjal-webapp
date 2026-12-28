@@ -393,6 +393,8 @@ function RouteDocumentMode() {
   }, [pathname]);
   return null;
 }
+const PUBLIC_WARMABLE_PAGES = new Set([LandingPage, PrivacyPolicyPage, TermsPage, RefundCancellationPage, CookiePolicyPage, AcceptableUsePage, AccountDeletionPage, AboutPage, ContactPage, HelpCenterPage, BusinessGuidesPage, FeaturesPage, PricingPage, HowItWorksPage, DashboardPreviewPage, ToolsPage, ToolCalculatorPage, WaterJarSuppliersPage, WaterDistributionPage, DeliveryManagementPage, BillingInvoicesPage, CustomerManagementPage, LoginPage, CustomerAccessPage, SignupPage, ResetPasswordPage, AdminLogin]);
+
 function RouteWarmup() {
   const { pathname } = useLocation();
 
@@ -404,9 +406,9 @@ function RouteWarmup() {
     const match = warmableRoutes.find(([pattern]) => matchPath({ path: pattern, end: true }, pathname));
     if (!match) return;
     const page = match[1];
-    const publicPages = new Set([LandingPage, PrivacyPolicyPage, TermsPage, FeaturesPage, PricingPage, HowItWorksPage, DashboardPreviewPage, ToolsPage, ToolCalculatorPage, WaterJarSuppliersPage, WaterDistributionPage, DeliveryManagementPage, BillingInvoicesPage, CustomerManagementPage, LoginPage, SignupPage, ResetPasswordPage, AdminLogin]);
+
     const prepare = [page];
-    if (!publicPages.has(page)) {
+    if (!PUBLIC_WARMABLE_PAGES.has(page)) {
       if (pathname === "/admin" || pathname.startsWith("/admin/")) prepare.push(ProtectedAdminRoute, AdminLayout);
       else prepare.push(ProtectedRoute, AppLayout);
     }
@@ -425,7 +427,8 @@ function RouteWarmup() {
       const match = warmableRoutes.find(([pattern]) => matchPath({ path: pattern, end: true }, url.pathname));
       if (!match) return;
       clearTimeout(timer);
-      timer = setTimeout(() => { match[1].preload().catch(() => {}); }, event.type === "pointerover" ? 90 : 0);
+      if (event.type === "pointerover") timer = setTimeout(() => { match[1].preload().catch(() => {}); }, 90);
+      else match[1].preload().catch(() => {});
     };
     const cancel = event => {
       const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;

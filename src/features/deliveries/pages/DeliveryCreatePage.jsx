@@ -20,6 +20,7 @@ export default function DeliveryCreatePage() {
   const navigate = useNavigate();
 
   const [customers, setCustomers] = useState([]);
+  const [employees, setEmployees] = useState([]);
   const [loadingCustomers, setLoadingCustomers] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -29,7 +30,8 @@ export default function DeliveryCreatePage() {
     setError("");
 
     try {
-      const result = await deliveryService.getCustomers();
+      const [result, employeeRows] = await Promise.all([deliveryService.getCustomers(), deliveryService.getEmployees()]);
+      setEmployees(Array.isArray(employeeRows) ? employeeRows : []);
       setCustomers(Array.isArray(result) ? result : []);
     } catch (err) {
       setError(err?.message || "Unable to load customers.");
@@ -49,39 +51,7 @@ export default function DeliveryCreatePage() {
     setSaving(true);
 
     try {
-      const customerId = formData.customer_id;
-      const date = formData.delivery_date;
-      const quantity = Number(formData.jar_quantity);
-      const rate = Number(formData.jar_rate);
-      const notes = formData.notes || "";
-
-      if (!customerId) {
-        setError("Please select a customer.");
-        return;
-      }
-
-      if (!date) {
-        setError("Please select a delivery date.");
-        return;
-      }
-
-      if (!Number.isInteger(quantity) || quantity < 1) {
-        setError("Enter a whole jar quantity greater than zero.");
-        return;
-      }
-
-      if (!Number.isFinite(rate) || rate < 0) {
-        setError("Enter a valid rate per jar.");
-        return;
-      }
-
-      await deliveryService.create({
-        customerId,
-        date,
-        quantity,
-        rate,
-        notes,
-      });
+      await deliveryService.create(formData);
 
       navigate("/deliveries", {
         state: { success: "Delivery saved successfully." },
@@ -193,6 +163,7 @@ export default function DeliveryCreatePage() {
               <div className="delivery-form-theme">
                 <DeliveryForm
                   customers={customers}
+                  employees={employees}
                   onSubmit={handleSubmit}
                   onCancel={() => navigate("/deliveries")}
                   submitLabel={saving ? "Saving Delivery..." : "Save Delivery"}

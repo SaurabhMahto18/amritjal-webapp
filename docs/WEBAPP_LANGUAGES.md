@@ -54,3 +54,11 @@ Use `const { t } = useLanguage()` for static UI copy only, with corresponding ma
 - English, Hindi, Hinglish, Bengali, Marathi, Tamil, Telugu and Gujarati are selectable. Seven non-English catalogs are loaded on demand; document language, region formatting setting and preference persistence are set per selected locale.
 - The existing English/Hindi/Hinglish aligned key snapshots now contain 2,660 keys. Each new regional catalog contains 465 genuine translated labels (17.5% of the canonical labels); the other 2,195 keys use safe English fallback. Dynamic data, specialized/long policy copy, and unreviewed print/status text are not claimed as fully translated.
 - Five language-focused regression tests cover all eight choices, script labels, lazy loading, core translation, fallback and persistence.
+
+## Main workspace regional expansion (Dec 28)
+- Added 711 canonical operational UI label translations per regional locale without replacing existing entries. With the Dec 27 baseline this yields 1176 of 2,663 keys per Bengali, Marathi, Tamil, Telugu and Gujarati catalog.
+- Includes forms, controls, filtering, loading/error/empty states, payments, customer records, products, invoices, delivery, wallet, subscriptions, support, settings and administration. Remaining specialized and unmatched copy uses English fallback. No data values, auth or printable document templates changed.
+- Coverage measures canonical catalog labels, not complete page coverage. On the reviewed snapshot, 2,335 of 3,102 operational literal display-call occurrences match regional catalog entries (75.3%, up from 42.8%). Static strings outside localization calls and dynamic data are outside that measure.
+
+## Dec 28 on-demand language cache
+The service worker no longer downloads every regional catalog on first install; it caches a locale when first used. Previously visited locale chunks can work offline; an uncached locale still follows the existing retryable fallback behavior.

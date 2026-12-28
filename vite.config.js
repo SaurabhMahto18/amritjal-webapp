@@ -57,8 +57,14 @@ export default defineConfig({
 
         // Rarely used export libraries load only when requested, not at PWA install.
         // Hashed same-origin bundles are cached after the first successful export.
-        globIgnores: ["**/assets/pdf-vendor-*.js", "**/assets/spreadsheet-vendor-*.js"],
+        globIgnores: ["**/assets/pdf-vendor-*.js", "**/assets/spreadsheet-vendor-*.js", "**/assets/{hi,hinglish,bn,mr,ta,te,gu}-*.js"],
         runtimeCaching: [
+          // Language catalogs are already lazy. Cache only languages actually visited.
+          {
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && /^\/assets\/(?:hi|hinglish|bn|mr|ta|te|gu)-[^/]+\.js$/.test(url.pathname),
+            handler: "CacheFirst",
+            options: {cacheName: "amritjal-language-bundles", expiration: {maxEntries: 14,maxAgeSeconds: 30 * 24 * 60 * 60}, cacheableResponse: {statuses: [200]}},
+          },
           {
             urlPattern: ({ sameOrigin, url }) => sameOrigin && /^\/assets\/(?:pdf-vendor|spreadsheet-vendor)-[^/]+\.js$/.test(url.pathname),
             handler: "CacheFirst",

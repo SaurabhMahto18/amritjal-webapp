@@ -13,7 +13,7 @@ const DELIVERY_COLUMNS = "*";
 
 const PAYMENT_COLUMNS = `
   id, customer_id, payment_date,
-  amount, method, created_at
+  amount, method, purpose, created_at
 `;
 
 const PRODUCT_COLUMNS = `
@@ -506,6 +506,8 @@ async function fetchBusinessRows(
     .select(columns)
     .eq("business_id", businessId);
 
+  if (options.paymentPurpose) query = query.eq("purpose", options.paymentPurpose);
+
   if (options.orderBy) {
     query = query.order(options.orderBy, {
       ascending: options.ascending ?? false,
@@ -710,6 +712,7 @@ async function getDashboardSummary() {
       ascending: false,
     }),
     fetchBusinessRows(businessId, "payments", PAYMENT_COLUMNS, {
+      paymentPurpose: "customer_payment",
       orderBy: "payment_date",
       ascending: false,
     }),
@@ -768,6 +771,7 @@ async function getDashboardSummary() {
     (total, delivery) => total + numberValue(delivery.jar_quantity),
     0
   );
+  const todayReturnedJarCount = todaysDeliveries.reduce((total, delivery) => total + numberValue(delivery.jars_received), 0);
   const todayDeliveryValue = todaysDeliveries.reduce(
     (total, delivery) => total + numberValue(delivery.amount),
     0
@@ -824,6 +828,7 @@ async function getDashboardSummary() {
       customerName:
         customerMap.get(delivery.customer_id)?.name || "Unknown customer",
       quantity: numberValue(delivery.jar_quantity),
+      returnedQuantity: numberValue(delivery.jars_received),
       amount: numberValue(delivery.amount),
       date: delivery.delivery_date,
       deliveryDate: delivery.delivery_date,
@@ -970,6 +975,7 @@ async function getDashboardSummary() {
 
     todayDeliveryCount,
     todayJarCount,
+    todayReturnedJarCount,
     todayDeliveryValue,
 
     outstandingBalance,
@@ -984,6 +990,7 @@ async function getDashboardSummary() {
     allDeliveries: deliveries,
     allInvoices: invoices,
     allExpenses: expenses,
+    allPayments: customerPayments,
 
     /* Finance */
 

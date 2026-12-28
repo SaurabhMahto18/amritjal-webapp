@@ -1,3 +1,4 @@
+import "../../../styles/modal-theme.css";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
@@ -92,15 +93,15 @@ function ModalShell({ title, subtitle, onClose, children, footer }) {
   const { t: amritStaticT } = useAmritStaticLanguage();
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#20223A]/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="amrit-form-overlay fixed inset-0 z-50 flex items-end justify-center bg-[#20223A]/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section className="flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-[#E6E3DC] bg-white shadow-2xl sm:max-h-[90vh] sm:max-w-lg sm:rounded-2xl">
-        <header className="flex shrink-0 items-center justify-between border-b border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3.5 sm:px-5">
+      <section className="amrit-form-panel flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-[#E6E3DC] bg-white shadow-2xl sm:max-h-[90vh] sm:max-w-lg sm:rounded-2xl">
+        <header className="amrit-form-header flex shrink-0 items-center justify-between border-b border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
             <h2 className="text-base font-bold text-[#20223A] sm:text-lg">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
@@ -280,7 +281,7 @@ function PaymentDetails({ payment, receiverName, onClose, onEdit, onDelete, onPr
   );
 }
 
-function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
+export function AddPaymentModal({ customers, employees, onClose, onSave, saving }) {
   const { t: amritStaticT } = useAmritStaticLanguage();
   const now = new Date();
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)

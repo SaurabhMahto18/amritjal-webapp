@@ -1,3 +1,4 @@
+import "../../../styles/modal-theme.css";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -289,7 +290,7 @@ export default function EventFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#20223A]/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="amrit-form-overlay fixed inset-0 z-[100] flex items-end justify-center bg-[#20223A]/60 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-form-title"
@@ -299,10 +300,10 @@ export default function EventFormModal({
     >
       <form
         onSubmit={handleSubmit}
-        className="flex max-h-[94dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-[#E6E3DC] bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl"
+        className="amrit-form-panel flex max-h-[94dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-[#E6E3DC] bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-2xl"
       >
         {/* Executive Header */}
-        <header className="flex shrink-0 items-center justify-between gap-3 bg-[#20223A] px-4 py-3.5 text-white sm:px-5">
+        <header className="amrit-form-header flex shrink-0 items-center justify-between gap-3 bg-[#20223A] px-4 py-3.5 text-white sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex size-9.5 shrink-0 items-center justify-center rounded-xl bg-[#4F46E5] text-white">
               <Sparkles size={18} />

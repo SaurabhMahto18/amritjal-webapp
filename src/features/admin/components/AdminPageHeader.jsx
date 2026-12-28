@@ -146,7 +146,7 @@ export default function AdminPageHeader({
   const Icon = CustomIcon || routeMeta.icon;
 
   return (
-    <header className="mb-2 flex items-center justify-between gap-2.5 rounded-2xl border border-slate-800 bg-[#090D16] px-3 py-2.5 text-white shadow-lg shadow-slate-950/15 transition-all sm:mb-3 sm:px-4 sm:py-3">
+    <header className="amrit-admin-page-header mb-2 flex items-center justify-between gap-2.5 rounded-2xl border border-slate-800 bg-[#090D16] px-3 py-2.5 text-white shadow-lg shadow-slate-950/15 transition-all sm:mb-3 sm:px-4 sm:py-3">
       {/* LEFT: MOBILE MENU + BACK + EMERALD ICON + DYNAMIC TITLE */}
       <div className="flex min-w-0 items-center gap-2.5">
         {onOpenMenu && (

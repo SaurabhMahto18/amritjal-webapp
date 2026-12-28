@@ -97,9 +97,9 @@ export default function Topbar({
   };
 
   return (
-    <header className="sticky top-0 z-30 block w-full px-3 pt-2.5 sm:px-0 sm:pt-0 print:hidden">
+    <header className="amrit-owner-topbar sticky top-0 z-30 block w-full px-3 pt-2.5 sm:px-0 sm:pt-0 print:hidden">
       {/* MAIN WRAPPER: Mobile par All-Side Rounded Floating Card, Desktop par Sleek Frosted Bar */}
-      <div className="relative rounded-[24px] border border-white/10 bg-gradient-to-r from-[#151722] via-[#1D2032] to-[#151722] text-white shadow-[0_14px_32px_-8px_rgba(22,24,34,0.42),0_0_0_1px_rgba(255,255,255,0.05)_inset] backdrop-blur-xl sm:rounded-none sm:border-x-0 sm:border-t-0 sm:border-b sm:border-slate-200/80 sm:bg-white/90 sm:bg-none sm:text-slate-900 sm:shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
+      <div className="amrit-owner-topbar-surface relative rounded-[24px] border border-white/10 bg-gradient-to-r from-[#151722] via-[#1D2032] to-[#151722] text-white shadow-[0_14px_32px_-8px_rgba(22,24,34,0.42),0_0_0_1px_rgba(255,255,255,0.05)_inset] backdrop-blur-xl sm:rounded-none sm:border-x-0 sm:border-t-0 sm:border-b sm:border-slate-200/80 sm:bg-white/90 sm:bg-none sm:text-slate-900 sm:shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
         {/* Subtle Mobile Top Inner Glow */}
         <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/40 to-transparent sm:hidden" />
 
@@ -120,7 +120,7 @@ export default function Topbar({
                 aria-label={t("Go back")}
                 title={t("Go back")}
                 tabIndex={isNotDashboard ? 0 : -1}
-                className="flex size-9.5 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.08] text-slate-100 transition hover:bg-white/15 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 sm:rounded-xl sm:border-slate-200/90 sm:bg-[#FAF8F5] sm:text-slate-700 sm:hover:border-indigo-300 sm:hover:bg-indigo-50 sm:hover:text-indigo-600"
+                className="amrit-owner-topbar-control flex size-9.5 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.08] text-slate-100 transition hover:bg-white/15 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 sm:rounded-xl sm:border-slate-200/90 sm:bg-[#FAF8F5] sm:text-slate-700 sm:hover:border-indigo-300 sm:hover:bg-indigo-50 sm:hover:text-indigo-600"
               >
                 <ArrowLeft size={17} strokeWidth={2.2} />
               </button>
@@ -131,7 +131,7 @@ export default function Topbar({
               type="button"
               onClick={onOpenMenu}
               aria-label={t("Open navigation")}
-              className="mr-2.5 flex size-9.5 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.08] text-slate-100 transition hover:bg-white/15 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 sm:mr-3 sm:rounded-xl sm:border-slate-200/90 sm:bg-[#FAF8F5] sm:text-slate-700 sm:hover:border-indigo-300 sm:hover:bg-indigo-50 sm:hover:text-indigo-600 lg:hidden"
+              className="amrit-owner-topbar-control mr-2.5 flex size-9.5 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.08] text-slate-100 transition hover:bg-white/15 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 sm:mr-3 sm:rounded-xl sm:border-slate-200/90 sm:bg-[#FAF8F5] sm:text-slate-700 sm:hover:border-indigo-300 sm:hover:bg-indigo-50 sm:hover:text-indigo-600 lg:hidden"
             >
               <Menu size={18} strokeWidth={2.1} />
             </button>
@@ -144,7 +144,7 @@ export default function Topbar({
             {/* MOBILE FLOATING TITLE & PILL SUBTITLE */}
             <div className="min-w-0 flex-1 pr-1 sm:hidden">
               <div className="flex items-center gap-1.5">
-                <h1 className="truncate text-[14px] font-extrabold tracking-tight text-white">
+                <h1 className="amrit-owner-topbar-title truncate text-[14px] font-extrabold tracking-tight text-white">
                   {isNotDashboard ? localizedTitle : agencyName}
                 </h1>
                 <span className="relative flex size-2 shrink-0">
@@ -153,9 +153,9 @@ export default function Topbar({
                 </span>
               </div>
 
-              <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-medium text-slate-300/80">
+              <div className="amrit-owner-topbar-meta mt-0.5 flex items-center gap-1.5 text-[10.5px] font-medium text-slate-300/80">
                 {isNotDashboard ? (
-                  <span className="truncate text-indigo-300/90">{agencyName}</span>
+                  <span className="amrit-owner-topbar-business truncate text-indigo-300/90">{agencyName}</span>
                 ) : (
                   <span className="inline-flex items-center gap-1 truncate">
                     <CalendarDays size={10} className="shrink-0 text-indigo-400" />
@@ -209,7 +209,7 @@ export default function Topbar({
                 aria-label={t("Open account menu")}
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
-                className={`group flex items-center text-left transition active:scale-95 sm:active:scale-100 ${
+                className={`amrit-owner-topbar-control amrit-owner-account-trigger group flex items-center text-left transition active:scale-95 sm:active:scale-100 ${
                   profileOpen
                     ? "rounded-2xl border border-indigo-500 bg-indigo-600 p-0 text-white shadow-sm sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-3"
                     : "rounded-2xl border border-white/15 bg-white/[0.08] p-0 text-slate-100 hover:bg-white/15 sm:gap-2.5 sm:border-slate-200/90 sm:bg-[#FAF8F5] sm:py-1.5 sm:pl-1.5 sm:pr-3 sm:text-slate-900 sm:hover:border-indigo-300 sm:hover:bg-white sm:hover:shadow-2xs"
@@ -283,7 +283,7 @@ export default function Topbar({
               {profileOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-full z-50 mt-2.5 w-[min(315px,calc(100vw-24px))] overflow-hidden rounded-[26px] border border-slate-200/90 bg-white text-slate-900 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.24)]"
+                  className="amrit-owner-account-menu absolute right-0 top-full z-50 mt-2.5 w-[min(315px,calc(100vw-24px))] overflow-hidden rounded-[26px] border border-slate-200/90 bg-white text-slate-900 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.24)]"
                 >
                   {/* SOFT GRADIENT HEADER CARD */}
                   <div className="relative border-b border-slate-100 bg-gradient-to-br from-indigo-50/90 via-[#FAF8F5] to-white px-4 pb-4 pt-4">

@@ -319,3 +319,232 @@ html[data-theme="dark"]:not([data-theme-document]) .amrit-customer-info p { colo
   html[data-theme="light"] .amrit-owner-sidebar button:not([aria-pressed="true"]) { color:#536780; }
   html[data-theme="light"] .amrit-owner-sidebar button:not([aria-pressed="true"]) svg { color:currentColor; }
 }
+
+/* Responsive shell and one-source navigation width. The typed property is animated
+   on the workspace only, and inherited unchanged by rail, content and fixed dock. */
+@property --sidebar-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 264px;
+}
+@property --amrit-admin-sidebar-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 248px;
+}
+@media screen {
+  .amrit-workspace-content,
+  .amrit-admin-content { min-width: 0; max-width: 100%; }
+  .amrit-workspace-content > main { width: 100%; min-width: 0; }
+  .amrit-dashboard-page { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+  .amrit-dashboard-dock-position {
+    position: fixed;
+    inset-inline: 0;
+    bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+    z-index: 31;
+    display: flex;
+    justify-content: center;
+    padding-inline: 12px;
+    pointer-events: none;
+  }
+  .amrit-dashboard-dock {
+    --dock-panel: #ffffff;
+    --dock-line: #dce4f2;
+    --dock-ink: #334155;
+    --dock-icon: #4f46e5;
+    --dock-hover: #eef2ff;
+    --dock-active: #4338ca;
+    --dock-active-end: #4f46e5;
+    --dock-shadow: 0 12px 32px rgba(40, 57, 110, .16), 0 2px 8px rgba(15, 23, 42, .06);
+    width: min(100%, 470px);
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    padding: 6px;
+    background: var(--dock-panel);
+    border: 1px solid var(--dock-line);
+    border-radius: 20px;
+    box-shadow: var(--dock-shadow);
+    pointer-events: auto;
+  }
+  html[data-theme="dark"]:not([data-theme-document]) .amrit-dashboard-dock {
+    --dock-panel: #171b2a;
+    --dock-line: #374059;
+    --dock-ink: #e2e8f0;
+    --dock-icon: #a5b4fc;
+    --dock-hover: #252d44;
+    --dock-active: #4338ca;
+    --dock-active-end: #4f46e5;
+    --dock-shadow: 0 16px 36px rgba(0, 0, 0, .44), 0 1px 0 rgba(255,255,255,.06) inset;
+  }
+  .amrit-dashboard-dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 6px 5px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--dock-ink);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.2;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  }
+  .amrit-dashboard-dock-icon { color: var(--dock-icon); flex: none; line-height: 0; }
+  .amrit-dashboard-dock-label { min-width: 0; max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+  .amrit-dashboard-dock-item:hover { background: var(--dock-hover); }
+  .amrit-dashboard-dock-item[aria-current="page"] {
+    color: #fff;
+    background: linear-gradient(135deg, var(--dock-active), var(--dock-active-end));
+    box-shadow: 0 5px 14px rgba(67,56,202,.26);
+  }
+  .amrit-dashboard-dock-item[aria-current="page"] .amrit-dashboard-dock-icon { color: #fff; }
+  .amrit-dashboard-dock-item:active { transform: scale(.975); }
+  .amrit-dashboard-dock-item:focus-visible { outline: 2px solid var(--dock-icon); outline-offset: 2px; }
+
+  @media (min-width: 768px) {
+    .amrit-dashboard-dock { width: min(100%, 500px); border-radius: 999px; padding: 6px; gap: 5px; }
+    .amrit-dashboard-dock-item { flex-direction: row; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 999px; font-size: 12px; }
+  }
+  @media (min-width: 1024px) {
+    .amrit-owner-workspace {
+      transition: --sidebar-width 180ms cubic-bezier(.18,.86,.3,1);
+    }
+    .amrit-desktop-sidebar {
+      width: var(--sidebar-width);
+      transition: none;
+    }
+    .amrit-workspace-content {
+      flex: 0 0 auto;
+      width: calc(100% - var(--sidebar-width));
+      margin-left: var(--sidebar-width);
+      transition: none;
+    }
+    .amrit-owner-workspace .amrit-dashboard-dock-position {
+      left: var(--sidebar-width);
+      right: 0;
+    }
+    .amrit-owner-sidebar[data-collapsed="false"] .amrit-sidebar-action-controls {
+      animation: amrit-sidebar-controls-in 180ms ease both;
+    }
+    .amrit-admin-workspace {
+      transition: --amrit-admin-sidebar-width 180ms cubic-bezier(.18,.86,.3,1);
+    }
+    .amrit-admin-sidebar {
+      width: var(--amrit-admin-sidebar-width);
+      transition: none;
+    }
+    .amrit-admin-content {
+      padding-left: var(--amrit-admin-sidebar-width);
+      transition: none;
+    }
+  }
+  @keyframes amrit-sidebar-controls-in { from { opacity: 0; } 45% { opacity: 0; } to { opacity: 1; } }
+
+  /* Owner mobile header and account controls use the same surface and ink as
+     the desktop theme. Preserve the dark dashboard's intentional hero accent. */
+  @media (max-width: 639px) {
+    html[data-theme="light"] .amrit-owner-topbar-surface {
+      background: #fff;
+      border-color: #dfe7f3;
+      color: #0f172a;
+      box-shadow: 0 10px 28px -10px rgba(40,57,110,.20);
+    }
+    html[data-theme="light"] .amrit-owner-topbar-title { color: #0f172a; }
+    html[data-theme="light"] .amrit-owner-topbar-meta { color: #475569; }
+    html[data-theme="light"] .amrit-owner-topbar-business,
+    html[data-theme="light"] .amrit-owner-topbar-meta svg { color: #4338ca; }
+    html[data-theme="light"] .amrit-owner-topbar-control:not([aria-expanded="true"]) {
+      color: #334155;
+      background: #f5f8ff;
+      border-color: #dfe7f3;
+    }
+    html[data-theme="light"] .amrit-owner-topbar-control:not([aria-expanded="true"]):hover { background: #e9efff; color: #4338ca; }
+    html[data-theme="dark"]:not([data-theme-document]) .amrit-owner-topbar-surface {
+      background: #151a23;
+      border-color: #283344;
+      color: #f8fafc;
+      box-shadow: 0 12px 28px -10px rgba(0,0,0,.55);
+    }
+    html[data-theme="dark"]:not([data-theme-document]) .amrit-owner-topbar-title { color: #f8fafc; }
+    html[data-theme="dark"]:not([data-theme-document]) .amrit-owner-topbar-meta { color: #cbd5e1; }
+    html[data-theme="dark"]:not([data-theme-document]) :is(.amrit-owner-topbar-business,.amrit-owner-topbar-meta svg) { color: #a5b4fc; }
+    html[data-theme="dark"]:not([data-theme-document]) .amrit-owner-topbar-control:not([aria-expanded="true"]) {
+      background: #222b3d;
+      border-color: #3a4760;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"]:not([data-theme-document]) .amrit-owner-topbar-control:not([aria-expanded="true"]):hover { background: #29334a; color: #fff; }
+    .amrit-owner-account-menu { max-height: min(68dvh, calc(100dvh - 110px)); overflow-y: auto; overscroll-behavior: contain; }
+  }
+  @media (max-width: 1023px) {
+    html[data-theme="light"] .amrit-mobile-drawer-close { background: #fff; color: #334155; box-shadow: 0 6px 18px rgba(15,23,42,.18); }
+    html[data-theme="dark"] .amrit-mobile-drawer-close { background: #222b3d; color: #f8fafc; }
+    .amrit-admin-sidebar { width: 264px; max-width: 84vw; }
+    .amrit-admin-mobile-dock :is(a,button) { min-height: 44px; min-width: 0; padding-inline: 3px; }
+    .amrit-admin-mobile-dock :is(a,button) span { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+    .amrit-admin-content { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+    html[data-theme="light"] .amrit-admin-mobile-dock {
+      background: #fff;
+      border-color: #e2e8f0;
+      box-shadow: 0 -4px 18px rgba(15,23,42,.08);
+    }
+    html[data-theme="light"] .amrit-admin-mobile-dock :is(a:not([aria-current="page"]),button) { color: #475569; }
+    html[data-theme="light"] .amrit-admin-mobile-dock :is(a:not([aria-current="page"]),button):hover { background: #edf7f5; color: #065f46; }
+    html[data-theme="dark"]:not([data-theme-document]) .amrit-admin-mobile-dock { background: #0b0f19; border-color: #283244; }
+    html[data-theme="dark"]:not([data-theme-document]) .amrit-admin-mobile-dock :is(a:not([aria-current="page"]),button) { color: #cbd5e1; }
+    .amrit-admin-mobile-dock a[aria-current="page"] { color: #052e2b !important; }
+    html[data-theme="light"] .amrit-admin-sidebar {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: #334155;
+    }
+    html[data-theme="light"] .amrit-admin-sidebar :is([class~="border-slate-800/90"],[class~="border-slate-800"]) { border-color: #e2e8f0; }
+    html[data-theme="light"] .amrit-admin-sidebar :is([class~="text-slate-300"],[class~="text-slate-400"],[class~="text-slate-500"],[class~="text-white"]) { color: #334155; }
+    html[data-theme="light"] .amrit-admin-sidebar [class~="bg-black/30"] { background: #edf2f7; }
+    html[data-theme="light"] .amrit-admin-sidebar [class~="bg-slate-800"] { background: #dbe3ee; }
+    html[data-theme="light"] .amrit-admin-sidebar [class~="text-emerald-300"] { color: #065f46; }
+    html[data-theme="light"] .amrit-admin-sidebar [class~="text-rose-300"] { color: #be123c; }
+    html[data-theme="light"] .amrit-admin-sidebar a:not([aria-current="page"]):hover { color: #065f46; background: #e6f3ef; }
+    html[data-theme="light"] .amrit-admin-sidebar a[aria-current="page"],
+    html[data-theme="light"] .amrit-admin-sidebar a[aria-current="page"] svg { color: #052e2b; }
+    html[data-theme="light"] .amrit-admin-sidebar .amrit-theme-toggle { background: #fff; color: #334155; border-color: #cbd5e1; }
+  }
+  @media (max-width: 767px) {
+    /* Keep native browser controls readable in the selected mobile theme without
+       altering backend values, status classes or any printable documents. */
+    html[data-theme="dark"]:not([data-theme-document]) :is(.amrit-owner-workspace,.amrit-admin-workspace) :is(input,select,textarea):not([type="checkbox"],[type="radio"],[type="range"],[type="file"]) { color-scheme: dark; }
+    html[data-theme="dark"]:not([data-theme-document]) :is(.amrit-owner-workspace,.amrit-admin-workspace) select option { background: #151a23; color: #f8fafc; }
+    html[data-theme="light"] :is(.amrit-owner-workspace,.amrit-admin-workspace) select option { background: #fff; color: #0f172a; }
+    html[data-theme="light"] .amrit-admin-page-header {
+      background: #fff;
+      color: #0f172a;
+      border-color: #e2e8f0;
+      box-shadow: 0 5px 16px rgba(15,23,42,.08);
+    }
+    html[data-theme="light"] .amrit-admin-page-header :is(h1,[class~="text-slate-200"],[class~="text-slate-300"],[class~="text-slate-400"]) { color: #334155; }
+    html[data-theme="light"] .amrit-admin-page-header :is([class~="text-emerald-300"],[class~="text-emerald-400"]) { color: #047857; }
+    html[data-theme="light"] .amrit-admin-page-header :is(button[class~="bg-white/5"],button[class~="bg-white/[0.07]"]) { background: #f1f5f9; border-color: #dbe3ee; }
+    html[data-theme="light"] .amrit-admin-page-header kbd { background: #e2e8f0; color: #334155; }
+    html[data-theme="dark"]:not([data-theme-document]) .amrit-admin-header-wrap { background: #0b0f19; }
+    html[data-theme="dark"]:not([data-theme-document]) .amrit-admin-page-header { background: #151b29; color: #f8fafc; border-color: #283244; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .amrit-owner-workspace,
+    .amrit-admin-workspace,
+    .amrit-dashboard-dock-item,
+    .amrit-owner-sidebar .amrit-sidebar-action-controls,
+    .amrit-admin-sidebar { transition: none !important; animation: none !important; }
+  }
+}
+@media print {
+  .amrit-dashboard-dock-position, .amrit-admin-mobile-dock { display: none !important; }
+}
