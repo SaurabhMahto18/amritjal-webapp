@@ -1,7 +1,8 @@
+import AuthShell from "../components/AuthShell";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Droplets, Mail, LockKeyhole, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Mail, LockKeyhole, ArrowLeft, CheckCircle2, ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { authService } from "../services/authService";
 
 export default function ResetPasswordPage() {
@@ -13,6 +14,8 @@ export default function ResetPasswordPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
@@ -37,37 +40,28 @@ export default function ResetPasswordPage() {
     }
   }
 
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="rounded-xl bg-cyan-50 p-3 text-cyan-700"><Droplets size={26} /></div>
-          <div><h1 className="text-xl font-bold text-slate-900">Amrit Jal</h1><p className="text-sm text-slate-500">Account recovery</p></div>
-        </div>
-        <h2 className="text-2xl font-bold text-slate-900">{mode === "request" ? amritStaticT("Reset your password") : amritStaticT("Choose a new password")}</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">{mode === "request" ? "Enter your account email and we’ll send a secure reset link." : "Use at least 8 characters for your new password."}</p>
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          {mode === "request" ? (
-            <label className="block text-sm font-medium text-slate-700">{amritStaticT("Email address")}<span className="mt-1.5 flex items-center gap-2 rounded-xl border border-slate-200 px-3">
-                <Mail size={18} className="text-slate-400" />
-                <input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="min-w-0 flex-1 py-3 outline-none" placeholder="you@example.com" />
-              </span>
-            </label>
-          ) : (
-            <>
-              <label className="block text-sm font-medium text-slate-700">{amritStaticT("New password")}<span className="mt-1.5 flex items-center gap-2 rounded-xl border border-slate-200 px-3"><LockKeyhole size={18} className="text-slate-400" /><input required minLength={8} type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} className="min-w-0 flex-1 py-3 outline-none" /></span>
-              </label>
-              <label className="block text-sm font-medium text-slate-700">{amritStaticT("Confirm password")}<span className="mt-1.5 flex items-center gap-2 rounded-xl border border-slate-200 px-3"><LockKeyhole size={18} className="text-slate-400" /><input required minLength={8} type="password" autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="min-w-0 flex-1 py-3 outline-none" /></span>
-              </label>
-            </>
-          )}
-          {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
-          {success && <p role="status" className="flex gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 size={18} className="shrink-0" />{success}</p>}
-          <button disabled={busy} className="w-full rounded-xl bg-cyan-700 px-4 py-3 font-semibold text-white transition hover:bg-cyan-800 disabled:cursor-not-allowed disabled:opacity-60">{busy ? amritStaticT("Please wait…") : mode === "request" ? amritStaticT("Send reset link") : amritStaticT("Update password")}</button>
-        </form>
-        {mode === "request" && <button type="button" onClick={() => { setMode("update"); setError(""); setSuccess(""); }} className="mt-4 w-full text-sm font-medium text-cyan-800 hover:underline">{amritStaticT("Already opened the reset link? Set a new password")}</button>}
-        <Link to="/login" className="mt-6 inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900"><ArrowLeft size={16} /> Back to sign in</Link>
-      </section>
-    </main>
-  );
+  const t = amritStaticT;
+  const request = mode === "request";
+  const field = "flex min-h-12 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100";
+  const input = "min-w-0 flex-1 bg-transparent py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400";
+  return <AuthShell variant="reset" eyebrow={t("Account recovery")} title={t(request ? "Reset your password" : "Choose a new password")} description={t(request ? "Enter your account email and we'll send a secure reset link." : "Use at least 8 characters for your new password.")}>
+    <div className="auth-v2-form rounded-[22px] p-4 sm:p-6">
+      <form onSubmit={submit} className="space-y-4">
+        {request ? <div>
+          <label htmlFor="reset-email" className="mb-1.5 block text-sm font-semibold text-slate-700">{t("Email address")}</label>
+          <div className={field}><Mail size={18} className="shrink-0 text-slate-400" aria-hidden="true"/><input id="reset-email" required disabled={busy} type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className={input} placeholder="you@example.com" /></div>
+        </div> : <>
+          <div><label htmlFor="reset-new-password" className="mb-1.5 block text-sm font-semibold text-slate-700">{t("New password")}</label>
+            <div className={field}><LockKeyhole size={18} className="shrink-0 text-slate-400" aria-hidden="true"/><input id="reset-new-password" required minLength={8} disabled={busy} type={showPassword?"text":"password"} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} className={input} placeholder={t("Minimum 8 characters")}/><button type="button" aria-label={t(showPassword?"Hide password":"Show password")} onClick={()=>setShowPassword(v=>!v)} className="shrink-0 text-slate-500">{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></div>
+          <div><label htmlFor="reset-confirm-password" className="mb-1.5 block text-sm font-semibold text-slate-700">{t("Confirm password")}</label>
+            <div className={field}><LockKeyhole size={18} className="shrink-0 text-slate-400" aria-hidden="true"/><input id="reset-confirm-password" required minLength={8} disabled={busy} type={showConfirm?"text":"password"} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className={input} placeholder={t("Re-enter your password")}/><button type="button" aria-label={t(showConfirm?"Hide confirm password":"Show confirm password")} onClick={()=>setShowConfirm(v=>!v)} className="shrink-0 text-slate-500">{showConfirm?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></div>
+        </>}
+        {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{t(error)}</p>}
+        {success && <p role="status" className="flex gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800"><CheckCircle2 size={18} className="shrink-0"/>{t(success)}</p>}
+        <button disabled={busy} type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-700 to-blue-700 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:brightness-110 disabled:opacity-60">{busy?<LoaderCircle size={18} className="motion-safe:animate-spin"/>:<ArrowRight size={18}/>} {t(busy?"Please wait.":request?"Send reset link":"Update password")}</button>
+      </form>
+      {request && <button type="button" onClick={()=>{setMode("update");setError("");setSuccess("");}} className="mt-4 w-full text-sm font-medium text-cyan-700 hover:underline">{t("Already opened the reset link? Set a new password")}</button>}
+      <Link to="/login" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:underline"><ArrowLeft size={16}/>{t("Back to sign in")}</Link>
+    </div>
+  </AuthShell>;
 }

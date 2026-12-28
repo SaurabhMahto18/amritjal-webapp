@@ -1,6 +1,5 @@
+import AuthShell from "../components/AuthShell";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
-import LanguageToggle from "../../../components/common/LanguageToggle";
-import ThemeToggle from "../../../components/common/ThemeToggle";
 import { useLanguage } from "../../../i18n/LanguageProvider";
 
 import { useEffect, useRef, useState } from "react";
@@ -462,7 +461,7 @@ export default function SignupPage() {
   // ======================================
 
   const inputClass =
-    "w-full min-h-12 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 outline-none transition duration-200 placeholder:text-slate-400 focus:border-cyan-600 focus:bg-white focus:ring-4 focus:ring-cyan-100/70";
+    "w-full min-h-12 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 outline-none transition duration-200 placeholder:text-slate-400 focus:border-cyan-600 focus:bg-white focus:ring-4 focus:ring-indigo-100/70";
 
   const isSubmitting = loading || googleLoading;
 
@@ -471,54 +470,15 @@ export default function SignupPage() {
   // ======================================
 
   return (
-    <main className="amrit-auth-page relative flex min-h-screen flex-col overflow-hidden bg-[radial-gradient(ellipse_at_top,_#E6FAFC_0%,_#F7FAFC_42%,_#F8FAFC_100%)] text-slate-800">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-28 top-[-130px] h-96 w-96 rounded-full bg-cyan-200/35 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-28 bottom-[-150px] h-[26rem] w-[26rem] rounded-full bg-blue-200/35 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-900/[0.035]" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[680px] w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan-900/[0.025]" />
-
-      <div className="relative flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
-        <section className="mx-auto w-full max-w-[480px]">
-          <div className="mb-4 flex flex-wrap items-center justify-end gap-2"><LanguageToggle compact className="w-[128px]" /><ThemeToggle compact /></div>
-
-
-          <div className="mb-6 text-center">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-cyan-700">
-              {t("Start your journey")}
-            </p>
-            <h1 className="mt-2 text-[2rem] font-extrabold tracking-[-0.045em] text-slate-950 sm:text-[2.15rem]">
-              {t("Create your account")}
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-slate-500">
-              {t("Set up your water business in one simple place.")}
-            </p>
-          </div>
-          <div className="relative overflow-hidden rounded-[28px] border border-white/90 bg-white/90 shadow-[0_28px_80px_-38px_rgba(15,55,75,0.30)] ring-1 ring-slate-200/70 backdrop-blur-xl">
-
-            <div aria-hidden="true" className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
-
-            <div className="p-5 sm:p-7">
-
+    <AuthShell variant="signup" eyebrow={t("Start your journey")} title={t("Create your account")} description={t("Set up your water business in one simple place.")}>
+      <div className="auth-v2-form rounded-[22px]">
+        <div className="p-4 sm:p-6">
               {/* ==================================
                   REGISTRATION FORM
               ================================== */}
 
               {!emailSent && !googleSignupComplete && (
                 <>
-                  <div className="mb-7">
-
-
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-700">
-                      {t("Business registration")}
-                    </p>
-
-
-
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
-                      {t("Enter your business details to get started.")}
-                    </p>
-                  </div>
-
                   {/* BUSINESS NAME */}
 
                   <div className="mb-5">
@@ -598,11 +558,11 @@ export default function SignupPage() {
                       : amritStaticT("Continue with Google")}
                   </button>
 
-                  <div className="my-6 flex items-center gap-3">
+                  <div className="my-4 flex items-center gap-3">
                     <div className="h-px flex-1 bg-slate-200" />
 
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Or sign up with email
+                      {t("Or sign up with email")}
                     </span>
 
                     <div className="h-px flex-1 bg-slate-200" />
@@ -763,7 +723,7 @@ export default function SignupPage() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="group flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-700 via-cyan-700 to-blue-700 px-5 py-3.5 font-extrabold text-white shadow-lg shadow-cyan-900/15 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-900/20 focus:outline-none focus:ring-4 focus:ring-cyan-200 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="group flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-700 via-indigo-600 to-blue-700 px-5 py-3.5 font-extrabold text-white shadow-lg shadow-cyan-900/15 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-cyan-900/20 focus:outline-none focus:ring-4 focus:ring-cyan-200 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {loading ? (
                         <>
@@ -794,7 +754,7 @@ export default function SignupPage() {
                   </div>
 
                   <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
-                    Registration submitted
+                    {t("Registration submitted")}
                   </p>
 
                   <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">{amritStaticT("Application under review")}</h2>
@@ -816,7 +776,7 @@ export default function SignupPage() {
                     </p>
 
                     <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Google account
+                      {t("Google account")}
                     </p>
 
                     <p className="mt-1 break-all text-sm font-medium text-slate-800">
@@ -828,7 +788,7 @@ export default function SignupPage() {
                   <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left">
                     <div className="flex items-center gap-2 font-bold text-amber-900">
                       <ShieldCheck size={18} />
-                      Awaiting admin approval
+                      {t("Awaiting admin approval")}
                     </div>
 
                     <p className="mt-2 text-sm leading-6 text-amber-800">
@@ -864,7 +824,7 @@ export default function SignupPage() {
                   </div>
 
                   <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
-                    Confirmation email sent
+                    {t("Confirmation email sent")}
                   </p>
 
                   <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
@@ -892,28 +852,28 @@ export default function SignupPage() {
 
                     <div className="flex items-center gap-2 font-bold text-emerald-800">
                       <CheckCircle2 size={19} />
-                      What happens next?
+                      {t("What happens next?")}
                     </div>
 
                     <ul className="mt-3 space-y-2 text-sm text-emerald-800">
                       <li className="flex gap-2">
                         <Check size={16} className="mt-0.5 shrink-0" />
-                        Open your confirmation email.
+                        {t("Open your confirmation email.")}
                       </li>
 
                       <li className="flex gap-2">
                         <Check size={16} className="mt-0.5 shrink-0" />
-                        Click Confirm email address.
+                        {t("Click Confirm email address.")}
                       </li>
 
                       <li className="flex gap-2">
                         <Check size={16} className="mt-0.5 shrink-0" />
-                        Your business registration will be submitted for review.
+                        {t("Your business registration will be submitted for review.")}
                       </li>
 
                       <li className="flex gap-2">
                         <Check size={16} className="mt-0.5 shrink-0" />
-                        Wait for admin approval.
+                        {t("Wait for admin approval.")}
                       </li>
                     </ul>
 
@@ -956,7 +916,7 @@ export default function SignupPage() {
                     to="/login"
                     className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-cyan-700 px-5 py-3 font-bold text-white transition hover:bg-cyan-800"
                   >
-                    Continue to login
+                    {t("Continue to login")}
                     <ArrowRight size={18} />
                   </Link>
 
@@ -1014,7 +974,7 @@ export default function SignupPage() {
                 size={15}
                 className="text-emerald-600"
               />
-              Secure registration
+              {t("Secure registration")}
             </span>
 
             <span className="flex items-center gap-1.5">
@@ -1022,17 +982,15 @@ export default function SignupPage() {
                 size={15}
                 className="text-cyan-700"
               />
-              Email verification
+              {t("Email verification")}
             </span>
 
           </div>
 
           <p className="mt-5 text-center text-xs leading-5 text-slate-400">
-            By creating an account, you agree to use Amrit Jal responsibly.
+            {t("By creating an account, you agree to use Amrit Jal responsibly.")}
           </p>
 
-        </section>
-      </div>
-    </main>
+    </AuthShell>
   );
 }
