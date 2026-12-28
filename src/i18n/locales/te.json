@@ -1247,5 +1247,17 @@
   "Total expenses": "మొత్తం ఖర్చులు",
   "Payment today": "నేటి చెల్లింపు",
   "Today events": "నేటి ఈవెంట్‌లు",
-  "Manage event bookings": "ఈవెంట్ బుకింగ్‌లను నిర్వహించండి"
+  "Manage event bookings": "ఈవెంట్ బుకింగ్‌లను నిర్వహించండి",
+  "App update available": "యాప్ అప్‌డేట్ అందుబాటులో ఉంది",
+  "Save your work before updating.": "అప్‌డేట్ చేసే ముందు మీ పనిని సేవ్ చేయండి.",
+  "Open the app directly from your home screen.": "హోమ్ స్క్రీన్ నుంచి నేరుగా యాప్ తెరవండి.",
+  "Update failed. Please try again.": "అప్‌డేట్ విఫలమైంది. మళ్లీ ప్రయత్నించండి.",
+  "In Safari, tap Share, then Add to Home Screen.": "Safari లో Share నొక్కి Add to Home Screen ఎంచుకోండి.",
+  "Update now": "ఇప్పుడే అప్‌డేట్ చేయండి",
+  "Install app": "యాప్ ఇన్‌స్టాల్ చేయండి",
+  "Later": "తర్వాత",
+  "App version": "యాప్ వెర్షన్",
+  "Checking...": "తనిఖీ చేస్తున్నాం...",
+  "Check for updates": "అప్‌డేట్‌లను తనిఖీ చేయండి",
+  "Update check completed.": "అప్‌డేట్ తనిఖీ పూర్తయింది."
 }

@@ -1247,5 +1247,17 @@
   "Total expenses": "एकूण खर्च",
   "Payment today": "आजचे पेमेंट",
   "Today events": "आजचे कार्यक्रम",
-  "Manage event bookings": "कार्यक्रम बुकिंग व्यवस्थापित करा"
+  "Manage event bookings": "कार्यक्रम बुकिंग व्यवस्थापित करा",
+  "App update available": "अ‍ॅप अपडेट उपलब्ध आहे",
+  "Save your work before updating.": "अपडेट करण्यापूर्वी काम जतन करा.",
+  "Open the app directly from your home screen.": "होम स्क्रीनवरून थेट अ‍ॅप उघडा.",
+  "Update failed. Please try again.": "अपडेट अयशस्वी झाले. पुन्हा प्रयत्न करा.",
+  "In Safari, tap Share, then Add to Home Screen.": "Safari मध्ये Share दाबा, नंतर Add to Home Screen निवडा.",
+  "Update now": "आता अपडेट करा",
+  "Install app": "अ‍ॅप इन्स्टॉल करा",
+  "Later": "नंतर",
+  "App version": "अ‍ॅप आवृत्ती",
+  "Checking...": "तपासत आहे...",
+  "Check for updates": "अपडेट तपासा",
+  "Update check completed.": "अपडेट तपासणी पूर्ण झाली."
 }

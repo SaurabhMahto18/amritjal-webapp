@@ -1247,5 +1247,17 @@
   "Total expenses": "மொத்த செலவுகள்",
   "Payment today": "இன்றைய பணப்பதிவு",
   "Today events": "இன்றைய நிகழ்வுகள்",
-  "Manage event bookings": "நிகழ்வு முன்பதிவுகளை நிர்வகிக்கவும்"
+  "Manage event bookings": "நிகழ்வு முன்பதிவுகளை நிர்வகிக்கவும்",
+  "App update available": "பயன்பாட்டு புதுப்பிப்பு உள்ளது",
+  "Save your work before updating.": "புதுப்பிக்கும் முன் உங்கள் வேலையைச் சேமிக்கவும்.",
+  "Open the app directly from your home screen.": "முகப்புத் திரையிலிருந்து நேரடியாகத் திறக்கவும்.",
+  "Update failed. Please try again.": "புதுப்பிப்பு தோல்வியடைந்தது. மீண்டும் முயலவும்.",
+  "In Safari, tap Share, then Add to Home Screen.": "Safari இல் Share அழுத்தி Add to Home Screen தேர்வு செய்யவும்.",
+  "Update now": "இப்போது புதுப்பிக்கவும்",
+  "Install app": "பயன்பாட்டை நிறுவவும்",
+  "Later": "பிறகு",
+  "App version": "பயன்பாட்டுப் பதிப்பு",
+  "Checking...": "சரிபார்க்கிறது...",
+  "Check for updates": "புதுப்பிப்புகளைச் சரிபார்க்கவும்",
+  "Update check completed.": "புதுப்பிப்பு சரிபார்ப்பு முடிந்தது."
 }

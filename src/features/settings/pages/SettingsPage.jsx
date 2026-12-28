@@ -1,3 +1,4 @@
+import { PwaSettings } from "../../../pwa/PwaNotice";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -790,6 +791,7 @@ export default function SettingsPage() {
                 </section>
               ))}
 
+              <PwaSettings />
               <div className="mt-4 border-t border-[#F1EFEA] pt-4">
                 <button
                   type="button"

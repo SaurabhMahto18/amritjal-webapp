@@ -2722,5 +2722,17 @@
   "Total expenses": "कुल खर्च",
   "Payment today": "आज का भुगतान",
   "Today events": "आज के कार्यक्रम",
-  "Manage event bookings": "कार्यक्रम बुकिंग प्रबंधित करें"
+  "Manage event bookings": "कार्यक्रम बुकिंग प्रबंधित करें",
+  "App update available": "ऐप अपडेट उपलब्ध है",
+  "Save your work before updating.": "अपडेट करने से पहले अपना काम सेव करें।",
+  "Open the app directly from your home screen.": "होम स्क्रीन से सीधे ऐप खोलें।",
+  "Update failed. Please try again.": "अपडेट नहीं हुआ। फिर से कोशिश करें।",
+  "In Safari, tap Share, then Add to Home Screen.": "Safari में Share दबाएँ, फिर Add to Home Screen चुनें।",
+  "Update now": "अभी अपडेट करें",
+  "Install app": "ऐप इंस्टॉल करें",
+  "Later": "बाद में",
+  "App version": "ऐप संस्करण",
+  "Checking...": "जाँच हो रही है...",
+  "Check for updates": "अपडेट जाँचें",
+  "Update check completed.": "अपडेट की जाँच पूरी हुई।"
 }

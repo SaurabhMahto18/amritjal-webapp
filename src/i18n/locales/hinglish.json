@@ -2722,5 +2722,17 @@
   "Total expenses": "Total kharch",
   "Payment today": "Aaj ka payment",
   "Today events": "Aaj ke events",
-  "Manage event bookings": "Event bookings manage karein"
+  "Manage event bookings": "Event bookings manage karein",
+  "App update available": "App update available hai",
+  "Save your work before updating.": "Update se pehle apna kaam save karein.",
+  "Open the app directly from your home screen.": "Home screen se seedha app kholein.",
+  "Update failed. Please try again.": "Update nahi hua. Dobara try karein.",
+  "In Safari, tap Share, then Add to Home Screen.": "Safari mein Share dabayein, phir Add to Home Screen chunein.",
+  "Update now": "Abhi update karein",
+  "Install app": "App install karein",
+  "Later": "Baad mein",
+  "App version": "App version",
+  "Checking...": "Check ho raha hai...",
+  "Check for updates": "Update check karein",
+  "Update check completed.": "Update check complete hua."
 }

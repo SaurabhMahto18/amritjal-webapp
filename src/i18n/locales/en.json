@@ -2722,5 +2722,17 @@
   "Total expenses": "Total expenses",
   "Payment today": "Payment today",
   "Today events": "Today events",
-  "Manage event bookings": "Manage event bookings"
+  "Manage event bookings": "Manage event bookings",
+  "App update available": "App update available",
+  "Save your work before updating.": "Save your work before updating.",
+  "Open the app directly from your home screen.": "Open the app directly from your home screen.",
+  "Update failed. Please try again.": "Update failed. Please try again.",
+  "In Safari, tap Share, then Add to Home Screen.": "In Safari, tap Share, then Add to Home Screen.",
+  "Update now": "Update now",
+  "Install app": "Install app",
+  "Later": "Later",
+  "App version": "App version",
+  "Checking...": "Checking...",
+  "Check for updates": "Check for updates",
+  "Update check completed.": "Update check completed."
 }

@@ -1247,5 +1247,17 @@
   "Total expenses": "মোট খরচ",
   "Payment today": "আজকের পেমেন্ট",
   "Today events": "আজকের ইভেন্ট",
-  "Manage event bookings": "ইভেন্ট বুকিং পরিচালনা করুন"
+  "Manage event bookings": "ইভেন্ট বুকিং পরিচালনা করুন",
+  "App update available": "অ্যাপ আপডেট উপলব্ধ",
+  "Save your work before updating.": "আপডেট করার আগে কাজ সেভ করুন।",
+  "Open the app directly from your home screen.": "হোম স্ক্রিন থেকে সরাসরি অ্যাপ খুলুন।",
+  "Update failed. Please try again.": "আপডেট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
+  "In Safari, tap Share, then Add to Home Screen.": "Safari-তে Share চাপুন, তারপর Add to Home Screen বেছে নিন।",
+  "Update now": "এখন আপডেট করুন",
+  "Install app": "অ্যাপ ইনস্টল করুন",
+  "Later": "পরে",
+  "App version": "অ্যাপ সংস্করণ",
+  "Checking...": "যাচাই হচ্ছে...",
+  "Check for updates": "আপডেট যাচাই করুন",
+  "Update check completed.": "আপডেট যাচাই সম্পন্ন।"
 }

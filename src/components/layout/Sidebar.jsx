@@ -1,3 +1,4 @@
+import { appVersion } from "../../pwa/pwa";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { Link, NavLink } from "react-router-dom";
 import { memo, useCallback, useEffect, useState } from "react";
@@ -638,7 +639,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
           >
             <span className="flex-1 truncate text-left">{t("Sign out")}</span>
             <span className="rounded-md bg-white/[0.05] px-1.5 py-0.5 text-[9.5px] font-bold text-slate-400">
-              v1.0
+              v{appVersion}
             </span>
           </div>
         </button>

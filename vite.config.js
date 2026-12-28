@@ -11,12 +11,13 @@ export default defineConfig({
 
     VitePWA({
       registerType: "prompt",
+      injectRegister: false,
 
       includeAssets: [
-        "apple-touch-icon.png",
-        "favicon-32x32.png",
+        "amrit-jal-logo-180.png",
+        "amrit-jal-logo-32.png",
         "favicon.ico",
-        "favicon.svg",
+        "amrit-jal-logo.svg",
       ],
 
       manifest: {
@@ -32,18 +33,18 @@ export default defineConfig({
         orientation: "any",
 
         background_color: "#F8FAFC",
-        theme_color: "#0F766E",
+        theme_color: "#4338CA",
 
         categories: ["business", "productivity"],
 
         icons: [
           {
-            src: "/icon-192.png",
+            src: "/amrit-jal-logo-192.png",
             sizes: "192x192",
             type: "image/png",
           },
           {
-            src: "/icon-512.png",
+            src: "/amrit-jal-logo-512.png",
             sizes: "512x512",
             type: "image/png",
           },
