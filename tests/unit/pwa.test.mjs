@@ -79,3 +79,10 @@ test("PWA icon paths exist and one package version is shown in settings and side
   assert.match(await readFile(new URL("../../src/components/layout/Sidebar.jsx",import.meta.url),"utf8"),/v\{appVersion\}/);
   assert.match(await readFile(new URL("../../src/features/settings/pages/SettingsPage.jsx",import.meta.url),"utf8"),/<PwaSettings \/>/);
 });
+
+test("the global PWA notice is the only install prompt", async () => {
+  const root=await readFile(new URL("../../src/App.jsx",import.meta.url),"utf8");
+  const router=await readFile(new URL("../../src/app/router.jsx",import.meta.url),"utf8");
+  assert.equal((root.match(/<PwaNotice\s*\/>/g)||[]).length,1);
+  assert.doesNotMatch(router,/PWAInstallPrompt/);
+});

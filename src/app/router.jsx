@@ -69,7 +69,6 @@ import {
 // PWA INSTALL PROMPT
 // ========================================
 
-import PWAInstallPrompt from "../components/PWAInstallPrompt";
 
 // ========================================
 // PLATFORM ADMIN
@@ -486,8 +485,6 @@ export default function AppRouter() {
 
       {/* Global PWA install prompt.
           Must stay outside Routes. */}
-
-      <PWAInstallPrompt />
       <RouteWarmup />
       <RouteDocumentMode />
       <RouteSEO />
