@@ -1,7 +1,7 @@
 import { warmDashboardQuickAction } from "../components/dashboardQuickActionLoaders.js";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useLanguage } from "../../../i18n/LanguageProvider";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -34,6 +34,7 @@ import {
   Settings,
   ChevronDown,
   RefreshCw,
+  Plus, Droplets, Box, FileText, FileSpreadsheet, UserRoundCog,
 } from "lucide-react";
 
 import BusinessTrendChart from "../components/BusinessTrendChart";
@@ -460,11 +461,113 @@ const BUSINESS_TOOLS = [
   { title: "Account settings", links: [["Customer Payments", "/payments", CreditCard], ["Invoices", "/invoices", Receipt], ["Expenses", "/expenses", Receipt], ["Ledger", "/ledger", BookOpen], ["Settings", "/settings", Settings], ["Support", "/support", MessageSquare]] },
 ];
 
+const MOBILE_FEATURE_GROUPS = [
+  { title: "Operations & Stock", items: [
+    ["Deliveries", "/deliveries", Truck, "bg-sky-50 text-sky-700 ring-sky-100"],
+    ["Bulk Delivery", "/deliveries/bulk", ClipboardList, "bg-sky-50 text-sky-700 ring-sky-100"],
+    ["Routes", "/routes", Route, "bg-sky-50 text-sky-700 ring-sky-100"],
+    ["Jar Management", "/jars", Package, "bg-amber-50 text-amber-700 ring-amber-100"],
+    ["Products", "/products", Box, "bg-indigo-50 text-indigo-700 ring-indigo-100"],
+    ["Events", "/events", CalendarDays, "bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-100"],
+  ]},
+  { title: "Billing, Accounts & Reports", items: [
+    ["Customer Payments", "/payments", CreditCard, "bg-emerald-50 text-emerald-700 ring-emerald-100"],
+    ["Invoices", "/invoices", FileText, "bg-rose-50 text-rose-700 ring-rose-100"],
+    ["Ledger", "/ledger", BookOpen, "bg-indigo-50 text-indigo-700 ring-indigo-100"],
+    ["Expenses", "/expenses", Receipt, "bg-rose-50 text-rose-700 ring-rose-100"],
+    ["Wallet Transactions", "/wallet-transactions", Wallet, "bg-emerald-50 text-emerald-700 ring-emerald-100"],
+    ["Monthly Card", "/monthly-card", FileSpreadsheet, "bg-indigo-50 text-indigo-700 ring-indigo-100"],
+    ["Reports", "/reports", BarChart3, "bg-violet-50 text-violet-700 ring-violet-100"],
+    ["Bulk Report", "/reports/bulk", ClipboardList, "bg-violet-50 text-violet-700 ring-violet-100"],
+    ["Subscription", "/subscription", CreditCard, "bg-amber-50 text-amber-700 ring-amber-100"],
+  ]},
+  { title: "People & Communication", items: [
+    ["Customers", "/customers", NavUserRound, "bg-violet-50 text-violet-700 ring-violet-100"],
+    ["Customer Groups", "/groups", Users, "bg-violet-50 text-violet-700 ring-violet-100"],
+    ["Employees", "/employees", UserRoundCog, "bg-indigo-50 text-indigo-700 ring-indigo-100"],
+    ["Employee Payments", "/employee-payments", Wallet, "bg-emerald-50 text-emerald-700 ring-emerald-100"],
+    ["WhatsApp Center", "/whatsapp", MessageCircle, "bg-emerald-50 text-emerald-700 ring-emerald-100"],
+    ["SMS Center", "/sms", MessageSquare, "bg-sky-50 text-sky-700 ring-sky-100"],
+    ["Announcement Centre", "/announcements", Megaphone, "bg-amber-50 text-amber-700 ring-amber-100"],
+    ["Support", "/support", MessageSquare, "bg-indigo-50 text-indigo-700 ring-indigo-100"],
+    ["Settings", "/settings", Settings, "bg-slate-100 text-slate-700 ring-slate-200"],
+  ]},
+];
+
+// Render only the matching overview; no duplicate active quick actions.
+const mobileOverviewQuery = "(max-width: 767px)";
+const getMobileOverview = () => window.matchMedia(mobileOverviewQuery).matches;
+function subscribeMobileOverview(callback) {
+  const query = window.matchMedia(mobileOverviewQuery);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+function MobileOverview({ summary, navigate, onQuickCreate, money, number }) {
+  const { t } = useLanguage();
+  const quickOrder = ["/deliveries", "/payments", "/customers", "/expenses", "/jars", "/products", "/groups", "/events"];
+  return <div className="space-y-3.5" data-mobile-overview>
+    <section className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_24px_rgba(32,34,58,0.04)]">
+      <div className="grid grid-cols-2 gap-2.5">
+        <button type="button" onClick={() => navigate("/payments")} className="flex min-w-0 items-center gap-2 rounded-2xl border border-emerald-200/70 bg-gradient-to-r from-emerald-50/80 to-white p-2.5 text-left active:scale-[0.98]">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"><HandCoins size={15}/></span>
+          <span className="min-w-0"><span className="block text-[10px] font-bold leading-tight text-emerald-800">{t("Collected today")}</span><strong className="block break-words text-sm font-extrabold text-[#20223A] tabular-nums">{money(summary?.todayCollection)}</strong></span>
+        </button>
+        <button type="button" onClick={() => navigate("/ledger")} className="flex min-w-0 items-center gap-2 rounded-2xl border border-amber-200/70 bg-gradient-to-r from-amber-50/80 to-white p-2.5 text-left active:scale-[0.98]">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700"><Wallet size={15}/></span>
+          <span className="min-w-0"><span className="block text-[10px] font-bold leading-tight text-amber-800">{t("Customer due")}</span><strong className="block break-words text-sm font-extrabold text-[#20223A] tabular-nums">{money(summary?.outstandingBalance)}</strong></span>
+        </button>
+      </div>
+      <button type="button" onClick={() => navigate("/jars")} className="mt-2.5 flex w-full flex-wrap items-center justify-between gap-1.5 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] px-3 py-2 text-[11px] text-left">
+        <span className="flex items-center gap-1.5 font-bold text-[#20223A]"><Droplets size={14} className="text-sky-600"/>{t("Today Jars:")}</span>
+        <span className="font-semibold text-slate-600 tabular-nums"><strong className="font-extrabold text-sky-700">{number(summary?.todayJarCount)}</strong> {t("Delivered")} · <strong className="font-extrabold text-emerald-700">{number(summary?.todayReturnedJarCount)}</strong> {t("Returned")}</span>
+      </button>
+    </section>
+    <section className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_24px_rgba(32,34,58,0.04)]">
+      <div className="mb-2.5 flex items-center justify-between px-0.5">
+        <h2 className="text-[13px] font-extrabold tracking-tight text-[#20223A]">{t("Quick Create")}</h2>
+        <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700">{t("Tap to add")}</span>
+      </div>
+      <div className="-mx-1 overflow-x-auto overscroll-x-contain px-1 pb-1 [scrollbar-width:thin]" data-mobile-quick-strip>
+        <div className="flex w-max gap-3">
+          {quickOrder.map(path => QUICK_ACTIONS.find(item=>item.path===path)).map(item => <button key={item.path} type="button" data-dashboard-action={item.path} aria-label={t(item.label)} onPointerEnter={() => warmDashboardQuickAction(item.path)} onFocus={() => warmDashboardQuickAction(item.path)} onPointerDown={() => warmDashboardQuickAction(item.path)} onClick={() => onQuickCreate(item)} className="flex w-[58px] shrink-0 flex-col items-center gap-1.5 rounded-lg text-center transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-indigo-400 active:scale-90">
+            <span className="relative flex size-11 items-center justify-center rounded-2xl border border-indigo-200/60 bg-gradient-to-br from-[#EEF0FF] via-[#F5F6FF] to-white text-[#4F46E5] shadow-2xs">
+              <item.icon size={19}/><span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[#4F46E5] text-white shadow-xs ring-2 ring-white"><Plus size={10} strokeWidth={2.5}/></span>
+            </span>
+            <span className="break-words text-[10px] font-bold leading-3 text-[#20223A]">{t(item.shortLabel)}</span>
+          </button>)}
+        </div>
+      </div>
+    </section>
+    {MOBILE_FEATURE_GROUPS.map(group => <section key={group.title} className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_6px_24px_rgba(32,34,58,0.04)]">
+      <h2 className="mb-2.5 px-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">{t(group.title)}</h2>
+      <div className="grid grid-cols-3 gap-2">
+        {group.items.map(([label,path,Icon,tone]) => <button key={path} type="button" data-mobile-feature={path} onClick={() => navigate(path)} className="flex min-h-[70px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] px-1.5 py-2 text-center transition duration-150 active:scale-[0.97] active:bg-white focus-visible:ring-2 focus-visible:ring-indigo-400">
+          <span className={"flex size-8.5 items-center justify-center rounded-xl ring-1 " + tone}><Icon size={17} strokeWidth={2}/></span>
+          <span className="break-words text-[10px] font-bold leading-3 text-[#20223A]">{t(label)}</span>
+        </button>)}
+      </div>
+    </section>)}
+  </div>;
+}
+function DashboardActivityDetails({ mobile, children }) {
+  const { t } = useLanguage();
+  if (!mobile) return <>{children}</>;
+  return <details className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5">
+    <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 text-sm font-extrabold text-[#20223A]">
+      {t("Activity details")} <ChevronDown size={17} aria-hidden="true"/>
+    </summary>
+    <div className="mt-3 space-y-4">{children}</div>
+  </details>;
+}
+
+
 export default function DashboardPage() {
   const { t: amritStaticT } = useAmritStaticLanguage();
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("today");
+  const isMobileOverview = useSyncExternalStore(subscribeMobileOverview, getMobileOverview, () => false);
   const [quickCreate, setQuickCreate] = useState(null);
   const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
   const [summary, setSummary] = useState(null);
@@ -563,6 +666,7 @@ export default function DashboardPage() {
 
         {activeTab === "today" && <>
           <AnnouncementBanner announcement={activeAnnouncement} onOpen={() => setSelectedAnnouncement(activeAnnouncement)} />
+          {isMobileOverview ? <MobileOverview summary={summary} navigate={navigate} onQuickCreate={setQuickCreate} money={money} number={number} /> : <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <DashboardMetric label="Collected today" value={money(summary?.todayCollection)} icon={HandCoins} tone="bg-emerald-100 text-emerald-700" caption={summary ? number(summary.todayPaymentCount) + " " + t("transactions") : null} className="bg-gradient-to-r from-emerald-50/80 to-white"/>
             <DashboardMetric label="Expenses today" value={money(summary?.todayExpenses)} icon={Receipt} tone="bg-rose-100 text-rose-700" caption={summary ? number(summary.todayExpenseCount) + " " + t("transactions") : null}/>
@@ -576,6 +680,12 @@ export default function DashboardPage() {
               </button>)}
             </div>
           </Section>
+          </>}
+          <DashboardActivityDetails mobile={isMobileOverview}>
+          {isMobileOverview && <div className="grid grid-cols-2 gap-3">
+            <DashboardMetric label="Expenses today" value={money(summary?.todayExpenses)} icon={Receipt} tone="bg-rose-100 text-rose-700" caption={summary ? number(summary.todayExpenseCount) + " " + t("transactions") : null}/>
+            <DashboardMetric label="Today's dispatch value" value={money(summary?.todayDeliveryValue)} icon={Truck} tone="bg-sky-50 text-sky-700" caption={summary ? number(summary.todayDeliveryCount) + " " + t("orders") : null}/>
+          </div>}
           <div className="grid min-w-0 gap-4 xl:grid-cols-2">
             <Section title={t("Today's delivery register")} subtitle={t("Latest delivery records")} action={<DashboardLink onClick={() => navigate("/deliveries")}/>}><DashboardRows type="delivery" rows={summary?.recentDeliveries || []} loading={loading && !summary} empty="No deliveries recorded today."/></Section>
             <Section title={t("Recent payments")} subtitle={t("Today")} action={<DashboardLink onClick={() => navigate("/payments")}/>}><DashboardRows type="payment" rows={summary?.recentPayments || []} loading={loading && !summary} empty="No payments recorded today."/></Section>
@@ -604,6 +714,7 @@ export default function DashboardPage() {
             </Section>
           </div>
 
+          </DashboardActivityDetails>
         </>}
 
         {activeTab === "finance" && <>
