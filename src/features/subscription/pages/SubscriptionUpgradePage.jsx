@@ -27,6 +27,7 @@ import {
   deletePendingPayment,
 } from "../services/subscriptionService";
 import { dateText, money } from "./subscriptionUi";
+import { catalogPrice, catalogCapacity, catalogCanChoose } from "../services/subscriptionCatalog.js";
 
 export default function SubscriptionUpgradePage() {
   const { t: amritStaticT } = useAmritStaticLanguage();
@@ -50,6 +51,7 @@ export default function SubscriptionUpgradePage() {
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setPlans([]);
     setError("");
 
     try {
@@ -172,6 +174,7 @@ export default function SubscriptionUpgradePage() {
   };
 
   const handleChoosePlan = (plan) => {
+    if (!catalogCanChoose(plan, cycle)) return;
     if (plan.is_custom) {
       navigate("/contact");
       return;
@@ -407,15 +410,7 @@ export default function SubscriptionUpgradePage() {
                   }`}
                 >
                   <span>{value}</span>
-                  {value === "yearly" && (
-                    <span
-                      className={`rounded px-1.5 py-0.2 text-[9px] font-bold ${
-                        active
-                          ? "bg-white/20 text-white"
-                          : "bg-emerald-50 text-emerald-700"
-                      }`}
-                    >{amritStaticT("2 Mo Free")}</span>
-                  )}
+
                 </button>
               );
             })}
@@ -442,8 +437,9 @@ export default function SubscriptionUpgradePage() {
         ) : (
           <div className="grid items-stretch gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {sortedPlans.map((plan) => {
-              const price =
-                cycle === "yearly" ? plan.price_yearly : plan.price_monthly;
+              const price = catalogPrice(plan, cycle);
+              const capacity = catalogCapacity(plan);
+              const canChoose = catalogCanChoose(plan, cycle);
               const popular = plan.code === "growth";
               const isCurrent =
                 currentPlanCode === plan.code &&
@@ -484,9 +480,9 @@ export default function SubscriptionUpgradePage() {
                           )}
                         </div>
                         <p className="text-[11px] text-slate-400">
-                          {plan.max_customers
-                            ? `Up to ${plan.max_customers} customers`
-                            : amritStaticT("Custom capacity")}
+                          {capacity !== null
+                            ? `Up to ${capacity} customers`
+                            : amritStaticT(plan.is_custom ? "Custom capacity" : "Customer capacity unavailable")}
                         </p>
                       </div>
                     </div>
@@ -501,9 +497,10 @@ export default function SubscriptionUpgradePage() {
                       {plan.is_custom ? (
                         <p className="text-xl font-extrabold text-slate-900">{amritStaticT("Custom")}</p>
                       ) : (
+                        price === null ? <p className="text-xl font-bold">{amritStaticT("Unavailable")}</p> :
                         <div className="flex items-baseline gap-1">
                           <span className="text-2xl font-extrabold tabular-nums text-slate-900">
-                            {money(price)}
+                            {new Intl.NumberFormat("en-IN", { style:"currency", currency:"INR", maximumFractionDigits:2 }).format(price)}
                           </span>
                           <span className="text-[11px] text-slate-400">
                             /{cycle === "yearly" ? amritStaticT("year") : amritStaticT("month")}
@@ -514,8 +511,6 @@ export default function SubscriptionUpgradePage() {
                       <p className="mt-0.5 text-[10px] text-slate-400">
                         {plan.is_custom
                           ? "Tailored enterprise pricing"
-                          : cycle === "yearly" && Number(price) > 0
-                          ? "2 months free annually"
                           : "Billed per cycle"}
                       </p>
                     </div>
@@ -523,9 +518,9 @@ export default function SubscriptionUpgradePage() {
                     {/* Features */}
                     <ul className="mt-3 space-y-1.5">
                       {[
-                        plan.max_customers
-                          ? `Up to ${plan.max_customers} active customers`
-                          : "Unlimited / custom customer limit",
+                        capacity !== null
+                          ? `Up to ${capacity} active customers`
+                          : plan.is_custom ? "Custom customer limit" : "Customer capacity unavailable",
                         "Deliveries, billing & staff ledger",
                         "Monthly PDF & Excel reports",
                       ].map((feat) => (
@@ -545,6 +540,7 @@ export default function SubscriptionUpgradePage() {
                   <button
                     type="button"
                     onClick={() => handleChoosePlan(plan)}
+                    disabled={!canChoose}
                     className={`mt-4 flex h-9 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition ${
                       popular
                         ? "bg-indigo-600 text-white shadow-2xs hover:bg-indigo-700"
@@ -554,6 +550,8 @@ export default function SubscriptionUpgradePage() {
                     <span>
                       {plan.is_custom
                         ? amritStaticT("Contact sales")
+                        : !canChoose
+                        ? amritStaticT("Unavailable")
                         : isCurrent
                         ? "Renew this plan"
                         : "Choose this plan"}

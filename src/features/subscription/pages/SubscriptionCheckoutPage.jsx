@@ -20,7 +20,7 @@ import {
   getPlanByCode,
   submitPayment,
 } from "../services/subscriptionService";
-import { money } from "./subscriptionUi";
+import { catalogPrice, catalogCapacity, catalogCanSubmitPayment, samePayablePlan } from "../services/subscriptionCatalog.js";
 
 export default function SubscriptionCheckoutPage() {
   const { t: amritStaticT } = useAmritStaticLanguage();
@@ -41,6 +41,9 @@ export default function SubscriptionCheckoutPage() {
 
   useEffect(() => {
     let active = true;
+    setPlan(null);
+    setLoading(true);
+    setError("");
 
     if (!code) {
       setError("No subscription plan was selected.");
@@ -64,15 +67,15 @@ export default function SubscriptionCheckoutPage() {
     };
   }, [code]);
 
-  const amount =
-    cycle === "yearly" ? plan?.price_yearly : plan?.price_monthly;
+  const amount = catalogPrice(plan, cycle);
+  const payable = catalogCanSubmitPayment(plan, code, cycle);
 
   const handleContinue = async (event) => {
     event.preventDefault();
     if (saving) return;
 
-    if (!plan) {
-      setError("Please select a valid subscription plan.");
+    if (!payable) {
+      setError("Verified payable plan required. Do not transfer money.");
       return;
     }
 
@@ -85,6 +88,14 @@ export default function SubscriptionCheckoutPage() {
     setError("");
 
     try {
+      // Re-read canonical price immediately before submitting a manual payment.
+      const currentPlan = await getPlanByCode(code);
+      if (!samePayablePlan(plan, currentPlan, code, cycle)) {
+        setPlan(currentPlan);
+        setReference("");
+        setError("Plan details changed. Confirm the current price before transferring. If you already transferred, contact support.");
+        return;
+      }
       const result = await submitPayment({
         planId: plan.id,
         billingCycle: cycle,
@@ -189,7 +200,7 @@ export default function SubscriptionCheckoutPage() {
                 <div className="text-left sm:text-right">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Total Payable")}</p>
                   <p className="mt-0.5 text-2xl font-extrabold tabular-nums text-amber-400 sm:text-3xl">
-                    {money(amount)}
+                    {amount === null ? amritStaticT("Unavailable") : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(amount)}
                   </p>
                   <p className="text-[10px] capitalize text-slate-400">
                     Billed {cycle}
@@ -203,7 +214,7 @@ export default function SubscriptionCheckoutPage() {
                   <Users size={13} className="text-indigo-300" />
                   Customer limit:{" "}
                   <strong className="text-white">
-                    {plan.max_customers || "Custom"}
+                    {catalogCapacity(plan) ?? amritStaticT(plan.is_custom ? "Custom" : "Unavailable")}
                   </strong>
                 </span>
 
@@ -224,7 +235,7 @@ export default function SubscriptionCheckoutPage() {
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { value: "monthly", label: "Monthly", badge: null },
-                    { value: "yearly", label: "Yearly", badge: "2 Mo Free" },
+                    { value: "yearly", label: "Yearly", badge: null },
                   ].map((item) => {
                     const active = cycle === item.value;
                     return (
@@ -256,6 +267,23 @@ export default function SubscriptionCheckoutPage() {
                 </div>
               </div>
 
+              {/* Legal information is visible before any transfer or submission. */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-700">
+                <p className="font-semibold">{amritStaticT("Review before making a payment")}</p>
+                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                  <Link className="font-bold underline" to="/terms" target="_blank" rel="noopener noreferrer">{amritStaticT("Terms & Conditions")}</Link>
+                  <Link className="font-bold underline" to="/privacy-policy" target="_blank" rel="noopener noreferrer">{amritStaticT("Privacy Policy")}</Link>
+                  <Link className="font-bold underline" to="/refund-cancellation-policy" target="_blank" rel="noopener noreferrer">{amritStaticT("Cancellation & Refund Policy")}</Link>
+                </div>
+                <p className="mt-1">{amritStaticT("Only transfer after confirming the live amount and official payment instructions.")}</p>
+              </div>
+              {!payable && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
+                {amount === 0 && plan.is_custom !== true
+                  ? amritStaticT("This plan has no payment due. Check plan activation in your account or contact support.")
+                  : amritStaticT("A verified payable price is unavailable. Do not transfer money.")}
+              </p>}
+              {error && !payable && <p role="alert" className="text-xs text-rose-700">{error}</p>}
+              <fieldset disabled={!payable || saving} className="space-y-4 disabled:opacity-60">
               {/* Payment Method Selector */}
               <div>
                 <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Payment Method")}</span>
@@ -388,7 +416,7 @@ export default function SubscriptionCheckoutPage() {
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={saving || !reference.trim()}
+                disabled={!payable || saving || !reference.trim()}
                 className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
               >
                 {saving ? (
@@ -403,6 +431,7 @@ export default function SubscriptionCheckoutPage() {
                   </>
                 )}
               </button>
+              </fieldset>
             </form>
           </>
         )}

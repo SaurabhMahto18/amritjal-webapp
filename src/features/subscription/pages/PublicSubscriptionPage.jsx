@@ -2,6 +2,7 @@ import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguagePro
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../../lib/supabase";
+import { catalogPrice, catalogCapacity, catalogCanChoose, catalogOffers, resolveSubscriptionCatalog } from "../services/subscriptionCatalog.js";
 
 import {
   getActivePlans,
@@ -220,14 +221,16 @@ function SectionHeader({ eyebrow, title, description, action }) {
   );
 }
 
-function PlanCard({ plan, cycle, onChoose, busy, currentPlan }) {
+function PlanCard({ plan, cycle, onChoose, busy, currentPlan, reference }) {
   const { t: amritStaticT } = useAmritStaticLanguage();
   const custom = Boolean(plan.is_custom);
-  const price = cycle === "yearly" ? plan.price_yearly : plan.price_monthly;
+  const price = catalogPrice(plan, cycle);
+  const capacity = catalogCapacity(plan);
+  const canChoose = catalogCanChoose(plan, cycle, reference);
   const popular = plan.code === "growth";
   const annualSavings =
-    !custom && Number(plan.price_monthly) > 0 && Number(plan.price_yearly) > 0
-      ? Number(plan.price_monthly) * 12 - Number(plan.price_yearly)
+    !custom && catalogPrice(plan, "monthly") > 0 && catalogPrice(plan, "yearly") > 0
+      ? catalogPrice(plan, "monthly") * 12 - catalogPrice(plan, "yearly")
       : 0;
 
   return (
@@ -260,9 +263,9 @@ function PlanCard({ plan, cycle, onChoose, busy, currentPlan }) {
               {plan.name}
             </h3>
             <p className="text-[11px] text-slate-400">
-              {plan.max_customers
-                ? `${money(plan.max_customers)} customers`
-                : amritStaticT("Custom capacity")}
+              {capacity !== null
+                ? `${money(capacity)} customers`
+                : amritStaticT(custom ? "Custom capacity" : "Customer capacity unavailable")}
             </p>
           </div>
         </div>
@@ -274,13 +277,15 @@ function PlanCard({ plan, cycle, onChoose, busy, currentPlan }) {
 
       {/* Pricing Box */}
       <div className="mb-3 rounded-xl border border-slate-100 bg-[#faf8f5]/85 px-3 py-2.5">
+        {reference && <p className="text-[10px] font-bold uppercase text-amber-700">{amritStaticT("Reference price")}</p>}
         {custom ? (
           <p className="text-xl font-extrabold text-slate-900">{amritStaticT("Custom")}</p>
         ) : (
+          price === null ? <p className="text-xl font-bold text-slate-900">{amritStaticT("Unavailable")}</p> :
           <div className="flex items-baseline gap-1">
             <span className="text-xs font-bold text-slate-500">₹</span>
             <span className="text-2xl font-extrabold tabular-nums tracking-tight text-slate-900">
-              {money(price)}
+              {new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(price)}
             </span>
             <span className="text-[11px] text-slate-400">
               /{cycle === "yearly" ? amritStaticT("year") : amritStaticT("month")}
@@ -290,11 +295,11 @@ function PlanCard({ plan, cycle, onChoose, busy, currentPlan }) {
 
         {cycle === "yearly" && !custom && annualSavings > 0 ? (
           <p className="mt-0.5 text-[10px] font-semibold text-emerald-600">
-            Save ₹{money(annualSavings)} yearly (2 months free)
+            Save ₹{money(annualSavings)} yearly
           </p>
         ) : (
           <p className="mt-0.5 text-[10px] text-slate-400">
-            {custom ? "Tailored volume pricing" : "All core tools included"}
+            {custom ? "Tailored volume pricing" : amritStaticT("Feature access and eligibility depend on the selected subscription.")}
           </p>
         )}
       </div>
@@ -304,7 +309,7 @@ function PlanCard({ plan, cycle, onChoose, busy, currentPlan }) {
         <div className="flex items-center justify-between border-b border-slate-100 pb-1.5 text-[11px]">
           <span className="text-slate-500">Customer limit</span>
           <span className="font-bold tabular-nums text-slate-900">
-            {plan.max_customers ? money(plan.max_customers) : amritStaticT("Custom")}
+            {capacity !== null ? money(capacity) : amritStaticT(custom ? "Custom" : "Unavailable")}
           </span>
         </div>
 
@@ -329,7 +334,7 @@ function PlanCard({ plan, cycle, onChoose, busy, currentPlan }) {
       {/* CTA Button */}
       <button
         type="button"
-        disabled={busy || currentPlan}
+        disabled={busy || currentPlan || !canChoose}
         onClick={() => onChoose(plan)}
         className={`flex h-9 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
           currentPlan
@@ -346,10 +351,12 @@ function PlanCard({ plan, cycle, onChoose, busy, currentPlan }) {
             ? "Current plan"
             : custom
             ? amritStaticT("Contact sales")
+            : !canChoose
+            ? amritStaticT("Check plan availability")
             : "Choose plan"}
         </span>
 
-        {!busy && !currentPlan && <Icon name="arrow" size={13} />}
+        {!busy && !currentPlan && canChoose && <Icon name="arrow" size={13} />}
       </button>
     </article>
   );
@@ -780,6 +787,7 @@ export default function PublicSubscriptionPage({
   const [cycle, setCycle] = useState("monthly");
   const [planTier, setPlanTier] = useState("all");
   const [plans, setPlans] = useState([]);
+  const [catalogStatus, setCatalogStatus] = useState("loading");
   const [subscription, setSubscription] = useState(null);
   const [payments, setPayments] = useState([]);
   const [loggedIn, setLoggedIn] = useState(false);
@@ -802,17 +810,18 @@ export default function PublicSubscriptionPage({
 
   const loadPlans = useCallback(async () => {
     setLoadingPlans(true);
+    setCatalogStatus("loading");
     setError("");
-
     try {
-      const data = await getActivePlans();
-      setPlans(Array.isArray(data) && data.length ? data : FALLBACK_PLANS);
+      const catalog = resolveSubscriptionCatalog(await getActivePlans(), FALLBACK_PLANS);
+      setPlans(catalog.plans);
+      setCatalogStatus(catalog.status);
+      if (catalog.status !== "live") setError("Live pricing is unavailable. Reference prices are not confirmed offers.");
     } catch (e) {
       console.error(e);
       setPlans(FALLBACK_PLANS);
-      setError(
-        "Live pricing could not be loaded. Fallback prices are being displayed."
-      );
+      setCatalogStatus("reference");
+      setError("Live pricing is unavailable. Reference prices are not confirmed offers.");
     } finally {
       setLoadingPlans(false);
     }
@@ -1070,24 +1079,7 @@ export default function PublicSubscriptionPage({
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description: pageDescription,
-      offers: plans
-        .filter((plan) => !plan.is_custom)
-        .flatMap((plan) => [
-          {
-            "@type": "Offer",
-            name: `${plan.name} Monthly`,
-            price: Number(plan.price_monthly ?? 0),
-            priceCurrency: "INR",
-            url: pageUrl,
-          },
-          {
-            "@type": "Offer",
-            name: `${plan.name} Yearly`,
-            price: Number(plan.price_yearly ?? 0),
-            priceCurrency: "INR",
-            url: pageUrl,
-          },
-        ]),
+      ...(catalogStatus === "live" ? { offers: catalogOffers(plans, pageUrl) } : {}),
     };
 
     let schemaScript = document.getElementById("amrit-jal-subscription-schema");
@@ -1098,10 +1090,10 @@ export default function PublicSubscriptionPage({
       document.head.appendChild(schemaScript);
     }
     schemaScript.textContent = JSON.stringify(structuredData);
-  }, [plans]);
+  }, [plans, catalogStatus]);
 
   const choosePlan = async (plan) => {
-    if (busyPlan) return;
+    if (busyPlan || !catalogCanChoose(plan, cycle, catalogStatus !== "live")) return;
 
     if (plan.is_custom) {
       navigate(contactPath);
@@ -1473,15 +1465,7 @@ export default function PublicSubscriptionPage({
                       }`}
                     >
                       {value}
-                      {value === "yearly" && (
-                        <span
-                          className={`ml-1.5 rounded px-1.5 py-0.2 text-[9px] font-bold ${
-                            cycle === "yearly"
-                              ? "bg-white/20 text-white"
-                              : "bg-emerald-50 text-emerald-700"
-                          }`}
-                        >{amritStaticT("2 Mo Free")}</span>
-                      )}
+
                     </button>
                   ))}
                 </div>
@@ -1514,7 +1498,12 @@ export default function PublicSubscriptionPage({
 
             {error && (
               <div className="rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2.5 text-xs font-medium text-amber-800">
-                {error}
+                <p>{error}</p>
+                {catalogStatus === "reference" && (
+                  <button type="button" onClick={loadPlans} className="mt-2 font-bold underline">
+                    {amritStaticT("Retry")}
+                  </button>
+                )}
               </div>
             )}
 
@@ -1545,6 +1534,7 @@ export default function PublicSubscriptionPage({
                     key={plan.id || plan.code}
                     plan={plan}
                     cycle={cycle}
+                    reference={catalogStatus !== "live"}
                     onChoose={choosePlan}
                     busy={busyPlan === plan.code}
                     currentPlan={
