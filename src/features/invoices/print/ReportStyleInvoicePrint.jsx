@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "../../../lib/supabase";
+import { resolvePrivateSignature, SIGNATURE_UNAVAILABLE } from "../../../lib/supabase/signatureStorage.js";
 import {
   formatCurrency,
   formatDate,
@@ -99,6 +100,7 @@ export default function ReportStyleInvoicePrint() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [signatureImageFailed, setSignatureImageFailed] = useState(false);
 
   const [fitScale, setFitScale] = useState(1);
   const [scaleReady, setScaleReady] = useState(false);
@@ -152,6 +154,7 @@ export default function ReportStyleInvoicePrint() {
       setLoading(true);
       setError("");
       setScaleReady(false);
+      setSignatureImageFailed(false);
 
       try {
         const result = await getInvoiceReportData(invoiceId);
@@ -253,10 +256,15 @@ export default function ReportStyleInvoicePrint() {
           }
         }
 
+        const signature = await resolvePrivateSignature(invoiceSettings.signature_image_url, {
+          ownerId: result?.business?.owner_id, businessId,
+          supabaseUrl: import.meta.env.VITE_SUPABASE_URL, storage: supabase.storage,
+        });
         if (active) {
           setData({
             ...result,
             settings: invoiceSettings,
+            signature,
           });
         }
       } catch (err) {
@@ -880,6 +888,12 @@ export default function ReportStyleInvoicePrint() {
         </div>
       )}
 
+      {(data?.signature?.warning || signatureImageFailed) && (
+        <div role="alert" className="mx-3 mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-800 sm:mx-auto sm:max-w-[1100px]">
+          {SIGNATURE_UNAVAILABLE} This invoice preview omits the signature image.
+        </div>
+      )}
+
       {pdfError && (
         <div
           role="alert"
@@ -1351,11 +1365,13 @@ export default function ReportStyleInvoicePrint() {
               </div>
 
               <div className="flex flex-col items-center text-center">
-                {settings?.signature_image_url ? (
+                {data?.signature?.url && !signatureImageFailed ? (
                   <img
-                    src={settings.signature_image_url}
+                    src={data.signature.url}
                     alt="Authorized signature"
                     crossOrigin="anonymous"
+                    referrerPolicy="no-referrer"
+                    onError={() => setSignatureImageFailed(true)}
                     className="h-[30px] max-w-[110px] object-contain"
                   />
                 ) : (

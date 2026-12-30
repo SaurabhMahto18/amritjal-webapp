@@ -22,7 +22,9 @@ import {
 
 import { supabase } from "../../../lib/supabase";
 
-const BUCKET = "business-signatures";
+import { SIGNATURE_BUCKET as BUCKET, SIGNATURE_UNAVAILABLE, resolvePrivateSignature } from "../../../lib/supabase/signatureStorage.js";
+
+const SIGNATURE_ORIGIN = import.meta.env.VITE_SUPABASE_URL;
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 
 const DEFAULT_SETTINGS = {
@@ -137,7 +139,9 @@ export default function AdditionalDetailsForm() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [initialSettings, setInitialSettings] = useState(DEFAULT_SETTINGS);
 
-  const [signatureUrl, setSignatureUrl] = useState("");
+  const [signaturePath, setSignaturePath] = useState(null);
+  const [signatureConfigured, setSignatureConfigured] = useState(false);
+  const [signatureWarning, setSignatureWarning] = useState("");
   const [signatureFile, setSignatureFile] = useState(null);
   const [signaturePreview, setSignaturePreview] = useState("");
   const [removeSignature, setRemoveSignature] = useState(false);
@@ -213,8 +217,15 @@ export default function AdditionalDetailsForm() {
         ...(data?.additional_settings || {}),
       };
 
-      setSignatureUrl(data?.signature_image_url || "");
-      setSignaturePreview(data?.signature_image_url || "");
+      const savedSignature = data?.signature_image_url;
+      const signature = await resolvePrivateSignature(savedSignature, {
+        ownerId: user.id, businessId: business.id,
+        supabaseUrl: SIGNATURE_ORIGIN, storage: supabase.storage,
+      });
+      setSignaturePath(signature.path);
+      setSignatureConfigured(Boolean(savedSignature));
+      setSignaturePreview(signature.url || "");
+      setSignatureWarning(signature.warning);
       setInvoiceRemark(loadedRemark);
       setInitialRemark(loadedRemark);
       setSettings(mergedSettings);
@@ -278,6 +289,7 @@ export default function AdditionalDetailsForm() {
 
     setSignatureFile(file);
     setSignaturePreview(URL.createObjectURL(file));
+    setSignatureWarning("");
     setRemoveSignature(false);
     setSaveState("idle");
     setMessage("");
@@ -290,6 +302,7 @@ export default function AdditionalDetailsForm() {
 
     setSignatureFile(null);
     setSignaturePreview("");
+    setSignatureWarning("");
     setRemoveSignature(true);
     setSaveState("idle");
     setMessage("");
@@ -325,7 +338,8 @@ export default function AdditionalDetailsForm() {
         throw new Error("Your login session has changed. Please reload.");
       }
 
-      let nextSignatureUrl = signatureUrl;
+      let nextSignaturePath = signaturePath;
+      let uploadedPreview = null;
 
       if (signatureFile) {
         const extension = {
@@ -339,26 +353,35 @@ export default function AdditionalDetailsForm() {
         const { error: uploadError } = await supabase.storage
           .from(BUCKET)
           .upload(uploadedPath, signatureFile, {
-            cacheControl: "3600",
+            cacheControl: "0",
             upsert: false,
             contentType: signatureFile.type,
           });
 
         if (uploadError) throw uploadError;
 
-        const { data } = supabase.storage.from(BUCKET).getPublicUrl(uploadedPath);
-        nextSignatureUrl = data.publicUrl;
+        const signature = await resolvePrivateSignature(uploadedPath, {
+          ownerId: userId, businessId,
+          supabaseUrl: SIGNATURE_ORIGIN, storage: supabase.storage,
+        });
+        if (!signature.url) throw new Error(signature.warning || SIGNATURE_UNAVAILABLE);
+        nextSignaturePath = signature.path;
+        uploadedPreview = signature.url;
       }
 
       if (removeSignature) {
-        nextSignatureUrl = null;
+        nextSignaturePath = null;
       }
 
       const trimmedRemark = invoiceRemark.trim();
 
       const payload = {
         business_id: businessId,
-        signature_image_url: nextSignatureUrl,
+        // Preserve an unresolvable legacy reference on unrelated settings edits.
+        // A valid old public URL is migrated to the canonical path on save.
+        ...(signatureFile || removeSignature || signaturePath
+          ? { signature_image_url: nextSignaturePath }
+          : {}),
         invoice_remark: trimmedRemark || null,
         additional_settings: settings,
       };
@@ -369,7 +392,16 @@ export default function AdditionalDetailsForm() {
 
       if (saveError) throw saveError;
 
-      setSignatureUrl(nextSignatureUrl || "");
+      setSignaturePath(nextSignaturePath);
+      if (signatureFile) {
+        setSignatureConfigured(true);
+        setSignaturePreview(uploadedPreview || "");
+        setSignatureWarning("");
+      } else if (removeSignature) {
+        setSignatureConfigured(false);
+        setSignaturePreview("");
+        setSignatureWarning("");
+      }
       setSignatureFile(null);
       setRemoveSignature(false);
       setInitialSettings(settings);
@@ -424,13 +456,15 @@ export default function AdditionalDetailsForm() {
                 <img
                   src={signaturePreview}
                   alt={amritStaticT("Signature preview")}
+                  referrerPolicy="no-referrer"
+                  onError={() => { setSignaturePreview(""); setSignatureWarning(SIGNATURE_UNAVAILABLE); }}
                   className="h-full w-full object-contain p-2"
                 />
               ) : (
                 <div className="text-center text-slate-400">
                   <ImagePlus size={24} className="mx-auto mb-1.5 text-indigo-400" />
                   <span className="text-[11px] font-medium">
-                    No signature uploaded
+                    {signatureWarning ? amritStaticT("Signature unavailable") : amritStaticT("No signature uploaded")}
                   </span>
                 </div>
               )}
@@ -453,7 +487,7 @@ export default function AdditionalDetailsForm() {
                   className="block max-w-full text-xs text-slate-500 file:mr-3 file:cursor-pointer file:rounded-xl file:border-0 file:bg-[#25294D] file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-indigo-700"
                 />
 
-                {signaturePreview && (
+                {(signatureFile || (signatureConfigured && !removeSignature)) && (
                   <button
                     type="button"
                     onClick={handleRemoveSignature}
@@ -463,6 +497,9 @@ export default function AdditionalDetailsForm() {
                 )}
               </div>
 
+              {signatureWarning && (
+                <p role="alert" className="mt-2 text-xs font-medium text-amber-700">{amritStaticT(signatureWarning)}</p>
+              )}
               <p className="mt-2 text-[11px] text-slate-400">
                 PNG, JPG or WebP (transparent PNG recommended). Max 2 MB.
               </p>
@@ -662,6 +699,8 @@ export default function AdditionalDetailsForm() {
                   <img
                     src={signaturePreview}
                     alt={amritStaticT("Signature")}
+                    referrerPolicy="no-referrer"
+                    onError={() => { setSignaturePreview(""); setSignatureWarning(SIGNATURE_UNAVAILABLE); }}
                     className="ml-auto h-10 max-w-[130px] object-contain"
                   />
                 ) : (

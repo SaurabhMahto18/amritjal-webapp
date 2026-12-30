@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "../../../lib/supabase";
+import { resolvePrivateSignature, SIGNATURE_UNAVAILABLE } from "../../../lib/supabase/signatureStorage.js";
 import { getInvoiceById } from "../services/invoiceService";
 import {
   formatCurrency,
@@ -44,6 +45,7 @@ export default function StandardInvoicePrint() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [signatureImageFailed, setSignatureImageFailed] = useState(false);
 
   const invoicePaperRef = useRef(null);
   const measureRef = useRef(null);
@@ -105,6 +107,7 @@ export default function StandardInvoicePrint() {
       setLoading(true);
       setError("");
       setScaleReady(false);
+      setSignatureImageFailed(false);
 
       try {
         const {
@@ -209,11 +212,16 @@ export default function StandardInvoicePrint() {
           };
         });
 
+        const signature = await resolvePrivateSignature(settingsResult.data?.signature_image_url, {
+          ownerId: user.id, businessId: business.id,
+          supabaseUrl: import.meta.env.VITE_SUPABASE_URL, storage: supabase.storage,
+        });
         if (active) {
           setData({
             invoice,
             customer: customerResult.data,
             settings: settingsResult.data || {},
+            signature,
             business,
           });
         }
@@ -550,6 +558,12 @@ export default function StandardInvoicePrint() {
         <div className="mx-auto mt-3 flex max-w-[1100px] items-center gap-2 px-3 text-xs font-semibold text-slate-600">
           <LoaderCircle size={16} className="animate-spin text-[#4F46E5]" />
           <span>Fitting invoice cleanly onto 1 A4 page...</span>
+        </div>
+      )}
+
+      {(data.signature?.warning || signatureImageFailed) && (
+        <div role="alert" className="mx-3 mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-800 sm:mx-auto sm:max-w-[1100px]">
+          {SIGNATURE_UNAVAILABLE} This invoice preview omits the signature image.
         </div>
       )}
 
@@ -954,14 +968,16 @@ export default function StandardInvoicePrint() {
 
             {/* 6. SIGNATURE & FOOTER */}
             <div className="mt-2.5">
-              {(settings.signature_image_url || settings.signature_name) && (
+              {((data.signature?.url && !signatureImageFailed) || settings.signature_name) && (
                 <div className="mb-2 flex justify-end">
                   <div className="w-[150px] text-center">
-                    {settings.signature_image_url && (
+                    {data.signature?.url && !signatureImageFailed && (
                       <img
-                        src={settings.signature_image_url}
+                        src={data.signature.url}
                         alt="Authorized signature"
                         crossOrigin="anonymous"
+                        referrerPolicy="no-referrer"
+                        onError={() => setSignatureImageFailed(true)}
                         className="mx-auto h-7 max-w-[110px] object-contain"
                       />
                     )}

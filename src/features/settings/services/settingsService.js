@@ -1,5 +1,6 @@
 
 import { supabase } from "../../../lib/supabase/client";
+import { normalizeSignatureObjectPath } from "../../../lib/supabase/signatureStorage.js";
 
 const LOGO_BUCKET = "business-logos";
 
@@ -228,7 +229,17 @@ export async function saveInvoiceSettings(values) {
 
   for (const field of allowedFields) {
     if (Object.prototype.hasOwnProperty.call(values, field)) {
-      payload[field] = values[field];
+      if (field === "signature_image_url") {
+        const value = values[field];
+        const path = value == null || value === "" ? null : normalizeSignatureObjectPath(value, {
+          ownerId: business.owner_id, businessId: business.id,
+          supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
+        });
+        if (value && !path) throw new Error("Invalid signature storage path.");
+        payload[field] = path;
+      } else {
+        payload[field] = values[field];
+      }
     }
   }
 
