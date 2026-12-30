@@ -10,7 +10,7 @@ const privacySections = [
   {
     title: "1. INTRODUCTION",
     paragraphs: [
-      "Welcome to Amrit Jal. We respect your privacy and are committed to handling personal and business information responsibly.",
+      "Amrit Jal is operated by Saurabh Kumar in Barhog, Bind, Nalanda, Bihar, India. We respect your privacy and are committed to handling personal and business information responsibly.",
       "This Privacy Policy explains what information may be collected, how it may be used, stored, shared and protected when you visit our website or use the Amrit Jal business management application.",
       "Amrit Jal provides digital management tools for water jar suppliers, RO water businesses, water distributors and other delivery-based businesses.",
       "By accessing or using our Services, you acknowledge that you have read this Privacy Policy. This policy should be read together with our Terms and Conditions."
@@ -23,7 +23,8 @@ const privacySections = [
         title: "(A) Personal Information",
         paragraphs: [
           "When you register for or use Amrit Jal, we may collect personal information such as your name, mobile number, email address and other contact details.",
-          "We may also collect information that you voluntarily provide when contacting our support team, requesting a demo or communicating with us."
+          "We may also collect information that you voluntarily provide when contacting our support team, requesting a demo or communicating with us.",
+          "Account authentication may involve your email address, credentials supplied to the authentication service, account identifiers, verification status and session information. If you use Google sign-in, the authentication provider may supply identification information permitted by that sign-in process."
         ],
       },
       {
@@ -45,6 +46,7 @@ const privacySections = [
         paragraphs: [
           "The application may store business records relating to deliveries, jar quantities, payments, outstanding balances, invoices, expenses, salary entries and other transactions entered by users.",
           "Such records are used to support the business management and reporting features of the application.",
+          "When you choose a paid software subscription, you may need to provide your payment method, transaction reference and a receipt image for manual verification. Provide only the information necessary to identify the transaction; redact unrelated information and never share bank login details, full card numbers or one-time passwords.",
           "Where third-party payment services are used, payment information may also be processed by the relevant service provider under its own terms and privacy policy."
         ],
       },
@@ -164,7 +166,7 @@ const privacySections = [
       "Our website or application may use cookies, local storage or similar technologies where necessary for functionality, security, preferences or performance.",
       "These technologies may help maintain login sessions, remember certain preferences and improve the user experience.",
       "You can manage or restrict cookies through your browser settings. However, disabling certain technologies may affect the functionality of some features.",
-      "The specific cookies and tracking technologies used by the live application should be confirmed before this policy is published."
+      "See our Cookie Policy for details of browser storage and how to manage it. External services may use their own technologies when providing authentication, hosting or other functionality."
     ],
   },
   {
@@ -258,7 +260,7 @@ const privacySections = [
   {
     title: "15. CONTACT AND PRIVACY REQUESTS",
     paragraphs: [
-      "If you have questions about this Privacy Policy, wish to request access or correction of information, or have concerns about data handling, please contact the Amrit Jal team through the official contact details published on our website.",
+      "For questions about this Privacy Policy, access or correction requests, or grievances about data handling, contact Saurabh Kumar, the Amrit Jal support and grievance contact, at care.amritjal@gmail.com (Barhog, Bind, Nalanda, Bihar, India).",
       "Please provide sufficient information about your request so that we can identify the relevant account and review the matter.",
       "We may request reasonable verification before disclosing or modifying personal information."
     ],
@@ -333,7 +335,7 @@ function PrivacySection({ section }) {
 }
 
 export default function PrivacyPolicyPage() {
-  const { t: amritStaticT } = useAmritStaticLanguage();
+  const { t: amritStaticT, locale } = useAmritStaticLanguage();
 
 
   return (
@@ -365,7 +367,7 @@ export default function PrivacyPolicyPage() {
                 to understand our information handling practices.
               </p>
 
-              <p className="mt-4 text-xs text-[#8291A2]">{amritStaticT("Effective date: To be confirmed before publication")}</p>
+              <p className="mt-4 text-xs text-[#8291A2]">{amritStaticT("Effective date:")} <time dateTime="2027-01-01">{new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date("2027-01-01T00:00:00Z"))}</time></p>
             </div>
 
             {/* INTRODUCTION */}
@@ -399,6 +401,11 @@ export default function PrivacyPolicyPage() {
                 to="/terms"
                 className="mt-3 inline-flex text-sm font-bold text-[#087E85] hover:underline"
               >{amritStaticT("Read Terms & Conditions →")}</Link>
+              <div className="mt-3 flex flex-wrap gap-4 text-sm font-bold text-[#087E85]">
+                <a href="mailto:care.amritjal@gmail.com" className="hover:underline">care.amritjal@gmail.com</a>
+                <Link to="/cookie-policy" className="hover:underline">{amritStaticT("Cookie Policy")}</Link>
+                <Link to="/account-deletion" className="hover:underline">{amritStaticT("Account & Data Deletion")}</Link>
+              </div>
             </div>
 
             {/* BACK LINK */}

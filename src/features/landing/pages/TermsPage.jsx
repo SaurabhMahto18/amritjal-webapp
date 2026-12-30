@@ -19,7 +19,7 @@ const termsSections = [
   {
     title: "2. DEFINITIONS",
     paragraphs: [
-      "\"Amrit Jal\", \"we\", \"our\" or \"us\" refers to the provider of the Amrit Jal application and its related services.",
+      "\"Amrit Jal\", \"we\", \"our\" or \"us\" refers to Saurabh Kumar, operating the Amrit Jal application and related services from Barhog, Bind, Nalanda, Bihar, India.",
       "\"User\" refers to any person who visits, registers for or uses the website or application.",
       "\"Business Owner\" refers to the individual or organisation that creates and manages a business account on Amrit Jal.",
       "\"Customer\" refers to an individual or organisation whose details are entered into the application by a registered business.",
@@ -125,7 +125,8 @@ const termsSections = [
         title: "(B) Subscription Payments",
         paragraphs: [
           "Where a paid subscription is selected, you agree to pay the applicable charges according to the billing cycle and payment conditions communicated at the time of purchase.",
-          "Applicable taxes or additional charges, where required, may be charged separately."
+          "Applicable taxes or additional charges, where required, may be charged separately and should be communicated before purchase.",
+          "The supported manual payment workflow records information about a payment made externally by UPI or bank transfer and may require a transaction reference and receipt for verification. Recording a payment does not itself transfer money or activate a subscription before payment verification."
         ],
       },
       {
@@ -274,13 +275,13 @@ const termsSections = [
     paragraphs: [
       "These Terms and Conditions shall be interpreted in accordance with the laws of India, subject to applicable legal requirements.",
       "Any disputes arising in connection with the Services should first be raised with the Amrit Jal team so that the parties may attempt to resolve them through good-faith communication.",
-      "The appropriate jurisdiction and dispute resolution arrangements must be confirmed in the final published version of these Terms."
+      "Disputes may be brought before courts or authorities having jurisdiction under applicable Indian law. Nothing in these Terms limits any statutory rights or remedies that cannot lawfully be waived."
     ],
   },
   {
     title: "18. CONTACT AND SUPPORT",
     paragraphs: [
-      "For questions, concerns or requests relating to these Terms and Conditions, please contact the Amrit Jal team through the official contact details published on our website.",
+      "For questions, concerns or grievances relating to these Terms and Conditions, contact Saurabh Kumar at care.amritjal@gmail.com (Barhog, Bind, Nalanda, Bihar, India).",
       "Please include sufficient information about your account or query so that we can understand and respond to your request."
     ],
   },
@@ -333,7 +334,7 @@ function LegalSection({ section }) {
 }
 
 export default function TermsPage() {
-  const { t: amritStaticT } = useAmritStaticLanguage();
+  const { t: amritStaticT, locale } = useAmritStaticLanguage();
 
 
   return (
@@ -365,7 +366,7 @@ export default function TermsPage() {
                 carefully before using our Services.
               </p>
 
-              <p className="mt-4 text-xs text-[#8291A2]">{amritStaticT("Effective date: To be confirmed before publication")}</p>
+              <p className="mt-4 text-xs text-[#8291A2]">{amritStaticT("Effective date:")} <time dateTime="2027-01-01">{new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date("2027-01-01T00:00:00Z"))}</time></p>
             </div>
 
             {/* INTRODUCTION */}
@@ -399,6 +400,10 @@ export default function TermsPage() {
                 to="/privacy-policy"
                 className="mt-2.5 inline-flex text-[12px] font-bold text-[#087E85] hover:underline"
               >{amritStaticT("Read Privacy Policy →")}</Link>
+              <div className="mt-3 flex flex-wrap gap-4 text-sm font-bold text-[#087E85]">
+                <a href="mailto:care.amritjal@gmail.com" className="hover:underline">care.amritjal@gmail.com</a>
+                <Link to="/refund-cancellation-policy" className="hover:underline">{amritStaticT("Cancellation & Refund Policy")}</Link>
+              </div>
             </div>
 
             {/* BACK LINK */}

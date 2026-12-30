@@ -15,7 +15,7 @@ const policies = [
     sections: [
       { title: "Scope and subscription charges", body: ["This page concerns payments made for access to Amrit Jal's software, not payments that your own customers make to your water business. Before purchasing a paid plan, review the displayed plan, included features, customer limits, billing cycle and applicable charges."] },
       { title: "Cancellation and expiry", body: ["If you wish to stop using a paid plan or do not want to renew it, contact the support team with your account and plan details. The renewal terms and expiry conditions communicated when you purchased your plan remain relevant. Access to paid features may be restricted after expiry.", "A request to cancel a subscription does not by itself establish entitlement to a refund or delete your business account. Ask support to confirm what applies to the subscription you purchased."] },
-      { title: "Requesting a refund review", body: ["If you believe you were charged incorrectly, made a duplicate payment or have another subscription payment concern, contact support so the payment and account can be reviewed. Refund eligibility and any applicable amount are subject to the conditions communicated for that purchase, the circumstances of the request and applicable law.", "This page does not establish a fixed refund window, automatic approval or a guaranteed processing time. The applicable commercial conditions must be confirmed before publication."] },
+      { title: "Requesting a refund review", body: ["If you believe you were charged incorrectly, made a duplicate payment or have another subscription payment concern, contact support so the payment and account can be reviewed. Refund eligibility and any applicable amount are subject to the conditions communicated for that purchase, the circumstances of the request and applicable law.", "Refund requests are reviewed manually on a case-by-case basis. We will explain applicable eligibility, any amount and next steps after reviewing the payment and account. This does not affect rights or remedies available under applicable law."] },
       { title: "Information to provide", body: ["Include your registered email or account identifier, the affected plan, amount and payment date, transaction reference if available, and a brief explanation of the issue. Provide only information needed to identify the payment."], bullets: ["Do not email your password, OTP, full card number or bank login details.", "Retain the payment receipt or transaction reference for verification.", "A correction to a customer payment record in the application is not a refund of an actual transaction."] },
       { title: "After a review", body: ["The support team may request reasonable verification and explain the applicable outcome. If an external payment provider is involved, that provider's processes or conditions may also be relevant. See our Terms & Conditions and Privacy Policy for related provisions."] },
     ],
@@ -28,7 +28,7 @@ const policies = [
       { title: "Cookies and similar technologies", body: ["Cookies are small pieces of information that a website may store or read in your browser. Local storage, session storage and browser caches are related technologies. They can remember settings, maintain application state or help a website load resources." ] },
       { title: "Application functionality", body: ["Amrit Jal's web application uses browser storage to remember certain preferences, including the selected language and appearance. Authentication-related storage may be needed to keep a session available. Some workspace preferences, such as navigation layout or printer settings, may be saved locally on your device."] },
       { title: "Caching and installed web application", body: ["The web application includes progressive web application features. Browser-managed caches may retain application assets to improve loading or support parts of the installed experience. Cached assets do not guarantee that every function or account record is available offline."] },
-      { title: "Third-party technologies", body: ["Where external services are involved in authentication, hosting, communications, payments or other functionality, those services may use their own technologies and have their own policies. Any specific cookie inventory, analytics or advertising technologies used in the live environment must be confirmed before this policy is published."] },
+      { title: "Third-party technologies", body: ["Where external services are involved in authentication, hosting, communications, payments or other functionality, those services may use their own technologies and have their own policies. Review the policies of services involved in authentication, hosting or other supported functionality for details of their own technologies."] },
       { title: "Your browser controls", body: ["Most browsers let you review, block or delete cookies and site data. You can also manage permissions and storage through your browser settings. Clearing application data may remove locally remembered preferences and can require signing in again.", "Changing a browser setting does not automatically delete information stored on the service. Refer to the Privacy Policy and Account & Data Deletion page for related account or data requests."] },
     ],
   },
@@ -59,7 +59,7 @@ const policies = [
 ];
 
 function LegalPolicyPage({ index }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const policy = policies[index];
   const headingKind = ["payments","setup","security","invoice"][index];
   const related = [{path:"/privacy-policy",title:"Privacy Policy"},{path:"/terms",title:"Terms & Conditions"},...policies.filter(p=>p.path!==policy.path)];
@@ -76,7 +76,7 @@ function LegalPolicyPage({ index }) {
             <PageHeadingArt kind={headingKind}/>
             <h1 className="mt-3 text-[27px] font-bold tracking-tight text-[#173451] sm:text-[32px]">{t(policy.title)}</h1>
             <p className="mt-4 max-w-4xl text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">{t(policy.description)}</p>
-            <p className="mt-4 text-xs text-[#8291A2]">{t("Effective date: To be confirmed before publication")}</p>
+            <p className="mt-4 text-xs text-[#8291A2]">{t("Effective date:")} <time dateTime="2027-01-01">{new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date("2027-01-01T00:00:00Z"))}</time></p>
           </div>
           <div className="py-8">
             <p className="text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">{t(policy.highlight)}</p>
@@ -90,7 +90,7 @@ function LegalPolicyPage({ index }) {
           </div>
           <div className="mt-8 rounded-xl border border-[#E2E8E8] bg-[#F7F8F5] p-5">
             <h2 className="text-sm font-bold text-[#173451]">{t("Questions or requests")}</h2>
-            <p className="mt-2 text-sm leading-6 text-[#64748B]">Contact the support team and review the related Privacy Policy and Terms & Conditions before making an account or payment-related request.</p>
+            <p className="mt-2 text-sm leading-6 text-[#64748B]">Contact Saurabh Kumar, Amrit Jal support and grievance contact, at Barhog, Bind, Nalanda, Bihar, India. Review the related Privacy Policy and Terms & Conditions before making an account or payment-related request.</p>
             <a href={"mailto:"+supportEmail} className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#087E85] hover:underline"><Mail size={16}/>{supportEmail}</a>
           </div>
           <div className="mt-8 rounded-xl border border-[#E2E8E8] bg-[#F7F8F5] p-5">
