@@ -6,6 +6,7 @@ import { useLanguage } from "../../../i18n/LanguageProvider";
 
 import { useAuthContext } from "../providers/AuthProvider";
 import SuspendedBusinessPage from "../pages/SuspendedBusinessPage";
+import { NO_BUSINESS_ACCESS } from "../services/businessAccessService";
 
 function AccessLoader({ message }) {
   const { t } = useLanguage();
@@ -57,6 +58,12 @@ export default function ProtectedRoute() {
     return (
       <AccessLoader message="Verifying business access..." />
     );
+  }
+
+  // Absence of a membership is distinct from backend/network errors.
+  // A verified applicant may inspect registration status without app access.
+  if (!businessAccess && accessError === NO_BUSINESS_ACCESS) {
+    return <Navigate to="/registration-pending" replace />;
   }
 
   // Fail closed if access is unavailable; display only generic verification copy.

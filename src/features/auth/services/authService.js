@@ -1,11 +1,20 @@
 
 import { supabase } from "../../../lib/supabase/client";
+import { authCallbackTracker } from "../../../lib/supabase.js";
+import { getSessionIdentity } from "../../../lib/supabase/authCallbackState.js";
 
 function getErrorMessage(error, fallback) {
   return error?.message || fallback;
 }
 
 const APP_URL = import.meta.env.VITE_APP_URL?.replace(/\/+$/, "");
+
+function requireAppUrl() {
+  if (!APP_URL || !/^https:\/\//i.test(APP_URL)) {
+    throw new Error("Production application URL is not configured.");
+  }
+  return APP_URL;
+}
 
 export const authService = {
   // ========================================
@@ -61,17 +70,11 @@ export const authService = {
       );
     }
 
-    if (!APP_URL || !/^https:\/\//i.test(APP_URL)) {
-      throw new Error(
-        "Production application URL is not configured."
-      );
-    }
-
     const { data, error } = await supabase.auth.signUp({
       email: normalizedEmail,
       password,
       options: {
-        emailRedirectTo: `${APP_URL}/auth/confirmed`,
+        emailRedirectTo: `${requireAppUrl()}/auth/confirmed`,
         data: {
           business_name: normalizedBusinessName,
         },
@@ -103,7 +106,7 @@ export const authService = {
       type: "signup",
       email: normalizedEmail,
       options: {
-        emailRedirectTo: `${APP_URL}/auth/confirmed`,
+        emailRedirectTo: `${requireAppUrl()}/auth/confirmed`,
       },
     });
 
@@ -195,7 +198,7 @@ export const authService = {
     const { error } = await supabase.auth.resetPasswordForEmail(
       normalizedEmail,
       {
-        redirectTo: `${APP_URL}/reset-password`,
+        redirectTo: `${requireAppUrl()}/reset-password`,
       }
     );
 
@@ -209,6 +212,25 @@ export const authService = {
     }
   },
 
+  // A stored session alone does not prove a successful recovery/confirmation.
+  didAttemptCallback(kind) {
+    return authCallbackTracker.attempted(kind);
+  },
+
+  async getVerifiedCallbackUser(kind) {
+    const callback = await authCallbackTracker.wait(kind);
+    if (!callback) return null;
+    const { data, error } = await supabase.auth.getUser();
+    if (error) throw error;
+    const user = data?.user;
+    if (!user || user.id !== callback.userId || !user.email_confirmed_at) return null;
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    const identity = getSessionIdentity(sessionData?.session);
+    if (identity?.userId !== callback.userId || identity?.sessionId !== callback.sessionId) return null;
+    return user;
+  },
+
   // ========================================
   // UPDATE PASSWORD
   // ========================================
@@ -219,6 +241,9 @@ export const authService = {
       );
     }
 
+    const user = await this.getVerifiedCallbackUser("recovery");
+    if (!user) throw new Error("Please open a valid password reset link before updating your password.");
+
     const { error } = await supabase.auth.updateUser({
       password,
     });
@@ -227,6 +252,15 @@ export const authService = {
       throw new Error(
         getErrorMessage(error, "Password could not be updated.")
       );
+    }
+    authCallbackTracker.consume("recovery");
+    // Only end this browser's recovery session; preserve other devices.
+    // Do not claim password-update failure if the password was already saved.
+    try {
+      const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+      return { signedOut: !signOutError };
+    } catch {
+      return { signedOut: false };
     }
   },
 

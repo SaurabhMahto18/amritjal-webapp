@@ -101,6 +101,7 @@ const LoginPage = lazyRoute(() => import("../features/auth/pages/LoginPage"));
 const CustomerAccessPage = lazyRoute(() => import("../features/customer-portal/CustomerAccessPage"));
 const SignupPage = lazyRoute(() => import("../features/auth/pages/SignupPage"));
 const ResetPasswordPage = lazyRoute(() => import("../features/auth/pages/ResetPasswordPage"));
+const AuthConfirmedPage = lazyRoute(() => import("../features/auth/pages/AuthConfirmedPage"));
 const ProtectedRoute = lazyRoute(() => import("../features/auth/components/ProtectedRoute"));
 
 // ========================================
@@ -693,6 +694,16 @@ export default function AppRouter() {
         <Route
           path="/reset-password"
           element={<ResetPasswordPage />}
+        />
+
+        <Route
+          path="/auth/confirmed"
+          element={<AuthConfirmedPage confirmation />}
+        />
+
+        <Route
+          path="/registration-pending"
+          element={<AuthConfirmedPage />}
         />
 
         {/* =====================================

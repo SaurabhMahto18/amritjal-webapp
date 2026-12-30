@@ -26,6 +26,9 @@ import {
 
 import { useAuthContext } from "../providers/AuthProvider";
 import { supabase } from "../../../lib/supabase/client";
+import { authService } from "../services/authService";
+import { beginGoogleSignupIntent, consumeGoogleSignupIntent, GOOGLE_SIGNUP_INTENT_KEY } from "../services/googleSignupIntent";
+import TermsAcceptance from "../components/TermsAcceptance";
 
 const SEO_TITLE = "Create Account | Amrit Jal";
 
@@ -63,6 +66,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] =
@@ -139,8 +143,7 @@ export default function SignupPage() {
     const isGoogleSignup =
       params.get("google_signup") === "1";
 
-    const returnedBusinessName =
-      params.get("business_name")?.trim() || "";
+    const intentNonce = params.get("signup_intent");
 
     if (!isGoogleSignup || googleCallbackHandled.current) {
       return;
@@ -165,42 +168,16 @@ export default function SignupPage() {
           );
         }
 
-        // Validate business name
-        if (
-          !returnedBusinessName ||
-          returnedBusinessName.length > 120
-        ) {
-          throw new Error(
-            "A valid business name is required."
-          );
+        const intent = consumeGoogleSignupIntent(window.sessionStorage, intentNonce);
+        if (!intent) {
+          throw new Error("Your registration session expired. Please start Google signup again.");
         }
+        const returnedBusinessName = intent.businessName;
 
-        // Get authenticated Google session.
-        // Supabase automatically handles the PKCE callback
-        // because detectSessionInUrl is enabled.
-        const {
-          data: { session },
-          error: sessionError,
-        } = await supabase.auth.getSession();
-
-        if (sessionError) throw sessionError;
-
-        if (!session?.user) {
-          throw new Error(
-            "Google authentication session was not found. Please try again."
-          );
+        const user = await authService.getVerifiedCallbackUser("google-signup");
+        if (!user?.email || !user.identities?.some(identity => identity.provider === "google")) {
+          throw new Error("Google authentication session was not verified. Please try again.");
         }
-
-        if (!session.user.email) {
-          throw new Error(
-            "Google account email could not be verified."
-          );
-        }
-
-        console.log(
-          "Google user authenticated:",
-          session.user.id
-        );
 
         // Check whether user already has business access
         const {
@@ -225,6 +202,19 @@ export default function SignupPage() {
           return;
         }
 
+        // Do not create a second request if one already exists (including rejected).
+        const currentRequest = await supabase.rpc("get_my_registration_request");
+        if (currentRequest.error) throw currentRequest.error;
+        const request = Array.isArray(currentRequest.data) ? currentRequest.data[0] : currentRequest.data;
+        if (request?.request_id || request?.request_status) {
+          navigate("/registration-pending", { replace: true });
+          return;
+        }
+
+        // Recheck the callback-bound user after the access lookups.
+        const currentUser = await authService.getVerifiedCallbackUser("google-signup");
+        if (currentUser?.id !== user.id) throw new Error("Your account has changed. Please sign in again.");
+
         // Update authenticated user metadata
         const { error: updateError } =
           await supabase.auth.updateUser({
@@ -246,16 +236,6 @@ export default function SignupPage() {
           }
         );
 
-        console.log(
-          "Registration response:",
-          registrationData
-        );
-
-        console.log(
-          "Registration error:",
-          registrationError
-        );
-
         if (registrationError) {
           throw registrationError;
         }
@@ -270,7 +250,7 @@ export default function SignupPage() {
         }
 
         // Show success only after successful registration
-        setEmail(session.user.email);
+        setEmail(user.email);
         setBusinessName(returnedBusinessName);
         setGoogleSignupComplete(true);
 
@@ -345,6 +325,10 @@ export default function SignupPage() {
     }
 
     if (loading || googleLoading) return;
+    if (!acceptedTerms) {
+      setError("Please accept the Terms & Conditions and Privacy Policy.");
+      return;
+    }
 
     setLoading(true);
 
@@ -395,9 +379,14 @@ export default function SignupPage() {
       return;
     }
 
+    if (!acceptedTerms) {
+      setError("Please accept the Terms & Conditions and Privacy Policy.");
+      return;
+    }
     setGoogleLoading(true);
 
     try {
+      const nonce = beginGoogleSignupIntent(window.sessionStorage, normalizedBusinessName, acceptedTerms);
       const redirectUrl = new URL(
         "/signup",
         window.location.origin
@@ -405,10 +394,7 @@ export default function SignupPage() {
 
       redirectUrl.searchParams.set("google_signup", "1");
 
-      redirectUrl.searchParams.set(
-        "business_name",
-        normalizedBusinessName
-      );
+      redirectUrl.searchParams.set("signup_intent", nonce);
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -419,6 +405,7 @@ export default function SignupPage() {
 
       if (error) throw error;
     } catch (error) {
+      try { window.sessionStorage.removeItem(GOOGLE_SIGNUP_INTENT_KEY); } catch {}
       console.error("Google signup failed:", error);
 
       setError(
@@ -513,6 +500,8 @@ export default function SignupPage() {
                       />
                     </div>
                   </div>
+
+                  <TermsAcceptance id="signup-terms" accepted={acceptedTerms} setAccepted={setAcceptedTerms} disabled={isSubmitting} />
 
                   {/* GOOGLE SIGNUP */}
 
@@ -868,7 +857,7 @@ export default function SignupPage() {
 
                       <li className="flex gap-2">
                         <Check size={16} className="mt-0.5 shrink-0" />
-                        {t("Your business registration will be submitted for review.")}
+                        {t("Complete your business registration for review after verifying your email.")}
                       </li>
 
                       <li className="flex gap-2">

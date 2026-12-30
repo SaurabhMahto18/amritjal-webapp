@@ -1,6 +1,8 @@
 
 import { supabase } from "../../../lib/supabase/client";
 
+export const NO_BUSINESS_ACCESS = "No active business membership was found for this account.";
+
 export const businessAccessService = {
   // ========================================
   // GET CURRENT USER BUSINESS ACCESS
@@ -41,9 +43,7 @@ export const businessAccessService = {
       : data;
 
     if (!business?.business_id) {
-      throw new Error(
-        "No active business membership was found for this account."
-      );
+      throw new Error(NO_BUSINESS_ACCESS);
     }
 
     return {
