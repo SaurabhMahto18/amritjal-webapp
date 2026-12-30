@@ -136,7 +136,7 @@ export default function ReportsPage() {
     <main className="min-h-screen bg-[#faf8f5] text-slate-900">
       <div className="mx-auto w-full max-w-6xl space-y-3.5 px-3 pb-24 pt-3.5 sm:space-y-4 sm:px-6 sm:pb-16 sm:pt-5">
         {/* Compact Header & Month Control Bar */}
-        <header className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center sm:p-4">
+        <header data-aj-mobile-toolbar className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center sm:p-4">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
               <BarChart3 size={18} />

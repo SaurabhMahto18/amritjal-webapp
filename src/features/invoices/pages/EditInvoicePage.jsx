@@ -855,7 +855,7 @@ export default function InvoiceEditPage() {
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#FAF9F5] px-2.5 pt-3 pb-28 text-[#20223A] sm:px-5 sm:pt-6 sm:pb-10 lg:px-8">
-      <form
+      <form data-aj-mobile-form="invoice"
         id="edit-invoice-form"
         onSubmit={handleSubmit}
         className="mx-auto flex w-full max-w-[1350px] min-w-0 flex-col gap-3.5 sm:gap-5"
@@ -896,7 +896,7 @@ export default function InvoiceEditPage() {
         {/* ======================================
             STEP 01 — INVOICE & BILLING DATES
         ====================================== */}
-        <section className={sectionClass}>
+        <section data-aj-mobile-section className={sectionClass}>
           <StepHeading
             number="01"
             title="Invoice & Billing Dates"
@@ -987,7 +987,7 @@ export default function InvoiceEditPage() {
         {/* ======================================
             STEP 02 — BILLED CUSTOMER
         ====================================== */}
-        <section className={sectionClass}>
+        <section data-aj-mobile-section className={sectionClass}>
           <StepHeading
             number="02"
             title="Billed Customer"
@@ -1367,7 +1367,7 @@ export default function InvoiceEditPage() {
         {/* ======================================
             STEP 04 — LOST JARS, CHARGES & DISCOUNT
         ====================================== */}
-        <section className={sectionClass}>
+        <section data-aj-mobile-section className={sectionClass}>
           <StepHeading
             number="04"
             title="Lost Jars, Charges & Discount"
@@ -1461,7 +1461,7 @@ export default function InvoiceEditPage() {
         {/* ======================================
             STEP 05 — REVIEW & FINALIZE
         ====================================== */}
-        <section className={sectionClass}>
+        <section data-aj-mobile-section className={sectionClass}>
           <StepHeading
             number="05"
             title="Review & Save Changes"
@@ -1625,7 +1625,7 @@ export default function InvoiceEditPage() {
       </form>
 
       {/* MOBILE STICKY ACTION BAR */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E6E3DC] bg-white/95 px-3 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(32,34,58,0.08)] backdrop-blur-md sm:hidden">
+      <div data-aj-mobile-form-actions className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E6E3DC] bg-white/95 px-3 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(32,34,58,0.08)] backdrop-blur-md sm:hidden">
         <div className="mx-auto flex max-w-[1350px] items-center gap-2">
           <div className="min-w-0 flex-1">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">

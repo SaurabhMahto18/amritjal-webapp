@@ -409,7 +409,7 @@ export default function DeliveriesPage() {
         )}
 
         {/* COMPACT KPI STRIP (4-up even on mobile) */}
-        <section
+        <section data-aj-mobile-summary
           aria-label={amritStaticT("Delivery summary")}
           className="grid grid-cols-4 gap-1.5 sm:gap-3"
         >
@@ -444,7 +444,7 @@ export default function DeliveriesPage() {
         </section>
 
         {/* COMPACT SEARCH + DATE + FILTER BAR */}
-        <section
+        <section data-aj-mobile-toolbar
           id="delivery-filters"
           className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs"
         >

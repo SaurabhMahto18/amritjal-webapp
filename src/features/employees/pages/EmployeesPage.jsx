@@ -200,7 +200,7 @@ export default function EmployeesPage() {
     <main className="min-h-screen bg-[#faf8f5] text-slate-900">
       <div className="mx-auto w-full max-w-[1380px] space-y-2.5 px-3 pb-12 pt-3 sm:space-y-3 sm:px-6 sm:pt-4">
         {/* COMPACT DARK SLATE HEADER */}
-        <header className="rounded-xl bg-[#161822] px-3 py-2.5 text-white shadow-xs sm:px-4 sm:py-3">
+        <header data-aj-mobile-summary className="rounded-xl bg-[#161822] px-3 py-2.5 text-white shadow-xs sm:px-4 sm:py-3">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             {/* LEFT: PAYROLL + INLINE STATS */}
             <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
@@ -275,7 +275,7 @@ export default function EmployeesPage() {
         {/* EMPLOYEE DIRECTORY PANEL */}
         <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-2xs">
           {/* SEARCH + STATUS FILTER BAR */}
-          <div className="flex items-center gap-2 border-b border-slate-100 p-2.5 sm:p-3">
+          <div data-aj-mobile-toolbar className="flex items-center gap-2 border-b border-slate-100 p-2.5 sm:p-3">
             <div className="relative min-w-0 flex-1">
               <Search
                 size={14}

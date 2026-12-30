@@ -150,7 +150,7 @@ export default function SupportPage() {
             </section>
 
             {/* 2. Support Stats Overview */}
-            <section className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-4">
+            <section data-aj-mobile-summary className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-4">
               <SupportStats tickets={tickets} />
             </section>
 

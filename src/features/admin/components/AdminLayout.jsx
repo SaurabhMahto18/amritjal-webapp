@@ -803,7 +803,7 @@ export default function AdminLayout() {
 
         {/* PAGE CONTENT (<Outlet />) */}
         <main
-          key={location.pathname}
+          key={location.pathname} data-aj-mobile-page="admin" data-aj-mobile-theme="business"
           className="mx-auto w-full max-w-[1440px] min-w-0 flex-1 animate-[fadeIn_240ms_ease-out] px-3 py-2 sm:px-5 sm:py-3 lg:px-7"
         >
           <Outlet />

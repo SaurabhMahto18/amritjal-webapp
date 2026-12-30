@@ -436,7 +436,7 @@ export default function JarManagementPage() {
         )}
 
         {/* 4-Card KPI Strip (2x2 on mobile, 4-col on desktop) */}
-        <section className="grid grid-cols-2 gap-2 sm:gap-3.5 xl:grid-cols-4">
+        <section data-aj-mobile-summary className="grid grid-cols-2 gap-2 sm:gap-3.5 xl:grid-cols-4">
           <Stat
             label="Available in Warehouse"
             mobileLabel="In Warehouse"
@@ -488,7 +488,7 @@ export default function JarManagementPage() {
         </section>
 
         {/* Inventory actions, below KPI summary; shared topbar already supplies title. */}
-          <div data-jar-actions className="flex flex-wrap items-center justify-end gap-2">
+          <div data-aj-mobile-toolbar data-jar-actions className="flex flex-wrap items-center justify-end gap-2">
             <select
               value={selectedProduct}
               onChange={(e) => {

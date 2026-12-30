@@ -343,7 +343,7 @@ export default function SmsSettingsPage() {
         </div>
 
         {/* 4-Card KPI Strip */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div data-aj-mobile-summary className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">{amritStaticT("Total Customers")}</span>

@@ -261,7 +261,7 @@ export default function PaymentCreatePage() {
           </div>
         )}
 
-        <form
+        <form data-aj-mobile-form="payment"
           onSubmit={handleSubmit}
           noValidate
           className="overflow-hidden rounded-[22px] sm:rounded-[26px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
@@ -281,7 +281,7 @@ export default function PaymentCreatePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-7">
+          <div data-aj-mobile-field-grid="payment" className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-7">
             <div className="sm:col-span-2">
               <label htmlFor="customerSearch" className={fieldLabel}>{amritStaticT("Find Customer")}</label>
 
@@ -560,7 +560,7 @@ export default function PaymentCreatePage() {
             )}
           </div>
 
-          <div className="flex flex-col-reverse gap-2.5 border-t border-[#F1EFEA] bg-[#FAF9F5] px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-7">
+          <div data-aj-mobile-form-actions className="flex flex-col-reverse gap-2.5 border-t border-[#F1EFEA] bg-[#FAF9F5] px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-7">
             <button
               type="button"
               onClick={() => navigate("/payments")}

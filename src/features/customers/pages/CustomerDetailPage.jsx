@@ -1650,7 +1650,7 @@ export default function CustomerDetailPage() {
             </div>
 
             {/* Mobile: compact horizontal pill strip. Desktop: vertical sidebar */}
-            <nav className="flex gap-1.5 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:p-3 lg:flex-col lg:gap-0 lg:overflow-visible lg:p-0 lg:divide-y lg:divide-[#F1EFEA]">
+            <nav data-aj-mobile-toolbar className="flex gap-1.5 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 sm:p-3 lg:flex-col lg:gap-0 lg:overflow-visible lg:p-0 lg:divide-y lg:divide-[#F1EFEA]">
               {menuItems.map((item) => {
                 const Icon = item.icon;
                 const selected = activeSection === item.section;

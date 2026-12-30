@@ -133,7 +133,7 @@ export default function ExpenseForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3.5">
+    <form data-aj-mobile-form="expense" onSubmit={handleSubmit} className="space-y-3.5">
       {/* Validation Error */}
       {error && (
         <div

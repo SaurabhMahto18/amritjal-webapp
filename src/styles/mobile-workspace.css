@@ -1,0 +1,265 @@
+/* Mobile design layer. Screen-only and scope-limited; desktop and invoice
+   print documents retain their original layout. Existing page components,
+   validation, permissions, records, tables, and actions remain authoritative. */
+@media screen and (max-width: 767px) {
+  html:not([data-theme-document]) [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) {
+    --aj-mobile-canvas:#f2f5fb;
+    --aj-mobile-surface:#fff;
+    --aj-mobile-muted:#eef3fb;
+    --aj-mobile-line:#dce4f0;
+    --aj-mobile-text:#17233a;
+    --aj-mobile-subtext:#54627a;
+    --aj-mobile-accent:#5261d5;
+    --aj-mobile-shadow:0 3px 15px rgba(25,42,78,.045);
+    --aj-mobile-radius:18px;
+    min-width:0;
+    background:var(--aj-mobile-canvas);
+    color:var(--aj-mobile-text);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  html[data-theme="dark"]:not([data-theme-document]) [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) {
+    --aj-mobile-canvas:#000;
+    --aj-mobile-surface:#161822;
+    --aj-mobile-muted:#202538;
+    --aj-mobile-line:#333b53;
+    --aj-mobile-text:#eef0f7;
+    --aj-mobile-subtext:#b7c0d3;
+    --aj-mobile-accent:#a6b1ff;
+    --aj-mobile-shadow:none;
+  }
+  [data-aj-mobile-theme="operations"] { --aj-module-accent:#0798c2; }
+  [data-aj-mobile-theme="people"] { --aj-module-accent:#9164e0; }
+  [data-aj-mobile-theme="billing"] { --aj-module-accent:#0c9e7a; }
+  [data-aj-mobile-theme="business"] { --aj-module-accent:#5468e9; }
+  [data-aj-mobile-theme="communication"] { --aj-module-accent:#e89532; }
+
+  /* Existing page shells: consistent gutters and panel widths without touching
+     the scroll containers inside monthly registers or record tables. */
+  [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) > main {
+    background:var(--aj-mobile-canvas);
+    min-width:0;
+  }
+  [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) > :is(main,div) > div[class*="mx-auto"][class*="px-"] {
+    padding-inline:12px;
+    padding-top:10px;
+    min-width:0;
+  }
+  [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) > main[class*="px-"]:not(:has(> div[class*="mx-auto"][class*="px-"])) {
+    padding-inline:12px;
+    padding-top:10px;
+  }
+  [data-aj-mobile-page="register"] > main,
+  [data-aj-mobile-page="register"] > :is(main,div) > div[class*="mx-auto"][class*="px-"] {
+    padding-inline:8px;
+  }
+  [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) :is(section,article)[class*="rounded"][class*="border"][class*="bg-white"]:not([class*="hidden"]):not([role="dialog"]):not(.amrit-form-panel) {
+    border-radius:var(--aj-mobile-radius);
+    border-color:var(--aj-mobile-line);
+    background-color:var(--aj-mobile-surface);
+    box-shadow:var(--aj-mobile-shadow);
+  }
+  /* Module-specific header accents are subtle; existing semantic status colors
+     and financial metrics keep their individual colors. */
+  [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) :is([data-aj-mobile-summary],[data-aj-mobile-toolbar],[data-aj-mobile-section]) {
+    min-width:0;
+    border-radius:var(--aj-mobile-radius);
+    border-color:var(--aj-mobile-line);
+  }
+  [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) [data-aj-mobile-toolbar] {
+    border-top:2px solid var(--aj-module-accent,var(--aj-mobile-accent));
+    padding:10px;
+    box-shadow:var(--aj-mobile-shadow);
+  }
+  [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) > main > div[class*="mx-auto"] > header:not([class*="hidden"]) {
+    border-radius:20px;
+    padding:12px;
+    box-shadow:var(--aj-mobile-shadow);
+  }
+  [data-aj-mobile-page="detail"] [data-aj-mobile-summary],
+  [data-aj-mobile-page="list"] [data-aj-mobile-summary] {
+    gap:8px;
+  }
+  [data-aj-mobile-page="list"] [data-aj-mobile-summary][class*="grid-cols-4"],
+  [data-aj-mobile-page="detail"] [data-aj-mobile-summary][class*="grid-cols-4"] {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  [data-aj-mobile-page] [data-aj-mobile-summary] > * {
+    min-width:0;
+    border-radius:14px;
+  }
+  /* Action bars and status/filter chips remain visible; no controls hidden. */
+  [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]):not([data-aj-mobile-page="register"]) :is(button,a)[class*="rounded"][class*="items-center"]:not([class*="absolute"]):not([class*="fixed"]):not([class*="size-"]):not([class*="h-6"]):not([class*="h-7"]) {
+    min-height:40px;
+    touch-action:manipulation;
+  }
+  [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) :is(button,a):focus-visible,
+  [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) :is(input,select,textarea):focus-visible {
+    outline:2px solid var(--aj-mobile-accent);
+    outline-offset:2px;
+  }
+  [data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]) [data-aj-mobile-toolbar] :is(input,select):not([type="checkbox"],[type="radio"],[type="range"],[type="file"]) {
+    min-height:44px;
+    font-size:14px;
+    max-width:100%;
+  }
+  [data-aj-mobile-page] [data-aj-mobile-toolbar] [class*="overflow-x-auto"] {
+    scrollbar-width:thin;
+    overscroll-behavior-inline:contain;
+  }
+  [data-aj-mobile-page] [data-aj-mobile-toolbar] [class*="overflow-x-auto"] > button { flex-shrink:0; }
+  [data-aj-mobile-page] [data-aj-mobile-toolbar] :is(button,a)[aria-label] { min-height:40px; }
+  [data-aj-mobile-page] [data-aj-mobile-toolbar] :is(button,a)[aria-pressed="true"] { box-shadow:inset 0 0 0 1px currentColor; }
+
+  /* Canonical forms render the exact same controls and handlers; related
+     short fields are side by side, long fields remain full width. */
+  html:not([data-theme-document]) :is([data-aj-mobile-page="form"],[data-aj-mobile-form],.amrit-form-panel) :is(input,select):not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="hidden"]) {
+    min-height:44px;
+    max-width:100%;
+    min-width:0;
+    font-size:14px;
+  }
+  html:not([data-theme-document]) :is([data-aj-mobile-page="form"],[data-aj-mobile-form],.amrit-form-panel) textarea {
+    min-height:60px;
+    font-size:14px;
+    max-width:100%;
+  }
+  html:not([data-theme-document]) :is([data-aj-mobile-page="form"],[data-aj-mobile-form],.amrit-form-panel) :is(button[type="submit"],button[data-aj-mobile-primary]) {
+    min-height:44px;
+    touch-action:manipulation;
+    border-radius:12px;
+  }
+  [data-aj-mobile-form] { --aj-form-pad:10px; min-width:0; }
+  [data-aj-mobile-form] > section,
+  [data-aj-mobile-form] > div > section {
+    border-radius:16px;
+    overflow-wrap:anywhere;
+  }
+  [data-aj-mobile-form] [data-aj-mobile-field-grid] {
+    gap:10px;
+    padding:var(--aj-form-pad);
+  }
+  [data-aj-mobile-form] [data-aj-mobile-field-grid] > * { min-width:0; }
+  [data-aj-mobile-form] [data-aj-mobile-field-grid] > [data-aj-mobile-full],
+  [data-aj-mobile-form] [data-aj-mobile-field-grid] > [class*="sm:col-span-2"],
+  [data-aj-mobile-form] [data-aj-mobile-field-grid] > div:has(> [role="group"]) { grid-column:1/-1; }
+  [data-aj-mobile-form] [data-aj-mobile-form-heading] {
+    padding:9px 10px;
+    min-height:46px;
+  }
+  [data-aj-mobile-form] [data-aj-mobile-form-heading] :is(h2,h3) {
+    white-space:normal;
+    font-size:13px;
+    line-height:1.3;
+  }
+  [data-aj-mobile-form] [data-aj-mobile-form-heading] p {
+    white-space:normal;
+    font-size:11px;
+    line-height:1.3;
+  }
+  [data-aj-mobile-form] [data-aj-mobile-form-actions] {
+    padding:9px;
+    border-radius:14px;
+    padding-bottom:max(9px,env(safe-area-inset-bottom));
+  }
+  [data-aj-mobile-form="payment"] [data-aj-mobile-form-actions] {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+    gap:8px;
+    position:sticky;
+    bottom:0;
+    z-index:10;
+    background:var(--aj-mobile-surface,#fff);
+    box-shadow:0 -6px 16px rgba(25,42,78,.06);
+  }
+  [data-aj-mobile-form="payment"] [data-aj-mobile-field-grid] > div:has(> label[for="date"]) { align-self:start; }
+  [data-aj-mobile-form="payment"] [data-aj-mobile-field-grid] :is(button[aria-pressed],button[type="button"]) { min-height:40px; }
+  @media (min-width:360px) {
+    [data-aj-mobile-form] [data-aj-mobile-field-grid="customer"],
+    [data-aj-mobile-form] [data-aj-mobile-field-grid="payment"] {
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    [data-aj-mobile-form] [data-aj-mobile-field-grid="customer"] > [data-aj-mobile-field="address"] { grid-column:1/-1; }
+    [data-aj-mobile-form] [data-aj-mobile-field-grid="customer"] > [data-aj-mobile-field="area"] { grid-column:1/-1; }
+  }
+  @media (max-width:359px) {
+    [data-aj-mobile-form] [data-aj-mobile-field-grid="customer"],
+    [data-aj-mobile-form] [data-aj-mobile-field-grid="payment"] { grid-template-columns:minmax(0,1fr); }
+    [data-aj-mobile-form] [data-aj-mobile-field-grid] :is([role="group"]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  [data-aj-mobile-page="form"] [data-aj-mobile-section] { padding:11px; }
+  [data-aj-mobile-form="invoice"] [data-aj-mobile-section] { padding:11px; }
+  [data-aj-mobile-form="invoice"] [data-aj-mobile-form-actions] { border-top:1px solid var(--aj-mobile-line); }
+
+  /* Register remains an intentional horizontal worksheet; don't inflate every
+     date cell. Make the summary and filter controls compact but legible. */
+  [data-aj-mobile-page="register"] [data-aj-mobile-toolbar] { padding:9px; }
+  [data-aj-mobile-page="register"] [data-aj-mobile-toolbar] button { min-height:38px; }
+  [data-aj-mobile-page="register"] [data-aj-mobile-toolbar] :is(input,select) { min-height:40px; }
+  [data-aj-mobile-page="register"] [data-aj-mobile-section] { border-radius:16px; }
+  [data-aj-mobile-page="report"] [data-aj-mobile-toolbar] { padding:12px; }
+  [data-aj-mobile-page="report"] [data-aj-mobile-summary] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  [data-aj-mobile-page="settings"] [data-aj-mobile-section] { border-radius:16px; }
+  /* Shared popup panels render compact bottom sheets (including dashboard
+     forms). Their portals, close controls, focus management and fields stay. */
+  html:not([data-theme-document]) .amrit-form-panel {
+    max-height:min(94dvh,780px);
+    border-top-left-radius:22px;
+    border-top-right-radius:22px;
+  }
+  html:not([data-theme-document]) .amrit-form-panel .amrit-form-header { padding:12px 14px; }
+  html:not([data-theme-document]) .amrit-form-panel .amrit-form-header button { min-width:40px; min-height:40px; }
+  html:not([data-theme-document]) .amrit-form-panel > footer {
+    gap:8px;
+    padding:10px 12px max(10px,env(safe-area-inset-bottom));
+  }
+  .amrit-admin-content > main[data-aj-mobile-page="admin"] { padding:10px 12px; }
+  .amrit-admin-content > main[data-aj-mobile-page="admin"] :is(section,article)[class*="rounded"][class*="border"] { border-radius:16px; }
+  .amrit-admin-mobile-dock { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+  .amrit-admin-mobile-dock :is(a,button) { min-height:48px; }
+
+  /* Public and auth retain the illustration/layout content, with more
+     readable controls on narrow screens. */
+  .aj-mobile-menu .aj-mobile-category { border-radius:14px; padding:10px; }
+  .aj-mobile-menu .aj-mobile-category summary { min-height:40px; }
+  .aj-mobile-menu .aj-dropdown-links a { min-height:44px; }
+  .al-home .al-faq-list details summary { min-height:44px; }
+  .al-home .al-button, .ap-public .ap-price-button { min-height:44px; }
+  .auth-v2 .auth-v2-form :is(input,select):not([type="checkbox"],[type="radio"]) { font-size:16px; min-width:0; }
+  .auth-v2 .auth-v2-form button[type="submit"] { min-height:48px; }
+}
+@media screen and (max-width:767px) and (prefers-reduced-motion:reduce) {
+  [data-aj-mobile-page] :is(button,a,input,select,textarea) { transition-duration:0s; }
+}
+
+@media screen and (max-width:767px) {
+  /* Form controls keep an unmistakable enabled / disabled distinction. */
+  html[data-theme="light"]:not([data-theme-document]) :is([data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]),[data-aj-mobile-form],.amrit-form-panel) :is(input,select,textarea)[class*="border"]:not([type="checkbox"],[type="radio"],[type="range"],[type="file"]):not(:disabled) {
+    color:#17233a;
+    background-color:#f7faff;
+    border-color:#d2deed;
+    color-scheme:light;
+  }
+  html[data-theme="light"]:not([data-theme-document]) :is([data-aj-mobile-page]:not([data-aj-mobile-page="dashboard"]):not([data-aj-mobile-page="print"]),[data-aj-mobile-form],.amrit-form-panel) :is(input,textarea)[class*="border"]:not(:disabled)::placeholder { color:#66758c; }
+  html[data-theme="light"]:not([data-theme-document]) :is([data-aj-mobile-form],.amrit-form-panel) :is(input,select,textarea)[class*="border"]:disabled {
+    background-color:#e9eef5;
+    border-color:#dce3ee;
+    color:#56647a;
+    opacity:.85;
+  }
+  html[data-theme="dark"]:not([data-theme-document]) :is([data-aj-mobile-form],.amrit-form-panel) :is(input,select,textarea)[class*="border"]:not([type="checkbox"],[type="radio"],[type="range"],[type="file"]):not(:disabled) {
+    color:#eef0f7;
+    background-color:#101520;
+    border-color:#3b4660;
+  }
+  [data-aj-mobile-module="deliveries"] [data-aj-mobile-summary] > article { padding:10px; min-height:64px; }
+  [data-aj-mobile-module="deliveries"] [data-aj-mobile-summary] > article > div > div[class*="size-8"] {
+    display:flex;
+    width:28px;
+    height:28px;
+    border-radius:9px;
+  }
+  [data-aj-mobile-module="deliveries"] [data-aj-mobile-summary] > article > p { font-size:18px; line-height:1.15; margin-top:2px; }
+  [data-aj-mobile-module="deliveries"] [data-aj-mobile-summary] > article > div > p { font-size:11px; white-space:normal; }
+  [data-aj-mobile-page="form"] > main > div > header > div[class*="mt-4"] { margin-top:9px; padding-top:8px; }
+  [data-aj-mobile-form="customer"] [data-aj-mobile-field-grid] input:not([type="checkbox"]) { padding-right:8px; }
+}

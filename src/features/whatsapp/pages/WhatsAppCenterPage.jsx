@@ -298,7 +298,7 @@ export default function WhatsAppCenterPage() {
         )}
 
         {/* KPI Cards Row (Same Ledger/Expenses 3-Card Design with Dark Highlight Card) */}
-        <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
+        <section data-aj-mobile-summary className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
           {/* Payment Due Customers */}
           <article className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
             <div className="min-w-0">
@@ -358,7 +358,7 @@ export default function WhatsAppCenterPage() {
           {/* LEFT PANEL: Audience Tabs, Search & Customer Queue (7 cols) */}
           <div className="space-y-3.5 lg:col-span-7">
             {/* Audience Filter & Search Card */}
-            <section className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5">
+            <section data-aj-mobile-toolbar className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5">
               {/* Audience Tabs */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {AUDIENCE_TABS.map((tab) => {

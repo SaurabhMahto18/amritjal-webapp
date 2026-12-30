@@ -118,7 +118,7 @@ export default function LedgerFilters({
   const quickRanges = getQuickDateRanges();
 
   return (
-    <section className="rounded-2xl border border-[#E6E3DC] bg-white p-2.5 shadow-2xs sm:p-3.5">
+    <section data-aj-mobile-toolbar className="rounded-2xl border border-[#E6E3DC] bg-white p-2.5 shadow-2xs sm:p-3.5">
       {/* TOP COMPACT ROW: SEARCH + FILTER DROPDOWN BUTTON */}
       <div className="flex items-center gap-2">
         <div className="relative min-w-0 flex-1">

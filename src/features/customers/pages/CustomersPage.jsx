@@ -687,7 +687,7 @@ export default function CustomersPage() {
           className="overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)]"
         >
           {/* TOOLBAR */}
-          <div className="border-b border-[#F1EFEA] p-3 sm:p-5">
+          <div data-aj-mobile-toolbar className="border-b border-[#F1EFEA] p-3 sm:p-5">
             <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
               <div className="relative min-w-0 flex-1">
                 <Search

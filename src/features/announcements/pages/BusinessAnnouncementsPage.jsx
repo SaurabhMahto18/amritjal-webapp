@@ -553,7 +553,7 @@ export default function BusinessAnnouncementsPage() {
     <main className="min-h-screen bg-[#faf8f5] text-slate-900">
       <div className="mx-auto w-full max-w-6xl space-y-3.5 px-3 pb-16 pt-3.5 sm:space-y-4 sm:px-6 sm:pt-5">
         {/* Compact 3-Card Summary Row */}
-        <section
+        <section data-aj-mobile-summary
           aria-label={amritStaticT("Announcement summary")}
           className="grid grid-cols-3 gap-2.5 sm:gap-3.5"
         >
@@ -627,7 +627,7 @@ export default function BusinessAnnouncementsPage() {
         )}
 
         {/* Filter Bar */}
-        <section
+        <section data-aj-mobile-toolbar
           aria-label={amritStaticT("Filter announcements")}
           className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5"
         >

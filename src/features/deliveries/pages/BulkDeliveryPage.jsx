@@ -935,7 +935,7 @@ export default function BulkDeliveryPage() {
     <main className="min-h-screen bg-[#FAF9F5] px-2.5 py-2.5 pb-24 text-[#20223A] sm:px-5 sm:py-5 md:pb-8 lg:px-8">
       <div className="mx-auto max-w-[1800px] space-y-3 sm:space-y-4">
         {/* COMPACT FILTER & ACTION BAR */}
-        <section className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
+        <section data-aj-mobile-toolbar className="overflow-hidden rounded-2xl border border-[#E6E3DC] bg-white shadow-2xs">
           <div className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
             <div className="flex min-w-0 items-center gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4F46E5]">

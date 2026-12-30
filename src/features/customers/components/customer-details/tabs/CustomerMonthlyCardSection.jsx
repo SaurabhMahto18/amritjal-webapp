@@ -404,7 +404,7 @@ export default function CustomerMonthlyCardSection({
       className="min-w-0 space-y-3.5 sm:space-y-5 font-sans text-[#20223A]"
     >
       {/* EXECUTIVE DARK HERO HEADER & MONTH NAVIGATOR */}
-      <header className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#2E3154] bg-gradient-to-br from-[#20223A] via-[#282B4A] to-[#1A1C30] p-4 text-white shadow-[0_12px_32px_rgba(32,34,58,0.12)] sm:p-6">
+      <header data-aj-mobile-toolbar className="relative overflow-hidden rounded-[20px] sm:rounded-[24px] border border-[#2E3154] bg-gradient-to-br from-[#20223A] via-[#282B4A] to-[#1A1C30] p-4 text-white shadow-[0_12px_32px_rgba(32,34,58,0.12)] sm:p-6">
         <div className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full bg-indigo-500/20 blur-2xl" />
 
         <div className="relative flex flex-wrap items-start justify-between gap-3">
@@ -487,7 +487,7 @@ export default function CustomerMonthlyCardSection({
       </header>
 
       {/* MONTHLY SUMMARY STRIP */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
+      <div data-aj-mobile-summary className="grid grid-cols-3 gap-2 sm:gap-3.5">
         <div className="rounded-2xl border border-[#E6E4DD] bg-white p-3 shadow-[0_6px_20px_rgba(32,34,58,0.035)] sm:p-4">
           <div className="flex items-center justify-between gap-1.5">
             <p className="truncate text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">{amritStaticT("Delivered")}</p>

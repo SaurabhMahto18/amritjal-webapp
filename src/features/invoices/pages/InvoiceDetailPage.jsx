@@ -552,7 +552,7 @@ export default function InvoiceDetailPage() {
     <main className="min-h-screen bg-[#FAF9F5] px-2.5 pt-3 pb-10 text-[#20223A] sm:px-5 sm:py-6 lg:px-8">
       <div className="mx-auto max-w-[1350px] space-y-3.5 sm:space-y-4">
         {/* EXECUTIVE INVOICE HERO WITH ACTIONS */}
-        <section className="rounded-2xl border border-[#20223A]/15 bg-[#20223A] text-white shadow-sm">
+        <section data-aj-mobile-summary className="rounded-2xl border border-[#20223A]/15 bg-[#20223A] text-white shadow-sm">
           <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-6">
             <div className="flex min-w-0 items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">

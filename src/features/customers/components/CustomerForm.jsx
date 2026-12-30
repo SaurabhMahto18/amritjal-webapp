@@ -66,7 +66,7 @@ function Field({
   hideLabel = false,
 }) {
   return (
-    <div className="min-w-0">
+    <div data-aj-mobile-field={name} className="min-w-0">
       {!hideLabel && label && (
         <label htmlFor={name} className={labelClass}>
           {label}
@@ -124,7 +124,7 @@ function SelectField({
   disabled = false,
 }) {
   return (
-    <div className="min-w-0">
+    <div data-aj-mobile-field={name} className="min-w-0">
       <label htmlFor={name} className={labelClass}>
         {label}
         {required && (
@@ -173,7 +173,7 @@ function SelectField({
 
 function SectionHeading({ icon: Icon, title, description, badge }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] to-white px-4 py-3 sm:px-6 sm:py-4">
+    <div data-aj-mobile-form-heading className="flex items-center justify-between gap-3 border-b border-[#F1EFEA] bg-gradient-to-r from-[#FAF9F5] to-white px-4 py-3 sm:px-6 sm:py-4">
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100 sm:size-10">
           <Icon size={18} aria-hidden="true" />
@@ -420,7 +420,7 @@ export default function CustomerForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-4 sm:space-y-5 font-sans text-[#20223A]"
+      data-aj-mobile-form="customer" className="space-y-4 sm:space-y-5 font-sans text-[#20223A]"
     >
       {/* VALIDATION ALERT */}
       {error && (
@@ -447,7 +447,7 @@ export default function CustomerForm({
           badge="Step 1"
         />
 
-        <div className="grid grid-cols-1 gap-3.5 p-3.5 sm:grid-cols-2 sm:gap-5 sm:p-6">
+        <div data-aj-mobile-field-grid="customer" className="grid grid-cols-1 gap-3.5 p-3.5 sm:grid-cols-2 sm:gap-5 sm:p-6">
           <Field
             label={amritStaticT("Full Name")}
             name="name"
@@ -664,7 +664,7 @@ export default function CustomerForm({
           badge="Step 2"
         />
 
-        <div className="grid grid-cols-2 gap-3 p-3.5 sm:gap-5 sm:p-6">
+        <div data-aj-mobile-field-grid="pricing" className="grid grid-cols-2 gap-3 p-3.5 sm:gap-5 sm:p-6">
           <Field
             label={amritStaticT("Price Per Jar (₹)")}
             name="jarRate"
@@ -737,7 +737,7 @@ export default function CustomerForm({
       </section>
 
       {/* STICKY BOTTOM ACTION BAR */}
-      <div className="sticky bottom-2 z-20 rounded-2xl border border-[#E6E4DD] bg-white/95 p-3 shadow-lg backdrop-blur-xs sm:static sm:p-4 sm:shadow-2xs">
+      <div data-aj-mobile-form-actions className="sticky bottom-2 z-20 rounded-2xl border border-[#E6E4DD] bg-white/95 p-3 shadow-lg backdrop-blur-xs sm:static sm:p-4 sm:shadow-2xs">
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="hidden items-center gap-1.5 text-xs font-medium text-slate-500 sm:flex">
             <CheckCircle2

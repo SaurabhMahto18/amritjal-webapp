@@ -539,7 +539,7 @@ export default function EventsPage() {
     <main className="min-h-screen bg-[#FAF9F5] px-2.5 pt-2.5 pb-24 text-[#20223A] sm:px-6 sm:py-6 sm:pb-10 lg:px-8">
       <div className="mx-auto w-full max-w-[1600px] space-y-3 sm:space-y-4">
         {/* SEARCH + FILTER + ACTION TOOLBAR */}
-        <section
+        <section data-aj-mobile-toolbar
           aria-label={amritStaticT("Event search and filters")}
           className="rounded-2xl border border-[#E6E3DC] bg-white p-2.5 shadow-2xs sm:p-4"
         >

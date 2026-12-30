@@ -7,6 +7,7 @@ import "./styles/global.css";
 import "./styles/theme-utilities-named.css";
 import "./styles/theme-utilities.css";
 import "./styles/theme.css";
+import "./styles/mobile-workspace.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

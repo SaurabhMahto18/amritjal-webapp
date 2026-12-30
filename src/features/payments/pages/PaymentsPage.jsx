@@ -1116,7 +1116,7 @@ export default function PaymentsPage() {
         )}
 
         {/* Executive Summary Strip */}
-        <section
+        <section data-aj-mobile-summary
           aria-label={amritStaticT("Collection summary")}
           className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4"
         >
@@ -1140,7 +1140,7 @@ export default function PaymentsPage() {
         </section>
 
         {/* Search, Filters & Actions Bar */}
-        <section className="rounded-2xl border border-[#E6E3DC] bg-white p-3 shadow-2xs sm:p-4">
+        <section data-aj-mobile-toolbar className="rounded-2xl border border-[#E6E3DC] bg-white p-3 shadow-2xs sm:p-4">
           <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-1 items-center gap-2">
               <div className="relative min-w-0 flex-1">

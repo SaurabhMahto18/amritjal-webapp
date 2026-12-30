@@ -436,7 +436,7 @@ export default function EventDetailsPage() {
         )}
 
         {/* Compact Executive Event Banner */}
-        <section className="overflow-hidden rounded-2xl border border-[#20223A]/15 bg-[#20223A] text-white shadow-sm">
+        <section data-aj-mobile-summary className="overflow-hidden rounded-2xl border border-[#20223A]/15 bg-[#20223A] text-white shadow-sm">
           <div className="p-3.5 sm:p-5">
             {/* Top Row: Back + Quick Actions */}
             <div className="flex items-center justify-between gap-2">

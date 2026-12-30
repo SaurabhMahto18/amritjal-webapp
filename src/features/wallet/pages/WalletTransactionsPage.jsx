@@ -1,4 +1,4 @@
-﻿
+
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -167,7 +167,7 @@ export default function WalletTransactionsPage() {
     <div className="min-h-screen bg-[#faf8f5] text-slate-900">
       <div className="mx-auto w-full max-w-5xl space-y-3 px-3 pb-16 pt-3.5 sm:space-y-4 sm:px-6 sm:pt-5">
         {/* Compact 3-Card Summary Row */}
-        <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
+        <section data-aj-mobile-summary className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
           {/* Money In / Credit */}
           <article className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
             <div className="min-w-0">
@@ -236,7 +236,7 @@ export default function WalletTransactionsPage() {
         </section>
 
         {/* Single-Row Filters Card */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5">
+        <section data-aj-mobile-toolbar className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5">
           <WalletFilters onSearch={setFilters} />
         </section>
 

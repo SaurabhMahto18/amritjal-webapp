@@ -224,7 +224,7 @@ export default function ExpensesPage() {
         )}
 
         {/* KPI Cards Row */}
-        <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
+        <section data-aj-mobile-summary className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
           {/* Filtered Expenditure */}
           <article className="flex items-start justify-between rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
             <div className="min-w-0">
@@ -281,7 +281,7 @@ export default function ExpensesPage() {
         </section>
 
         {/* Search + Filter Bar & Category Pill Strip */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5">
+        <section data-aj-mobile-toolbar className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5">
           <div className="relative flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
               <Search

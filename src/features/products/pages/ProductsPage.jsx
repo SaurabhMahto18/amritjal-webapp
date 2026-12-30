@@ -465,7 +465,7 @@ export default function ProductsPage() {
         )}
 
         {/* SUMMARY METRICS */}
-        <section className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
+        <section data-aj-mobile-summary className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
           <StatCard
             title={amritStaticT("Total Products")}
             value={products.length}
@@ -609,7 +609,7 @@ export default function ProductsPage() {
         )}
 
         {/* SEARCH, STOCK PILLS & CATEGORY TOOLBAR */}
-        <section className="rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-4">
+        <section data-aj-mobile-toolbar className="rounded-[20px] sm:rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_28px_rgba(32,34,58,0.04)] sm:p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             {/* Quick Stock Filter Pills */}
             <div

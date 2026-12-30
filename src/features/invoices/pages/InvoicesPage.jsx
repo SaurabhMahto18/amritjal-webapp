@@ -1193,7 +1193,7 @@ export default function InvoicesPage() {
         />
 
         {/* SEARCH + FILTERS */}
-        <section className="rounded-2xl border border-[#E6E3DC] bg-white p-2.5 shadow-2xs sm:p-4">
+        <section data-aj-mobile-toolbar className="rounded-2xl border border-[#E6E3DC] bg-white p-2.5 shadow-2xs sm:p-4">
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
               <Search

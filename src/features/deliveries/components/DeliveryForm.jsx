@@ -569,7 +569,7 @@ export default function DeliveryForm({
   --------------------------------- */
 
   return (
-    <form
+    <form data-aj-mobile-form="delivery"
       onSubmit={handleSubmit}
       className="space-y-3.5 pb-24 sm:space-y-5 sm:pb-0"
     >

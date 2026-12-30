@@ -428,7 +428,7 @@ export default function ProductDetailPage() {
         )}
 
         {/* PRODUCT SUMMARY METRICS */}
-        <section className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
+        <section data-aj-mobile-summary className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
           <StatCard
             title={amritStaticT("Current Stock")}
             value={`${stock} ${product.unit}`}

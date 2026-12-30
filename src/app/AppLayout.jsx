@@ -3,6 +3,7 @@ import {
 } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
+import { mobilePresentation } from "./mobilePresentation";
 
 import Sidebar from "../components/layout/Sidebar";
 import Topbar from "../components/layout/Topbar";
@@ -103,6 +104,7 @@ export default function AppLayout() {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const mobile = mobilePresentation(location.pathname);
   const { user, signOut } = useAuth();
 
   const detailRoute = useMemo(() => getDetailRoute(location.pathname), [location.pathname]);
@@ -280,7 +282,7 @@ export default function AppLayout() {
           onLogout={handleLogout}
         />
 
-        <main className="min-h-[calc(100vh-76px)] min-w-0">
+        <main data-aj-mobile-page={mobile.page} data-aj-mobile-module={mobile.module} data-aj-mobile-theme={mobile.theme} className="min-h-[calc(100vh-76px)] min-w-0">
           <Outlet />
         </main>
       </div>
