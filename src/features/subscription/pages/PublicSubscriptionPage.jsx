@@ -1,10 +1,12 @@
 import BrandedLoadingState from "../../../components/common/LoadingState";
-import { BrandLogo } from "../../../components/common/BrandLogo";
+import { LockKeyhole, ShieldCheck } from "lucide-react";
+import { resolveFeatureTier } from "../services/featureAccess";
+import "./subscription-workspace.css";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "../../../lib/supabase";
-import { catalogPrice, catalogCapacity, catalogCanChoose, catalogOffers, resolveSubscriptionCatalog } from "../services/subscriptionCatalog.js";
+import { catalogPrice, catalogCapacity, catalogCanChoose, resolveSubscriptionCatalog } from "../services/subscriptionCatalog.js";
 
 import {
   getActivePlans,
@@ -111,7 +113,7 @@ const statusStyle = (status) => {
 function Status({ value }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold capitalize sm:text-[11px] ${statusStyle(value)}`}
+      data-status={String(value||"unknown").toLowerCase()} className={`jv-sub-status inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold capitalize sm:text-[11px] ${statusStyle(value)}`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
       {String(value || "Unknown").replaceAll("_", " ")}
@@ -119,8 +121,7 @@ function Status({ value }) {
   );
 }
 
-function Icon({ name, size = 16 }) {
-  const paths = {
+const ICON_PATHS = {
     overview: (
       <>
         <rect x="3" y="3" width="7" height="7" rx="1.5" />
@@ -184,8 +185,9 @@ function Icon({ name, size = 16 }) {
       </>
     ),
     close: <path d="M18 6 6 18M6 6l12 12" />,
-  };
+};
 
+function Icon({name,size=16}){
   return (
     <svg
       width={size}
@@ -198,580 +200,95 @@ function Icon({ name, size = 16 }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {paths[name]}
+      {ICON_PATHS[name]}
     </svg>
   );
 }
 
-function SectionHeader({ eyebrow, title, description, action }) {
-  return (
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
-      <div>
-        <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-          {eyebrow}
-        </p>
-        <h2 className="mt-0.5 text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-          {title}
-        </h2>
-        {description && (
-          <p className="text-[11px] text-slate-500">{description}</p>
-        )}
-      </div>
-
-      {action}
-    </div>
-  );
-}
-
 function PlanCard({ plan, cycle, onChoose, busy, currentPlan, reference }) {
-  const { t: amritStaticT } = useAmritStaticLanguage();
-  const custom = Boolean(plan.is_custom);
-  const price = catalogPrice(plan, cycle);
-  const capacity = catalogCapacity(plan);
-  const canChoose = catalogCanChoose(plan, cycle, reference);
-  const popular = plan.code === "growth";
-  const annualSavings =
-    !custom && catalogPrice(plan, "monthly") > 0 && catalogPrice(plan, "yearly") > 0
-      ? catalogPrice(plan, "monthly") * 12 - catalogPrice(plan, "yearly")
-      : 0;
-
-  return (
-    <article
-      className={`relative flex flex-col overflow-hidden rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${
-        popular
-          ? "border-indigo-500 bg-white ring-2 ring-indigo-500/15"
-          : "border-slate-200/80 bg-white shadow-2xs"
-      }`}
-    >
-      {popular && (
-        <div className="absolute right-0 top-0 rounded-bl-xl bg-indigo-600 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white">{amritStaticT("Most Popular")}</div>
-      )}
-
-      {/* Header */}
-      <div className="mb-3">
-        <div className="flex items-center gap-2.5">
-          <div
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${
-              popular
-                ? "bg-indigo-600 text-white"
-                : "bg-[#faf8f5] text-indigo-600 ring-1 ring-slate-200/80"
-            }`}
-          >
-            {plan.name.charAt(0)}
-          </div>
-
-          <div className="min-w-0">
-            <h3 className="truncate text-sm font-bold text-slate-900">
-              {plan.name}
-            </h3>
-            <p className="text-[11px] text-slate-400">
-              {capacity !== null
-                ? `${money(capacity)} customers`
-                : amritStaticT(custom ? "Custom capacity" : "Customer capacity unavailable")}
-            </p>
-          </div>
-        </div>
-
-        <p className="mt-2 min-h-[32px] text-[11px] leading-4 text-slate-500">
-          {plan.description}
-        </p>
-      </div>
-
-      {/* Pricing Box */}
-      <div className="mb-3 rounded-xl border border-slate-100 bg-[#faf8f5]/85 px-3 py-2.5">
-        {reference && <p className="text-[10px] font-bold uppercase text-amber-700">{amritStaticT("Reference price")}</p>}
-        {custom ? (
-          <p className="text-xl font-extrabold text-slate-900">{amritStaticT("Custom")}</p>
-        ) : (
-          price === null ? <p className="text-xl font-bold text-slate-900">{amritStaticT("Unavailable")}</p> :
-          <div className="flex items-baseline gap-1">
-            <span className="text-xs font-bold text-slate-500">₹</span>
-            <span className="text-2xl font-extrabold tabular-nums tracking-tight text-slate-900">
-              {new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(price)}
-            </span>
-            <span className="text-[11px] text-slate-400">
-              /{cycle === "yearly" ? amritStaticT("year") : amritStaticT("month")}
-            </span>
-          </div>
-        )}
-
-        {cycle === "yearly" && !custom && annualSavings > 0 ? (
-          <p className="mt-0.5 text-[10px] font-semibold text-emerald-600">
-            Save ₹{money(annualSavings)} yearly
-          </p>
-        ) : (
-          <p className="mt-0.5 text-[10px] text-slate-400">
-            {custom ? "Tailored volume pricing" : amritStaticT("Feature access and eligibility depend on the selected subscription.")}
-          </p>
-        )}
-      </div>
-
-      {/* Features */}
-      <div className="mb-4 flex-1 space-y-2">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-1.5 text-[11px]">
-          <span className="text-slate-500">Customer limit</span>
-          <span className="font-bold tabular-nums text-slate-900">
-            {capacity !== null ? money(capacity) : amritStaticT(custom ? "Custom" : "Unavailable")}
-          </span>
-        </div>
-
-        {[
-          "Customer management",
-          "Delivery management",
-          "Business dashboard",
-          "Records & reports",
-        ].map((feature) => (
-          <div
-            key={feature}
-            className="flex items-center gap-2 text-[11px] text-slate-600"
-          >
-            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
-              <Icon name="check" size={10} />
-            </span>
-            <span>{feature}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* CTA Button */}
-      <button
-        type="button"
-        disabled={busy || currentPlan || !canChoose}
-        onClick={() => onChoose(plan)}
-        className={`flex h-9 w-full items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-          currentPlan
-            ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-            : popular
-            ? "bg-indigo-600 text-white shadow-2xs hover:bg-indigo-700"
-            : "border border-slate-200/90 bg-[#faf8f5] text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-        }`}
-      >
-        <span>
-          {busy
-            ? "Please wait..."
-            : currentPlan
-            ? "Current plan"
-            : custom
-            ? amritStaticT("Contact sales")
-            : !canChoose
-            ? amritStaticT("Check plan availability")
-            : "Choose plan"}
-        </span>
-
-        {!busy && !currentPlan && canChoose && <Icon name="arrow" size={13} />}
-      </button>
-    </article>
-  );
-}
-
-function MyPlanSection({ subscription, onUpgrade }) {
-  const { t: amritStaticT } = useAmritStaticLanguage();
-  if (!subscription) {
-    return (
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-2xs">
-        <h3 className="text-sm font-bold text-slate-900 sm:text-base">{amritStaticT("No active subscription")}</h3>
-        <p className="mt-1 text-xs text-slate-500">
-          Choose a plan to get started with JalVyapar.
-        </p>
-        <button
-          type="button"
-          onClick={onUpgrade}
-          className="mt-3.5 inline-flex h-8 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs hover:bg-indigo-700"
-        >
-          <span>{amritStaticT("Explore plans")}</span>
-          <Icon name="arrow" size={13} />
-        </button>
-      </div>
-    );
-  }
-
-  const plan = subscription.subscription_plans || {};
-  const limit =
-    subscription.custom_customer_limit ?? plan.max_customers ?? 0;
-  const used = Number(subscription.active_customer_count || 0);
-  const percentage =
-    limit > 0 ? Math.min((used / limit) * 100, 100) : 0;
-
-  return (
-    <div className="space-y-3">
-      {/* Compact Soft-Greyish Current Membership Card */}
-      <div className="rounded-2xl border border-slate-200/90 bg-slate-100/85 p-3.5 shadow-2xs sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-                Your Current Membership
-              </span>
-              <Status value={subscription.status} />
-            </div>
-
-            <div className="mt-1 flex flex-wrap items-baseline gap-2">
-              <h3 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
-                {plan.name || "Subscription"}
-              </h3>
-              <span className="truncate text-xs text-slate-500">
-                · {plan.description || "Active business subscription"}
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onUpgrade}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
-          >
-            <span>Change subscription</span>
-            <Icon name="arrow" size={13} />
-          </button>
-        </div>
-
-        {/* Compact Billing Dates Strip */}
-        <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 sm:gap-4 sm:px-4">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{amritStaticT("Billing Cycle")}</p>
-            <p className="mt-0.5 text-xs font-bold capitalize text-slate-900 sm:text-sm">
-              {subscription.billing_cycle || "—"}
-            </p>
-          </div>
-
-          <div className="border-l border-slate-100 pl-2.5 sm:pl-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Started On
-            </p>
-            <p className="mt-0.5 text-xs font-bold text-slate-900 sm:text-sm">
-              {formatDate(subscription.starts_at)}
-            </p>
-          </div>
-
-          <div className="border-l border-slate-100 pl-2.5 sm:pl-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Valid Until
-            </p>
-            <p className="mt-0.5 text-xs font-bold text-indigo-600 sm:text-sm">
-              {formatDate(
-                subscription.access_expires_at || subscription.ends_at
-              )}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Customer Capacity & Subscription Info Bento */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-700">{amritStaticT("Customer Capacity")}</p>
-              <p className="text-[11px] text-slate-400">
-                Active customers in your business
-              </p>
-            </div>
-
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              <Icon name="users" size={16} />
-            </div>
-          </div>
-
-          <div className="mt-2.5 flex items-baseline gap-1.5">
-            <span className="text-xl font-extrabold tabular-nums text-slate-900 sm:text-2xl">
-              {money(used)}
-            </span>
-            <span className="text-xs font-semibold text-slate-400">
-              / {limit ? money(limit) : amritStaticT("Custom")}
-            </span>
-          </div>
-
-          {limit > 0 && (
-            <>
-              <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#faf8f5] ring-1 ring-inset ring-slate-200/70">
-                <div
-                  className="h-full rounded-full bg-indigo-600 transition-all"
-                  style={{ width: `${percentage}%` }}
-                />
-              </div>
-              <p className="mt-1.5 text-[11px] text-slate-500">
-                {Math.round(percentage)}% of your customer limit used
-              </p>
-            </>
-          )}
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-700">
-            Subscription Information
-          </p>
-
-          <div className="mt-2.5 space-y-2 rounded-xl border border-slate-100 bg-[#faf8f5]/80 p-3 text-xs">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500">Plan type</span>
-              <span className="font-bold text-slate-800">
-                {subscription.is_complimentary ? amritStaticT("Complimentary") : amritStaticT("Paid")}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500">{amritStaticT("Status")}</span>
-              <Status value={subscription.status} />
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-slate-500">Access override</span>
-              <span className="font-bold text-slate-800">
-                {subscription.full_access_override ? amritStaticT("Enabled") : amritStaticT("No")}
-              </span>
-            </div>
-          </div>
-
-          {subscription.grant_reason && (
-            <p className="mt-2 rounded-xl bg-indigo-50/70 px-3 py-2 text-[11px] text-indigo-800">
-              {subscription.grant_reason}
-            </p>
-          )}
-        </div>
-      </div>
+  const {t}=useAmritStaticLanguage();
+  const custom=plan.is_custom===true,price=catalogPrice(plan,cycle),capacity=catalogCapacity(plan);
+  const canChoose=catalogCanChoose(plan,cycle,reference);
+  const tier=plan.code==="free_start"?"free":custom?"custom":["growth_starter","growth","growth_pro","growth_business","growth_enterprise"].includes(plan.code)?"paid":"unknown";
+  const monthly=catalogPrice(plan,"monthly"),yearly=catalogPrice(plan,"yearly"),saving=monthly>0&&yearly>0?Math.max(0,monthly*12-yearly):0;
+  const tone=({"free_start":"mint","growth_starter":"blue","growth":"indigo","growth_pro":"violet","growth_business":"gold","growth_enterprise":"teal","scale":"navy"})[plan.code]||"blue";
+  return <article className="jv-sub-plan" data-tone={tone} data-current={currentPlan}>
+    <div className="jv-plan-top">
+      <span className="jv-plan-icon"><Icon name={custom?"overview":tier==="free"?"users":"plans"} size={22}/></span>
+      {currentPlan?<span className="jv-plan-tag current">{t("Current plan")}</span>:reference?<span className="jv-plan-tag">{t("Reference price")}</span>:plan.code==="growth"?<span className="jv-plan-tag">{t("Recommended")}</span>:null}
     </div>
-  );
+    <div className="jv-plan-heading"><h3>{plan.name}</h3><p>{plan.description||t("Business subscription")}</p></div>
+    <div className="jv-plan-price">{custom?<strong>{t("Custom")}</strong>:price===null?<strong>{t("Unavailable")}</strong>:<><strong>₹{new Intl.NumberFormat("en-IN",{maximumFractionDigits:2}).format(price)}</strong><span>/{t(cycle==="yearly"?"year":"month")}</span></>}</div>
+    {cycle==="yearly"&&saving>0&&<span className="jv-plan-saving">{t("Save")} ₹{new Intl.NumberFormat("en-IN",{maximumFractionDigits:2}).format(saving)} {t("yearly")}</span>}
+    <div className="jv-plan-cap"><span><Icon name="users" size={15}/>{t("Customer capacity")}</span><b>{capacity!==null?money(capacity):t(custom?"Custom":"Unavailable")}</b></div>
+    <ul className="jv-plan-feature-list">
+      {tier==="custom"?<li><Icon name="check" size={14}/>{t("Tailored capacity and pricing")}</li>:tier==="unknown"?<li>{t("Confirm included features before choosing")}</li>:<>
+        <li><Icon name="check" size={14}/>{t("Customers and daily deliveries")}</li>
+        <li><Icon name="check" size={14}/>{t("Products and customer payments")}</li>
+        <li data-locked={tier==="free"}>{tier==="free"?<LockKeyhole size={14}/>:<Icon name="check" size={14}/>}<span>{t("Reports, invoices and advanced tools")}</span></li>
+      </>}
+    </ul>
+    <button type="button" className="jv-sub-btn jv-plan-cta" disabled={busy||currentPlan||!canChoose} onClick={()=>onChoose(plan)}>
+      {t(busy?"Please wait...":currentPlan?"Current plan":custom?"Contact sales":!canChoose?"Check plan availability":"Choose plan")}
+      {!busy&&!currentPlan&&canChoose&&<Icon name="arrow" size={15}/>}
+    </button>
+  </article>;
 }
 
-function PaymentHistory({
-  payments,
-  loading,
-  error,
-  onRetry,
-  onUploadProof,
-  onEditPending,
-  onDeletePending,
-  deletingId,
-}) {
-  const { t: amritStaticT } = useAmritStaticLanguage();
-  if(loading)return <BrandedLoadingState message="Loading transactions..."/>;
-
-  if (error) {
-    return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-6 text-center">
-        <p className="text-xs font-semibold text-rose-700">{error}</p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-3 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"
-        >{amritStaticT("Retry")}</button>
+function MyPlanSection({subscription,onUpgrade}) {
+  const {t}=useAmritStaticLanguage();
+  if(!subscription)return <div className="jv-sub-panel jv-sub-empty"><span className="jv-sub-empty-icon"><Icon name="plans" size={25}/></span><h3>{t("No active subscription")}</h3><p>{t("Choose a plan to get started with JalVyapar.")}</p><button type="button" className="jv-sub-btn primary" onClick={onUpgrade}>{t("Explore plans")}<Icon name="arrow" size={15}/></button></div>;
+  const plan=Array.isArray(subscription.subscription_plans)?subscription.subscription_plans[0]||{}:subscription.subscription_plans||{};
+  const rawLimit=subscription.custom_customer_limit??plan.max_customers;
+  const limit=rawLimit!=null&&Number.isFinite(Number(rawLimit))&&Number(rawLimit)>0?Number(rawLimit):null;
+  const rawUsed=subscription.active_customer_count,used=rawUsed!=null&&Number.isFinite(Number(rawUsed))?Math.max(0,Number(rawUsed)):null;
+  const percent=limit&&used!=null?Math.min(100,Math.max(0,used/limit*100)):null;
+  const accessTier=resolveFeatureTier(subscription),rawStatus=String(subscription.status||"").toLowerCase();
+  const shownStatus=accessTier==="restricted"&&["active","trialing"].includes(rawStatus)?"Access unavailable":subscription.status;
+  const validUntil=subscription.access_expires_at||subscription.ends_at||subscription.trial_ends_at;
+  const planType=subscription.is_complimentary?t("Complimentary"):plan.code==="free_start"?t("Free"):plan.is_custom?t("Custom"):t("Paid");
+  return <div className="jv-sub-membership">
+    <section className="jv-member-card">
+      <div className="jv-member-top"><span className="jv-member-icon"><Icon name="plans" size={25}/></span><Status value={shownStatus}/></div>
+      <p className="jv-sub-eyebrow">{t("Your Current Membership")}</p>
+      <h2>{plan.name||t("Subscription")}</h2>
+      <p className="jv-member-description">{plan.description||t("Business subscription")}</p>
+      <div className="jv-member-details"><div><small>{t("Billing Cycle")}</small><b>{subscription.billing_cycle?t(subscription.billing_cycle):"—"}</b></div><div><small>{t("Started On")}</small><b>{formatDate(subscription.starts_at)}</b></div><div><small>{t("Valid Until")}</small><b>{validUntil?formatDate(validUntil):t("Not specified")}</b></div></div>
+      <button type="button" onClick={onUpgrade} className="jv-sub-btn jv-member-cta">{t("Change subscription")}<Icon name="arrow" size={16}/></button>
+    </section>
+    <section className="jv-sub-panel jv-capacity-panel">
+      <div className="jv-sub-panel-heading"><div><h3>{t("Customer capacity")}</h3><p>{t("Active customers in your business")}</p></div><span className="jv-sub-empty-icon"><Icon name="users" size={21}/></span></div>
+      <div className="jv-capacity-body">
+        <div className="jv-capacity-ring" style={{"--usage":(percent??0)+"%"}}><div><strong>{used==null?"—":money(used)}</strong><span>{limit!=null?"/ "+money(limit):t(plan.is_custom?"Custom capacity":"Limit unavailable")}</span></div></div>
+        <div className="jv-capacity-info"><b>{percent===null?t("Capacity unavailable"):Math.round(percent)+"%"}</b><span>{percent===null?t("Check your plan for details"):t("of customer limit used")}</span>{limit!=null&&used!=null&&<span>{money(Math.max(0,limit-used))} {t("customers remaining")}</span>}</div>
       </div>
-    );
-  }
-
-  if (!payments.length) {
-    return (
-      <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center shadow-2xs">
-        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#faf8f5] text-slate-400">
-          <Icon name="payments" size={20} />
-        </div>
-
-        <h3 className="mt-3 text-sm font-bold text-slate-900">{amritStaticT("No transactions yet")}</h3>
-
-        <p className="mt-1 text-xs text-slate-500">
-          Your payment records will appear here.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900">{amritStaticT("All Transactions")}</h3>
-          <p className="text-[11px] text-slate-500">
-            {payments.length} payment record(s)
-          </p>
-        </div>
-
-        <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-600">
-          INR · India
-        </span>
-      </div>
-
-      {/* Mobile Compact Cards */}
-      <div className="divide-y divide-slate-100 md:hidden">
-        {payments.map((payment) => {
-          const isPending =
-            String(payment.payment_status || "").toLowerCase() === "pending";
-
-          return (
-            <article key={payment.id} className="space-y-2 px-3.5 py-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-xs font-bold text-slate-900">
-                    {payment.subscription_plans?.name ||
-                      payment.plan_name ||
-                      "Subscription"}
-                  </p>
-                  <p className="text-[10px] text-slate-400">
-                    {formatDate(payment.created_at)} ·{" "}
-                    {String(payment.payment_method || "—").replaceAll(
-                      "_",
-                      " "
-                    )}
-                  </p>
-                </div>
-
-                <span className="text-xs font-extrabold tabular-nums text-slate-900">
-                  ₹{money(payment.amount)}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <span className="truncate font-mono text-[10px] text-slate-500">{amritStaticT("Ref:") + " "}{payment.reference_no || "No reference"}
-                </span>
-                <Status value={payment.payment_status} />
-              </div>
-
-              {isPending && (
-                <div className="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => onUploadProof(payment)}
-                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-[#faf8f5] px-2.5 text-[11px] font-semibold text-slate-700"
-                  >
-                    <Icon name="upload" size={12} />
-                    <span>{amritStaticT("Proof")}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onEditPending(payment)}
-                    className="inline-flex h-7 items-center gap-1 rounded-lg bg-indigo-50 px-2.5 text-[11px] font-semibold text-indigo-600"
-                  >
-                    <Icon name="edit" size={12} />
-                    <span>{amritStaticT("Edit")}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={deletingId === payment.id}
-                    onClick={() => onDeletePending(payment)}
-                    className="inline-flex h-7 items-center gap-1 rounded-lg bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600 disabled:opacity-50"
-                  >
-                    <Icon name="trash" size={12} />
-                    <span>
-                      {deletingId === payment.id ? amritStaticT("Deleting...") : amritStaticT("Delete")}
-                    </span>
-                  </button>
-                </div>
-              )}
-            </article>
-          );
-        })}
-      </div>
-
-      {/* Desktop Table */}
-      <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[780px] text-left text-xs">
-          <thead className="border-b border-slate-100 bg-[#faf8f5]/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            <tr>
-              <th className="px-4 py-3">{amritStaticT("Transaction")}</th>
-              <th className="px-4 py-3">{amritStaticT("Date")}</th>
-              <th className="px-4 py-3">{amritStaticT("Method / UTR")}</th>
-              <th className="px-4 py-3 text-right">{amritStaticT("Amount")}</th>
-              <th className="px-4 py-3">{amritStaticT("Status")}</th>
-              <th className="px-4 py-3">{amritStaticT("Remarks / Actions")}</th>
-            </tr>
-          </thead>
-
-          <tbody className="divide-y divide-slate-100">
-            {payments.map((payment) => {
-              const isPending =
-                String(payment.payment_status || "").toLowerCase() ===
-                "pending";
-
-              return (
-                <tr
-                  key={payment.id}
-                  className="transition hover:bg-[#faf8f5]/60"
-                >
-                  <td className="px-4 py-3">
-                    <p className="font-bold text-slate-900">
-                      {payment.subscription_plans?.name ||
-                        payment.plan_name ||
-                        "Subscription"}
-                    </p>
-                    <p className="text-[10px] text-slate-400">
-                      #{String(payment.id).slice(0, 8)}
-                    </p>
-                  </td>
-
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                    {formatDate(payment.created_at)}
-                  </td>
-
-                  <td className="px-4 py-3">
-                    <p className="font-medium capitalize text-slate-800">
-                      {String(payment.payment_method || "—").replaceAll(
-                        "_",
-                        " "
-                      )}
-                    </p>
-                    <p className="font-mono text-[11px] text-slate-400">
-                      {payment.reference_no || "No reference"}
-                    </p>
-                  </td>
-
-                  <td className="whitespace-nowrap px-4 py-3 text-right font-extrabold tabular-nums text-slate-900">
-                    ₹{money(payment.amount)}
-                  </td>
-
-                  <td className="px-4 py-3">
-                    <Status value={payment.payment_status} />
-                  </td>
-
-                  <td className="px-4 py-3">
-                    {isPending ? (
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onUploadProof(payment)}
-                          className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50"
-                        >
-                          <Icon name="upload" size={12} />
-                          <span>{amritStaticT("Proof")}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => onEditPending(payment)}
-                          className="inline-flex h-7 items-center gap-1 rounded-lg bg-indigo-50 px-2.5 text-[11px] font-semibold text-indigo-600 transition hover:bg-indigo-100"
-                        >
-                          <Icon name="edit" size={12} />
-                          <span>{amritStaticT("Edit")}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={deletingId === payment.id}
-                          onClick={() => onDeletePending(payment)}
-                          className="inline-flex h-7 items-center gap-1 rounded-lg bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-100 disabled:opacity-50"
-                        >
-                          <Icon name="trash" size={12} />
-                          <span>
-                            {deletingId === payment.id ? "..." : amritStaticT("Delete")}
-                          </span>
-                        </button>
-                      </div>
-                    ) : (
-                      <span className="block max-w-[180px] truncate text-[11px] text-slate-500">
-                        {payment.rejection_reason || payment.notes || "—"}
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
+      <div className="jv-info-list"><div><span>{t("Plan type")}</span><b>{planType}</b></div><div><span>{t("Access override")}</span><b>{t(subscription.full_access_override?"Enabled":"No")}</b></div></div>
+      {subscription.grant_reason&&<p className="jv-sub-note">{subscription.grant_reason}</p>}
+    </section>
+  </div>;
 }
 
+function PaymentRow({payment,onUploadProof,onEditPending,onDeletePending,deletingId}) {
+  const {t}=useAmritStaticLanguage();const pending=String(payment.payment_status||"").toLowerCase()==="pending";
+  return <article className="jv-pay-row">
+    <div className="jv-pay-ident"><span className="jv-pay-icon"><Icon name="payments" size={19}/></span><div><strong>{payment.subscription_plans?.name||payment.plan_name||t("Subscription")}</strong><small>#{String(payment.id||"").slice(0,8)} · {formatDate(payment.created_at)}</small></div></div>
+    <div className="jv-pay-reference"><b>{String(payment.payment_method||"—").replaceAll("_"," ")}</b><small>{payment.reference_no? "UTR: "+payment.reference_no:t("No reference")}</small></div>
+    <div className="jv-pay-amount"><b>{payment.amount!=null&&Number.isFinite(Number(payment.amount))?"₹"+new Intl.NumberFormat("en-IN",{maximumFractionDigits:2}).format(Number(payment.amount)):"—"}</b><Status value={payment.payment_status}/></div>
+    <div className="jv-pay-actions">{pending?<><button type="button" className="jv-sub-btn mini" onClick={()=>onUploadProof(payment)}><Icon name="upload" size={13}/>{t("Proof")}</button><button type="button" className="jv-sub-btn mini" onClick={()=>onEditPending(payment)}><Icon name="edit" size={13}/>{t("Edit")}</button><button type="button" className="jv-sub-btn mini danger" disabled={deletingId===payment.id} onClick={()=>onDeletePending(payment)}><Icon name="trash" size={13}/>{t(deletingId===payment.id?"Deleting...":"Delete")}</button></>:<small>{payment.rejection_reason||payment.notes||"—"}</small>}</div>
+  </article>;
+}
+function PaymentHistory({payments,loading,error,onRetry,onUploadProof,onEditPending,onDeletePending,deletingId,preview=false}) {
+ const {t}=useAmritStaticLanguage();const [filter,setFilter]=useState("all"),[maxRows,setMaxRows]=useState(20);
+ const visible=preview?payments.slice(0,3):payments.filter(p=>filter==="all"||String(p.payment_status||"").toLowerCase()===filter);
+ const statuses=[...new Set(payments.map(p=>String(p.payment_status||"").toLowerCase()).filter(Boolean))];
+ if(loading)return <BrandedLoadingState message="Loading transactions..." compact={preview}/>;
+ return <section className="jv-sub-panel jv-payments">
+  {error&&<div role="alert" className="jv-sub-alert danger"><span>{error}</span><button type="button" onClick={onRetry} className="jv-sub-btn mini">{t("Retry")}</button></div>}
+  {!preview&&<div className="jv-pay-toolbar"><div><h3>{t("All Transactions")}</h3><small>{payments.length} {t("payment records")}</small></div><label><span className="sr-only">{t("Filter status")}</span><select value={filter} onChange={e=>{setFilter(e.target.value);setMaxRows(20);}}><option value="all">{t("All statuses")}</option>{statuses.map(status=><option key={status} value={status}>{t(status.replaceAll("_"," "))}</option>)}</select></label></div>}
+  {!visible.length?<div className="jv-sub-empty"><span className="jv-sub-empty-icon"><Icon name="payments" size={22}/></span><h3>{t(payments.length?"No matching transactions":"No transactions yet")}</h3><p>{t("Your payment records will appear here.")}</p></div>:<div className="jv-pay-list">{visible.slice(0,preview?3:maxRows).map(payment=><PaymentRow key={payment.id} payment={payment} onUploadProof={onUploadProof} onEditPending={onEditPending} onDeletePending={onDeletePending} deletingId={deletingId}/>)}</div>}
+  {!preview&&visible.length>maxRows&&<button type="button" className="jv-sub-btn jv-show-more" onClick={()=>setMaxRows(n=>n+20)}>{t("Show more")} ({visible.length-maxRows})</button>}
+ </section>;
+}
 export default function PublicSubscriptionPage({
   checkoutPath = "/subscription/checkout",
   loginPath = "/login",
@@ -789,7 +306,9 @@ export default function PublicSubscriptionPage({
   const [catalogStatus, setCatalogStatus] = useState("loading");
   const [subscription, setSubscription] = useState(null);
   const [payments, setPayments] = useState([]);
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [loggedIn,setLoggedIn]=useState(false);
+  const [authReady,setAuthReady]=useState(false);
+  const [sessionProblem,setSessionProblem]=useState(false);
 
   const [loadingPlans, setLoadingPlans] = useState(true);
   const [loadingAccount, setLoadingAccount] = useState(false);
@@ -861,19 +380,14 @@ export default function PublicSubscriptionPage({
   }, []);
 
   const loadDashboard = useCallback(async () => {
-    const { data, error: sessionError } = await supabase.auth.getSession();
-
-    if (sessionError) {
-      console.error(sessionError);
-      return;
-    }
-
-    const logged = Boolean(data?.session);
-    setLoggedIn(logged);
+    setSessionProblem(false);
+    let data;
+    try{const result=await supabase.auth.getSession();if(result.error)throw result.error;data=result.data;}catch(error){console.error(error);setSessionProblem(true);setAuthReady(true);return;}
+    const logged=Boolean(data?.session);setLoggedIn(logged);setAuthReady(true);
 
     if (logged) {
       if (!initialTabSetRef.current) {
-        setTab("overview");
+        setTab(location.state?.lockedFeature?"plans":"overview");
         initialTabSetRef.current = true;
       }
       await Promise.allSettled([loadAccount(), loadPayments()]);
@@ -882,8 +396,9 @@ export default function PublicSubscriptionPage({
       setPayments([]);
       setTab("plans");
     }
-  }, [loadAccount, loadPayments]);
+  }, [loadAccount, loadPayments, location.state?.lockedFeature]);
 
+  useEffect(()=>{if(location.state?.lockedFeature)setTab("plans");},[location.key]);
   useEffect(() => {
     loadPlans();
     loadDashboard();
@@ -894,7 +409,7 @@ export default function PublicSubscriptionPage({
       if (event === "INITIAL_SESSION") return;
 
       const logged = Boolean(session);
-      setLoggedIn(logged);
+      setLoggedIn(logged);setAuthReady(true);setSessionProblem(false);
 
       if (logged) {
         loadAccount();
@@ -1017,79 +532,7 @@ export default function PublicSubscriptionPage({
     return sorted;
   }, [plans, planTier]);
 
-  // SEO + Structured Data
-  useEffect(() => {
-    const pageTitle =
-      "JalVyapar Subscription Plans | Water Jar Business Management Software";
-    const pageDescription =
-      "Explore JalVyapar subscription plans for water jar businesses. Manage customers, deliveries, business records and reports with flexible monthly and yearly pricing.";
-    const pageUrl = `${window.location.origin}/subscription`;
-
-    document.title = pageTitle;
-
-    const setMeta = (key, value, attribute = "name") => {
-      let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
-      if (!element) {
-        element = document.createElement("meta");
-        element.setAttribute(attribute, key);
-        document.head.appendChild(element);
-      }
-      element.setAttribute("content", value);
-    };
-
-    setMeta("description", pageDescription);
-    setMeta(
-      "keywords",
-      "JalVyapar, JalVyapar pricing, water jar business software, water delivery management software, customer management software, business management software India"
-    );
-    setMeta("author", "JalVyapar");
-    setMeta("robots", "index, follow");
-    setMeta("googlebot", "index, follow");
-    setMeta("theme-color", "#faf8f5");
-
-    setMeta("og:type", "website", "property");
-    setMeta("og:site_name", "JalVyapar", "property");
-    setMeta("og:title", pageTitle, "property");
-    setMeta("og:description", pageDescription, "property");
-    setMeta("og:url", pageUrl, "property");
-
-    setMeta("twitter:card", "summary");
-    setMeta("twitter:title", pageTitle);
-    setMeta("twitter:description", pageDescription);
-
-    const isLocalhost =
-      window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1";
-
-    let canonical = document.head.querySelector('link[rel="canonical"]');
-    if (!isLocalhost) {
-      if (!canonical) {
-        canonical = document.createElement("link");
-        canonical.rel = "canonical";
-        document.head.appendChild(canonical);
-      }
-      canonical.href = pageUrl;
-    }
-
-    const structuredData = {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      name: "JalVyapar",
-      applicationCategory: "BusinessApplication",
-      operatingSystem: "Web",
-      description: pageDescription,
-      ...(catalogStatus === "live" ? { offers: catalogOffers(plans, pageUrl) } : {}),
-    };
-
-    let schemaScript = document.getElementById("amrit-jal-subscription-schema");
-    if (!schemaScript) {
-      schemaScript = document.createElement("script");
-      schemaScript.id = "amrit-jal-subscription-schema";
-      schemaScript.type = "application/ld+json";
-      document.head.appendChild(schemaScript);
-    }
-    schemaScript.textContent = JSON.stringify(structuredData);
-  }, [plans, catalogStatus]);
+  // Private workspace metadata is owned by RouteSEO.
 
   const choosePlan = async (plan) => {
     if (busyPlan || !catalogCanChoose(plan, cycle, catalogStatus !== "live")) return;
@@ -1124,9 +567,8 @@ export default function PublicSubscriptionPage({
     }
   };
 
-  const activeSubStatus = String(subscription?.status || "").toLowerCase();
-  const isActiveSubscription =
-    activeSubStatus === "active" || activeSubStatus === "trialing";
+  const isActiveSubscription=resolveFeatureTier(subscription)!=="restricted";
+  const currentPlanCode=Array.isArray(subscription?.subscription_plans)?subscription.subscription_plans[0]?.code:subscription?.subscription_plans?.code;
 
   const tabs = [
     ...(loggedIn
@@ -1138,464 +580,34 @@ export default function PublicSubscriptionPage({
       : []),
   ];
 
+
+  if(!authReady)return <BrandedLoadingState message="Checking your session..."/>;
+  if(sessionProblem)return <main className="jv-sub-workspace"><div className="jv-sub-container"><div role="alert" className="jv-sub-alert danger"><span>{amritStaticT("Unable to verify your login session. Please try again.")}</span><button className="jv-sub-btn mini" type="button" onClick={loadDashboard}>{amritStaticT("Retry")}</button></div></div></main>;
   return (
-    <main className="min-h-screen bg-[#faf8f5] text-slate-900">
-      <div className="mx-auto w-full max-w-6xl space-y-4 px-3 pb-14 pt-3.5 sm:space-y-5 sm:px-6 sm:pt-5">
-        {location.state?.lockedFeature&&<div role="status" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">{amritStaticT("Premium plan required")} · {amritStaticT("Choose a subscription to unlock this feature.")}</div>}
-        {/* Compact Brand Header */}
-        <header className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <BrandLogo/>
-          </div>
-
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-2xs">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span>{loggedIn ? "Business account" : "Public pricing"}</span>
-          </div>
-        </header>
-
-        {/* Compact Dark Slate (#161822) Hero + Workspace Tabs */}
-        <section className="relative overflow-hidden rounded-2xl bg-[#161822] p-5 text-white shadow-sm sm:p-6">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-indigo-500/20 blur-3xl" />
-
-          <div className="relative flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-            <div className="max-w-xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />{amritStaticT("JalVyapar · Subscription Centre")}</span>
-
-              <h1 className="mt-2 text-xl font-extrabold tracking-tight text-white sm:text-3xl">{amritStaticT("Water Jar Business")}{" "}
-                <span className="text-amber-400">Management Plans</span>
-              </h1>
-
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-400 sm:text-sm">
-                Manage customers, track water jar deliveries, organise records,
-                and monitor operations from one platform.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {!loggedIn ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => navigate(loginPath)}
-                    className="h-9 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-500"
-                  >{amritStaticT("Sign in")}</button>
-                  <button
-                    type="button"
-                    onClick={() => navigate(contactPath)}
-                    className="h-9 rounded-xl border border-white/15 bg-white/5 px-4 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
-                  >{amritStaticT("Contact sales")}</button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => navigate(contactPath)}
-                  className="h-9 rounded-xl border border-white/15 bg-white/5 px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
-                >{amritStaticT("Need help? Contact support ↗")}</button>
-              )}
-            </div>
-          </div>
-
-          {tabs.length > 1 && (
-            <nav
-              aria-label={amritStaticT("Subscription workspace")}
-              className="relative mt-4 flex flex-wrap gap-1.5 border-t border-white/10 pt-3.5"
-            >
-              {tabs.map((item) => {
-                const active = tab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setTab(item.id)}
-                    className={`inline-flex h-8 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition ${
-                      active
-                        ? "bg-white text-slate-900 shadow-2xs"
-                        : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    <Icon name={item.icon} size={14} />
-                    <span>{item.label}</span>
-                    {item.id === "payments" && pendingPayments.length > 0 && (
-                      <span className="rounded-full bg-amber-400 px-1.5 py-0.2 text-[9px] font-extrabold text-slate-900">
-                        {pendingPayments.length}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          )}
+    <main className="jv-sub-workspace min-h-screen">
+      <div className="jv-sub-container">
+        {location.state?.lockedFeature&&<div role="status" className="jv-sub-alert warning"><LockKeyhole size={20}/><div><strong>{amritStaticT("Premium plan required")}</strong><p>{amritStaticT("Choose a subscription to unlock this feature.")}</p></div></div>}
+        <section className="jv-sub-hero">
+          <div><div className="jv-sub-eyebrow"><Icon name="plans" size={15}/>{amritStaticT("Subscription centre")}</div><h1>{amritStaticT("Manage your subscription")}</h1><p>{amritStaticT("Choose a plan, track your customer capacity and manage payments.")}</p></div>
+          <div className="jv-sub-hero-actions">{!loggedIn?<button type="button" className="jv-sub-btn hero" onClick={()=>navigate(loginPath)}>{amritStaticT("Sign in")}</button>:null}<button type="button" className="jv-sub-btn hero" onClick={()=>navigate(contactPath)}>{amritStaticT("Contact support")}<Icon name="arrow" size={15}/></button></div>
         </section>
-
-        {/* Success Toast */}
-        {toastSuccess && (
-          <div
-            role="status"
-            className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2.5 text-xs font-medium text-emerald-800"
-          >
-            <span>{toastSuccess}</span>
-            <button
-              type="button"
-              onClick={() => setToastSuccess("")}
-              aria-label={amritStaticT("Dismiss")}
-            >
-              <Icon name="close" size={14} />
-            </button>
-          </div>
-        )}
-
-        {/* OVERVIEW TAB */}
-        {tab === "overview" && loggedIn && (
-          <section className="space-y-3.5">
-            <SectionHeader
-              eyebrow="Account Overview"
-              title="My Subscription"
-              description="Your active plan, customer capacity, and membership schedule."
-              action={
-                <button
-                  type="button"
-                  onClick={loadDashboard}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
-                >
-                  <Icon name="refresh" size={13} />
-                  <span>{amritStaticT("Refresh")}</span>
-                </button>
-              }
-            />
-
-            {/* Pending Payment Quick Action Strip */}
-            {pendingPayments.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200/90 bg-amber-50/85 px-4 py-3 text-xs">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-                    <Icon name="clock" size={16} />
-                  </span>
-                  <div>
-                    <p className="font-bold text-amber-950">
-                      {pendingPayments.length} pending payment request awaiting
-                      review
-                    </p>
-                    <p className="text-[11px] text-amber-800">
-                      UTR: {pendingPayments[0].reference_no || "—"} · ₹
-                      {money(pendingPayments[0].amount)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleUploadProof(pendingPayments[0])}
-                    className="inline-flex h-8 items-center gap-1 rounded-xl border border-amber-300 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-amber-50"
-                  >
-                    <Icon name="upload" size={12} />
-                    <span>{amritStaticT("Proof")}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(pendingPayments[0])}
-                    className="inline-flex h-8 items-center gap-1 rounded-xl bg-indigo-600 px-3 text-[11px] font-semibold text-white hover:bg-indigo-700"
-                  >
-                    <Icon name="edit" size={12} />
-                    <span>{amritStaticT("Edit")}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={deletingId === pendingPayments[0].id}
-                    onClick={() => handleDeletePending(pendingPayments[0])}
-                    className="inline-flex h-8 items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
-                  >
-                    <Icon name="trash" size={12} />
-                    <span>{amritStaticT("Delete")}</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {loadingAccount ? (
-              <div className="h-44 animate-pulse rounded-2xl border border-slate-200/80 bg-white" />
-            ) : accountError ? (
-              <div className="rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-xs font-medium text-rose-700">
-                {accountError}
-              </div>
-            ) : (
-              <MyPlanSection
-                subscription={subscription}
-                onUpgrade={() => setTab("plans")}
-              />
-            )}
-
-            {/* Recent Payments Preview */}
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">{amritStaticT("Recent Payments")}</h3>
-                  <p className="text-[11px] text-slate-500">
-                    Your latest subscription transactions
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setTab("payments")}
-                  className="text-xs font-semibold text-indigo-600 hover:underline"
-                >{amritStaticT("View all ↗")}</button>
-              </div>
-
-              {loadingPayments ? (
-                <p className="mt-3 text-xs text-slate-500">{amritStaticT("Loading recent payments...")}</p>
-              ) : payments.length === 0 ? (
-                <p className="mt-3 text-xs text-slate-500">
-                  No payment records found.
-                </p>
-              ) : (
-                <div className="divide-y divide-slate-100">
-                  {payments.slice(0, 3).map((payment) => {
-                    const isPending =
-                      String(payment.payment_status || "").toLowerCase() ===
-                      "pending";
-
-                    return (
-                      <div
-                        key={payment.id}
-                        className="flex flex-wrap items-center justify-between gap-3 py-2.5"
-                      >
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">
-                            {payment.subscription_plans?.name ||
-                              payment.plan_name ||
-                              "Subscription"}
-                          </p>
-                          <p className="text-[11px] text-slate-400">
-                            {formatDate(payment.created_at)}
-                            {payment.reference_no
-                              ? ` · UTR: ${payment.reference_no}`
-                              : ""}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-extrabold tabular-nums text-slate-900">
-                            ₹{money(payment.amount)}
-                          </span>
-                          <Status value={payment.payment_status} />
-
-                          {isPending && (
-                            <div className="flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() => handleUploadProof(payment)}
-                                title={amritStaticT("Upload or replace payment proof")}
-                                className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-[#faf8f5] px-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
-                              >
-                                <Icon name="upload" size={11} />
-                                <span>{amritStaticT("Proof")}</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => openEditModal(payment)}
-                                title={amritStaticT("Edit pending payment")}
-                                className="inline-flex h-7 items-center gap-1 rounded-lg bg-indigo-50 px-2 text-[11px] font-semibold text-indigo-600 hover:bg-indigo-100"
-                              >
-                                <Icon name="edit" size={11} />
-                                <span>{amritStaticT("Edit")}</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                disabled={deletingId === payment.id}
-                                onClick={() => handleDeletePending(payment)}
-                                title={amritStaticT("Delete pending payment")}
-                                className="inline-flex h-7 items-center gap-1 rounded-lg bg-rose-50 px-2 text-[11px] font-semibold text-rose-600 hover:bg-rose-100 disabled:opacity-50"
-                              >
-                                <Icon name="trash" size={11} />
-                                <span>{amritStaticT("Delete")}</span>
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* PLANS & PRICING TAB */}
-        {tab === "plans" && (
-          <section className="space-y-3.5">
-            <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:p-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-                    Plans & Pricing
-                  </p>
-                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">{amritStaticT("Choose the right customer capacity")}</h2>
-                </div>
-
-                {/* Monthly / Yearly Switch */}
-                <div className="inline-flex rounded-xl border border-slate-200/80 bg-[#faf8f5] p-1">
-                  {["monthly", "yearly"].map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => setCycle(value)}
-                      className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
-                        cycle === value
-                          ? "bg-indigo-600 text-white shadow-2xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      {value}
-
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Customer Tier Quick-Filter Pills */}
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
-                <span className="mr-1 text-[11px] font-semibold text-slate-400">
-                  Filter capacity:
-                </span>
-                {PLAN_TIERS.map((tier) => {
-                  const active = planTier === tier.id;
-                  return (
-                    <button
-                      key={tier.id}
-                      type="button"
-                      onClick={() => setPlanTier(tier.id)}
-                      className={`h-7 rounded-lg px-2.5 text-[11px] font-semibold transition ${
-                        active
-                          ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200"
-                          : "bg-[#faf8f5] text-slate-600 hover:bg-slate-100"
-                      }`}
-                    >
-                      {tier.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {error && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50/90 px-3.5 py-2.5 text-xs font-medium text-amber-800">
-                <p>{error}</p>
-                {catalogStatus === "reference" && (
-                  <button type="button" onClick={loadPlans} className="mt-2 font-bold underline">
-                    {amritStaticT("Retry")}
-                  </button>
-                )}
-              </div>
-            )}
-
-            {loadingPlans ? (
-              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {[1, 2, 3].map((n) => (
-                  <div
-                    key={n}
-                    className="h-80 animate-pulse rounded-2xl border border-slate-200/80 bg-white"
-                  />
-                ))}
-              </div>
-            ) : visiblePlans.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center shadow-2xs">
-                <p className="text-sm font-bold text-slate-900">
-                  No plans match this filter.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setPlanTier("all")}
-                  className="mt-3 text-xs font-bold text-indigo-600 hover:underline"
-                >{amritStaticT("Show all plans")}</button>
-              </div>
-            ) : (
-              <div className="grid items-stretch gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {visiblePlans.map((plan) => (
-                  <PlanCard
-                    key={plan.id || plan.code}
-                    plan={plan}
-                    cycle={cycle}
-                    reference={catalogStatus !== "live"}
-                    onChoose={choosePlan}
-                    busy={busyPlan === plan.code}
-                    currentPlan={
-                      isActiveSubscription &&
-                      subscription?.subscription_plans?.code === plan.code
-                    }
-                  />
-                ))}
-              </div>
-            )}
-
-            {/* Custom Scale Banner */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
-              <div>
-                <p className="text-xs font-bold text-slate-900 sm:text-sm">
-                  Need higher customer capacity?
-                </p>
-                <p className="mt-0.5 text-[11px] text-slate-600">
-                  Talk to our team about a tailored Scale plan for large water
-                  plants.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => navigate(contactPath)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700"
-              >
-                <span>{amritStaticT("Contact sales")}</span>
-                <Icon name="arrow" size={13} />
-              </button>
-            </div>
-          </section>
-        )}
-
-        {/* PAYMENTS TAB */}
-        {tab === "payments" && loggedIn && (
-          <section>
-            <SectionHeader
-              eyebrow="Billing Activity"
-              title="Payment History"
-              description="A complete record of your subscription transactions."
-              action={
-                <button
-                  type="button"
-                  onClick={loadPayments}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
-                >
-                  <Icon name="refresh" size={13} />
-                  <span>{amritStaticT("Refresh")}</span>
-                </button>
-              }
-            />
-
-            <PaymentHistory
-              payments={payments}
-              loading={loadingPayments}
-              error={paymentError}
-              onRetry={loadPayments}
-              onUploadProof={handleUploadProof}
-              onEditPending={openEditModal}
-              onDeletePending={handleDeletePending}
-              deletingId={deletingId}
-            />
-          </section>
-        )}
-
-        {/* Compact Footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-4 text-[11px] text-slate-400">
-          <p>© {new Date().getFullYear()}{" " + amritStaticT("JalVyapar · Subscription Centre")}</p>
-          <p>All prices in INR · Manual payments subject to verification</p>
-        </footer>
+        {tabs.length>1&&<nav className="jv-sub-tabs" aria-label={amritStaticT("Subscription workspace")}>{tabs.map(item=><button key={item.id} type="button" aria-current={tab===item.id?"page":undefined} onClick={()=>setTab(item.id)}><Icon name={item.icon} size={18}/><span>{amritStaticT(item.label)}</span>{item.id==="payments"&&pendingPayments.length>0&&<b>{pendingPayments.length}</b>}</button>)}</nav>}
+        {toastSuccess&&<div role="status" className="jv-sub-alert success"><Icon name="check" size={19}/><span>{toastSuccess}</span><button type="button" aria-label={amritStaticT("Dismiss")} onClick={()=>setToastSuccess("")}><Icon name="close" size={17}/></button></div>}
+        {tab==="overview"&&loggedIn&&<section className="jv-sub-section">
+          {loadingAccount?<BrandedLoadingState message="Loading subscription..."/>:accountError?<div role="alert" className="jv-sub-alert danger"><span>{accountError}</span><button type="button" className="jv-sub-btn mini" onClick={loadAccount}>{amritStaticT("Retry")}</button></div>:<MyPlanSection subscription={subscription} onUpgrade={()=>setTab("plans")}/>}
+          {pendingPayments.length>0&&<div className="jv-sub-alert warning"><Icon name="clock" size={21}/><div><strong>{pendingPayments.length} {amritStaticT("pending payment requests")}</strong><p>{amritStaticT("Manual payments are awaiting verification.")}</p></div><button type="button" className="jv-sub-btn mini" onClick={()=>setTab("payments")}>{amritStaticT("View payments")}<Icon name="arrow" size={13}/></button></div>}
+          <div className="jv-sub-section-head"><div><h2>{amritStaticT("Recent payments")}</h2><p>{amritStaticT("Your latest subscription transactions")}</p></div><button type="button" className="jv-sub-btn mini" onClick={()=>setTab("payments")}>{amritStaticT("View all")}<Icon name="arrow" size={14}/></button></div>
+          <PaymentHistory preview payments={payments} loading={loadingPayments} error={paymentError} onRetry={loadPayments} onUploadProof={handleUploadProof} onEditPending={openEditModal} onDeletePending={handleDeletePending} deletingId={deletingId}/>
+        </section>}
+        {tab==="plans"&&<section className="jv-sub-section">
+          <div className="jv-sub-controls jv-sub-panel"><div className="jv-sub-section-head"><div><h2>{amritStaticT("Choose the right customer capacity")}</h2><p>{amritStaticT("Compare plans and choose your billing cycle.")}</p></div><div className="jv-sub-segment" aria-label={amritStaticT("Billing Cycle")}>{["monthly","yearly"].map(value=><button type="button" key={value} aria-pressed={cycle===value} onClick={()=>setCycle(value)}>{amritStaticT(value==="monthly"?"Monthly":"Yearly")}</button>)}</div></div>
+          <div className="jv-sub-filters"><span>{amritStaticT("Filter capacity")}</span>{PLAN_TIERS.map(tier=><button key={tier.id} type="button" aria-pressed={planTier===tier.id} onClick={()=>setPlanTier(tier.id)}>{amritStaticT(tier.label)}</button>)}</div></div>
+          {error&&<div role="alert" className="jv-sub-alert warning"><span>{error}</span>{catalogStatus==="reference"&&<button type="button" onClick={loadPlans} className="jv-sub-btn mini">{amritStaticT("Retry")}</button>}</div>}
+          {loadingPlans?<BrandedLoadingState message="Loading plans..."/>:visiblePlans.length===0?<div className="jv-sub-panel jv-sub-empty"><h3>{amritStaticT("No plans match this filter.")}</h3><button type="button" className="jv-sub-btn" onClick={()=>setPlanTier("all")}>{amritStaticT("Show all plans")}</button></div>:<div className="jv-sub-plan-grid">{visiblePlans.map(plan=><PlanCard key={plan.id||plan.code} plan={plan} cycle={cycle} reference={catalogStatus!=="live"} onChoose={choosePlan} busy={busyPlan===plan.code} currentPlan={isActiveSubscription&&currentPlanCode===plan.code}/>)}</div>}
+          <div className="jv-sub-contact-panel"><div><h3>{amritStaticT("Need higher customer capacity?")}</h3><p>{amritStaticT("Talk to our team about a tailored Scale plan.")}</p></div><button type="button" className="jv-sub-btn primary" onClick={()=>navigate(contactPath)}>{amritStaticT("Contact sales")}<Icon name="arrow" size={15}/></button></div>
+        </section>}
+        {tab==="payments"&&loggedIn&&<section className="jv-sub-section"><div className="jv-sub-section-head"><div><h2>{amritStaticT("Payment History")}</h2><p>{amritStaticT("View and manage your subscription transactions.")}</p></div></div><PaymentHistory payments={payments} loading={loadingPayments} error={paymentError} onRetry={loadPayments} onUploadProof={handleUploadProof} onEditPending={openEditModal} onDeletePending={handleDeletePending} deletingId={deletingId}/></section>}
+        <footer className="jv-sub-footer"><ShieldCheck size={15}/><span>{amritStaticT("All prices in INR · Manual payments subject to verification")}</span></footer>
       </div>
 
       {/* Edit Pending Payment Modal */}
