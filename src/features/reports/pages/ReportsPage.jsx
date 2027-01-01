@@ -1,420 +1,179 @@
-import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  BarChart3,
-  Download,
-  FileSpreadsheet,
-  RefreshCw,
-  AlertCircle,
-  X,
-} from "lucide-react";
-
-import { getMonthlyReportData } from "../services/reportService";
+import { useLanguage } from "../../../i18n/LanguageProvider";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { BarChart3, Download, FileSpreadsheet, FileText, Layers, CalendarDays, Search, Eye, AlertCircle, LoaderCircle, ChevronLeft, ChevronRight, Check, X } from "lucide-react";
+import { getReportData, validateReportRange } from "../services/reportService";
 import ReportOverview from "../components/ReportOverview";
 import ReportTable from "../components/ReportTable";
-import {
-  REPORT_GROUPS,
-  getCurrentMonth,
-  getMonthLabel,
-  getSummaryMetrics,
-  buildReports,
-  getColumns,
-  exportReportExcel,
-  exportReportPdf,
-} from "../utils/reportHelpers";
+import { REPORT_GROUPS, REPORT_ITEMS, REPORT_DESCRIPTIONS, getCurrentMonth, getMonthLabel, getPeriodLabel, getSummaryMetrics, buildReports, getColumns, getCellValue, createSampleReportData, exportReportsExcel, exportReportsPdf, exportReportsCsv } from "../utils/reportHelpers";
+import "./reports-workspace.css";
 
-export default function ReportsPage() {
-  const { t: amritStaticT } = useAmritStaticLanguage();
-  const [month, setMonth] = useState(getCurrentMonth);
-  const [selectedReport, setSelectedReport] = useState("monthlySales");
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [exporting, setExporting] = useState(false);
-  const exportBusy = useRef(false);
-  const [showMobileExport, setShowMobileExport] = useState(false);
+const PAGE_SIZE = 40;
+const formats = [{id:"xlsx",label:"Excel",Icon:FileSpreadsheet,export:exportReportsExcel},{id:"pdf",label:"PDF",Icon:FileText,export:exportReportsPdf},{id:"csv",label:"CSV",Icon:Download,export:exportReportsCsv}];
+const currentDate = () => {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+};
+function monthBounds(month) {
+  if (!/^\d{4}-\d{2}$/.test(month || "")) return null;
+  const [year,num]=month.split("-").map(Number);
+  if(num<1||num>12)return null;
+  return {fromDate:month+"-01",toDate:month+"-"+String(new Date(year,num,0).getDate()).padStart(2,"0")};
+}
+function ExportActions({ disabled, exporting, count, onExport, label, t }) {
+  return <div className="report-export-actions" aria-label={label}>
+    {formats.map(({id,label:formatLabel,Icon})=><button key={id} type="button" disabled={disabled || exporting} aria-busy={exporting} onClick={()=>onExport(id)}
+      className={"report-export-button report-export-"+id} aria-label={label+" "+formatLabel}>
+      {exporting?<LoaderCircle size={16} className="motion-safe:animate-spin"/>:<Icon size={16}/>}<span>{formatLabel}</span>
+    </button>)}
+    {count != null && <span className="report-export-count">{count} {t(count===1?"record":"records")}</span>}
+  </div>;
+}
+export default function ReportsPage({bulk=false}) {
+  const {t}=useLanguage();
+  const [month,setMonth]=useState(getCurrentMonth);
+  const [from,setFrom]=useState(()=>getCurrentMonth()+"-01");
+  const [to,setTo]=useState(currentDate);
+  const [selectedReport,setSelectedReport]=useState("monthlySales");
+  const [source,setSource]=useState("live");
+  const [selection,setSelection]=useState(()=>REPORT_ITEMS.map(item=>item.id));
+  const [snapshot,setSnapshot]=useState(null);
+  const [loading,setLoading]=useState(true);
+  const [loadError,setLoadError]=useState("");
+  const [exportError,setExportError]=useState("");
+  const [retry,setRetry]=useState(0);
+  const [exporting,setExporting]=useState(false);
+  const busy=useRef(false);
+  const [search,setSearch]=useState("");
+  const [catalogSearch,setCatalogSearch]=useState("");
+  const [page,setPage]=useState(0);
+  const sampleData=useMemo(createSampleReportData,[]);
+  const range=useMemo(()=>{
+    try {const input=bulk?{fromDate:from,toDate:to}:monthBounds(month);return input?validateReportRange(input.fromDate,input.toDate):null;}catch{return null;}
+  },[bulk,from,to,month]);
+  const rangeKey=range ? range.fromDate+"/"+range.toDate : "";
+  const periodLabel=source==="sample" ? "Illustrative sample period" : bulk?getPeriodLabel(range||{}):getMonthLabel(month);
+  const fileTag=source==="sample"?"sample":bulk?(range?range.fromDate+"-to-"+range.toDate:"range"):month;
 
-  // SEO Meta Tags
-  useEffect(() => {
-    const previousTitle = document.title;
-    const description =
-      "Monthly business, sales, delivery, payment, expense and employee reports for JalVyapar.";
+  useEffect(()=>{
+    const previousTitle=document.title;document.title=(bulk?"Bulk Reports":"Monthly Reports")+" | JalVyapar";
+    return ()=>{document.title=previousTitle};
+  },[bulk]);
 
-    let meta = document.querySelector('meta[name="description"]');
-    let robots = document.querySelector('meta[name="robots"]');
+  useEffect(()=>{
+    let active=true;
+    if(source!=="live")return;
+    if(!range){setLoading(false);setSnapshot(null);setLoadError(t("Select a valid reporting date range."));return;}
+    setLoading(true);setLoadError("");setSnapshot(null);
+    getReportData({...range,month:bulk?null:month}).then(data=>{
+      if(active)setSnapshot({key:rangeKey,data});
+    }).catch(error=>{
+      if(active)setLoadError(error?.message||"Could not load reports.");
+    }).finally(()=>{if(active)setLoading(false);});
+    return()=>{active=false;};
+  },[rangeKey,source,retry,bulk,month]); // date key represents the validated inclusive selection
 
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.name = "description";
-      document.head.appendChild(meta);
-    }
-
-    if (!robots) {
-      robots = document.createElement("meta");
-      robots.name = "robots";
-      document.head.appendChild(robots);
-    }
-
-    const previousDescription = meta.content;
-    const previousRobots = robots.content;
-
-    document.title = "Monthly Reports | JalVyapar";
-    meta.content = description;
-    robots.content = "noindex,nofollow";
-
-    return () => {
-      document.title = previousTitle;
-      meta.content = previousDescription;
-      robots.content = previousRobots;
-    };
-  }, []);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const result = await getMonthlyReportData(month);
-      setData(result);
-    } catch (err) {
-      setError(err?.message || "Could not load monthly reports.");
-    } finally {
-      setLoading(false);
-    }
-  }, [month]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const reports = useMemo(() => (data ? buildReports(data) : {}), [data]);
-
-  const summaryMetrics = useMemo(
-    () => (data ? getSummaryMetrics(data) : []),
-    [data]
-  );
-
-  const selectedRows = reports[selectedReport] || [];
-  const columns = getColumns(selectedReport);
-
-  const activeGroup =
-    REPORT_GROUPS.find((group) =>
-      group.items.some((item) => item.id === selectedReport)
-    ) || REPORT_GROUPS[0];
-
-  const selectedLabel =
-    activeGroup.items.find((item) => item.id === selectedReport)?.label ||
-    "Report";
-
-  const runExport = async (download, options) => {
-    if (exportBusy.current) return;
-    if (!selectedRows.length) {
-      setError(amritStaticT("No records available to export."));
-      return;
-    }
-    exportBusy.current = true;
-    setExporting(true);
-    setError("");
-    try {
-      await download(options);
-    } catch {
-      setError(amritStaticT("Unable to export report. Please try again."));
-    } finally {
-      exportBusy.current = false;
-      setExporting(false);
-    }
+  useEffect(()=>{setSearch("");setPage(0);setExportError("");},[selectedReport,source,rangeKey]);
+  const liveData=snapshot?.key===rangeKey && !loading ? snapshot.data:null;
+  const data=source==="sample"?sampleData:liveData;
+  const reports=useMemo(()=>data?buildReports(data):{},[data]);
+  const metrics=useMemo(()=>data?getSummaryMetrics(data):[],[data]);
+  const item=REPORT_ITEMS.find(x=>x.id===selectedReport)||REPORT_ITEMS[0];
+  const columns=getColumns(item.id);
+  const unavailable=data?.unavailableReports||{};
+  const selectedRows=reports[item.id]||[];
+  const filteredRows=useMemo(()=>{
+    const query=search.trim().toLocaleLowerCase();
+    return query?selectedRows.filter(row=>columns.some(([key])=>String(row[key]??"").toLocaleLowerCase().includes(query)||getCellValue(row,key).toLocaleLowerCase().includes(query))):selectedRows;
+  },[selectedRows,search,columns]);
+  const pages=Math.max(1,Math.ceil(filteredRows.length/PAGE_SIZE));
+  const currentPage=Math.min(page,pages-1);
+  const visibleRows=filteredRows.slice(currentPage*PAGE_SIZE,(currentPage+1)*PAGE_SIZE);
+  const sample=source==="sample";
+  const liveBlocked=source==="live"&&(!data||!range);
+  const unavailableSelected=Boolean(unavailable[item.id]);
+  const bulkItems=REPORT_ITEMS.filter(x=>selection.includes(x.id));
+  const bulkUnavailable=bulkItems.filter(x=>unavailable[x.id]);
+  const reportEntries=(items)=>items.map(x=>({id:x.id,label:t(x.label),columns:getColumns(x.id),rows:reports[x.id]||[]}));
+  const onExport=async(format,multiple)=>{
+    if(busy.current||liveBlocked||!data)return;
+    const entries=multiple?reportEntries(bulkItems):[{id:item.id,label:t(item.label),columns,rows:filteredRows}];
+    if(!entries.length||entries.some(entry=>unavailable[entry.id]))return;
+    busy.current=true;setExporting(true);setExportError("");
+    try{
+      await formats.find(f=>f.id===format).export({entries,periodLabel,fileTag,businessName:data.businessName||"",sample});
+    }catch(error){setExportError(error?.message||"Unable to export report. Please try again.");}
+    finally{busy.current=false;setExporting(false);}
   };
+  const changeSelection=id=>setSelection(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
 
-  const handleExportExcel = () => runExport(exportReportExcel, {
-    rows: selectedRows, columns, reportId: selectedReport, month,
-  });
-  const handleExportPdf = () => runExport(exportReportPdf, {
-    rows: selectedRows, columns, reportId: selectedReport, reportLabel: selectedLabel, month,
-  });
-
-  return (
-    <main className="min-h-screen bg-[#faf8f5] text-slate-900">
-      <div className="mx-auto w-full max-w-6xl space-y-3.5 px-3 pb-24 pt-3.5 sm:space-y-4 sm:px-6 sm:pb-16 sm:pt-5">
-        {/* Compact Header & Month Control Bar */}
-        <header data-aj-mobile-toolbar className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center sm:p-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              <BarChart3 size={18} />
-            </span>
-
-            <div>
-              <h1 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                Monthly Reports
-              </h1>
-              <p className="text-[11px] text-slate-500">
-                Sales, finance, and staff analytics · {getMonthLabel(month)}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <input
-              type="month"
-              value={month}
-              max={getCurrentMonth()}
-              aria-label="Reporting month"
-              onChange={(event) => setMonth(event.target.value)}
-              className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-[#faf8f5]/70 px-3 text-xs font-semibold text-slate-800 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/10 sm:w-44 sm:flex-initial"
-            />
-
-            <button
-              type="button"
-              onClick={() => setMonth(getCurrentMonth())}
-              className="h-9 shrink-0 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-            >{amritStaticT("This Month")}</button>
-
-            <button
-              type="button"
-              onClick={load}
-              disabled={loading}
-              aria-label="Refresh reports"
-              title={amritStaticT("Refresh")}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
-            >
-              <RefreshCw
-                size={14}
-                className={loading ? "animate-spin text-indigo-600" : ""}
-              />
-            </button>
-          </div>
-        </header>
-
-        {/* Error Alert */}
-        {error && (
-          <div
-            role="alert"
-            className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/90 px-3.5 py-2.5 text-xs font-medium text-rose-800"
-          >
-            <div className="flex min-w-0 items-center gap-2">
-              <AlertCircle size={15} className="shrink-0 text-rose-600" />
-              <span className="truncate">{error}</span>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={load}
-                className="font-bold text-rose-700 underline"
-              >{amritStaticT("Retry")}</button>
-              <button
-                type="button"
-                onClick={() => setError("")}
-                aria-label={amritStaticT("Dismiss error")}
-              >
-                <X size={14} />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Loading State */}
-        {loading && !data ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/80 bg-white py-14 text-center shadow-2xs">
-            <RefreshCw size={20} className="animate-spin text-indigo-600" />
-            <p className="text-xs font-semibold text-slate-600">
-              Loading monthly reports...
-            </p>
-          </div>
-        ) : data ? (
-          <>
-            {/* 8 Summary Metrics (Includes Dark Slate Highlight Card) */}
-            <ReportOverview metrics={summaryMetrics} />
-
-            {/* Disclaimer */}
-            <p className="px-1 text-[11px] leading-relaxed text-slate-500">
-              Collections minus expenses indicates cash movement, not statutory
-              profit. Staff payouts reflect recorded financial transactions.
-            </p>
-
-            {/* Category & Report Pill Navigator */}
-            <section className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs sm:p-3.5">
-              {/* Tier 1: Category Pills */}
-              <div className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-100 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {REPORT_GROUPS.map((group) => {
-                  const Icon = group.icon;
-                  const isActiveGroup = group.category === activeGroup.category;
-                  const firstAvailable = group.items.find(
-                    (item) => !item.disabled
-                  );
-
-                  return (
-                    <button
-                      key={group.category}
-                      type="button"
-                      disabled={!firstAvailable}
-                      onClick={() => {
-                        if (firstAvailable) {
-                          setSelectedReport(firstAvailable.id);
-                          setError("");
-                        }
-                      }}
-                      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition ${
-                        isActiveGroup
-                          ? "bg-indigo-600 text-white shadow-2xs"
-                          : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50"
-                      } disabled:cursor-not-allowed disabled:opacity-40`}
-                    >
-                      <Icon size={13} />
-                      <span>{group.category}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Tier 2: Sub-Report Pills for Active Category */}
-              <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {activeGroup.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = selectedReport === item.id;
-
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      disabled={item.disabled}
-                      onClick={() => {
-                        setSelectedReport(item.id);
-                        setError("");
-                      }}
-                      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition ${
-                        active
-                          ? "border-indigo-600 bg-indigo-50 font-semibold text-indigo-700"
-                          : "border-slate-200/80 bg-[#faf8f5]/70 text-slate-600 hover:bg-slate-50"
-                      } disabled:cursor-not-allowed disabled:opacity-40`}
-                    >
-                      <Icon size={13} />
-                      <span>{item.label}</span>
-                      {item.disabled && (
-                        <span className="rounded bg-slate-200/70 px-1 text-[9px] font-bold uppercase text-slate-500">
-                          Soon
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Active Report Header + Export Actions */}
-            <section className="space-y-3">
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-2xs">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h2 className="truncate text-sm font-bold text-slate-900 sm:text-base">
-                      {selectedLabel}
-                    </h2>
-                    <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-600">
-                      {selectedRows.length}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    {getMonthLabel(month)}
-                  </p>
-                </div>
-
-                {/* Desktop Export Buttons */}
-                <div className="hidden shrink-0 items-center gap-2 sm:flex">
-                  <button
-                    type="button"
-                    onClick={handleExportExcel}
-                    disabled={exporting || !selectedRows.length} aria-busy={exporting}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
-                  >
-                    <FileSpreadsheet size={14} className="text-emerald-600" />
-                    <span>Excel</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleExportPdf}
-                    disabled={exporting || !selectedRows.length} aria-busy={exporting}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-indigo-700 disabled:opacity-40"
-                  >
-                    <Download size={14} />
-                    <span>PDF</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Report Table / Mobile Cards */}
-              <ReportTable rows={selectedRows} columns={columns} />
-            </section>
-
-            {/* Events Notice */}
-            <div className="flex items-center gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/80 px-3.5 py-2.5 text-[11px] text-amber-900 sm:text-xs">
-              <AlertCircle size={15} className="shrink-0 text-amber-600" />
-              <p>
-                Event Report and Event Payment Report will be enabled once
-                event payment linkage is finalized.
-              </p>
-            </div>
-          </>
-        ) : null}
-      </div>
-
-      {/* Mobile Floating Export Menu */}
-      {data && (
-        <div className="sm:hidden">
-          {showMobileExport && (
-            <>
-              <button
-                type="button"
-                aria-label="Close export menu"
-                onClick={() => setShowMobileExport(false)}
-                className="fixed inset-0 z-30 bg-[#161822]/20 backdrop-blur-[1px]"
-              />
-
-              <div className="fixed bottom-20 right-4 z-40 w-48 space-y-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleExportExcel();
-                    setShowMobileExport(false);
-                  }}
-                  disabled={exporting || !selectedRows.length} aria-busy={exporting}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-[#faf8f5] disabled:opacity-40"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                    <FileSpreadsheet size={15} />
-                  </span>
-                  <span>Export Excel</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleExportPdf();
-                    setShowMobileExport(false);
-                  }}
-                  disabled={exporting || !selectedRows.length} aria-busy={exporting}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-slate-700 transition hover:bg-[#faf8f5] disabled:opacity-40"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-                    <Download size={15} />
-                  </span>
-                  <span>Export PDF</span>
-                </button>
-              </div>
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setShowMobileExport((prev) => !prev)}
-            aria-expanded={showMobileExport}
-            aria-label={showMobileExport ? "Close export menu" : "Export report"}
-            className="fixed bottom-5 right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 active:scale-95"
-          >
-            {showMobileExport ? <X size={18} /> : <Download size={17} />}
-            <span>{showMobileExport ? amritStaticT("Close") : "Export"}</span>
-          </button>
+  return <main data-report-mode={bulk?"bulk":"monthly"} className="jv-reports-workspace min-h-screen bg-[#f4f6fa] text-slate-900">
+    <div className="report-canvas mx-auto max-w-[1600px] px-3 pb-12 pt-4 sm:px-5 lg:px-7">
+      <header className="report-hero">
+        <div className="report-hero-title"><span className="report-hero-icon">{bulk?<Layers size={24}/>:<BarChart3 size={24}/>}</span><div className="min-w-0"><h1>{t(bulk?"Bulk Reports":"Monthly Reports")}</h1><p>{t(bulk?"Select multiple reports and export one combined file.":"Explore, preview and download individual business reports.")}</p></div></div>
+        <div className="report-mode-switch" aria-label={t("Reports")}>
+          <Link to="/reports" aria-current={!bulk?"page":undefined}>{t("Reports")}</Link>
+          <Link to="/reports/bulk" aria-current={bulk?"page":undefined}>{t("Bulk Reports")}</Link>
         </div>
-      )}
-    </main>
-  );
+      </header>
+
+      <section className="report-toolbar" data-aj-mobile-toolbar>
+        <div className="report-period">
+          {bulk?<><label><span>{t("From date")}</span><input type="date" aria-label={t("From date")} value={from} onChange={e=>setFrom(e.target.value)}/></label><label><span>{t("To date")}</span><input type="date" aria-label={t("To date")} value={to} onChange={e=>setTo(e.target.value)}/></label></>
+          :<label><span>{t("Reporting month")}</span><input type="month" aria-label={t("Reporting month")} max={getCurrentMonth()} value={month} onChange={e=>setMonth(e.target.value)}/></label>}
+          <button type="button" onClick={()=>{setMonth(getCurrentMonth());setFrom(getCurrentMonth()+"-01");setTo(currentDate());}} className="report-secondary"><CalendarDays size={15}/>{t("This Month")}</button>
+        </div>
+        <div className="report-source" aria-label={t("Report data source")}>
+          <button type="button" aria-pressed={!sample} onClick={()=>setSource("live")}>{t("Live data")}</button>
+          <button type="button" aria-pressed={sample} onClick={()=>setSource("sample")}><Eye size={15}/>{t("Sample report")}</button>
+        </div>
+      </section>
+      {sample&&<div className="report-sample-notice" role="status"><span className="report-sample-tag"><Eye size={14}/>{t("Sample preview")}</span><span className="report-sample-caption">{t("Example data only. Downloads are marked SAMPLE.")}</span></div>}
+      {!sample&&loadError&&<div className="report-error" role="alert"><AlertCircle size={17}/><span>{loadError}</span><button type="button" onClick={()=>setRetry(x=>x+1)}>{t("Retry")}</button></div>}
+      {exportError&&<div className="report-error" role="alert"><AlertCircle size={17}/><span>{exportError}</span><button type="button" aria-label={t("Dismiss error")} onClick={()=>setExportError("")}><X size={16}/></button></div>}
+      {source==="live"&&loading&&<div className="report-loading" role="status"><LoaderCircle className="motion-safe:animate-spin" size={19}/>{t("Loading reports...")}</div>}
+      {!bulk&&data&&<>
+        <div className="report-summary-strip"><ReportOverview metrics={metrics}/></div>
+        <p className="report-data-note">{t("Collections minus expenses indicates cash movement, not statutory profit. Staff payouts reflect recorded financial transactions.")} {t("Current customers and employees are current records; transactional reports use the selected period.")}</p>
+      </>}
+
+      {bulk&&<section className="report-bulk-panel report-card">
+        <div className="report-card-heading"><div><h2>{t("Select reports to export")}</h2><p>{selection.length} / {REPORT_ITEMS.length} {t("reports selected")} · {t("Excel contains one sheet per report; PDF contains separate report sections.")}</p></div>
+          <div className="report-select-actions"><button type="button" className="report-secondary" onClick={()=>setSelection(REPORT_ITEMS.map(x=>x.id))}>{t("Select all")}</button><button type="button" className="report-secondary" onClick={()=>setSelection([])}>{t("Clear")}</button></div></div>
+        <div className="report-bulk-options">
+          {REPORT_ITEMS.map(x=><label key={x.id} className="report-bulk-option" data-selected={selection.includes(x.id)}><input type="checkbox" checked={selection.includes(x.id)} onChange={()=>changeSelection(x.id)}/><x.icon size={17} aria-hidden="true"/><span>{t(x.label)}</span><small>{unavailable[x.id]?t("Unavailable"):data?(reports[x.id]?.length||0):"—"}</small></label>)}
+        </div>
+        {bulkUnavailable.length>0&&<p className="report-data-note">{t("Unselect unavailable reports before exporting.")} {bulkUnavailable.map(x=>t(x.label)).join(", ")}</p>}
+        <div className="report-bulk-footer"><div className="report-bulk-summary"><h3>{t("Export package")}</h3><strong>{selection.length} / {REPORT_ITEMS.length}</strong><p>{t("Reports selected")} · {t(sample?"Sample preview":"Live data")}</p></div><span>{t("Report datasets may overlap; totals should not be added across reports.")}</span><ExportActions t={t} label={t("Export selected reports")} disabled={liveBlocked||!bulkItems.length||bulkUnavailable.length>0} exporting={exporting} onExport={format=>onExport(format,true)}/></div>
+      </section>}
+
+      {bulk&&data&&<><div className="report-summary-strip"><ReportOverview metrics={metrics}/></div><p className="report-data-note">{t("Collections minus expenses indicates cash movement, not statutory profit.")} {t("Customer and employee lists are current records.")}</p></>}
+      <div className="report-workspace-grid">
+        <aside className="report-catalog report-card" aria-label={t("Report types")}>
+          <div className="report-card-heading"><div><h2>{t("Report library")}</h2><p>{REPORT_ITEMS.length} {t("reports")}</p></div></div>
+          <label className="report-search report-catalog-search"><Search size={16}/><input value={catalogSearch} onChange={e=>setCatalogSearch(e.target.value)} placeholder={t("Search reports")} aria-label={t("Search reports")}/></label>
+          <div className="report-catalog-desktop">{REPORT_GROUPS.map(group=>{
+            const items=group.items.filter(x=>t(x.label).toLowerCase().includes(catalogSearch.trim().toLowerCase()));
+            return items.length>0&&<section key={group.category} className="report-catalog-group"><h3><group.icon size={15}/>{t(group.category)}</h3>{items.map(x=><div key={x.id} className="report-catalog-row" data-active={item.id===x.id}><button type="button" onClick={()=>setSelectedReport(x.id)} aria-current={item.id===x.id?"true":undefined}><x.icon size={17}/><span>{t(x.label)}</span><ChevronRight size={13}/></button><button type="button" className="report-sample-icon" title={t("Sample report")} aria-label={t("Sample report")+" "+t(x.label)} onClick={()=>{setSelectedReport(x.id);setSource("sample")}}><Eye size={15}/></button></div>)}</section>;
+          })}</div>
+          <label className="report-catalog-mobile"><span>{t("Report type")}</span><select value={selectedReport} onChange={e=>setSelectedReport(e.target.value)} aria-label={t("Report type")}>{REPORT_GROUPS.map(g=><optgroup key={g.category} label={t(g.category)}>{g.items.map(x=><option key={x.id} value={x.id}>{t(x.label)}</option>)}</optgroup>)}</select></label>
+        </aside>
+
+        <section className="report-card report-preview">
+          <div className="report-preview-heading">
+            <span className="report-preview-icon"><item.icon size={23}/></span>
+            <div className="min-w-0 flex-1"><h2>{t(item.label)}</h2><p>{t(REPORT_DESCRIPTIONS[item.id])}</p><span className={sample?"report-period-label sample":"report-period-label"}>{sample?t("Sample preview"):periodLabel}</span></div>
+            <ExportActions t={t} label={t(sample?"Download sample":"Export report")} disabled={liveBlocked||unavailableSelected||filteredRows.length===0} exporting={exporting} onExport={format=>onExport(format,false)} count={data&&!unavailableSelected?filteredRows.length:null}/>
+          </div>
+          {unavailableSelected?<div className="report-error" role="alert"><AlertCircle size={18}/><span>{unavailable[item.id]}</span><button type="button" onClick={()=>setSource("sample")}>{t("View sample")}</button></div>
+          :liveBlocked?<div className="report-empty-preview"><FileText size={26}/><p>{t(loading?"Loading report data...":"Live report data is not available.")}</p><button type="button" className="report-secondary" onClick={()=>setSource("sample")}><Eye size={16}/>{t("View sample")}</button></div>
+          :<>
+            <div className="report-preview-toolbar"><label className="report-search"><Search size={16}/><input aria-label={t("Search records")} placeholder={t("Search records")} value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/></label><span>{t("Export includes all matching records, not only this page.")}</span></div>
+            <ReportTable rows={visibleRows} columns={columns} offset={currentPage*PAGE_SIZE} total={filteredRows.length}/>
+            {pages>1&&<div className="report-pagination"><button type="button" disabled={currentPage===0} onClick={()=>setPage(p=>Math.max(0,p-1))}><ChevronLeft size={16}/>{t("Previous")}</button><span>{currentPage+1} / {pages}</span><button type="button" disabled={currentPage>=pages-1} onClick={()=>setPage(p=>Math.min(pages-1,p+1))}>{t("Next")}<ChevronRight size={16}/></button></div>}
+          </>}
+        </section>
+      </div>
+    </div>
+  </main>;
 }

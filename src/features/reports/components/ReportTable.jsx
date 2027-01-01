@@ -2,7 +2,7 @@ import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguagePro
 import { FileText } from "lucide-react";
 import { MONEY_KEYS, getCellValue } from "../utils/reportHelpers";
 
-export default function ReportTable({ rows = [], columns = [] }) {
+export default function ReportTable({ rows = [], columns = [], offset = 0, total = rows.length }) {
   const { t: amritStaticT } = useAmritStaticLanguage();
   if (!rows.length) {
     return (
@@ -16,7 +16,7 @@ export default function ReportTable({ rows = [], columns = [] }) {
         </p>
 
         <p className="mt-1 text-[11px] text-slate-500">
-          There are no entries for this report in the selected month.
+          {amritStaticT("There are no entries for this report in the selected period.")}
         </p>
       </div>
     );
@@ -46,7 +46,7 @@ export default function ReportTable({ rows = [], columns = [] }) {
                 </div>
 
                 <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-600">
-                  #{index + 1}
+                  #{offset + index + 1}
                 </span>
               </div>
 
@@ -129,8 +129,8 @@ export default function ReportTable({ rows = [], columns = [] }) {
         </div>
 
         <div className="flex items-center justify-between border-t border-slate-100 bg-[#faf8f5]/50 px-4 py-2.5 text-[11px] font-medium text-slate-500">
-          <span>{amritStaticT("Showing") + " "}{rows.length} {rows.length === 1 ? "record" : amritStaticT("records")}</span>
-          <span className="text-indigo-600">JalVyapar Monthly Report</span>
+          <span>{amritStaticT("Showing")} {offset + 1}–{offset + rows.length} / {total} {amritStaticT("records")}</span>
+          <span className="text-indigo-600">JalVyapar Report</span>
         </div>
       </div>
     </>

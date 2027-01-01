@@ -62,18 +62,58 @@ export const REPORT_GROUPS = [
       { id: "employees", label: "Employee Performance", icon: UserRound },
       { id: "employeePayments", label: "Employee Payments", icon: IndianRupee },
       { id: "employeeAttendance", label: "Attendance", icon: Clock },
+      { id: "employeeDispatches", label: "Employee Dispatches", icon: Truck },
     ],
   },
   {
     category: "Events",
     icon: CalendarDays,
     items: [
-      { id: "events", label: "Events", icon: CalendarDays, disabled: true },
-      { id: "eventPayments", label: "Event Payments", icon: Wallet, disabled: true },
+      { id: "events", label: "Events", icon: CalendarDays },
+      { id: "eventPayments", label: "Event Payments", icon: Wallet },
     ],
   },
 ];
 
+
+export const REPORT_ITEMS = REPORT_GROUPS.flatMap(group => group.items.map(item => ({ ...item, category:group.category })));
+export const REPORT_DESCRIPTIONS = {
+  monthlySales: "Deliveries, recorded sales and collections",
+  deliveries: "Delivery records by delivery date",
+  customers: "Current customer records, not a historical snapshot",
+  payments: "Recorded payments in the selected period",
+  expenses: "Recorded expenses by expense date",
+  invoices: "Invoice totals and outstanding balance for the selected period",
+  businessSummary: "Recorded period activity and current customer/staff information",
+  employees: "Current employee records and dispatch activity for the period",
+  employeePayments: "Recorded staff financial transactions",
+  employeeAttendance: "Staff attendance by date",
+  employeeDispatches: "Staff dispatches, deliveries, returns and pending jars",
+  events: "Events starting in the selected period; current recorded event totals",
+  eventPayments: "Payments with a recorded event link, by payment date",
+};
+
+export function createSampleReportData() {
+  const date = "2026-01-05";
+  const sampleCustomer = { name:"Sample customer A" };
+  return {
+    businessName:"Illustrative sample business", month:"2026-01", range:{fromDate:"2026-01-01",toDate:"2026-01-31"},
+    customers:[{name:"Sample customer A",phone:"SAMPLE",status:"active",opening_balance:100},{name:"Sample customer B",phone:"SAMPLE",status:"active",opening_balance:0}],
+    deliveries:[{delivery_date:date,customers:sampleCustomer,jar_quantity:4,jar_rate:20,amount:80},{delivery_date:date,customers:{name:"Sample customer B"},jar_quantity:2,jar_rate:20,amount:40}],
+    payments:[{payment_date:date,customers:sampleCustomer,payment_method:"cash",amount:100,reference_no:"SAMPLE-001"},{payment_date:date,customers:sampleCustomer,payment_method:"upi",amount:150,reference_no:"SAMPLE-002"}],
+    expenses:[{expense_date:date,title:"Sample transport",category:"Transport",vendor:"Sample vendor",payment_method:"cash",amount:40}],
+    invoices:[{invoice_date:date,invoice_number:"SAMPLE-INV-01",customers:sampleCustomer,total_amount:300,paid_amount:150,balance:150,status:"partial"}],
+    employeePerformance:[{employee_name:"Sample staff A",phone:"SAMPLE",role:"Delivery",status:"active",monthly_salary:9000,trips:1,jars_delivered:6,pending_jars:1}],
+    salaryTransactions:[{transaction_date:date,employee_name:"Sample staff A",transaction_type:"salary",amount:500,payment_method:"cash",reference:"SAMPLE",notes:"Example payout"}],
+    attendance:[{attendance_date:date,employee_name:"Sample staff A",status:"present",notes:"Illustrative only"}],
+    dispatches:[{dispatch_date:date,employee_name:"Sample staff A",trip_label:"Sample route",area:"Sample area",vehicle_number:"SAMPLE",jars_taken:8,jars_delivered:6,jars_returned:1,jars_damaged:0,jars_missing:0,pending_jars:1}],
+    events:[{event_name:"Sample event",start_on:date,end_on:date,status:"pending",payment_status:"partial",event_invoice:500,due_amount:350,advance_amount:0,event_payment:150,delivered:10,received:8,customers:sampleCustomer}],
+    eventPayments:[{payment_date:date,event_name:"Sample event",customers:sampleCustomer,payment_method:"upi",amount:150,reference_no:"SAMPLE-002"}],
+    summary:{activeCustomers:2,deliveredJars:6,deliveryValue:120,collections:250,expenseTotal:40,invoiceValue:300,outstandingInvoices:150,operatingNet:210,employeeCount:1,employeeTrips:1,employeePayments:500},
+  };
+}
+
+export const getPeriodLabel = ({fromDate,toDate} = {}) => fromDate && toDate ? fromDate + " to " + toDate : "";
 export const MONEY_KEYS = new Set([
   "amount",
   "rate",
@@ -83,6 +123,7 @@ export const MONEY_KEYS = new Set([
   "monthly_salary",
   "opening_balance",
   "value",
+  "advance",
 ]);
 
 const SUMMABLE_KEYS = new Set([
@@ -92,16 +133,22 @@ const SUMMABLE_KEYS = new Set([
   "balance",
   "jars",
   "jars_delivered",
+  "jars_taken",
+  "jars_returned",
+  "jars_damaged",
+  "jars_missing",
+  "advance",
   "pending_jars",
   "trips",
   "monthly_salary",
   "opening_balance",
 ]);
 
+export const isMoneyCell = (row, key) => MONEY_KEYS.has(key) && !(key === "value" && row?.kind === "count");
 export function getCellValue(row, key) {
   const value = row?.[key];
   if (value == null || value === "") return "—";
-  if (typeof value === "number" && MONEY_KEYS.has(key)) {
+  if (typeof value === "number" && isMoneyCell(row,key)) {
     return formatMoney(value);
   }
   return String(value);
@@ -120,7 +167,7 @@ function getPdfCellValue(row, key) {
   if (value == null || value === "") return "—";
 
   if (typeof value === "number") {
-    if (MONEY_KEYS.has(key)) return formatPdfMoney(value);
+    if (isMoneyCell(row,key)) return formatPdfMoney(value);
     return value.toLocaleString("en-IN");
   }
 
@@ -157,7 +204,7 @@ export function getSummaryMetrics(data) {
       key: "outstanding",
       title: "Invoice Due",
       value: formatMoney(data.summary.outstandingInvoices),
-      detail: "Balance this month",
+      detail: "Balance in selected period",
       icon: FileText,
       accent: "amber",
     },
@@ -199,8 +246,8 @@ export function getSummaryMetrics(data) {
 export function buildReports(data) {
   return {
     monthlySales: [
-      { metric: "Delivery records", value: data.deliveries.length },
-      { metric: "Total jars delivered", value: data.summary.deliveredJars },
+      { metric: "Delivery records", value: data.deliveries.length, kind:"count" },
+      { metric: "Total jars delivered", value: data.summary.deliveredJars, kind:"count" },
       { metric: "Delivery value", value: data.summary.deliveryValue },
       { metric: "Payment collections", value: data.summary.collections },
     ],
@@ -247,8 +294,8 @@ export function buildReports(data) {
     })),
 
     businessSummary: [
-      { metric: "Active customers", value: data.summary.activeCustomers },
-      { metric: "Jars delivered", value: data.summary.deliveredJars },
+      { metric: "Active customers", value: data.summary.activeCustomers, kind:"count" },
+      { metric: "Jars delivered", value: data.summary.deliveredJars, kind:"count" },
       { metric: "Delivery value", value: data.summary.deliveryValue },
       { metric: "Collections", value: data.summary.collections },
       { metric: "Recorded expenses", value: data.summary.expenseTotal },
@@ -276,8 +323,21 @@ export function buildReports(data) {
       notes: row.notes || "",
     })),
 
-    events: [],
-    eventPayments: [],
+    employeeDispatches: (data.dispatches || []).map(row => ({
+      date:row.dispatch_date, employee:row.employee_name, trip:row.trip_label || "", area:row.area || "", vehicle:row.vehicle_number || "",
+      jars_taken:row.jars_taken, jars_delivered:row.jars_delivered, jars_returned:row.jars_returned,
+      jars_damaged:row.jars_damaged, jars_missing:row.jars_missing, pending_jars:row.pending_jars,
+    })),
+    events: (data.events || []).map(row=>({
+      event:row.event_name || "", customer:row.customers?.name || "Unknown customer", start:row.start_on, end:row.end_on,
+      status:row.status || "", payment_status:row.payment_status || "", total:Number(row.event_invoice || 0),
+      paid:Number(row.event_payment || 0), advance:Number(row.advance_amount || 0), balance:Number(row.due_amount || 0),
+      jars_delivered:Number(row.delivered || 0), jars_returned:Number(row.received || 0),
+    })),
+    eventPayments: (data.eventPayments || []).map(row=>({
+      date:row.payment_date, event:row.event_name, customer:row.customers?.name || "Unknown customer",
+      method:row.payment_method || "", reference:row.reference_no || "", amount:row.amount,
+    })),
   };
 }
 
@@ -352,205 +412,149 @@ export function getColumns(reportId) {
       ["status", "Status"],
       ["notes", "Notes"],
     ],
+    employeeDispatches: [
+      ["date","Date"],["employee","Employee"],["trip","Trip"],["area","Area"],["vehicle","Vehicle"],
+      ["jars_taken","Taken"],["jars_delivered","Delivered"],["jars_returned","Returned"],["jars_damaged","Damaged"],["jars_missing","Missing"],["pending_jars","Pending"],
+    ],
+    events: [
+      ["event","Event"],["customer","Customer"],["start","Start"],["end","End"],["status","Status"],["payment_status","Payment status"],
+      ["total","Recorded invoice"],["paid","Recorded payment"],["advance","Advance"],["balance","Recorded due"],["jars_delivered","Delivered"],["jars_returned","Returned"],
+    ],
+    eventPayments: [
+      ["date","Date"],["event","Linked event"],["customer","Customer"],["method","Method"],["reference","Reference"],["amount","Amount"],
+    ],
   };
 
   return columns[reportId] || [];
 }
 
-export async function exportReportExcel({ rows, columns, reportId, month }) {
+
+function safeText(value) {
+  return value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
+}
+
+function excelValue(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : safeText(value);
+}
+
+function exportFileName(entries, fileTag, sample, extension) {
+  const name = entries.length === 1 ? entries[0].id : "bulk-reports";
+  const safeTag = String(fileTag || "report").replace(/[^a-zA-Z0-9_-]/g,"-");
+  return "jalvyapar-" + name + "-" + safeTag + (sample ? "-SAMPLE" : "") + "." + extension;
+}
+
+function validateEntries(entries) {
+  if (!Array.isArray(entries) || !entries.length) throw new Error("Select at least one report.");
+  for (const entry of entries) if (!entry?.id || !Array.isArray(entry.rows) || !Array.isArray(entry.columns) || !entry.columns.length) throw new Error("Invalid report selection.");
+  return entries;
+}
+
+export async function createReportWorkbook({ entries, periodLabel, businessName = "", sample = false }) {
+  validateEntries(entries);
   const XLSX = await import("xlsx");
-  const worksheet = XLSX.utils.json_to_sheet(rows);
-
-  worksheet["!cols"] = columns.map(([key, label]) => ({
-    wch: Math.max(
-      label.length + 4,
-      ...rows.map((row) => String(row[key] ?? "").length + 2),
-      12
-    ),
-  }));
-
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, "Monthly Report");
-  XLSX.writeFile(workbook, `amrit-jal-${reportId}-${month}.xlsx`);
-}
-
-function drawAmritJalLogo(doc, x, y) {
-  // Indigo rounded emblem box
-  doc.setFillColor(79, 70, 229);
-  doc.roundedRect(x, y, 13, 13, 3, 3, "F");
-
-  // White water-drop silhouette inside emblem
-  doc.setFillColor(255, 255, 255);
-  const cx = x + 6.5;
-  const topY = y + 2.4;
-  const bottomY = y + 8.3;
-  const r = 2.6;
-
-  doc.circle(cx, bottomY, r, "F");
-  doc.triangle(cx, topY, cx - r + 0.15, bottomY - 0.3, cx + r - 0.15, bottomY - 0.3, "F");
-
-  // Subtle indigo highlight arc inside drop
-  doc.setDrawColor(199, 210, 254);
-  doc.setLineWidth(0.45);
-  doc.line(cx - 0.9, bottomY - 0.2, cx - 0.5, bottomY + 1.1);
-}
-
-export async function exportReportPdf({ rows, columns, reportId, reportLabel, month }) {
-  const [{ jsPDF }, { autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
-  const isLandscape = columns.length > 5;
-  const doc = new jsPDF({
-    orientation: isLandscape ? "landscape" : "portrait",
-    unit: "mm",
-    format: "a4",
-  });
-
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  const marginX = 14;
-
-  // 1. Dark Slate (#161822) Header Banner
-  doc.setFillColor(22, 24, 34);
-  doc.rect(0, 0, pageWidth, 30, "F");
-
-  // Indigo-600 Bottom Accent Strip
-  doc.setFillColor(79, 70, 229);
-  doc.rect(0, 30, pageWidth, 1.5, "F");
-
-  // Brand Logo Mark
-  drawAmritJalLogo(doc, marginX, 8.5);
-
-  // Brand Name & Subtitle
-  const textStartX = marginX + 17;
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(14.5);
-  doc.text("AMRIT JAL", textStartX, 14);
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(148, 163, 184); // Slate-400
-  doc.text("Pure Water Supply & Business Ledger", textStartX, 19);
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.5);
-  doc.setTextColor(199, 210, 254); // Indigo-200
-  doc.text(reportLabel.toUpperCase(), textStartX, 25);
-
-  // Right-Side Period & Metadata
-  const generatedOn = new Date().toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.setTextColor(251, 191, 36); // Amber-400
-  doc.text(getMonthLabel(month), pageWidth - marginX, 14, { align: "right" });
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(203, 213, 225); // Slate-300
-  doc.text(
-    `Total Records: ${rows.length}`,
-    pageWidth - marginX,
-    19.5,
-    { align: "right" }
-  );
-  doc.text(
-    `Generated: ${generatedOn}`,
-    pageWidth - marginX,
-    24.5,
-    { align: "right" }
-  );
-
-  // 2. Column Alignment (Right-align money & numeric columns)
-  const columnStyles = {};
-  columns.forEach(([key], idx) => {
-    if (MONEY_KEYS.has(key) || SUMMABLE_KEYS.has(key)) {
-      columnStyles[idx] = { halign: "right" };
-    }
-  });
-
-  // 3. Auto Totals Footer Row
-  const isKeyValueReport =
-    reportId === "monthlySales" || reportId === "businessSummary";
-  const hasSummableColumn =
-    !isKeyValueReport && columns.some(([key]) => SUMMABLE_KEYS.has(key));
-
-  const footRows = [];
-  if (hasSummableColumn) {
-    const totalsRow = columns.map(([key], idx) => {
-      if (idx === 0) return "TOTAL";
-      if (!SUMMABLE_KEYS.has(key)) return "";
-
-      const sum = rows.reduce((acc, r) => acc + (Number(r?.[key]) || 0), 0);
-      return MONEY_KEYS.has(key)
-        ? formatPdfMoney(sum)
-        : sum.toLocaleString("en-IN");
-    });
-    footRows.push(totalsRow);
+  const info = [["Data source", sample ? "SAMPLE - NOT BUSINESS RECORDS" : "LIVE BUSINESS RECORDS"],["Period",periodLabel],["Business",sample ? "Illustrative sample business" : businessName],["Report","Records"],...entries.map(entry=>[entry.label,entry.rows.length])];
+  const infoSheet = XLSX.utils.aoa_to_sheet(info);
+  infoSheet["!cols"] = [{wch:34},{wch:38}];
+  XLSX.utils.book_append_sheet(workbook, infoSheet, "Report information");
+  for(const entry of entries) {
+    const worksheet = XLSX.utils.aoa_to_sheet([entry.columns.map(([,label])=>label),...entry.rows.map(row=>entry.columns.map(([key])=>excelValue(row[key])))]);
+    worksheet["!cols"] = entry.columns.map(([key,label])=>({wch:Math.min(55,Math.max(12,entry.rows.reduce((max,row)=>Math.max(max,safeText(row[key]).length+2),label.length+3)))}));
+    const name = (sample ? "Sample " : "") + entry.label;
+    XLSX.utils.book_append_sheet(workbook,worksheet,name.replace(/[:\\/?*\[\]]/g," ").slice(0,31),true);
   }
+  return { workbook, XLSX };
+}
 
-  // 4. Data Table
-  autoTable(doc, {
-    startY: 37,
-    head: [columns.map(([, label]) => label)],
-    body: rows.map((row) =>
-      columns.map(([key]) => getPdfCellValue(row, key))
-    ),
-    foot: footRows,
-    showFoot: "lastPage",
-    theme: "grid",
-    margin: { left: marginX, right: marginX, bottom: 16 },
-    styles: {
-      font: "helvetica",
-      fontSize: 8.5,
-      cellPadding: { top: 3, right: 3.5, bottom: 3, left: 3.5 },
-      textColor: [30, 41, 59],
-      lineColor: [226, 232, 240],
-      lineWidth: 0.2,
-      overflow: "linebreak",
-    },
-    headStyles: {
-      fillColor: [79, 70, 229], // Indigo-600
-      textColor: [255, 255, 255],
-      fontStyle: "bold",
-      fontSize: 8.5,
-    },
-    alternateRowStyles: {
-      fillColor: [250, 248, 245], // Warm Ivory (#faf8f5)
-    },
-    footStyles: {
-      fillColor: [238, 242, 255], // Indigo-50
-      textColor: [30, 27, 75],
-      fontStyle: "bold",
-      fontSize: 8.5,
-    },
-    columnStyles,
-    didDrawPage: () => {
-      const pageCount = doc.internal.getNumberOfPages();
-      const currentPage = doc.internal.getCurrentPageInfo().pageNumber;
+export async function exportReportsExcel(options) {
+  const {workbook,XLSX}=await createReportWorkbook(options);
+  XLSX.writeFile(workbook,exportFileName(options.entries, options.fileTag, options.sample,"xlsx"));
+}
 
-      doc.setDrawColor(226, 232, 240);
-      doc.line(marginX, pageHeight - 11, pageWidth - marginX, pageHeight - 11);
+function escapeCsv(value) {
+  let text=safeText(value);
+  // Text is untrusted; prevent spreadsheet formula execution without changing numeric cells.
+  if(typeof value !== "number" && /^[\s\uFEFF]*[=+\-@]/.test(text)) text="'"+text;
+  return '"' + text.replace(/"/g,'""') + '"';
+}
 
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
-      doc.setTextColor(100, 116, 139);
-      doc.text(
-        "Amrit Jal • Authorized Business Statement",
-        marginX,
-        pageHeight - 6.5
-      );
-      doc.text(
-        `Page ${currentPage} of ${pageCount}`,
-        pageWidth - marginX,
-        pageHeight - 6.5,
-        { align: "right" }
-      );
-    },
-  });
+export function makeReportCsv({entries,periodLabel,sample=false}) {
+  validateEntries(entries);
+  const union = new Map();
+  entries.forEach(entry=>entry.columns.forEach(([key,label])=>{if(!union.has(key))union.set(key,label);}));
+  const keys=[...union.keys()];
+  const header=["Report","Data source","Period",...union.values()].map(escapeCsv).join(",");
+  const records=entries.flatMap(entry=>entry.rows.map(row=>[entry.label,sample?"SAMPLE - NOT BUSINESS RECORDS":"LIVE BUSINESS RECORDS",periodLabel,...keys.map(key=>entry.columns.some(([column])=>column===key)?row[key]:"")].map(escapeCsv).join(",")));
+  return "\uFEFF"+[header,...records].join("\r\n");
+}
 
-  doc.save(`amrit-jal-${reportId}-${month}.pdf`);
+export function exportReportsCsv(options) {
+  const blob=new Blob([makeReportCsv(options)],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const anchor=document.createElement("a");
+  anchor.href=url;anchor.download=exportFileName(options.entries,options.fileTag,options.sample,"csv");
+  document.body.appendChild(anchor);anchor.click();anchor.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+export async function createReportPdf({entries,periodLabel,businessName="",sample=false}) {
+  validateEntries(entries);
+  const [{jsPDF},{autoTable}]=await Promise.all([import("jspdf"),import("jspdf-autotable")]);
+  const landscape=entries.length>1||entries[0].columns.length>5;
+  const doc=new jsPDF({orientation:landscape?"landscape":"portrait",unit:"mm",format:"a4"});
+  const pageWidth=doc.internal.pageSize.getWidth(),pageHeight=doc.internal.pageSize.getHeight();
+  const margin=10;
+  const printHeader=entry=>{
+    doc.setFillColor(12,45,63);doc.rect(0,0,pageWidth,34,"F");
+    doc.setFillColor(14,137,150);doc.rect(0,34,pageWidth,1,"F");
+    doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(255,255,255);doc.text("JalVyapar by Amrit Jal",margin,10);
+    doc.setFontSize(10);doc.text(entry.label.slice(0,90),margin,17);
+    doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(195,233,239);
+    doc.text((sample?"SAMPLE BUSINESS":safeText(businessName)||"Business report").slice(0,90),margin,23);
+    doc.text(safeText(periodLabel).slice(0,95),margin,29);
+    doc.setFont("helvetica","bold");doc.setTextColor(sample?255:180,sample?212:235,sample?128:240);
+    doc.text(sample?"SAMPLE - NOT BUSINESS RECORDS":"LIVE BUSINESS RECORDS",pageWidth-margin,10,{align:"right"});
+    doc.setFontSize(8);doc.text("Records: "+entry.rows.length,pageWidth-margin,23,{align:"right"});
+  };
+  const totalsFor=entry=>{
+    if(entry.id==="monthlySales"||entry.id==="businessSummary"||!entry.rows.length||!entry.columns.some(([key])=>SUMMABLE_KEYS.has(key)))return [];
+    return [entry.columns.map(([key],idx)=>idx===0?"TOTAL":SUMMABLE_KEYS.has(key)?(MONEY_KEYS.has(key)?formatPdfMoney(entry.rows.reduce((s,row)=>s+(Number(row[key])||0),0)):String(entry.rows.reduce((s,row)=>s+(Number(row[key])||0),0))):"")];
+  };
+  for (let idx=0;idx<entries.length;idx++) {
+    const entry=entries[idx];
+    if(idx)doc.addPage();
+    const columnStyles={};
+    entry.columns.forEach(([key],i)=>{if(MONEY_KEYS.has(key)||SUMMABLE_KEYS.has(key))columnStyles[i]={halign:"right"};});
+    autoTable(doc,{
+      startY:40,
+      head:[entry.columns.map(([,label])=>label)],
+      body:entry.rows.length?entry.rows.map(row=>entry.columns.map(([key])=>getPdfCellValue(row,key))):[entry.columns.map((_,i)=>i===0?"No records in selected period":"")],
+      foot:totalsFor(entry),showFoot:"lastPage",theme:"grid",margin:{top:40,left:margin,right:margin,bottom:16},columnStyles,
+      styles:{font:"helvetica",fontSize:8,cellPadding:2.5,overflow:"linebreak",textColor:[30,41,59],lineColor:[226,232,240],lineWidth:.15},
+      headStyles:{fillColor:[13,106,122],textColor:[255,255,255],fontStyle:"bold"},
+      alternateRowStyles:{fillColor:[244,248,250]},footStyles:{fillColor:[225,240,243],textColor:[14,59,71],fontStyle:"bold"},
+      didDrawPage:()=>printHeader(entry),
+    });
+  }
+  const count=doc.internal.getNumberOfPages();
+  for(let i=1;i<=count;i++){
+    doc.setPage(i);doc.setDrawColor(205,215,226);doc.line(margin,pageHeight-12,pageWidth-margin,pageHeight-12);
+    doc.setFont("helvetica","normal");doc.setTextColor(100,116,139);doc.setFontSize(8);
+    doc.text(sample?"SAMPLE ONLY - illustrative data":"JalVyapar | Generated business report",margin,pageHeight-7);
+    doc.text("Page "+i+" of "+count,pageWidth-margin,pageHeight-7,{align:"right"});
+  }
+  return doc;
+}
+
+export async function exportReportsPdf(options) {
+  const doc=await createReportPdf(options);
+  doc.save(exportFileName(options.entries, options.fileTag, options.sample,"pdf"));
+}
+
+// Compatibility for earlier standalone report callers.
+export async function exportReportExcel({rows,columns,reportId,reportLabel,month}) {
+  return exportReportsExcel({entries:[{id:reportId,label:reportLabel||REPORT_ITEMS.find(item=>item.id===reportId)?.label||reportId,rows,columns}],periodLabel:getMonthLabel(month),fileTag:month});
+}
+export async function exportReportPdf({rows,columns,reportId,reportLabel,month}) {
+  return exportReportsPdf({entries:[{id:reportId,label:reportLabel,rows,columns}],periodLabel:getMonthLabel(month),fileTag:month});
 }

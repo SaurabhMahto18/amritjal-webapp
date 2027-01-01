@@ -1025,9 +1025,7 @@ export default function AppRouter() {
 
             <Route
               path="/reports/bulk"
-              element={
-                <PlaceholderPage title="Bulk Reports" />
-              }
+              element={<ReportsPage bulk />}
             />
 
             {/* =====================================

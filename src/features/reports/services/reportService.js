@@ -1,7 +1,8 @@
 
 import { supabase } from "../../../lib/supabase/client";
+import { readCompletePages, readIdBatches } from "../../deliveries/services/readCompletePages.js";
 
-async function getBusinessId() {
+async function getBusiness() {
   const { data: authData, error: authError } = await supabase.auth.getUser();
 
   if (authError) throw authError;
@@ -12,7 +13,7 @@ async function getBusinessId() {
 
   const { data, error } = await supabase
     .from("businesses")
-    .select("id")
+    .select("id,name")
     .eq("owner_id", authData.user.id)
     .maybeSingle();
 
@@ -22,7 +23,7 @@ async function getBusinessId() {
     throw new Error("Business not found for this account.");
   }
 
-  return data.id;
+  return data;
 }
 
 function monthRange(month) {
@@ -48,39 +49,52 @@ function amount(value) {
   return Number(value || 0);
 }
 
+
+export function validateReportRange(fromDate, toDate) {
+  const valid = value => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
+    const date = new Date(value + "T00:00:00Z");
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
+  };
+  if (!valid(fromDate) || !valid(toDate) || fromDate > toDate) {
+    throw new Error("Select a valid reporting date range.");
+  }
+  return { fromDate, toDate };
+}
+
+async function fetchScoped(table, select, businessId, configure = query => query) {
+  return readCompletePages(options => configure(
+    supabase.from(table).select(select, options).eq("business_id", businessId)
+  ).order("id", { ascending: true }));
+}
+
 async function fetchRows(table, select, businessId, dateColumn, range) {
-  const { data, error } = await supabase
-    .from(table)
-    .select(select)
-    .eq("business_id", businessId)
-    .gte(dateColumn, range.fromDate)
-    .lte(dateColumn, range.toDate)
-    .order(dateColumn, { ascending: false });
-
-  if (error) throw error;
-
-  return data || [];
+  return fetchScoped(table, select, businessId, query => query
+    .gte(dateColumn, range.fromDate).lte(dateColumn, range.toDate)
+    .order(dateColumn, { ascending: false }));
 }
 
 export async function getMonthlyReportData(month) {
-  const range = monthRange(month);
-  const businessId = await getBusinessId();
+  return getReportData({ ...monthRange(month), month });
+}
 
+export async function getReportData({ fromDate, toDate, month = null }) {
+  const range = validateReportRange(fromDate, toDate);
+  const business = await getBusiness();
+  const businessId = business.id;
   const [
-    customersRes,
+    customerRows,
     deliveries,
     payments,
     expenses,
     invoices,
-    employeesRes,
+    employeeRows,
     dispatches,
     salaryTransactions,
     attendance,
+    eventResult,
   ] = await Promise.all([
-    supabase
-      .from("customers")
-      .select("id,name,phone,status,archived,opening_balance")
-      .eq("business_id", businessId),
+    fetchScoped("customers", "id,name,phone,status,archived,opening_balance", businessId, query => query.order("name")),
 
     fetchRows(
       "deliveries",
@@ -92,7 +106,7 @@ export async function getMonthlyReportData(month) {
 
     fetchRows(
       "payments",
-      "id,customer_id,payment_date,amount,payment_method,customers(name)",
+      "id,customer_id,event_id,payment_date,amount,payment_method:method,reference_no,customers(name)",
       businessId,
       "payment_date",
       range
@@ -114,11 +128,7 @@ export async function getMonthlyReportData(month) {
       range
     ),
 
-    supabase
-      .from("staff_employees")
-      .select("id,name,phone,role,joining_date,monthly_salary,status")
-      .eq("business_id", businessId)
-      .order("name"),
+    fetchScoped("staff_employees", "id,name,phone,role,joining_date,monthly_salary,status", businessId, query => query.order("name")),
 
     fetchRows(
       "staff_dispatches",
@@ -143,17 +153,25 @@ export async function getMonthlyReportData(month) {
       "attendance_date",
       range
     ),
+    fetchRows("events", "id,event_name,start_on,end_on,status,payment_status,event_invoice,due_amount,advance_amount,event_payment,delivered,received,customers(name)", businessId, "start_on", range).then(rows=>({rows})).catch(error=>({error})),
   ]);
 
-  for (const result of [customersRes, employeesRes]) {
-    if (result.error) throw result.error;
+  const customers = customerRows.filter(customer => !customer.archived);
+  const employees = employeeRows;
+  const events = eventResult.rows || [];
+  const unavailableReports = {};
+  if(eventResult.error) unavailableReports.events = "Event records could not be loaded. Other reports remain available.";
+  const eventNameById = new Map(events.map(event => [event.id, event.event_name]));
+  const externalEventIds = [...new Set(payments.map(row => row.event_id).filter(id => id && !eventNameById.has(id)))];
+  try {
+    const relatedEvents = await readIdBatches(externalEventIds, ids =>
+      fetchScoped("events", "id,event_name", businessId, query => query.in("id", ids))
+    );
+    relatedEvents.forEach(event => eventNameById.set(event.id, event.event_name));
+    if(externalEventIds.some(id => !eventNameById.has(id))) unavailableReports.eventPayments = "Some linked event records are unavailable. Export is blocked to avoid an incomplete report.";
+  } catch {
+    unavailableReports.eventPayments = "Linked event records could not be loaded. Export is blocked to avoid an incomplete report.";
   }
-
-  const customers = (customersRes.data || []).filter(
-    (customer) => !customer.archived
-  );
-
-  const employees = employeesRes.data || [];
 
   const normalizedDeliveries = deliveries.map((row) => ({
     ...row,
@@ -281,6 +299,10 @@ export async function getMonthlyReportData(month) {
   return {
     month,
     range,
+    businessName: business.name || "",
+    unavailableReports,
+    events,
+    eventPayments: normalizedPayments.filter(row => row.event_id).map(row => ({ ...row, event_name: eventNameById.get(row.event_id) || "Unknown event" })),
     customers,
     deliveries: normalizedDeliveries,
     payments: normalizedPayments,
