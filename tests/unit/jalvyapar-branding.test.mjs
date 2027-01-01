@@ -19,6 +19,7 @@ test("approved branding assets, protected app identity and shared layout", async
   const sidebar = await read("src/components/layout/Sidebar.jsx");
   assert.doesNotMatch(sidebar,/BrandWordmark|COMPACT_LOGO_PATH/);
   assert.match(sidebar,/jv-owner-name/);
+  assert.match(sidebar,/\{mobile \? \([\s\S]*?jv-owner-name[\s\S]*?\) : \([\s\S]*?src="\/jalvyapar-logo-dark\.svg"/);
   assert.match(sidebar,/jv-owner-dashboard-link/);
   assert.doesNotMatch(sidebar,/toggleCollapsed|PanelLeftClose|Expand sidebar|Squeeze sidebar/);
   const layout = await read("src/app/AppLayout.jsx");

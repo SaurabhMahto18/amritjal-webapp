@@ -1,7 +1,7 @@
 import { BrandLogo } from "../../../components/common/BrandLogo";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "../../../lib/supabase";
 import { catalogPrice, catalogCapacity, catalogCanChoose, catalogOffers, resolveSubscriptionCatalog } from "../services/subscriptionCatalog.js";
 
@@ -782,6 +782,7 @@ export default function PublicSubscriptionPage({
 }) {
   const { t: amritStaticT } = useAmritStaticLanguage();
   const navigate = useNavigate();
+  const location = useLocation();
   const initialTabSetRef = useRef(false);
 
   const [tab, setTab] = useState("plans");
@@ -1143,6 +1144,7 @@ export default function PublicSubscriptionPage({
   return (
     <main className="min-h-screen bg-[#faf8f5] text-slate-900">
       <div className="mx-auto w-full max-w-6xl space-y-4 px-3 pb-14 pt-3.5 sm:space-y-5 sm:px-6 sm:pt-5">
+        {location.state?.lockedFeature&&<div role="status" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">{amritStaticT("Premium plan required")} · {amritStaticT("Choose a subscription to unlock this feature.")}</div>}
         {/* Compact Brand Header */}
         <header className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">

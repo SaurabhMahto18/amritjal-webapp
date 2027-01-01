@@ -21,6 +21,7 @@ test("PWA language downloads are on-demand, hashed and same-origin only",async()
 test("dashboard actual service reads customer payments only and exposes full filtered history",async()=>{
  let src=await readFile(new URL("../../src/features/dashboard/services/dashboardService.js",import.meta.url),"utf8");
  src=src.replace(/^import .*supabase\/client\.js";/m,"const supabase = globalThis.__fixtureDashboardSupabase;");
+ src=src.replace("../../deliveries/services/readCompletePages.js",new URL("../../src/features/deliveries/services/readCompletePages.js",import.meta.url).href);
  const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const rows={
  businesses:[{id:"b1",name:"fixture",owner_id:"u1",currency_code:"INR",timezone:"Asia/Kolkata"}],
@@ -36,7 +37,7 @@ test("dashboard actual service reads customer payments only and exposes full fil
     const projection=fields.trim()==="*"||fields.includes("(")?result:result.map(row=>Object.fromEntries(fields.split(",").map(s=>s.trim()).filter(Boolean).map(key=>[key,row[key]])));
     return Promise.resolve({data:single?(projection[0]||null):projection,error:null});
   }
-  return {select(s){fields=s;return this},eq(k,v){filters.push([k,v]);result=result.filter(row=>row[k]===v);return this},order(){return this},limit(n){result=result.slice(0,n);return this},maybeSingle(){return complete(true)},then(r,j){return complete().then(r,j)}};
+  return {select(s){fields=s;return this},eq(k,v){filters.push([k,v]);result=result.filter(row=>row[k]===v);return this},order(){return this},range(from,to){const count=result.length;return complete().then(r=>({...r,count,data:r.data.slice(from,to+1)}))},limit(n){result=result.slice(0,n);return this},maybeSingle(){return complete(true)},then(r,j){return complete().then(r,j)}};
  }};
  try{
  const {getDashboardSummary}=await import("data:text/javascript;base64,"+Buffer.from(src).toString("base64"));

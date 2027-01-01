@@ -1,3 +1,4 @@
+import { useFeatureAccess } from "../../subscription/services/FeatureAccessBoundary";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -759,6 +760,7 @@ export default function CustomerDetailPage() {
   const { t: amritStaticT } = useAmritStaticLanguage();
   const { customerId } = useParams();
   const navigate = useNavigate();
+  const featureAccess = useFeatureAccess();
 
   const [customer, setCustomer] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -1364,11 +1366,13 @@ export default function CustomerDetailPage() {
   };
 
   function handleTabChange(nextTab) {
+    if(!featureAccess.canSection(tabToSection[nextTab] || "Profile")){navigate("/subscription",{state:{lockedFeature:nextTab}});return;}
     setActiveTab(nextTab);
     setActiveSection(tabToSection[nextTab] || "Profile");
   }
 
   function handleSectionChange(nextSection) {
+    if(!featureAccess.canSection(nextSection)){navigate("/subscription",{state:{lockedFeature:nextSection}});return;}
     setActiveSection(nextSection);
 
     const sectionToTab = {
@@ -1386,6 +1390,7 @@ export default function CustomerDetailPage() {
   }
 
   function renderSection() {
+    if(!featureAccess.canSection(activeSection))return <Link to="/subscription" className="inline-flex rounded-xl bg-indigo-600 px-4 py-3 text-white">Premium plan required · Subscribe</Link>;
     switch (activeSection) {
       case "Profile":
         return (

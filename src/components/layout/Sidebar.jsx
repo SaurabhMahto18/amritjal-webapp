@@ -1,3 +1,4 @@
+import { useFeatureAccess } from "../../features/subscription/services/FeatureAccessBoundary";
 import { appVersion } from "../../pwa/pwa";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { Link, NavLink } from "react-router-dom";
@@ -20,6 +21,7 @@ import {
   FileSpreadsheet,
   FileText,
   LogOut,
+  LockKeyhole,
   MessageSquare,
   Receipt,
   Truck,
@@ -29,6 +31,7 @@ import {
   Wallet,
   X,
   Settings,
+  ShieldCheck,
   Route,
   MessageCircle,
   Megaphone,
@@ -93,6 +96,17 @@ html[data-theme="dark"] .jv-owner-sidebar .jv-owner-identity-link {background:li
 .jv-owner-sidebar .jv-owner-identity-link .jv-owner-name {color:#fff!important;font-size:18px;letter-spacing:-.025em;}
 .jv-owner-sidebar .jv-owner-identity-link .jv-owner-role {color:#d1edf2!important;}
 .jv-owner-sidebar .jv-owner-role::before {background:#68dec2;}
+.jv-owner-sidebar .jv-owner-brand-link {display:flex;align-items:center;justify-content:flex-start;min-height:78px;padding:8px 15px;}
+.jv-owner-sidebar .jv-owner-brand-logo {display:block;width:206px;max-width:100%;height:62px;object-fit:contain;object-position:left center;}
+/* Desktop: logo and reorder control share one header; mobile layout is unchanged. */
+.jv-owner-sidebar[data-sidebar-variant="desktop"] .jv-owner-header {flex-direction:row;align-items:center;gap:2px;padding:0 12px 0 0;background:linear-gradient(115deg,#12344c,#185362);margin-bottom:7px;}
+html[data-theme="dark"] .jv-owner-sidebar[data-sidebar-variant="desktop"] .jv-owner-header {background:linear-gradient(115deg,#132b40,#174955);}
+.jv-owner-sidebar[data-sidebar-variant="desktop"] .jv-owner-brand-link {flex:1;min-width:0;width:auto;padding:7px 5px 7px 12px;background:transparent!important;}
+.jv-owner-sidebar[data-sidebar-variant="desktop"] .jv-owner-brand-link:hover {background:transparent!important;opacity:.9;}
+.jv-owner-sidebar[data-sidebar-variant="desktop"] .jv-owner-brand-logo {width:100%;height:59px;}
+.jv-owner-sidebar[data-sidebar-variant="desktop"] .jv-owner-header .amrit-sidebar-action-controls {width:auto;padding:0;flex:none;min-height:32px;justify-content:center;}
+.jv-owner-sidebar[data-sidebar-variant="desktop"] .jv-owner-header .amrit-sidebar-action-controls button {width:30px;height:30px;color:#e3f5fa!important;border-color:#b6eff34a;background:#ffffff12;}
+.jv-owner-sidebar[data-sidebar-variant="desktop"] .jv-owner-header .amrit-sidebar-action-controls button[aria-pressed="true"],.jv-owner-sidebar[data-sidebar-variant="desktop"] .jv-owner-header .amrit-sidebar-action-controls button:hover {background:#ffffff26;}
 .jv-owner-sidebar .jv-owner-header .amrit-sidebar-action-controls {padding:0 12px;}
 .jv-owner-sidebar .jv-owner-navigation {padding:2px 10px 10px;}
 .jv-owner-sidebar .jv-owner-group {padding:0 0 9px;border:0;border-bottom:1px solid var(--rail-line);border-radius:0;background:transparent;}
@@ -169,6 +183,7 @@ const DEFAULT_GROUPS = [
       { label: "Ledger", path: "/ledger", icon: BookOpen },
       { label: "Invoices", path: "/invoices", icon: FileText },
       { label: "Expenses", path: "/expenses", icon: Receipt },
+      { label: "Security Deposits", path: "/security-deposits", icon: ShieldCheck },
       {
         label: "Wallet Transactions",
         path: "/wallet-transactions",
@@ -259,6 +274,7 @@ function moveArrayItem(list, index, direction) {
 
 const Sidebar = memo(function Sidebar({ onNavigate, onLogout, mobile = false, ownerName, ownerRole }) {
   const { t } = useLanguage();
+  const featureAccess = useFeatureAccess();
   const [unreadAnnouncements, setUnreadAnnouncements] = useState(0);
   const [editOrder, setEditOrder] = useState(false);
   const displayName = String(ownerName || "").trim() || t("Agency Owner");
@@ -358,24 +374,34 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, mobile = false, ow
   return (
     <aside
       aria-label={t("Workspace sidebar")}
+      data-sidebar-variant={mobile ? "mobile" : "desktop"}
       className="amrit-owner-sidebar jv-owner-sidebar relative flex h-full w-full min-h-0 max-w-full flex-col overflow-hidden border-r border-indigo-500/15 bg-gradient-to-b from-[#0E1019] via-[#131624] to-[#0B0D14] text-slate-300 antialiased"
     >
       <style>{SIDEBAR_DESIGN_CSS}</style>
 
       {/* OWNER NAME AND NAVIGATION CONTROLS */}
       <div className="jv-owner-header relative shrink-0">
-        <Link
-          to="/dashboard"
-          onClick={onNavigate}
-          aria-label={[displayName, t("Go to Dashboard")].join(" | ")}
-          title={displayName}
-          className="jv-owner-identity-link focus-visible:outline-2 focus-visible:outline-indigo-500"
-        >
-          <strong className="jv-owner-name" title={displayName}>{displayName}</strong>
-          <small className="jv-owner-role">{t(ownerRole || "Agency Owner")}</small>
-        </Link>
+        {mobile ? (
+          <Link
+            to="/dashboard"
+            onClick={onNavigate}
+            aria-label={[displayName, t("Go to Dashboard")].join(" | ")}
+            title={displayName}
+            className="jv-owner-identity-link focus-visible:outline-2 focus-visible:outline-indigo-500"
+          >
+            <strong className="jv-owner-name" title={displayName}>{displayName}</strong>
+            <small className="jv-owner-role">{t(ownerRole || "Agency Owner")}</small>
+          </Link>
+        ) : (
+          <Link to="/dashboard" onClick={onNavigate}
+            aria-label={"JalVyapar by Amrit Jal | " + t("Go to Dashboard")}
+            title="JalVyapar by Amrit Jal"
+            className="jv-owner-identity-link jv-owner-brand-link focus-visible:outline-2 focus-visible:outline-indigo-500">
+            <img src="/jalvyapar-logo-dark.svg" alt="JalVyapar by Amrit Jal" width="675" height="232" decoding="async" className="jv-owner-brand-logo"/>
+          </Link>
+        )}
         <div className="amrit-sidebar-action-controls flex shrink-0 items-center gap-1.5">
-          <span className="jv-owner-nav-caption">{t("Main navigation")}</span>
+          {mobile && <span className="jv-owner-nav-caption">{t("Main navigation")}</span>}
           <button
             type="button"
             onClick={() => setEditOrder((prev) => !prev)}
@@ -538,7 +564,8 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, mobile = false, ow
                           end={Boolean(end)}
                           onClick={onNavigate}
                           title={t(label)}
-                          aria-label={t(label)}
+                          aria-label={t(label)+(featureAccess.canAccess(path)?"":" · "+t("Premium plan required"))}
+                          data-feature-locked={!featureAccess.canAccess(path)}
                           className={({ isActive }) =>
                             `sidebar-menu-item group relative flex min-h-[38px] items-center rounded-xl transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
                               "py-1.5 text-[12.5px] font-semibold"
@@ -595,11 +622,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, mobile = false, ow
                                     </span>
                                   )}
 
-                                <ChevronRight
-                                  size={14}
-                                  aria-hidden="true"
-                                  className="jv-owner-chevron ml-1 shrink-0"
-                                />
+                                {featureAccess.canAccess(path) ? <ChevronRight size={14} aria-hidden="true" className="jv-owner-chevron ml-1 shrink-0"/> : <LockKeyhole size={14} aria-hidden="true" className="ml-1 shrink-0 text-amber-500"/>}
                               </div>
                             </>
                           )}

@@ -1,10 +1,12 @@
+import { useFeatureAccess } from "../../subscription/services/FeatureAccessBoundary";
 import { warmDashboardQuickAction } from "../components/dashboardQuickActionLoaders.js";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useLanguage } from "../../../i18n/LanguageProvider";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   AlertCircle,
+  LockKeyhole,
   UserRound as NavUserRound,
   ClipboardList,
   Route,
@@ -40,6 +42,7 @@ import {
 import BusinessTrendChart from "../components/BusinessTrendChart";
 import dashboardService from "../services/dashboardService";
 import "./dashboard-desktop.css";
+import "./dashboard-mobile-native.css";
 
 /* =========================================
    HELPERS
@@ -477,6 +480,7 @@ const MOBILE_FEATURE_GROUPS = [
     ["Invoices", "/invoices", FileText, "bg-rose-50 text-rose-700 ring-rose-100"],
     ["Ledger", "/ledger", BookOpen, "bg-indigo-50 text-indigo-700 ring-indigo-100"],
     ["Expenses", "/expenses", Receipt, "bg-rose-50 text-rose-700 ring-rose-100"],
+    ["Security Deposits", "/security-deposits", ShieldCheck, "bg-teal-50 text-teal-700 ring-teal-100"],
     ["Wallet Transactions", "/wallet-transactions", Wallet, "bg-emerald-50 text-emerald-700 ring-emerald-100"],
     ["Monthly Card", "/monthly-card", FileSpreadsheet, "bg-indigo-50 text-indigo-700 ring-indigo-100"],
     ["Reports", "/reports", BarChart3, "bg-violet-50 text-violet-700 ring-violet-100"],
@@ -505,51 +509,40 @@ function subscribeMobileOverview(callback) {
   return () => query.removeEventListener("change", callback);
 }
 
-function MobileOverview({ summary, navigate, onQuickCreate, money, number }) {
+function MobileOverview({ summary, navigate, onQuickCreate, money, number, featureAccess }) {
   const { t } = useLanguage();
-  const quickOrder = ["/deliveries", "/payments", "/customers", "/expenses", "/jars", "/products", "/groups", "/events"];
-  return <div className="space-y-3.5" data-mobile-overview>
-    <section className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_24px_rgba(32,34,58,0.04)]">
-      <div className="grid grid-cols-2 gap-2.5">
-        <button type="button" onClick={() => navigate("/payments")} className="flex min-w-0 items-center gap-2 rounded-2xl border border-emerald-200/70 bg-gradient-to-r from-emerald-50/80 to-white p-2.5 text-left active:scale-[0.98]">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"><HandCoins size={15}/></span>
-          <span className="min-w-0"><span className="block text-[10px] font-bold leading-tight text-emerald-800">{t("Collected today")}</span><strong className="block break-words text-sm font-extrabold text-[#20223A] tabular-nums">{money(summary?.todayCollection)}</strong></span>
-        </button>
-        <button type="button" onClick={() => navigate("/ledger")} className="flex min-w-0 items-center gap-2 rounded-2xl border border-amber-200/70 bg-gradient-to-r from-amber-50/80 to-white p-2.5 text-left active:scale-[0.98]">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700"><Wallet size={15}/></span>
-          <span className="min-w-0"><span className="block text-[10px] font-bold leading-tight text-amber-800">{t("Customer due")}</span><strong className="block break-words text-sm font-extrabold text-[#20223A] tabular-nums">{money(summary?.outstandingBalance)}</strong></span>
-        </button>
-      </div>
-      <button type="button" onClick={() => navigate("/jars")} className="mt-2.5 flex w-full flex-wrap items-center justify-between gap-1.5 rounded-xl border border-[#ECEAE2] bg-[#FAF9F5] px-3 py-2 text-[11px] text-left">
-        <span className="flex items-center gap-1.5 font-bold text-[#20223A]"><Droplets size={14} className="text-sky-600"/>{t("Today Jars:")}</span>
-        <span className="font-semibold text-slate-600 tabular-nums"><strong className="font-extrabold text-sky-700">{number(summary?.todayJarCount)}</strong> {t("Delivered")} · <strong className="font-extrabold text-emerald-700">{number(summary?.todayReturnedJarCount)}</strong> {t("Returned")}</span>
+  const quickOrder = ["/deliveries", "/payments", "/customers", "/groups", "/expenses", "/events", "/jars", "/products"];
+  // Same tile order as the native owner dashboard, retaining the web-only bulk report and settings routes.
+  const featureOrder = ["/deliveries","/deliveries/bulk","/jars","/routes","/events","/products","/customers","/groups","/employees","/employee-payments","/payments","/ledger","/invoices","/expenses","/security-deposits","/wallet-transactions","/monthly-card","/reports","/reports/bulk","/subscription","/whatsapp","/sms","/support","/announcements","/settings"];
+  const links = new Map(MOBILE_FEATURE_GROUPS.flatMap(group => group.items).map(item => [item[1],item]));
+  const subscription = summary?.subscription;
+  const customerCount = summary?.activeCustomers;
+  const limit = subscription?.customerLimit ?? subscription?.limit;
+  const finiteLimit = subscription?.exists && !subscription?.unlimited && limit != null && Number.isFinite(Number(limit)) && Number(limit)>0;
+  const countKnown = customerCount != null && Number.isFinite(Number(customerCount)) && Number(customerCount)>=0;
+  const usage = finiteLimit && countKnown ? safePercent(customerCount,limit) : 0;
+  const plan = subscription?.planName || subscription?.plan?.name || t("Checking plan.");
+  return <div className="jv-native-overview" data-mobile-overview>
+    <section className="jv-native-summary-grid" aria-label={t("Business overview")}>
+      <button type="button" onClick={() => navigate("/payments")} className="jv-native-summary-card jv-native-received">
+        <span className="jv-native-summary-label"><HandCoins size={16}/><span>{t("Today's payment received")}</span><ArrowRight size={13}/></span>
+        <strong className="jv-native-amount">{money(summary?.todayCollection)}</strong>
+        <span className="jv-native-summary-caption"><CalendarDays size={12}/>{formatDate(summary?.today || new Date().toISOString())}</span>
       </button>
+      <button type="button" onClick={() => navigate("/subscription")} className="jv-native-summary-card jv-native-capacity" aria-label={t("Customers")+": "+number(customerCount)+(finiteLimit?" / "+number(limit):"")}>
+        <span className="jv-native-summary-label"><Users size={16}/><span>{t("Customers")}</span><ArrowRight size={13}/></span>
+        <span className="jv-native-usage">
+          <span className="jv-native-ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" className="jv-native-ring-track"/>{usage>0&&<circle cx="32" cy="32" r="27" pathLength="100" strokeDasharray={usage+" "+(100-usage)} transform="rotate(-90 32 32)" className="jv-native-ring-fill"/>}</svg><strong>{countKnown?number(customerCount):"-"}</strong></span>
+          <span className="jv-native-plan"><span>{finiteLimit?t("of")+" "+number(limit):subscription?.unlimited?t("Unlimited"):t("Active customers")}</span><b>{plan}</b></span>
+        </span>
+      </button>
+      <button type="button" onClick={() => navigate("/reports")} className="jv-native-reports-link"><BarChart3 size={19}/><span>{t("View business reports")}</span><ArrowRight size={15}/></button>
     </section>
-    <section className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_8px_24px_rgba(32,34,58,0.04)]">
-      <div className="mb-2.5 flex items-center justify-between px-0.5">
-        <h2 className="text-[13px] font-extrabold tracking-tight text-[#20223A]">{t("Quick Create")}</h2>
-        <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700">{t("Tap to add")}</span>
-      </div>
-      <div className="-mx-1 overflow-x-auto overscroll-x-contain px-1 pb-1 [scrollbar-width:thin]" data-mobile-quick-strip>
-        <div className="flex w-max gap-3">
-          {quickOrder.map(path => QUICK_ACTIONS.find(item=>item.path===path)).map(item => <button key={item.path} type="button" data-dashboard-action={item.path} aria-label={t(item.label)} onPointerEnter={() => warmDashboardQuickAction(item.path)} onFocus={() => warmDashboardQuickAction(item.path)} onPointerDown={() => warmDashboardQuickAction(item.path)} onClick={() => onQuickCreate(item)} className="flex w-[58px] shrink-0 flex-col items-center gap-1.5 rounded-lg text-center transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-indigo-400 active:scale-90">
-            <span className="relative flex size-11 items-center justify-center rounded-2xl border border-indigo-200/60 bg-gradient-to-br from-[#EEF0FF] via-[#F5F6FF] to-white text-[#4F46E5] shadow-2xs">
-              <item.icon size={19}/><span className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[#4F46E5] text-white shadow-xs ring-2 ring-white"><Plus size={10} strokeWidth={2.5}/></span>
-            </span>
-            <span className="break-words text-[10px] font-bold leading-3 text-[#20223A]">{t(item.shortLabel)}</span>
-          </button>)}
-        </div>
-      </div>
-    </section>
-    {MOBILE_FEATURE_GROUPS.map(group => <section key={group.title} className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_6px_24px_rgba(32,34,58,0.04)]">
-      <h2 className="mb-2.5 px-0.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">{t(group.title)}</h2>
-      <div className="grid grid-cols-3 gap-2">
-        {group.items.map(([label,path,Icon,tone]) => <button key={path} type="button" data-mobile-feature={path} onClick={() => navigate(path)} className="flex min-h-[70px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#ECEAE2] bg-[#FAF9F5] px-1.5 py-2 text-center transition duration-150 active:scale-[0.97] active:bg-white focus-visible:ring-2 focus-visible:ring-indigo-400">
-          <span className={"flex size-8.5 items-center justify-center rounded-xl ring-1 " + tone}><Icon size={17} strokeWidth={2}/></span>
-          <span className="break-words text-[10px] font-bold leading-3 text-[#20223A]">{t(label)}</span>
-        </button>)}
-      </div>
-    </section>)}
+    <section className="jv-native-feature-directory"><h2>{t("All features")}</h2><div className="jv-native-features-grid" aria-label={t("Business features")}>
+      {featureOrder.map(path => links.get(path)).filter(Boolean).map(([label,path,Icon],index) => <button key={path} type="button" data-mobile-feature={path} data-feature-locked={!featureAccess.canAccess(path)} data-native-accent={index%6} onClick={() => navigate(path)}>
+        <span className="jv-native-feature-icon"><Icon size={23} strokeWidth={1.9}/></span><span className="jv-native-feature-label">{t(label)}</span>{!featureAccess.canAccess(path)&&<LockKeyhole className="jv-feature-lock" size={12} aria-label={t("Premium plan required")}/>}
+      </button>)}
+    </div></section>
   </div>;
 }
 function DashboardActivityDetails({ mobile, children }) {
@@ -564,13 +557,81 @@ function DashboardActivityDetails({ mobile, children }) {
 }
 
 
+
+function MobileBusinessOverview({summary,navigate,money,number}) {
+  const {t}=useLanguage();
+  const [deliveryKind,setDeliveryKind]=useState("all"),[deliveryDate,setDeliveryDate]=useState("today"),[invoiceKind,setInvoiceKind]=useState("all"),[invoiceDate,setInvoiceDate]=useState("allTime"),[profitDate,setProfitDate]=useState("today"),[expenseDate,setExpenseDate]=useState("today"),[paymentDate,setPaymentDate]=useState("today"),[threshold,setThreshold]=useState("10"),[group,setGroup]=useState("all");
+  const [inventory,setInventory]=useState(null),[groups,setGroups]=useState(null),[stockFailed,setStockFailed]=useState(false),[groupsFailed,setGroupsFailed]=useState(false);
+  useEffect(()=>{let alive=true;if(!summary?.business?.id)return;setStockFailed(false);setGroupsFailed(false);setInventory(null);setGroups(null);import("../../jars/services/jarService").then(({jarService})=>jarService.getInventorySummary()).then(v=>{if(alive)setInventory(v.products||[]);},()=>{if(alive)setStockFailed(true);});dashboardService.getMobileGroups().then(v=>{if(alive)setGroups(v);},()=>{if(alive)setGroupsFailed(true);});return()=>{alive=false;};},[summary?.business?.id]);
+  if(!summary)return <p role="status" className="jv-business-card">{t("Loading...")}</p>;
+  const sum=(rows,key)=>rows.reduce((n,r)=>n+(Number(r[key])||0),0);
+  const matches=(rows,key,date)=>rows.filter(r=>isWithinDateFilter(r[key]||r.date,date,summary.today));
+  const kinds=[["all","All"],["regular","Regular"],["event","Event"]];
+  const filters=(label,date,setDate)=> <MobileFilterSelect label={t(label)} value={date} onChange={setDate} options={DATE_FILTER_OPTIONS}/>;
+  const kindFilter=(label,kind,setKind)=><MobileFilterSelect label={t(label)} value={kind} onChange={setKind} options={kinds}/>;
+  const card=(title,action,body)=><section className="jv-business-card"><header><h2>{t(title)}</h2>{action}</header>{body}</section>;
+  const link=(path)=><button className="jv-business-link" onClick={()=>navigate(path)}>{t("View more")} <ArrowRight size={14}/></button>;
+  const empty=(label="No records available")=><p className="jv-business-empty">{t(label)}</p>;
+  const table=(head,rows)=><div className="jv-business-table"><table><thead><tr>{head.map(h=><th key={h}>{t(h)}</th>)}</tr></thead><tbody>{rows.map((row,i)=><tr key={i}>{row.map((value,j)=><td key={j}>{value}</td>)}</tr>)}</tbody></table>{!rows.length&&empty()}</div>;
+  const donut=(parts,center)=>{const colors=["#6366f1","#0d9488","#0ea5e9","#d97706","#db2777","#8b5cf6"];const total=parts.reduce((n,v)=>n+Math.max(0,v),0);let progress=0;const slices=parts.map((v,i)=>{const start=progress;progress+=total?Math.max(0,v)/total*100:0;return colors[i%colors.length]+" "+start+"% "+progress+"%";});return <div className="jv-business-donut" style={{background:total?"conic-gradient("+slices.join(",")+")":"#a1a1aa55"}}><div>{center}</div></div>;};
+  const deliveries=matches(summary.allDeliveries||[],"delivery_date",deliveryDate).filter(r=>deliveryKind==="all"||getRecordKind(r)===deliveryKind);
+  const ids=new Set(deliveries.map(r=>r.id));const byProduct=new Map();
+  const productNames=new Map((summary.products||[]).map(r=>[r.id,r.name]));
+  const deliveryItems=(summary.allDeliveryItems||[]).filter(r=>ids.has(r.delivery_id));const withItems=new Set(deliveryItems.map(r=>r.delivery_id));
+  for(const row of deliveryItems){const key=row.product_id;const p=byProduct.get(key)||{name:productNames.get(key)||t("Unknown product"),delivered:0,received:0,amount:0};p.delivered+=Number(row.quantity_delivered)||0;p.received+=Number(row.quantity_returned)||0;p.amount+=Number(row.line_total)||0;byProduct.set(key,p);}
+  const productRows=[...byProduct.values()];
+  const todayDeliveries=matches(summary.allDeliveries||[],"delivery_date","today"),todayPayments=matches(summary.allPayments||[],"payment_date","today");
+  const customerGroup=new Map((summary.customerGroups||[]).map(r=>[r.id,r.group_id]));const groupNames=new Map((groups||[]).map(r=>[r.id,r.name]));
+  const groupRows=new Map();
+  const addGroup=(row,isPayment)=>{const id=customerGroup.get(row.customer_id)||"unassigned";const g=groupRows.get(id)||{id,name:groupNames.get(id)||(id==="unassigned"?t("Unassigned"):t("Unknown group")),delivered:0,received:0,paid:0};if(isPayment)g.paid+=Number(row.amount)||0;else{g.delivered+=Number(row.jar_quantity)||0;g.received+=Number(row.jars_received)||0;}groupRows.set(id,g);};
+  todayDeliveries.forEach(r=>addGroup(r,false));todayPayments.forEach(r=>addGroup(r,true));
+  const validInvoices=matches(summary.allInvoices||[],"invoice_date",invoiceDate).filter(r=>!["draft","void","cancelled","canceled"].includes(String(r.status).toLowerCase())&&(invoiceKind==="all"||getRecordKind(r)===invoiceKind));
+  let overdue=0,notDue=0,noDueDate=0;
+  for(const row of validInvoices){const due=Math.max(0,(Number(row.total_amount??row.totalAmount)||0)-(Number(row.amount_paid??row.paidAmount)||0));if(!row.due_date)noDueDate+=due;else if(String(row.due_date).slice(0,10)<summary.today)overdue+=due;else notDue+=due;}
+  const invoiceDue=overdue+notDue+noDueDate;
+  const profitIncome=sum(matches(summary.allDeliveries||[],"delivery_date",profitDate),"amount"),profitExpense=sum(matches(summary.allExpenses||[],"expense_date",profitDate),"amount");
+  const expenses=matches(summary.allExpenses||[],"expense_date",expenseDate),expenseTotal=sum(expenses,"amount");const expenseGroups=new Map();for(const e of expenses){const key=e.category||t("Uncategorized");expenseGroups.set(key,(expenseGroups.get(key)||0)+(Number(e.amount)||0));}
+  const next=new Date(summary.today+"T12:00:00");next.setDate(next.getDate()+7);const end=getLocalDateKey(next);
+  const upcoming=summary.allEvents?.filter(e=>e.date&&String(e.date).slice(0,10)>summary.today&&String(e.date).slice(0,10)<=end&&!["cancelled","canceled","void"].includes(String(e.status).toLowerCase())).length;
+  const active=summary.activeCustomers,limit=summary.subscription?.limit??summary.subscription?.customerLimit,ratio=Number(limit)>0?Math.min(100,Math.max(0,Number(active||0)/Number(limit)*100)):0;
+  const stockNote=stockFailed?empty("Inventory could not be loaded"):empty("Loading inventory...");
+  return <div className="jv-business-mobile">
+    <div className="jv-business-pair">
+      {card("Customers",null,<button className="jv-business-capacity" onClick={()=>navigate("/subscription")}>{donut([ratio,100-ratio],<><b>{number(active)}{Number(limit)>0?"/"+number(limit):""}</b><small>{summary.subscription?.planName||t("Current plan")}</small></>)}<small>{summary.subscription?.unlimited?t("Unlimited customers"):t("Active customers")}</small></button>)}
+      {card("Security deposit",null,<button className="jv-business-deposit" onClick={()=>navigate("/security-deposits")}><ShieldCheck size={25}/><strong>{money(summary.securityDepositTotal)}</strong><small>{number(summary.securityDepositCount)} {t("Customers")}</small></button>)}
+    </div>
+    <section className="jv-business-highlight"><header><h2>{t("Wallet balance")}</h2>{link("/wallet-transactions")}</header><strong>{summary.walletLinked===false?t("Not linked"):money(summary.walletBalance)}</strong></section>
+    <section className="jv-business-highlight"><header><h2>{t("Events")}</h2>{link("/events")}</header><div className="jv-business-line"><span>{t("Today events")}</span><b>{number(summary.todayEventCount)}</b></div><div className="jv-business-line"><span>{t("Next 7 days")}</span><b>{number(upcoming)}</b></div></section>
+    <section className="jv-business-highlight"><header><h2>{t("Today's payment received")}</h2>{link("/payments")}</header><strong>{money(summary.todayCollection)}</strong><small>{number(summary.todayPaymentCount)} {t("transactions")}</small></section>
+    {card("Jars with customers",link("/jars"),inventory?table(["Product","Unbalanced jars"],inventory.map(r=>[r.productName,number(r.totalWithCustomers)])):stockNote)}
+    {card("Product deliveries",kindFilter("Delivery type",deliveryKind,setDeliveryKind),<><div className="jv-business-filter">{filters("Delivery date",deliveryDate,setDeliveryDate)}</div>{donut(productRows.map(r=>r.delivered),<><b>{number(sum(productRows,"delivered"))}</b><small>{t("Delivered")}</small></>)}{table(["Product","Delivered","Received","Income"],productRows.map(r=>[r.name,number(r.delivered),number(r.received),money(r.amount)]))}{deliveries.some(r=>!withItems.has(r.id))&&<small>{t("Some delivery records have no linked product details.")}</small>}</>)}
+    {card("Low stock products",<MobileFilterSelect label={t("Available stock threshold")} value={threshold} onChange={setThreshold} options={[["5","5"],["10","10"],["20","20"],["50","50"]]}/>,<><small>{t("Available jars at or below selected threshold")}</small>{inventory?table(["Product","Alert qty","Delivered","Available"],inventory.filter(r=>r.available<=Number(threshold)).map(r=>[r.productName,threshold,number(r.totalDelivered),number(r.available)])):stockNote}</>)}
+    {card("Today's deliveries and payment collection",groups? <label className="jv-business-group-select"><select aria-label={t("Customer group")} value={group} onChange={e=>setGroup(e.target.value)}><option value="all">{t("All groups")}</option>{[...groupRows.values()].map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>:null,groups? <>{table(["Group","DLVD","RCVD","Amount"],[...groupRows.values()].filter(r=>group==="all"||r.id===group).map(r=>[r.name,number(r.delivered),number(r.received),money(r.paid)]))}<small>{t("Grouped by primary customer group")}</small></>:empty(groupsFailed?"Groups could not be loaded":"Loading groups..."))}
+    {card("Invoices",kindFilter("Invoice type",invoiceKind,setInvoiceKind),<><div className="jv-business-filter">{filters("Invoice date",invoiceDate,setInvoiceDate)}</div><strong className="jv-business-value">{money(invoiceDue)} <small>{t("Unpaid")}</small></strong><div className="jv-business-line"><span>{t("Overdue")}</span><b>{money(overdue)}</b></div><div className="jv-business-line"><span>{t("Not due yet")}</span><b>{money(notDue)}</b></div>{noDueDate>0&&<div className="jv-business-line"><span>{t("No due date")}</span><b>{money(noDueDate)}</b></div>}<div className="jv-business-due"><i style={{width:safePercent(overdue,invoiceDue)+"%"}}/><i style={{width:safePercent(notDue,invoiceDue)+"%"}}/><i style={{width:safePercent(noDueDate,invoiceDue)+"%"}}/></div></>)}
+    {card("Profit & loss",filters("Profit and loss date range",profitDate,setProfitDate),<><strong className="jv-business-value">{money(profitIncome-profitExpense)}</strong><small>{t("Recorded delivery value minus recorded expenses")}</small><div className="jv-business-line"><span>{t("Delivery value")}</span><b>{money(profitIncome)}</b></div><div className="jv-business-line"><span>{t("Expenses")}</span><b>{money(profitExpense)}</b></div></>)}
+    {card("Expenses",filters("Expense date range",expenseDate,setExpenseDate),<>{donut([...expenseGroups.values()],<><b>{money(expenseTotal)}</b><small>{t("Total expense")}</small></>)}{table(["Category","Amount"],[...expenseGroups].map(([name,value])=>[name,money(value)]))}<div className="jv-business-line"><span>{t("Total expense")}</span><b>{money(expenseTotal)}</b></div></>)}
+    {card("Payments received",filters("Payment date range",paymentDate,setPaymentDate),<><strong className="jv-business-value">{money(sum(matches(summary.allPayments||[],"payment_date",paymentDate),"amount"))}</strong><small>{number(matches(summary.allPayments||[],"payment_date",paymentDate).length)} {t("transactions")}</small></>)}
+    {card("Products",link("/products"),table(["Product","Rate"],(summary.products||[]).map(r=>[r.name,money(r.salePrice)])))}
+    {card("Customer ledger",link("/ledger"),<strong className="jv-business-value">{money(summary.outstandingBalance)}</strong>)}
+    {card("Business reports",link("/reports"),<small>{t("View business reports")}</small>)}
+    {BUSINESS_TOOLS.map(g=><section key={g.title} className="jv-business-card"><header><h2>{t(g.title)}</h2></header><div className="grid grid-cols-2 gap-2">{g.links.map(([label,path,Icon])=><button type="button" className="jv-business-link text-left" key={path} onClick={()=>navigate(path)}><Icon size={16}/>{t(label)}</button>)}</div></section>)}
+  </div>;
+}
+
 export default function DashboardPage() {
   const { t: amritStaticT } = useAmritStaticLanguage();
   const { t } = useLanguage();
-  const navigate = useNavigate();
+  const rawNavigate = useNavigate();
+  const location = useLocation();
+  const featureAccess = useFeatureAccess();
+  const navigate = path => featureAccess.canAccess(path) ? rawNavigate(path) : rawNavigate("/subscription",{state:{lockedFeature:path}});
   const [activeTab, setActiveTab] = useState("today");
   const isMobileOverview = useSyncExternalStore(subscribeMobileOverview, getMobileOverview, () => false);
   const [quickCreate, setQuickCreate] = useState(null);
+  const openQuickCreate = item => featureAccess.canAccess(item.path) ? setQuickCreate(item) : navigate(item.path);
+  useEffect(()=>{const path=location.state?.mobileQuickAction; if(!path||featureAccess.loading)return; const item=QUICK_ACTIONS.find(action=>action.path===path); if(item&&featureAccess.canAccess(path)){setQuickCreate(item);rawNavigate(location.pathname,{replace:true,state:null});}else if(item){rawNavigate("/subscription",{replace:true,state:{lockedFeature:path}});}else{rawNavigate(location.pathname,{replace:true,state:null});}},[location.key,featureAccess.tier,featureAccess.loading]);
+  const switchTab = tab => featureAccess.canTab(tab) ? setActiveTab(tab) : rawNavigate("/subscription",{state:{lockedFeature:"dashboard-"+tab}});
+  useEffect(()=>{if(!featureAccess.canTab(activeTab))setActiveTab("today");if(quickCreate&&!featureAccess.canAccess(quickCreate.path))setQuickCreate(null);},[featureAccess.tier,activeTab,quickCreate]);
   const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -657,43 +718,46 @@ export default function DashboardPage() {
           <div className="pointer-events-none absolute -right-12 -top-14 size-48 rounded-full bg-indigo-500/20 blur-3xl" />
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-indigo-200">{businessName} · {t(tabLabel)}</p>
+              {!isMobileOverview && <p className="truncate text-xs font-semibold text-indigo-200">{businessName} · {t(tabLabel)}</p>}
               <h1 className="mt-1 text-xl font-extrabold tracking-tight text-white sm:text-2xl">{activeTab === "today" ? t(getTimeGreeting()) + ", " + t("Welcome back") : t(tabLabel)}</h1>
-              <p className="mt-1 text-xs text-slate-300">{formatDate(summary?.today || new Date().toISOString())}</p>
+              {!isMobileOverview && <p className="mt-1 text-xs text-slate-300">{formatDate(summary?.today || new Date().toISOString())}</p>}
             </div>
           </div>
+          {isMobileOverview&&<nav className="jv-native-top-tabs" aria-label={t("Dashboard navigation")}>
+            {tabs.map(tab=><button key={tab.id} type="button" aria-current={activeTab===tab.id?"page":undefined} data-feature-locked={!featureAccess.canTab(tab.id)} onClick={()=>switchTab(tab.id)}>{!featureAccess.canTab(tab.id)&&<LockKeyhole size={12}/>}<span>{t(tab.label)}</span></button>)}
+          </nav>}
         </header>
         {error && <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"><span className="flex items-center gap-2"><AlertCircle size={18}/>{t(error)}</span><button type="button" onClick={loadDashboard} className="font-bold underline">{t("Try again")}</button></div>}
 
         {activeTab === "today" && <>
           <AnnouncementBanner announcement={activeAnnouncement} onOpen={() => setSelectedAnnouncement(activeAnnouncement)} />
-          {isMobileOverview ? <MobileOverview summary={summary} navigate={navigate} onQuickCreate={setQuickCreate} money={money} number={number} /> : <>
+          {isMobileOverview ? <MobileOverview summary={summary} navigate={navigate} onQuickCreate={openQuickCreate} money={money} number={number} featureAccess={featureAccess} /> : <>
           <div className="jv-dashboard-metrics grid grid-cols-2 gap-3 lg:grid-cols-4">
             <DashboardMetric label="Collected today" value={money(summary?.todayCollection)} icon={HandCoins} tone="bg-emerald-100 text-emerald-700" caption={summary ? number(summary.todayPaymentCount) + " " + t("transactions") : null} className="bg-gradient-to-r from-emerald-50/80 to-white"/>
-            <DashboardMetric label="Expenses today" value={money(summary?.todayExpenses)} icon={Receipt} tone="bg-rose-100 text-rose-700" caption={summary ? number(summary.todayExpenseCount) + " " + t("transactions") : null}/>
+            <DashboardMetric label="Expenses today" value={featureAccess.canAccess("/expenses")?money(summary?.todayExpenses):t("Locked")} icon={Receipt} tone="bg-rose-100 text-rose-700" caption={featureAccess.canAccess("/expenses")&&summary ? number(summary.todayExpenseCount) + " " + t("transactions") : t("Premium plan required")}/>
             <DashboardMetric label="Today's dispatch value" value={money(summary?.todayDeliveryValue)} icon={Truck} tone="bg-sky-50 text-sky-700" caption={summary ? number(summary.todayDeliveryCount) + " " + t("orders") : null}/>
             <DashboardMetric label="Delivered units" value={number(summary?.todayJarCount)} icon={Package} tone="bg-violet-50 text-violet-700" caption={summary?.todayReturnedJarCount != null ? number(summary.todayReturnedJarCount) + " " + t("Returned") : null}/>
           </div>
           <Section desktopPanel="quick" title={t("Quick actions")} subtitle={t("One-click daily entries")}>
             <div className="grid grid-cols-4 gap-1.5 md:grid-cols-4 xl:grid-cols-8">
-              {QUICK_ACTIONS.map(item => <button key={item.path} type="button" data-dashboard-action={item.path} aria-label={t(item.label)} onPointerEnter={() => warmDashboardQuickAction(item.path)} onFocus={() => warmDashboardQuickAction(item.path)} onPointerDown={() => warmDashboardQuickAction(item.path)} onClick={() => setQuickCreate(item)} className="group flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-2 text-center transition hover:border-indigo-300 focus-visible:ring-2 focus-visible:ring-indigo-400 active:scale-[0.98] 2xl:flex-row 2xl:text-left">
-                <span className={"flex size-7 shrink-0 items-center justify-center rounded-lg " + item.tone}><item.icon size={16}/></span><span className="text-[10px] font-bold text-[#20223A] leading-tight">{t(item.shortLabel)}</span>
+              {QUICK_ACTIONS.map(item => <button key={item.path} type="button" data-dashboard-action={item.path} data-feature-locked={!featureAccess.canAccess(item.path)} aria-label={t(item.label)+(featureAccess.canAccess(item.path)?"":" · "+t("Premium plan required"))} onPointerEnter={() => {if(featureAccess.canAccess(item.path))warmDashboardQuickAction(item.path)}} onFocus={() => {if(featureAccess.canAccess(item.path))warmDashboardQuickAction(item.path)}} onPointerDown={() => {if(featureAccess.canAccess(item.path))warmDashboardQuickAction(item.path)}} onClick={() => openQuickCreate(item)} className="group flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-2 text-center transition hover:border-indigo-300 focus-visible:ring-2 focus-visible:ring-indigo-400 active:scale-[0.98] 2xl:flex-row 2xl:text-left">
+                <span className={"flex size-7 shrink-0 items-center justify-center rounded-lg " + item.tone}>{featureAccess.canAccess(item.path)?<item.icon size={16}/>:<LockKeyhole size={16}/>}</span><span className="text-[10px] font-bold text-[#20223A] leading-tight">{t(item.shortLabel)}</span>
               </button>)}
             </div>
           </Section>
           </>}
           <DashboardActivityDetails mobile={isMobileOverview}>
           {isMobileOverview && <div className="grid grid-cols-2 gap-3">
-            <DashboardMetric label="Expenses today" value={money(summary?.todayExpenses)} icon={Receipt} tone="bg-rose-100 text-rose-700" caption={summary ? number(summary.todayExpenseCount) + " " + t("transactions") : null}/>
+            <DashboardMetric label="Expenses today" value={featureAccess.canAccess("/expenses")?money(summary?.todayExpenses):t("Locked")} icon={Receipt} tone="bg-rose-100 text-rose-700" caption={featureAccess.canAccess("/expenses")&&summary ? number(summary.todayExpenseCount) + " " + t("transactions") : t("Premium plan required")}/>
             <DashboardMetric label="Today's dispatch value" value={money(summary?.todayDeliveryValue)} icon={Truck} tone="bg-sky-50 text-sky-700" caption={summary ? number(summary.todayDeliveryCount) + " " + t("orders") : null}/>
           </div>}
           <div className="jv-dashboard-activity-grid grid min-w-0 gap-4 xl:grid-cols-2">
             <Section desktopPanel="delivery-register" title={t("Today's delivery register")} subtitle={t("Latest delivery records")} action={<DashboardLink onClick={() => navigate("/deliveries")}/>}><DashboardRows type="delivery" rows={summary?.recentDeliveries || []} loading={loading && !summary} empty="No deliveries recorded today."/></Section>
             <Section desktopPanel="payments" title={t("Recent payments")} subtitle={t("Today")} action={<DashboardLink onClick={() => navigate("/payments")}/>}><DashboardRows type="payment" rows={summary?.recentPayments || []} loading={loading && !summary} empty="No payments recorded today."/></Section>
           </div>
-          <Section desktopPanel="agenda" title={t("Today's agenda")} action={<DashboardLink onClick={() => navigate("/events")}/>}>
+          {featureAccess.canAccess("/events")&&<Section desktopPanel="agenda" title={t("Today's agenda")} action={<DashboardLink onClick={() => navigate("/events")}/>}>
             {!summary && loading ? <p role="status" className="text-sm text-slate-500">{t("Loading...")}</p> : summary?.todayEvents?.length ? <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{summary.todayEvents.map(event => <li key={event.id} className="flex gap-3 rounded-xl border border-slate-200 bg-[#FAF9F5] p-3"><span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-pink-700"><CalendarDays size={19}/></span><div className="min-w-0"><p className="font-bold text-sm text-[#20223A]">{event.title}</p><p className="text-xs text-slate-500">{[formatTime(event.startTime), formatTime(event.endTime)].filter(Boolean).join(" – ")}{event.location ? " · " + event.location : ""}</p></div></li>)}</ul> : <p className="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-500">{t("No events scheduled today.")}</p>}
-          </Section>
+          </Section>}
           <div className="jv-dashboard-health-grid grid gap-4 md:grid-cols-2">
             <Section desktopPanel="dues" title={t("Customer Dues & Recovery Health")} subtitle={t("Customer ledger balance")} action={<DashboardLink label="Open ledger" onClick={() => navigate("/ledger")}/>}>
               <div className="flex flex-wrap items-center justify-between gap-3"><strong className="text-2xl font-extrabold text-[#20223A] tabular-nums">{money(summary ? Math.max(0,summary.outstandingBalance) : null)}</strong><p className="text-xs text-slate-500">{number(activeCount)} {t("Active customers")}</p></div>
@@ -718,14 +782,14 @@ export default function DashboardPage() {
           </DashboardActivityDetails>
         </>}
 
-        {activeTab === "finance" && <>
+        {activeTab === "finance" && featureAccess.canTab("finance") && <>
           <div className="jv-dashboard-metrics grid grid-cols-2 gap-3 lg:grid-cols-4">
             <DashboardMetric label="Recorded delivery value" value={money(summary?.totalDeliveryValue)} icon={TrendingUp} tone="bg-indigo-50 text-indigo-700" caption={t("All time")}/>
             <DashboardMetric label="Payments received" value={money(summary?.totalPaymentsReceived)} icon={HandCoins} tone="bg-emerald-50 text-emerald-700" caption={t("All time")}/>
             <DashboardMetric label="Total expenses" value={money(summary?.totalExpenses)} icon={TrendingDown} tone="bg-rose-50 text-rose-700" caption={t("All time")}/>
             <DashboardMetric label="Customer due" value={money(summary?.outstandingBalance)} icon={BookOpen} tone="bg-amber-50 text-amber-700" caption={t("Customer ledger balance")}/>
           </div>
-          <Section desktopPanel="net" title={t("Net collection")} subtitle={t("Payments received minus recorded expenses")} action={<div className="flex flex-wrap gap-2">{QUICK_ACTIONS.filter(a => ["/payments","/expenses"].includes(a.path)).map(item => <button type="button" key={item.path} data-dashboard-action={item.path} aria-label={t(item.label)} onPointerEnter={() => warmDashboardQuickAction(item.path)} onFocus={() => warmDashboardQuickAction(item.path)} onPointerDown={() => warmDashboardQuickAction(item.path)} onClick={() => setQuickCreate(item)} className={"flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold "+item.tone}><item.icon size={16}/>{t(item.label)}</button>)}</div>}>
+          <Section desktopPanel="net" title={t("Net collection")} subtitle={t("Payments received minus recorded expenses")} action={<div className="flex flex-wrap gap-2">{QUICK_ACTIONS.filter(a => ["/payments","/expenses"].includes(a.path)).map(item => <button type="button" key={item.path} data-dashboard-action={item.path} data-feature-locked={!featureAccess.canAccess(item.path)} aria-label={t(item.label)+(featureAccess.canAccess(item.path)?"":" · "+t("Premium plan required"))} onPointerEnter={() => {if(featureAccess.canAccess(item.path))warmDashboardQuickAction(item.path)}} onFocus={() => {if(featureAccess.canAccess(item.path))warmDashboardQuickAction(item.path)}} onPointerDown={() => {if(featureAccess.canAccess(item.path))warmDashboardQuickAction(item.path)}} onClick={() => openQuickCreate(item)} className={"flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold "+item.tone}><item.icon size={16}/>{t(item.label)}</button>)}</div>}>
             <div className="flex flex-wrap items-center justify-between gap-3"><strong className="text-2xl font-extrabold text-[#20223A] tabular-nums">{money(summary ? summary.totalPaymentsReceived - summary.totalExpenses : null)}</strong><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">{summary ? Math.round(safePercent(summary.totalPaymentsReceived,summary.totalDeliveryValue))+"% "+t("Collection rate") : "—"}</span></div>
           </Section>
 
@@ -741,7 +805,7 @@ export default function DashboardPage() {
           <div className="jv-dashboard-finance-links flex flex-wrap gap-2"><DashboardLink label="Customer Ledger" onClick={() => navigate("/ledger")}/><DashboardLink label="Payments" onClick={() => navigate("/payments")}/><DashboardLink label="Reports" onClick={() => navigate("/reports")}/></div>
         </>}
 
-        {activeTab === "account" && <>
+        {activeTab === "account" && featureAccess.canTab("account") && (isMobileOverview ? <MobileBusinessOverview summary={summary} navigate={navigate} money={money} number={number}/> : <>
           <div className="jv-dashboard-capacity-grid grid gap-4 lg:grid-cols-3">
             <Section desktopPanel="capacity" title={t("Customer capacity")} action={<DashboardLink label="Customers" onClick={() => navigate("/customers")}/>}>
               <p className="text-xs font-bold text-indigo-700">{planName || t("Current plan")}</p>
@@ -755,14 +819,14 @@ export default function DashboardPage() {
               <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><Wallet size={20}/></span><p className="mt-3 text-2xl font-extrabold text-[#20223A]">{summary?.walletLinked === false ? t("Not linked") : money(summary?.walletBalance)}</p>
               <p className="mt-2 text-xs text-slate-500">{t("Wallet balance")}</p>
             </Section>
-            <Section desktopPanel="security" title={t("Security deposit")}>
+            <Section desktopPanel="security" title={t("Security deposit")} action={<DashboardLink label="View all" onClick={() => navigate("/security-deposits")}/>}>
               <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><ShieldCheck size={20}/></span><p className="mt-3 text-2xl font-extrabold text-[#20223A]">{money(summary?.securityDepositTotal)}</p>
               <p className="mt-2 text-xs text-slate-500">{number(summary?.securityDepositCount)} {t("Customers with deposits")}</p>
             </Section>
           </div>
           <div data-metrics="account" className="jv-dashboard-metrics grid gap-3 grid-cols-2 lg:grid-cols-3">
             <DashboardMetric label="Payment today" value={money(summary?.todayCollection)} icon={HandCoins} tone="bg-emerald-50 text-emerald-700"/>
-            <DashboardMetric label="Expenses today" value={money(summary?.todayExpenses)} icon={Receipt} tone="bg-rose-50 text-rose-700"/>
+            <DashboardMetric label="Expenses today" value={featureAccess.canAccess("/expenses")?money(summary?.todayExpenses):t("Locked")} icon={Receipt} tone="bg-rose-50 text-rose-700"/>
             <DashboardMetric label="Today events" value={number(summary?.todayEventCount)} icon={CalendarDays} tone="bg-violet-50 text-violet-700" caption={<DashboardLink label="Manage event bookings" onClick={() => navigate("/events")}/>}/>
           </div>
           <div className="jv-dashboard-analysis-grid grid gap-4 xl:grid-cols-3">
@@ -795,7 +859,7 @@ export default function DashboardPage() {
             {!summary?.products?.length && <p className="p-4 text-center text-sm text-slate-500">{t("No products available")}</p>}
           </Section>
           <div className="jv-dashboard-tools-grid grid gap-4 md:grid-cols-2 xl:grid-cols-4">{BUSINESS_TOOLS.map(group => <Section desktopPanel="tools" key={group.title} title={t(group.title)}><div className="space-y-1">{group.links.map(([label,path,Icon]) => <button key={path} type="button" onClick={() => navigate(path)} className="flex w-full items-center gap-2 rounded-xl p-2.5 text-left text-sm font-semibold text-[#20223A] hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-400"><Icon size={17} className="shrink-0 text-indigo-500"/><span className="flex-1">{t(label)}</span><ArrowRight size={14} className="shrink-0 text-slate-400"/></button>)}</div></Section>)}</div>
-        </>}
+        </>)}
 
         {/* ANNOUNCEMENT DETAILS MODAL */}
         {selectedAnnouncement && (
@@ -883,14 +947,14 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {quickCreate && (
+        {quickCreate && featureAccess.canAccess(quickCreate.path) && (
           <Suspense fallback={<div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/45 p-4"><section role="dialog" aria-modal="true" className="rounded-2xl border border-slate-200 bg-white p-6 text-[#20223A]"><p className="flex items-center gap-2"><RefreshCw size={18} className="motion-safe:animate-spin"/>{t("Loading...")}</p><button type="button" onClick={() => setQuickCreate(null)} className="mt-4 text-sm font-bold text-indigo-600">{t("Cancel")}</button></section></div>}>
             <QuickActionDialog action={quickCreate} onClose={() => setQuickCreate(null)} onSaved={saveQuickAction} />
           </Suspense>
         )}
 
         {/* One responsive dock; the workspace owns its animated desktop offset. */}
-        <nav
+        {!isMobileOverview && <nav
           aria-label={amritStaticT("Dashboard navigation")}
           className="amrit-dashboard-dock-position"
         >
@@ -901,19 +965,20 @@ export default function DashboardPage() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => switchTab(tab.id)}
+                  data-feature-locked={!featureAccess.canTab(tab.id)}
                   aria-current={isActive ? "page" : undefined}
                   className="amrit-dashboard-dock-item"
                 >
                   <span className="amrit-dashboard-dock-icon" aria-hidden="true">
-                    {tab.icon}
+                    {featureAccess.canTab(tab.id)?tab.icon:<LockKeyhole size={19}/>}
                   </span>
                   <span className="amrit-dashboard-dock-label">{t(tab.label)}</span>
                 </button>
               );
             })}
           </div>
-        </nav>
+        </nav>}
 
         {/* FOOTER */}
         <footer className="hidden pb-3 pt-1 text-center text-xs text-slate-400 md:block">

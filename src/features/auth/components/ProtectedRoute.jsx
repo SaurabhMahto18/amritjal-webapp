@@ -7,6 +7,7 @@ import { useLanguage } from "../../../i18n/LanguageProvider";
 import { useAuthContext } from "../providers/AuthProvider";
 import SuspendedBusinessPage from "../pages/SuspendedBusinessPage";
 import { NO_BUSINESS_ACCESS } from "../services/businessAccessService";
+import FeatureAccessBoundary from "../../subscription/services/FeatureAccessBoundary";
 
 function AccessLoader({ message }) {
   const { t } = useLanguage();
@@ -28,6 +29,7 @@ function AccessLoader({ message }) {
 export default function ProtectedRoute() {
   const {
     isAuthenticated,
+    user,
     loading,
     accessLoading,
     accessError,
@@ -75,5 +77,5 @@ export default function ProtectedRoute() {
     return <SuspendedBusinessPage />;
   }
 
-  return <Outlet />;
+  return <FeatureAccessBoundary key={user?.id+":"+businessAccess.businessId} businessId={businessAccess.businessId}><Outlet /></FeatureAccessBoundary>;
 }

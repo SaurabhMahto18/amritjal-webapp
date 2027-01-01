@@ -2,7 +2,7 @@
 const themeByModule = {
   deliveries:"operations", jars:"operations", products:"operations", routes:"operations", events:"operations", "load-unload":"operations", imports:"operations", "monthly-card":"operations",
   customers:"people", groups:"people", employees:"people", leaves:"people", "employee-payments":"people",
-  payments:"billing", invoices:"billing", expenses:"billing", ledger:"billing", "wallet-transactions":"billing",
+  payments:"billing", invoices:"billing", expenses:"billing", ledger:"billing", "wallet-transactions":"billing", "security-deposits":"billing",
   reports:"business", subscription:"business", settings:"business",
   announcements:"communication", sms:"communication", whatsapp:"communication", support:"communication",
 };

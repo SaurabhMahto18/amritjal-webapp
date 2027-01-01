@@ -2,7 +2,10 @@ import {
   useCallback, useEffect, useMemo, useState,
 } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { X } from "lucide-react";
+import { X, Home, Users, Truck, Wallet, Settings, Plus, HandCoins, UserPlus, Receipt, CalendarPlus, Boxes, Package, LockKeyhole } from "lucide-react";
+import { useFeatureAccess } from "../features/subscription/services/FeatureAccessBoundary";
+import { useLanguage } from "../i18n/LanguageProvider";
+import "./mobile-owner-dock.css";
 import { mobilePresentation } from "./mobilePresentation";
 
 import Sidebar from "../components/layout/Sidebar";
@@ -16,6 +19,20 @@ import productService from "../features/products/services/productService";
 import { supabase } from "../lib/supabase/client";
 
 
+const MOBILE_DOCK = [["Home","/dashboard",Home],["Customers","/customers",Users],["Accounts","/payments",Wallet],["Settings","/settings",Settings]];
+const MOBILE_CREATE = [["Delivery","/deliveries",Truck],["Payment","/payments",HandCoins],["Customer","/customers",UserPlus],["Expense","/expenses",Receipt],["Group","/groups",Users],["Event","/events",CalendarPlus],["Inventory","/jars",Boxes],["Product","/products",Package]];
+export function MobileOwnerDock() {
+  const {t}=useLanguage(); const {pathname}=useLocation(); const navigate=useNavigate(); const access=useFeatureAccess(); const [open,setOpen]=useState(false);
+  const warm=path=>{if(access.canAccess(path)&&!navigator.connection?.saveData)void import("../features/dashboard/components/dashboardQuickActionLoaders.js").then(m=>m.warmDashboardQuickAction(path)).catch(()=>{});};
+  const toggleQuick=()=>{if(!open){for(const path of ["/deliveries","/payments","/customers"])warm(path);}setOpen(v=>!v);};
+  useEffect(()=>{setOpen(false);},[pathname]);
+  useEffect(()=>{if(!open)return;const close=e=>{if(e.key==="Escape")setOpen(false);};window.addEventListener("keydown",close);return()=>window.removeEventListener("keydown",close);},[open]);
+  const current=pathname==="/" ? "/dashboard" : pathname.replace(/\/$/,"");
+  if(!MOBILE_DOCK.some(([,path])=>path===current)&&current!=="/deliveries") return null;
+  const item=([label,path,Icon])=><button type="button" key={path} onClick={()=>{setOpen(false);navigate(path);}} aria-current={current===path?"page":undefined}><span><Icon size={23} strokeWidth={2}/></span><b>{t(label)}</b></button>;
+  return <><nav className="jv-owner-mobile-dock" aria-label={t("Main navigation")}>{MOBILE_DOCK.slice(0,2).map(item)}<button className="jv-dock-plus" type="button" aria-label={t("Quick actions")} aria-expanded={open} onClick={toggleQuick}><span><Plus size={32} style={{transform:open?"rotate(45deg)":"none"}}/></span></button>{MOBILE_DOCK.slice(2).map(item)}</nav>{open&&<div className="jv-dock-action-overlay"><button type="button" className="jv-dock-backdrop" aria-label={t("Close quick actions")} onClick={()=>setOpen(false)}/><section className="jv-dock-action-panel" role="dialog" aria-label={t("Quick actions")}><div className="jv-dock-action-header"><strong>{t("Quick actions")}</strong><button type="button" aria-label={t("Close")} onClick={()=>setOpen(false)}><X size={20}/></button></div><div className="jv-dock-action-grid">{MOBILE_CREATE.map(([label,path,Icon],i)=><button key={path} type="button" style={{"--i":i}} onPointerEnter={()=>warm(path)} onPointerDown={()=>warm(path)} onFocus={()=>warm(path)} onClick={()=>{setOpen(false);access.canAccess(path)?navigate("/dashboard",{state:{mobileQuickAction:path}}):navigate("/subscription",{state:{lockedFeature:path}});}}><span><Icon size={24}/>{!access.canAccess(path)&&<LockKeyhole size={12}/>}</span><b>{t(label)}</b></button>)}</div></section></div>}</>;
+}
+
 const PAGE_TITLES = {
   "/": "Dashboard", "/dashboard": "Dashboard", "/customers": "Customers",
   "/deliveries": "Deliveries", "/products": "Products", "/payments": "Payments",
@@ -23,7 +40,7 @@ const PAGE_TITLES = {
   "/employees": "Employees", "/groups": "Customer Groups", "/reports": "Reports",
   "/routes": "Delivery Routes", "/events": "Events", "/settings": "Settings",
   "/jars": "Jar Management", "/wallet": "Wallet Transactions",
-  "/wallet-transactions": "Wallet Transactions", "/sms-settings": "SMS Settings",
+  "/wallet-transactions": "Wallet Transactions", "/security-deposits": "Security Deposits", "/sms-settings": "SMS Settings",
   "/whatsapp": "WhatsApp Center",
 };
 
@@ -273,6 +290,8 @@ export default function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      <MobileOwnerDock />
 
       {/* Mobile navigation drawer */}
       {mobileMenuOpen && (

@@ -267,6 +267,7 @@ const GroupDetailPage = lazyRoute(() => import("../features/groups/pages/GroupDe
 // ========================================
 
 const WalletTransactionsPage = lazyRoute(() => import("../features/wallet/pages/WalletTransactionsPage"));
+const SecurityDepositsPage = lazyRoute(() => import("../features/customers/pages/SecurityDepositsPage"));
 
 // ========================================
 // SMS
@@ -305,6 +306,7 @@ const warmableRoutes = [
   ["/admin/configuration", AdminConfiguration],
   ["/admin/announcements", AdminAnnouncements],
   ["/wallet-transactions", WalletTransactionsPage],
+  ["/security-deposits", SecurityDepositsPage],
   ["/dashboard-preview", DashboardPreviewPage],
   ["/admin/revenue/new", AdminPaymentEntry],
   ["/customers/import", BulkCustomerImportPage],
@@ -977,6 +979,8 @@ export default function AppRouter() {
               element={<ExpenseCreatePage />}
             />
 
+            {/* Security Deposit Register */}
+            <Route path="/security-deposits" element={<SecurityDepositsPage />} />
             {/* Wallet Transactions */}
 
             <Route

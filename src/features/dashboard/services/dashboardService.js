@@ -1,11 +1,12 @@
 import { supabase } from "../../../lib/supabase/client.js";
+import { readCompletePages } from "../../deliveries/services/readCompletePages.js";
 
 /* =========================================
    DATABASE COLUMNS
 ========================================= */
 
 const CUSTOMER_COLUMNS = `
-  id, business_id, name, phone,
+  id, business_id, name, phone, group_id,
   opening_balance, security_deposit, status, archived
 `;
 
@@ -501,27 +502,9 @@ async function fetchBusinessRows(
   columns = "*",
   options = {}
 ) {
-  let query = supabase
-    .from(tableName)
-    .select(columns)
-    .eq("business_id", businessId);
-
-  if (options.paymentPurpose) query = query.eq("purpose", options.paymentPurpose);
-
-  if (options.orderBy) {
-    query = query.order(options.orderBy, {
-      ascending: options.ascending ?? false,
-    });
-  }
-
-  if (options.limit) {
-    query = query.limit(options.limit);
-  }
-
-  const { data, error } = await query;
-  throwQueryError(tableName, error);
-
-  return data || [];
+  const makeQuery = (opts={}) => {let query=supabase.from(tableName).select(columns,opts).eq("business_id",businessId);if(options.paymentPurpose)query=query.eq("purpose",options.paymentPurpose);if(options.orderBy)query=query.order(options.orderBy,{ascending:options.ascending??false});return query.order("id",{ascending:true});};
+  if(options.limit){const {data,error}=await makeQuery().limit(options.limit);throwQueryError(tableName,error);return data||[];}
+  return readCompletePages(makeQuery,1000);
 }
 
 /* =========================================
@@ -988,6 +971,9 @@ async function getDashboardSummary() {
     recentPayments,
 
     allDeliveries: deliveries,
+    allDeliveryItems: deliveryItems,
+    customerGroups: customers.map(({id,group_id})=>({id,group_id})),
+    allEvents: events.map(event=>({id:event.id,date:getEventDate(event),status:event.status})),
     allInvoices: invoices,
     allExpenses: expenses,
     allPayments: customerPayments,
@@ -1020,7 +1006,10 @@ async function getDashboardSummary() {
   };
 }
 
+async function getMobileGroups(){const business=await getCurrentBusiness();return fetchBusinessRows(business.id,"customer_groups","id,name",{orderBy:"name",ascending:true});}
+
 const dashboardService = {
+  getMobileGroups,
   getDashboardSummary,
 };
 
