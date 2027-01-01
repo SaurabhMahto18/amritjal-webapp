@@ -2,7 +2,7 @@ import { useFeatureAccess } from "../../subscription/services/FeatureAccessBound
 import { warmDashboardQuickAction } from "../components/dashboardQuickActionLoaders.js";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useLanguage } from "../../../i18n/LanguageProvider";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   AlertCircle,
@@ -39,6 +39,7 @@ import {
   Plus, Droplets, Box, FileText, FileSpreadsheet, UserRoundCog,
 } from "lucide-react";
 
+import LoadingState from "../../../components/common/LoadingState";
 import BusinessTrendChart from "../components/BusinessTrendChart";
 import dashboardService from "../services/dashboardService";
 import "./dashboard-desktop.css";
@@ -511,7 +512,6 @@ function subscribeMobileOverview(callback) {
 
 function MobileOverview({ summary, navigate, onQuickCreate, money, number, featureAccess }) {
   const { t } = useLanguage();
-  const quickOrder = ["/deliveries", "/payments", "/customers", "/groups", "/expenses", "/events", "/jars", "/products"];
   // Same tile order as the native owner dashboard, retaining the web-only bulk report and settings routes.
   const featureOrder = ["/deliveries","/deliveries/bulk","/jars","/routes","/events","/products","/customers","/groups","/employees","/employee-payments","/payments","/ledger","/invoices","/expenses","/security-deposits","/wallet-transactions","/monthly-card","/reports","/reports/bulk","/subscription","/whatsapp","/sms","/support","/announcements","/settings"];
   const links = new Map(MOBILE_FEATURE_GROUPS.flatMap(group => group.items).map(item => [item[1],item]));
@@ -527,7 +527,7 @@ function MobileOverview({ summary, navigate, onQuickCreate, money, number, featu
       <button type="button" onClick={() => navigate("/payments")} className="jv-native-summary-card jv-native-received">
         <span className="jv-native-summary-label"><HandCoins size={16}/><span>{t("Today's payment received")}</span><ArrowRight size={13}/></span>
         <strong className="jv-native-amount">{money(summary?.todayCollection)}</strong>
-        <span className="jv-native-summary-caption"><CalendarDays size={12}/>{formatDate(summary?.today || new Date().toISOString())}</span>
+        <span className="jv-native-summary-caption"><HandCoins size={12}/>{summary?number(summary.todayPaymentCount)+" "+t("transactions"):t("Loading...")}</span>
       </button>
       <button type="button" onClick={() => navigate("/subscription")} className="jv-native-summary-card jv-native-capacity" aria-label={t("Customers")+": "+number(customerCount)+(finiteLimit?" / "+number(limit):"")}>
         <span className="jv-native-summary-label"><Users size={16}/><span>{t("Customers")}</span><ArrowRight size={13}/></span>
@@ -545,14 +545,14 @@ function MobileOverview({ summary, navigate, onQuickCreate, money, number, featu
     </div></section>
   </div>;
 }
-function DashboardActivityDetails({ mobile, children }) {
+function DashboardActivityDetails({ mobile, open, onOpenChange, children }) {
   const { t } = useLanguage();
   if (!mobile) return <>{children}</>;
-  return <details className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5">
+  return <details open={open} onToggle={event=>{if(event.currentTarget.open!==open)onOpenChange(event.currentTarget.open);}} className="rounded-[24px] border border-[#E6E4DD] bg-white p-3.5">
     <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 text-sm font-extrabold text-[#20223A]">
       {t("Activity details")} <ChevronDown size={17} aria-hidden="true"/>
     </summary>
-    <div className="mt-3 space-y-4">{children}</div>
+    {open&&<div className="mt-3 space-y-4">{children}</div>}
   </details>;
 }
 
@@ -562,7 +562,7 @@ function MobileBusinessOverview({summary,navigate,money,number}) {
   const {t}=useLanguage();
   const [deliveryKind,setDeliveryKind]=useState("all"),[deliveryDate,setDeliveryDate]=useState("today"),[invoiceKind,setInvoiceKind]=useState("all"),[invoiceDate,setInvoiceDate]=useState("allTime"),[profitDate,setProfitDate]=useState("today"),[expenseDate,setExpenseDate]=useState("today"),[paymentDate,setPaymentDate]=useState("today"),[threshold,setThreshold]=useState("10"),[group,setGroup]=useState("all");
   const [inventory,setInventory]=useState(null),[groups,setGroups]=useState(null),[stockFailed,setStockFailed]=useState(false),[groupsFailed,setGroupsFailed]=useState(false);
-  useEffect(()=>{let alive=true;if(!summary?.business?.id)return;setStockFailed(false);setGroupsFailed(false);setInventory(null);setGroups(null);import("../../jars/services/jarService").then(({jarService})=>jarService.getInventorySummary()).then(v=>{if(alive)setInventory(v.products||[]);},()=>{if(alive)setStockFailed(true);});dashboardService.getMobileGroups().then(v=>{if(alive)setGroups(v);},()=>{if(alive)setGroupsFailed(true);});return()=>{alive=false;};},[summary?.business?.id]);
+  useEffect(()=>{let alive=true;if(!summary?.business?.id)return;setStockFailed(false);setGroupsFailed(false);setInventory(null);setGroups(null);import("../../jars/services/jarService").then(({jarService})=>jarService.getInventorySummary()).then(v=>{if(alive)setInventory(v.products||[]);},()=>{if(alive)setStockFailed(true);});dashboardService.getMobileGroups().then(v=>{if(alive)setGroups(v);},()=>{if(alive)setGroupsFailed(true);});return()=>{alive=false;};},[summary]);
   if(!summary)return <p role="status" className="jv-business-card">{t("Loading...")}</p>;
   const sum=(rows,key)=>rows.reduce((n,r)=>n+(Number(r[key])||0),0);
   const matches=(rows,key,date)=>rows.filter(r=>isWithinDateFilter(r[key]||r.date,date,summary.today));
@@ -602,19 +602,18 @@ function MobileBusinessOverview({summary,navigate,money,number}) {
     </div>
     <section className="jv-business-highlight"><header><h2>{t("Wallet balance")}</h2>{link("/wallet-transactions")}</header><strong>{summary.walletLinked===false?t("Not linked"):money(summary.walletBalance)}</strong></section>
     <section className="jv-business-highlight"><header><h2>{t("Events")}</h2>{link("/events")}</header><div className="jv-business-line"><span>{t("Today events")}</span><b>{number(summary.todayEventCount)}</b></div><div className="jv-business-line"><span>{t("Next 7 days")}</span><b>{number(upcoming)}</b></div></section>
-    <section className="jv-business-highlight"><header><h2>{t("Today's payment received")}</h2>{link("/payments")}</header><strong>{money(summary.todayCollection)}</strong><small>{number(summary.todayPaymentCount)} {t("transactions")}</small></section>
+    <section className="jv-business-highlight"><header><h2>{t("Payments received")}</h2>{link("/payments")}</header>{filters("Payment date range",paymentDate,setPaymentDate)}<strong>{money(sum(matches(summary.allPayments||[],"payment_date",paymentDate),"amount"))}</strong><small>{number(matches(summary.allPayments||[],"payment_date",paymentDate).length)} {t("transactions")}</small></section>
     {card("Jars with customers",link("/jars"),inventory?table(["Product","Unbalanced jars"],inventory.map(r=>[r.productName,number(r.totalWithCustomers)])):stockNote)}
     {card("Product deliveries",kindFilter("Delivery type",deliveryKind,setDeliveryKind),<><div className="jv-business-filter">{filters("Delivery date",deliveryDate,setDeliveryDate)}</div>{donut(productRows.map(r=>r.delivered),<><b>{number(sum(productRows,"delivered"))}</b><small>{t("Delivered")}</small></>)}{table(["Product","Delivered","Received","Income"],productRows.map(r=>[r.name,number(r.delivered),number(r.received),money(r.amount)]))}{deliveries.some(r=>!withItems.has(r.id))&&<small>{t("Some delivery records have no linked product details.")}</small>}</>)}
     {card("Low stock products",<MobileFilterSelect label={t("Available stock threshold")} value={threshold} onChange={setThreshold} options={[["5","5"],["10","10"],["20","20"],["50","50"]]}/>,<><small>{t("Available jars at or below selected threshold")}</small>{inventory?table(["Product","Alert qty","Delivered","Available"],inventory.filter(r=>r.available<=Number(threshold)).map(r=>[r.productName,threshold,number(r.totalDelivered),number(r.available)])):stockNote}</>)}
     {card("Today's deliveries and payment collection",groups? <label className="jv-business-group-select"><select aria-label={t("Customer group")} value={group} onChange={e=>setGroup(e.target.value)}><option value="all">{t("All groups")}</option>{[...groupRows.values()].map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>:null,groups? <>{table(["Group","DLVD","RCVD","Amount"],[...groupRows.values()].filter(r=>group==="all"||r.id===group).map(r=>[r.name,number(r.delivered),number(r.received),money(r.paid)]))}<small>{t("Grouped by primary customer group")}</small></>:empty(groupsFailed?"Groups could not be loaded":"Loading groups..."))}
-    {card("Invoices",kindFilter("Invoice type",invoiceKind,setInvoiceKind),<><div className="jv-business-filter">{filters("Invoice date",invoiceDate,setInvoiceDate)}</div><strong className="jv-business-value">{money(invoiceDue)} <small>{t("Unpaid")}</small></strong><div className="jv-business-line"><span>{t("Overdue")}</span><b>{money(overdue)}</b></div><div className="jv-business-line"><span>{t("Not due yet")}</span><b>{money(notDue)}</b></div>{noDueDate>0&&<div className="jv-business-line"><span>{t("No due date")}</span><b>{money(noDueDate)}</b></div>}<div className="jv-business-due"><i style={{width:safePercent(overdue,invoiceDue)+"%"}}/><i style={{width:safePercent(notDue,invoiceDue)+"%"}}/><i style={{width:safePercent(noDueDate,invoiceDue)+"%"}}/></div></>)}
+    {card("Invoices",<>{kindFilter("Invoice type",invoiceKind,setInvoiceKind)}{link("/invoices")}</>,<><div className="jv-business-filter">{filters("Invoice date",invoiceDate,setInvoiceDate)}</div><strong className="jv-business-value">{money(invoiceDue)} <small>{t("Unpaid")}</small></strong><div className="jv-business-line"><span>{t("Overdue")}</span><b>{money(overdue)}</b></div><div className="jv-business-line"><span>{t("Not due yet")}</span><b>{money(notDue)}</b></div>{noDueDate>0&&<div className="jv-business-line"><span>{t("No due date")}</span><b>{money(noDueDate)}</b></div>}<div className="jv-business-due"><i style={{width:safePercent(overdue,invoiceDue)+"%"}}/><i style={{width:safePercent(notDue,invoiceDue)+"%"}}/><i style={{width:safePercent(noDueDate,invoiceDue)+"%"}}/></div></>)}
     {card("Profit & loss",filters("Profit and loss date range",profitDate,setProfitDate),<><strong className="jv-business-value">{money(profitIncome-profitExpense)}</strong><small>{t("Recorded delivery value minus recorded expenses")}</small><div className="jv-business-line"><span>{t("Delivery value")}</span><b>{money(profitIncome)}</b></div><div className="jv-business-line"><span>{t("Expenses")}</span><b>{money(profitExpense)}</b></div></>)}
-    {card("Expenses",filters("Expense date range",expenseDate,setExpenseDate),<>{donut([...expenseGroups.values()],<><b>{money(expenseTotal)}</b><small>{t("Total expense")}</small></>)}{table(["Category","Amount"],[...expenseGroups].map(([name,value])=>[name,money(value)]))}<div className="jv-business-line"><span>{t("Total expense")}</span><b>{money(expenseTotal)}</b></div></>)}
-    {card("Payments received",filters("Payment date range",paymentDate,setPaymentDate),<><strong className="jv-business-value">{money(sum(matches(summary.allPayments||[],"payment_date",paymentDate),"amount"))}</strong><small>{number(matches(summary.allPayments||[],"payment_date",paymentDate).length)} {t("transactions")}</small></>)}
+    {card("Expenses",<>{filters("Expense date range",expenseDate,setExpenseDate)}{link("/expenses")}</>,<>{donut([...expenseGroups.values()],<><b>{money(expenseTotal)}</b><small>{t("Total expense")}</small></>)}{table(["Category","Amount"],[...expenseGroups].map(([name,value])=>[name,money(value)]))}<div className="jv-business-line"><span>{t("Total expense")}</span><b>{money(expenseTotal)}</b></div></>)}
     {card("Products",link("/products"),table(["Product","Rate"],(summary.products||[]).map(r=>[r.name,money(r.salePrice)])))}
     {card("Customer ledger",link("/ledger"),<strong className="jv-business-value">{money(summary.outstandingBalance)}</strong>)}
     {card("Business reports",link("/reports"),<small>{t("View business reports")}</small>)}
-    {BUSINESS_TOOLS.map(g=><section key={g.title} className="jv-business-card"><header><h2>{t(g.title)}</h2></header><div className="grid grid-cols-2 gap-2">{g.links.map(([label,path,Icon])=><button type="button" className="jv-business-link text-left" key={path} onClick={()=>navigate(path)}><Icon size={16}/>{t(label)}</button>)}</div></section>)}
+    {BUSINESS_TOOLS.map(g=>({...g,links:g.links.filter(([,path])=>!["/events","/jars","/payments","/invoices","/expenses","/ledger","/reports"].includes(path))})).filter(g=>g.links.length).map(g=><section key={g.title} className="jv-business-card"><header><h2>{t(g.title)}</h2></header><div className="grid grid-cols-2 gap-2">{g.links.map(([label,path,Icon])=><button type="button" className="jv-business-link text-left" key={path} onClick={()=>navigate(path)}><Icon size={16}/>{t(label)}</button>)}</div></section>)}
   </div>;
 }
 
@@ -626,7 +625,10 @@ export default function DashboardPage() {
   const featureAccess = useFeatureAccess();
   const navigate = path => featureAccess.canAccess(path) ? rawNavigate(path) : rawNavigate("/subscription",{state:{lockedFeature:path}});
   const [activeTab, setActiveTab] = useState("today");
+  const [activityOpen,setActivityOpen]=useState(false);
   const isMobileOverview = useSyncExternalStore(subscribeMobileOverview, getMobileOverview, () => false);
+  const needsFull=!isMobileOverview||activeTab!=="today"||activityOpen;
+  const loadedMode=useRef(null),pendingMode=useRef(null),requestSequence=useRef(0);
   const [quickCreate, setQuickCreate] = useState(null);
   const openQuickCreate = item => featureAccess.canAccess(item.path) ? setQuickCreate(item) : navigate(item.path);
   useEffect(()=>{const path=location.state?.mobileQuickAction; if(!path||featureAccess.loading)return; const item=QUICK_ACTIONS.find(action=>action.path===path); if(item&&featureAccess.canAccess(path)){setQuickCreate(item);rawNavigate(location.pathname,{replace:true,state:null});}else if(item){rawNavigate("/subscription",{replace:true,state:{lockedFeature:path}});}else{rawNavigate(location.pathname,{replace:true,state:null});}},[location.key,featureAccess.tier,featureAccess.loading]);
@@ -646,7 +648,7 @@ export default function DashboardPage() {
   const [expenseDateFilter, setExpenseDateFilter] = useState("today");
 
   const scopedStats = useMemo(() => {
-    if (!summary) return null;
+    if (!summary || summary.scope==="home" || activeTab==="today" || (activeTab==="account"&&isMobileOverview)) return null;
     const deliveries = summary.allDeliveries || [];
     const expenses = summary.allExpenses || [];
     const payments = summary.allPayments || [];
@@ -661,7 +663,7 @@ export default function DashboardPage() {
     const expense = sum(profitExpenses);
     return { deliveryCount: filteredDeliveries.length, deliveryValue:sum(filteredDeliveries), deliveryQty:sum(filteredDeliveries,r=>r.jar_quantity ?? r.quantity ?? r.delivered_qty),
       income, expense, surplus: income-expense, payment:sum(filteredPayments), paymentCount:filteredPayments.length, expenses:sum(filteredExpenses), expenseCount:filteredExpenses.length };
-  },[summary,deliveryKindFilter,deliveryDateFilter,profitDateFilter,paymentDateFilter,expenseDateFilter]);
+  },[summary,activeTab,isMobileOverview,deliveryKindFilter,deliveryDateFilter,profitDateFilter,paymentDateFilter,expenseDateFilter]);
 
 
   useEffect(() => {
@@ -671,15 +673,11 @@ export default function DashboardPage() {
     return () => document.removeEventListener("keydown", handleEscape);
   }, [selectedAnnouncement]);
 
-  const loadDashboard = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try { setSummary(await dashboardService.getDashboardSummary()); }
-    catch { setError("Dashboard could not be loaded"); }
-    finally { setLoading(false); }
-  }, []);
-  useEffect(() => { loadDashboard(); }, [loadDashboard]);
-  const saveQuickAction = useCallback(() => { setQuickCreate(null); loadDashboard(); }, [loadDashboard]);
+  const loadDashboard=useCallback(async (requested)=>{const mode=requested==="home"?"home":"full";const seq=++requestSequence.current;pendingMode.current=mode;setLoading(true);setError("");try{const data=await dashboardService.getDashboardSummary({mode});if(seq!==requestSequence.current)return;loadedMode.current=mode;setSummary(data);}catch{if(seq===requestSequence.current)setError("Dashboard could not be loaded");}finally{if(seq===requestSequence.current){pendingMode.current=null;setLoading(false);}}},[]);
+  useEffect(()=>()=>{requestSequence.current++;pendingMode.current=null;loadedMode.current=null;},[]);
+  useEffect(()=>{const mode=needsFull?"full":"home";if(loadedMode.current==="full"||loadedMode.current===mode||pendingMode.current==="full"||pendingMode.current===mode)return;loadDashboard(mode);},[needsFull,loadDashboard]);
+  const refreshDashboard=useCallback(()=>loadDashboard(needsFull||loadedMode.current==="full"?"full":"home"),[needsFull,loadDashboard]);
+  const saveQuickAction=useCallback(()=>{setQuickCreate(null);refreshDashboard();},[refreshDashboard]);
 
   const businessName = summary?.business?.name || "Amrit Jal";
   const activeAnnouncement = useMemo(() => getActiveAnnouncement(summary), [summary]);
@@ -699,7 +697,7 @@ export default function DashboardPage() {
   const planName = summary?.subscription?.planName || summary?.subscription?.plan?.name;
   const unlimited = Boolean(summary?.subscription?.unlimited);
   const invoiceStats = useMemo(() => {
-    if (!summary) return null;
+    if (!summary || summary.scope==="home" || activeTab==="today" || (activeTab==="account"&&isMobileOverview)) return null;
     const rows = (summary.allInvoices || []).filter(row => {
       const status = String(row.status || "").toLowerCase();
       return status !== "draft" && status !== "void" && (invoiceKindFilter === "all" || getRecordKind(row) === invoiceKindFilter) && isWithinDateFilter(row.invoice_date || row.created_at || row.date, invoiceDateFilter, summary.today);
@@ -709,7 +707,7 @@ export default function DashboardPage() {
       const paid = Number(row.amount_paid ?? row.paidAmount ?? 0);
       return { count: acc.count + 1, billed: acc.billed + amount, paid: acc.paid + paid, due: acc.due + Math.max(0, amount - paid) };
     }, { count: 0, billed: 0, paid: 0, due: 0 });
-  }, [summary, invoiceKindFilter, invoiceDateFilter]);
+  }, [summary, activeTab, isMobileOverview, invoiceKindFilter, invoiceDateFilter]);
 
   return (
     <main data-dashboard-tab={activeTab} className="amrit-dashboard-page jv-dashboard-desktop min-h-screen w-full overflow-x-clip bg-[#F4F5F8] px-3 pb-24 pt-2 font-sans text-[#20223A] antialiased sm:px-5 sm:py-6 lg:px-8 xl:px-10">
@@ -718,16 +716,16 @@ export default function DashboardPage() {
           <div className="pointer-events-none absolute -right-12 -top-14 size-48 rounded-full bg-indigo-500/20 blur-3xl" />
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
-              {!isMobileOverview && <p className="truncate text-xs font-semibold text-indigo-200">{businessName} · {t(tabLabel)}</p>}
+
               <h1 className="mt-1 text-xl font-extrabold tracking-tight text-white sm:text-2xl">{activeTab === "today" ? t(getTimeGreeting()) + ", " + t("Welcome back") : t(tabLabel)}</h1>
-              {!isMobileOverview && <p className="mt-1 text-xs text-slate-300">{formatDate(summary?.today || new Date().toISOString())}</p>}
+
             </div>
           </div>
           {isMobileOverview&&<nav className="jv-native-top-tabs" aria-label={t("Dashboard navigation")}>
             {tabs.map(tab=><button key={tab.id} type="button" aria-current={activeTab===tab.id?"page":undefined} data-feature-locked={!featureAccess.canTab(tab.id)} onClick={()=>switchTab(tab.id)}>{!featureAccess.canTab(tab.id)&&<LockKeyhole size={12}/>}<span>{t(tab.label)}</span></button>)}
           </nav>}
         </header>
-        {error && <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"><span className="flex items-center gap-2"><AlertCircle size={18}/>{t(error)}</span><button type="button" onClick={loadDashboard} className="font-bold underline">{t("Try again")}</button></div>}
+        {error && <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"><span className="flex items-center gap-2"><AlertCircle size={18}/>{t(error)}</span><button type="button" onClick={refreshDashboard} className="font-bold underline">{t("Try again")}</button></div>}
 
         {activeTab === "today" && <>
           <AnnouncementBanner announcement={activeAnnouncement} onOpen={() => setSelectedAnnouncement(activeAnnouncement)} />
@@ -746,7 +744,8 @@ export default function DashboardPage() {
             </div>
           </Section>
           </>}
-          <DashboardActivityDetails mobile={isMobileOverview}>
+          <DashboardActivityDetails mobile={isMobileOverview} open={activityOpen} onOpenChange={setActivityOpen}>
+          {isMobileOverview && activityOpen && (summary?.scope==="home"||!summary) ? (error ? null : <LoadingState message="Loading activity..." compact/>) : (!isMobileOverview||activityOpen) && <>
           {isMobileOverview && <div className="grid grid-cols-2 gap-3">
             <DashboardMetric label="Expenses today" value={featureAccess.canAccess("/expenses")?money(summary?.todayExpenses):t("Locked")} icon={Receipt} tone="bg-rose-100 text-rose-700" caption={featureAccess.canAccess("/expenses")&&summary ? number(summary.todayExpenseCount) + " " + t("transactions") : t("Premium plan required")}/>
             <DashboardMetric label="Today's dispatch value" value={money(summary?.todayDeliveryValue)} icon={Truck} tone="bg-sky-50 text-sky-700" caption={summary ? number(summary.todayDeliveryCount) + " " + t("orders") : null}/>
@@ -779,10 +778,12 @@ export default function DashboardPage() {
             </Section>
           </div>
 
+          </>}
           </DashboardActivityDetails>
         </>}
 
-        {activeTab === "finance" && featureAccess.canTab("finance") && <>
+        {activeTab!=="today" && (!summary||summary.scope==="home") && !error && <LoadingState message="Loading business data..." />}
+        {activeTab === "finance" && featureAccess.canTab("finance") && summary && summary.scope!=="home" && <>
           <div className="jv-dashboard-metrics grid grid-cols-2 gap-3 lg:grid-cols-4">
             <DashboardMetric label="Recorded delivery value" value={money(summary?.totalDeliveryValue)} icon={TrendingUp} tone="bg-indigo-50 text-indigo-700" caption={t("All time")}/>
             <DashboardMetric label="Payments received" value={money(summary?.totalPaymentsReceived)} icon={HandCoins} tone="bg-emerald-50 text-emerald-700" caption={t("All time")}/>
@@ -805,7 +806,7 @@ export default function DashboardPage() {
           <div className="jv-dashboard-finance-links flex flex-wrap gap-2"><DashboardLink label="Customer Ledger" onClick={() => navigate("/ledger")}/><DashboardLink label="Payments" onClick={() => navigate("/payments")}/><DashboardLink label="Reports" onClick={() => navigate("/reports")}/></div>
         </>}
 
-        {activeTab === "account" && featureAccess.canTab("account") && (isMobileOverview ? <MobileBusinessOverview summary={summary} navigate={navigate} money={money} number={number}/> : <>
+        {activeTab === "account" && featureAccess.canTab("account") && summary && summary.scope!=="home" && (isMobileOverview ? <MobileBusinessOverview summary={summary} navigate={navigate} money={money} number={number}/> : <>
           <div className="jv-dashboard-capacity-grid grid gap-4 lg:grid-cols-3">
             <Section desktopPanel="capacity" title={t("Customer capacity")} action={<DashboardLink label="Customers" onClick={() => navigate("/customers")}/>}>
               <p className="text-xs font-bold text-indigo-700">{planName || t("Current plan")}</p>
@@ -948,7 +949,7 @@ export default function DashboardPage() {
         )}
 
         {quickCreate && featureAccess.canAccess(quickCreate.path) && (
-          <Suspense fallback={<div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/45 p-4"><section role="dialog" aria-modal="true" className="rounded-2xl border border-slate-200 bg-white p-6 text-[#20223A]"><p className="flex items-center gap-2"><RefreshCw size={18} className="motion-safe:animate-spin"/>{t("Loading...")}</p><button type="button" onClick={() => setQuickCreate(null)} className="mt-4 text-sm font-bold text-indigo-600">{t("Cancel")}</button></section></div>}>
+          <Suspense fallback={<div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/45 p-4"><section role="dialog" aria-modal="true" className="rounded-2xl border border-slate-200 bg-white p-6 text-[#20223A]"><LoadingState compact message="Loading form..."/><button type="button" onClick={() => setQuickCreate(null)} className="mt-4 text-sm font-bold text-indigo-600">{t("Cancel")}</button></section></div>}>
             <QuickActionDialog action={quickCreate} onClose={() => setQuickCreate(null)} onSaved={saveQuickAction} />
           </Suspense>
         )}
@@ -980,10 +981,6 @@ export default function DashboardPage() {
           </div>
         </nav>}
 
-        {/* FOOTER */}
-        <footer className="hidden pb-3 pt-1 text-center text-xs text-slate-400 md:block">
-          {businessName} · Business Management Dashboard
-        </footer>
       </div>
     </main>
   );

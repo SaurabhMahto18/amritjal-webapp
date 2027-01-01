@@ -2,21 +2,12 @@ import { Component, lazy, Suspense, useEffect, useLayoutEffect, useState } from 
 import AppStatePage from "../components/common/AppStatePage";
 import RouteSEO from "../features/landing/components/RouteSEO";
 import { useLanguage } from "../i18n/LanguageProvider";
+import LoadingState from "../components/common/LoadingState";
 
 // Keep the existing route tree and protection boundaries. Only load modules when
 // they are visited; each route has its own boundary so the surrounding layout
 // can remain mounted while a child page is downloading.
-function RouteLoading() {
-  const { t } = useLanguage();
-  return (
-    <div role="status" aria-live="polite" className="flex min-h-40 items-center justify-center p-6">
-      <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-300">
-        <span aria-hidden="true" className="h-6 w-6 rounded-full border-2 border-current border-r-transparent motion-safe:animate-spin" />
-        <span className="sr-only">{t("Loading page")}</span>
-      </div>
-    </div>
-  );
-}
+function RouteLoading(){return <LoadingState message="Loading page"/>;}
 
 class RouteErrorBoundary extends Component {
   state = { failed: false };

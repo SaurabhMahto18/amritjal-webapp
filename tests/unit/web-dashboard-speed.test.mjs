@@ -41,6 +41,10 @@ test("dashboard actual service reads customer payments only and exposes full fil
  }};
  try{
  const {getDashboardSummary}=await import("data:text/javascript;base64,"+Buffer.from(src).toString("base64"));
+ const lite=await getDashboardSummary({mode:"home"});
+ assert.equal(lite.scope,"home");assert.equal(lite.todayCollection,18);assert.equal(lite.todayPaymentCount,1);assert.equal(lite.activeCustomers,1);
+ const names=queries.map(q=>q.table);assert.deepEqual(new Set(names),new Set(["businesses","customers","payments","business_subscriptions"]));assert.deepEqual(queries.find(q=>q.table==="payments").filters,[["business_id","b1"],["purpose","customer_payment"],["payment_date",day]]);
+ queries.length=0;
  const summary=await getDashboardSummary();
  assert.equal(summary.todayCollection,18);
  assert.equal(summary.todayReturnedJarCount,1);

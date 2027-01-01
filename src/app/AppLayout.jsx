@@ -1,5 +1,5 @@
 import {
-  useCallback, useEffect, useMemo, useState,
+  lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore,
 } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { X, Home, Users, Truck, Wallet, Settings, Plus, HandCoins, UserPlus, Receipt, CalendarPlus, Boxes, Package, LockKeyhole } from "lucide-react";
@@ -8,14 +8,11 @@ import { useLanguage } from "../i18n/LanguageProvider";
 import "./mobile-owner-dock.css";
 import { mobilePresentation } from "./mobilePresentation";
 
-import Sidebar from "../components/layout/Sidebar";
+import LoadingState from "../components/common/LoadingState";
+const Sidebar=lazy(()=>import("../components/layout/Sidebar"));
 import Topbar from "../components/layout/Topbar";
 import { useAuth } from "../features/auth/hooks/useAuth";
 import { getAgencyProfile } from "../features/settings/services/settingsService";
-import { employeeService } from "../features/employees/services/employeeService";
-import { customerService } from "../features/customers/services/customerService";
-import groupService from "../features/groups/services/groupService";
-import productService from "../features/products/services/productService";
 import { supabase } from "../lib/supabase/client";
 
 
@@ -105,7 +102,11 @@ function getUserRole(user) {
     : "Agency Owner";
 }
 
+const desktopQuery="(min-width: 1024px)",phoneQuery="(max-width: 767px)";
+function useMediaQuery(query){const subscribe=useCallback(callback=>{const m=window.matchMedia(query);m.addEventListener("change",callback);return()=>m.removeEventListener("change",callback);},[query]);const snapshot=useCallback(()=>window.matchMedia(query).matches,[query]);return useSyncExternalStore(subscribe,snapshot,()=>false);}
+
 export default function AppLayout() {
+  const isDesktop=useMediaQuery(desktopQuery),isPhone=useMediaQuery(phoneQuery);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [businessProfile, setBusinessProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
@@ -182,16 +183,16 @@ export default function AppLayout() {
 
         switch (detailRoute.type) {
           case "customer":
-            record = await customerService.getById(detailRoute.id);
+            record = await (await import("../features/customers/services/customerService")).customerService.getById(detailRoute.id);
             break;
           case "employee":
-            record = await employeeService.get(detailRoute.id);
+            record = await (await import("../features/employees/services/employeeService")).employeeService.get(detailRoute.id);
             break;
           case "group":
-            record = await groupService.getById(detailRoute.id);
+            record = await (await import("../features/groups/services/groupService")).default.getById(detailRoute.id);
             break;
           case "product":
-            record = await productService.getById(detailRoute.id);
+            record = await (await import("../features/products/services/productService")).default.getById(detailRoute.id);
             break;
           case "invoice": {
             const { data, error } = await supabase
@@ -234,14 +235,17 @@ export default function AppLayout() {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
+  useEffect(()=>{if(isDesktop)setMobileMenuOpen(false);},[isDesktop]);
+
   useEffect(() => {
+    if(!mobileMenuOpen)return undefined;
     function handleEscape(event) {
       if (event.key === "Escape") setMobileMenuOpen(false);
     }
 
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
-  }, []);
+  }, [mobileMenuOpen]);
 
   const handleLogout = async () => {
     try {
@@ -267,9 +271,9 @@ export default function AppLayout() {
       className="amrit-owner-workspace min-h-screen bg-[#F3F5F8] lg:flex"
     >
       {/* The desktop rail, page and dashboard dock share one fixed width. */}
-      <aside className="amrit-desktop-sidebar fixed inset-y-0 left-0 z-40 hidden h-dvh w-[var(--sidebar-width)] overflow-hidden print:hidden lg:block">
-        <Sidebar ownerName={userName} ownerRole={userRole} onNavigate={closeMobileMenu} onLogout={handleLogout} />
-      </aside>
+      {isDesktop && <aside className="amrit-desktop-sidebar fixed inset-y-0 left-0 z-40 hidden h-dvh w-[var(--sidebar-width)] overflow-hidden print:hidden lg:block">
+        <Suspense fallback={<LoadingState compact/>}><Sidebar ownerName={userName} ownerRole={userRole} onNavigate={closeMobileMenu} onLogout={handleLogout} /></Suspense>
+      </aside>}
 
       {/* Main content follows the same inherited width, with no extra transition. */}
       <div className="amrit-workspace-content min-w-0 flex-1 lg:ml-[var(--sidebar-width)]">
@@ -291,10 +295,10 @@ export default function AppLayout() {
         </main>
       </div>
 
-      <MobileOwnerDock />
+      {isPhone && <MobileOwnerDock />}
 
       {/* Mobile navigation drawer */}
-      {mobileMenuOpen && (
+      {!isDesktop && mobileMenuOpen && (
         <div className="fixed inset-0 z-50 print:hidden lg:hidden">
           <button
             type="button"
@@ -304,7 +308,7 @@ export default function AppLayout() {
           />
 
           <aside className="absolute inset-y-0 left-0 h-dvh w-[264px] max-w-[85vw] overflow-hidden shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
-            <Sidebar ownerName={userName} ownerRole={userRole} onNavigate={closeMobileMenu} onLogout={handleLogout} mobile />
+            <Suspense fallback={<LoadingState compact/>}><Sidebar ownerName={userName} ownerRole={userRole} onNavigate={closeMobileMenu} onLogout={handleLogout} mobile /></Suspense>
           </aside>
 
           <button

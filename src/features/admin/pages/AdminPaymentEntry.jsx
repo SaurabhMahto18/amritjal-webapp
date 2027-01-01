@@ -1,3 +1,4 @@
+import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -305,17 +306,7 @@ export default function AdminPaymentEntry() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-12 animate-pulse rounded-2xl border border-slate-200/80 bg-white" />
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="h-96 animate-pulse rounded-2xl border border-slate-200/80 bg-white lg:col-span-8" />
-          <div className="h-72 animate-pulse rounded-2xl bg-[#090D16] lg:col-span-4" />
-        </div>
-      </div>
-    );
-  }
+  if(loading)return <BrandedLoadingState message="Loading payment details..."/>;
 
   const isSubmitDisabled =
     saving ||

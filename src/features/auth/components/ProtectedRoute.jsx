@@ -1,6 +1,6 @@
 
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { LoaderCircle } from "lucide-react";
+import LoadingState from "../../../components/common/LoadingState";
 import AppStatePage from "../../../components/common/AppStatePage";
 import { useLanguage } from "../../../i18n/LanguageProvider";
 
@@ -9,22 +9,7 @@ import SuspendedBusinessPage from "../pages/SuspendedBusinessPage";
 import { NO_BUSINESS_ACCESS } from "../services/businessAccessService";
 import FeatureAccessBoundary from "../../subscription/services/FeatureAccessBoundary";
 
-function AccessLoader({ message }) {
-  const { t } = useLanguage();
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white px-8 py-7 shadow-sm">
-        <LoaderCircle
-          size={32}
-          className="animate-spin text-teal-700"
-        />
-        <p className="mt-4 text-sm font-medium text-slate-700">
-          {t(message)}
-        </p>
-      </div>
-    </main>
-  );
-}
+function AccessLoader({message}){return <LoadingState message={message} fullScreen/>;}
 
 export default function ProtectedRoute() {
   const {

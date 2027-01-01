@@ -1,3 +1,4 @@
+import BrandedLoadingState from "../../../components/common/LoadingState";
 import { BrandLogo } from "../../../components/common/BrandLogo";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -543,11 +544,7 @@ function PaymentHistory({
   deletingId,
 }) {
   const { t: amritStaticT } = useAmritStaticLanguage();
-  if (loading) {
-    return (
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-10 text-center text-xs font-medium text-slate-500 shadow-2xs">{amritStaticT("Loading transactions...")}</div>
-    );
-  }
+  if(loading)return <BrandedLoadingState message="Loading transactions..."/>;
 
   if (error) {
     return (

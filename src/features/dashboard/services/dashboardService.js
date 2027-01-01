@@ -502,7 +502,7 @@ async function fetchBusinessRows(
   columns = "*",
   options = {}
 ) {
-  const makeQuery = (opts={}) => {let query=supabase.from(tableName).select(columns,opts).eq("business_id",businessId);if(options.paymentPurpose)query=query.eq("purpose",options.paymentPurpose);if(options.orderBy)query=query.order(options.orderBy,{ascending:options.ascending??false});return query.order("id",{ascending:true});};
+  const makeQuery = (opts={}) => {let query=supabase.from(tableName).select(columns,opts).eq("business_id",businessId);if(options.paymentPurpose)query=query.eq("purpose",options.paymentPurpose);if(options.dateField&&options.date)query=query.eq(options.dateField,options.date);if(options.orderBy)query=query.order(options.orderBy,{ascending:options.ascending??false});return query.order("id",{ascending:true});};
   if(options.limit){const {data,error}=await makeQuery().limit(options.limit);throwQueryError(tableName,error);return data||[];}
   return readCompletePages(makeQuery,1000);
 }
@@ -666,7 +666,19 @@ async function getBusinessSubscription(businessId) {
    MAIN DASHBOARD SUMMARY
 ========================================= */
 
-async function getDashboardSummary() {
+async function getMobileHomeSummary(){
+  const business=await getCurrentBusiness(),businessId=business.id,today=getBusinessDate(business.timezone||"Asia/Kolkata");
+  const [customers,payments,subscription]=await Promise.all([
+    fetchBusinessRows(businessId,"customers","id,status,archived"),
+    fetchBusinessRows(businessId,"payments","id,customer_id,amount,purpose,payment_date",{paymentPurpose:"customer_payment",dateField:"payment_date",date:today}),
+    getBusinessSubscription(businessId),
+  ]);
+  const customerPayments=payments.filter(p=>p.purpose==="customer_payment"&&p.customer_id&&p.payment_date===today);
+  return {scope:"home",business:{id:business.id,name:business.name,currencyCode:business.currency_code||"INR",timezone:business.timezone||"Asia/Kolkata"},today,subscription,activeCustomers:customers.filter(c=>c.status==="active"&&c.archived!==true).length,totalCustomers:customers.length,todayCollection:roundMoney(customerPayments.reduce((n,p)=>n+numberValue(p.amount),0)),todayPaymentCount:customerPayments.length};
+}
+
+async function getDashboardSummary(options={}) {
+  if(options.mode==="home")return getMobileHomeSummary();
   const business = await getCurrentBusiness();
   const businessId = business.id;
 

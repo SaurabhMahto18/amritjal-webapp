@@ -1,6 +1,6 @@
 import {createContext,useContext,useEffect,useCallback,useMemo,useState} from "react";
 import {Navigate,useLocation} from "react-router-dom";
-import {LoaderCircle} from "lucide-react";
+import LoadingState from "../../../components/common/LoadingState";
 import {supabase} from "../../../lib/supabase/client";
 import {useLanguage} from "../../../i18n/LanguageProvider";
 import {resolveFeatureTier,canAccessFeature,canAccessDashboardTab,canAccessCustomerSection} from "./featureAccess";
@@ -35,7 +35,7 @@ export default function FeatureAccessBoundary({businessId,children}){
   const tier=resolveFeatureTier(state.subscription);
   const value=useMemo(()=>({tier,loading:state.loading,refresh,canAccess:path=>canAccessFeature(tier,path),canTab:tab=>canAccessDashboardTab(tier,tab),canSection:section=>canAccessCustomerSection(tier,section)}),[tier,state.loading,refresh]);
   if(!value.canAccess(location.pathname)){
-    if(state.loading)return <main className="flex min-h-screen items-center justify-center gap-2 text-sm"><LoaderCircle className="animate-spin" size={20}/>{t("Checking plan.")}</main>;
+    if(state.loading)return <LoadingState message="Checking plan." fullScreen/>;
     return <Navigate to="/subscription" replace state={{lockedFeature:location.pathname}}/>;
   }
   return <FeatureContext.Provider value={value}>{children}</FeatureContext.Provider>;

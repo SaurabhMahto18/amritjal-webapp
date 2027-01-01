@@ -1,3 +1,4 @@
+import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -152,19 +153,7 @@ export default function AdminBusinessDetails() {
   // ======================================
   // COMPACT SKELETON LOADING STATE
   // ======================================
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-28 animate-pulse rounded-2xl bg-[#090D16]/90" />
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="h-24 animate-pulse rounded-2xl bg-white" />
-          <div className="h-24 animate-pulse rounded-2xl bg-white" />
-          <div className="h-24 animate-pulse rounded-2xl bg-white" />
-        </div>
-        <div className="h-64 animate-pulse rounded-2xl bg-white" />
-      </div>
-    );
-  }
+  if(loading)return <BrandedLoadingState message="Loading business details..."/>;
 
   // ======================================
   // NOT FOUND STATE

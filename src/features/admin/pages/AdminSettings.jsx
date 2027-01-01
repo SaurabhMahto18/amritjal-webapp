@@ -1,3 +1,4 @@
+import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase";
@@ -677,17 +678,7 @@ export default function AdminSettings() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-24 animate-pulse rounded-2xl bg-[#090D16]" />
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="h-44 animate-pulse rounded-2xl border border-slate-200/80 bg-white lg:col-span-4" />
-          <div className="h-72 animate-pulse rounded-2xl border border-slate-200/80 bg-white lg:col-span-8" />
-        </div>
-      </div>
-    );
-  }
+  if(loading)return <BrandedLoadingState message="Loading settings..."/>;
 
   return (
     <section

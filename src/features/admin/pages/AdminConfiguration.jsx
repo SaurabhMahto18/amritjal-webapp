@@ -1,3 +1,4 @@
+import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -496,17 +497,7 @@ export default function AdminConfiguration() {
   const CurrentIcon = currentSection?.icon || Settings2;
   const data = settings[activeSection];
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-24 animate-pulse rounded-2xl bg-[#161822]/90" />
-        <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
-          <div className="hidden h-72 animate-pulse rounded-2xl bg-white lg:block" />
-          <div className="h-80 animate-pulse rounded-2xl bg-white" />
-        </div>
-      </div>
-    );
-  }
+  if(loading)return <BrandedLoadingState message="Loading configuration..."/>;
 
   return (
     <div className="space-y-4 pb-20 sm:space-y-5 sm:pb-6">

@@ -1,3 +1,4 @@
+import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -296,16 +297,7 @@ export default function ProductDetailPage() {
   }
 
   // LOADING STATE
-  if (loading) {
-    return (
-      <main className="flex min-h-[60vh] items-center justify-center bg-[#FAF9F5] font-sans">
-        <div className="flex items-center gap-3 text-sm font-bold text-[#20223A]">
-          <LoaderCircle className="animate-spin text-indigo-600" size={24} />
-          <span>{amritStaticT("Loading product details...")}</span>
-        </div>
-      </main>
-    );
-  }
+  if(loading)return <BrandedLoadingState message="Loading product details..."/>;
 
   // PRODUCT NOT FOUND
   if (!product) {

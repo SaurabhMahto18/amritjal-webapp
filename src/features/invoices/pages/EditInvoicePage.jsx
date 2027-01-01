@@ -1,3 +1,4 @@
+import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -794,16 +795,7 @@ export default function InvoiceEditPage() {
   // CONDITIONAL STATES
   // ======================================
 
-  if (loading) {
-    return (
-      <main className="flex min-h-[70dvh] items-center justify-center bg-[#FAF9F5] px-4">
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#E6E3DC] bg-white px-8 py-8 shadow-2xs">
-          <LoaderCircle size={26} className="animate-spin text-[#4F46E5]" />
-          <p className="text-xs font-bold text-[#20223A]">{amritStaticT("Loading invoice details...")}</p>
-        </div>
-      </main>
-    );
-  }
+  if(loading)return <BrandedLoadingState message="Loading invoice..."/>;
 
   if (loadError || !invoice) {
     return (

@@ -1,3 +1,4 @@
+import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useFeatureAccess } from "../../subscription/services/FeatureAccessBoundary";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -163,30 +164,7 @@ function DetailItem({ icon: Icon, label, value }) {
   );
 }
 
-function LoadingState() {
-  const { t: amritStaticT } = useAmritStaticLanguage();
-  return (
-    <main className="flex min-h-[70vh] items-center justify-center bg-[#FAF9F5] px-4 font-sans text-[#20223A] antialiased">
-      <div
-        role="status"
-        aria-live="polite"
-        className="w-full max-w-sm rounded-3xl border border-[#E6E4DD] bg-white p-8 text-center shadow-[0_8px_28px_rgba(32,34,58,0.05)]"
-      >
-        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-indigo-50 ring-1 ring-indigo-100">
-          <RefreshCw
-            size={26}
-            className="animate-spin text-indigo-600"
-            aria-hidden="true"
-          />
-        </div>
-        <h1 className="mt-4 text-base font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Loading Customer")}</h1>
-        <p className="mt-1.5 text-xs sm:text-sm text-slate-500">
-          Retrieving profile, deliveries, and ledger records...
-        </p>
-      </div>
-    </main>
-  );
-}
+function LoadingState(){return <BrandedLoadingState message="Loading customer details..."/>;}
 
 function ErrorState({ message, onRetry }) {
   const { t: amritStaticT } = useAmritStaticLanguage();

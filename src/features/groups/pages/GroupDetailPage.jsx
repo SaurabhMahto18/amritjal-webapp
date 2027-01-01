@@ -1,3 +1,4 @@
+import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -467,14 +468,7 @@ export default function GroupDetailPage() {
     URL.revokeObjectURL(url);
   }
 
-  if (loading) {
-    return (
-      <div className="flex min-h-64 items-center justify-center gap-3 bg-[#FAF9F5] px-4 font-sans text-sm font-bold text-[#20223A]">
-        <LoaderCircle className="animate-spin text-indigo-600" size={20} />
-        <span>{amritStaticT("Loading group details...")}</span>
-      </div>
-    );
-  }
+  if(loading)return <BrandedLoadingState message="Loading group details..."/>;
 
   if (!group) {
     return (

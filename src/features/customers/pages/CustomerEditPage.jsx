@@ -1,3 +1,4 @@
+import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -140,31 +141,7 @@ export default function CustomerEditPage() {
   }
 
   // LOADING STATE
-  if (loading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FAF9F5] px-4 py-6 font-sans text-[#20223A] antialiased">
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex w-full max-w-sm flex-col items-center rounded-3xl border border-[#E6E4DD] bg-white px-6 py-9 shadow-[0_8px_28px_rgba(32,34,58,0.05)] sm:px-8"
-        >
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 ring-1 ring-indigo-100">
-            <LoaderCircle
-              size={28}
-              className="animate-spin text-indigo-600"
-              aria-hidden="true"
-            />
-          </div>
-
-          <h1 className="mt-4 text-base font-extrabold tracking-tight text-[#20223A]">{amritStaticT("Loading Customer")}</h1>
-
-          <p className="mt-1.5 text-center text-xs sm:text-sm text-slate-500">
-            Retrieving customer profile and pricing details...
-          </p>
-        </div>
-      </main>
-    );
-  }
+  if(loading)return <BrandedLoadingState message="Loading customer details..."/>;
 
   // CUSTOMER NOT FOUND
   if (!customer) {
