@@ -1,138 +1,54 @@
-import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
-import { FileText } from "lucide-react";
-import { MONEY_KEYS, getCellValue } from "../utils/reportHelpers";
+import { useState } from "react";
+import { FileText, Maximize2, Minimize2 } from "lucide-react";
+import { useLanguage } from "../../../i18n/LanguageProvider";
+import { getCellValue, isMoneyCell } from "../utils/reportHelpers";
 
-export default function ReportTable({ rows = [], columns = [], offset = 0, total = rows.length }) {
-  const { t: amritStaticT } = useAmritStaticLanguage();
-  if (!rows.length) {
-    return (
-      <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-12 text-center shadow-2xs">
-        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#faf8f5] text-slate-400">
-          <FileText size={20} />
-        </div>
+export default function ReportTable({ rows = [], columns = [], offset = 0, total = rows.length, title, businessName, periodLabel, sample = false, page = 1, pages = 1 }) {
+  const { t } = useLanguage();
+  const [actualSize, setActualSize] = useState(false);
+  const landscape = columns.length > 5;
 
-        <p className="mt-3 text-xs font-bold text-slate-800">
-          No records found
-        </p>
-
-        <p className="mt-1 text-[11px] text-slate-500">
-          {amritStaticT("There are no entries for this report in the selected period.")}
-        </p>
+  return <div className="report-paper-viewer">
+    <div className="report-paper-tools">
+      <div><FileText size={16}/><strong>{t("A4 sheet preview")}</strong><span>{landscape ? "297 × 210 mm" : "210 × 297 mm"} · {t(landscape ? "Landscape" : "Portrait")}</span></div>
+      <button type="button" className="report-secondary" aria-pressed={actualSize} onClick={() => setActualSize(value => !value)}>
+        {actualSize ? <Minimize2 size={14}/> : <Maximize2 size={14}/>}
+        {t(actualSize ? "Fit width" : "Actual size")}
+      </button>
+    </div>
+    <div className="report-paper-stage" data-actual-size={actualSize} data-orientation={landscape ? "landscape" : "portrait"} tabIndex={0} aria-label={t("A4 report preview")}>
+      <div className="report-paper-frame">
+        <article className="report-paper" aria-label={title + " A4"}>
+          <header className="report-paper-header">
+            <div className="report-paper-brand">JalVyapar <span>by Amrit Jal</span></div>
+            <span className="report-paper-source" data-sample={sample}>{sample ? "SAMPLE" : t("Live business records")}</span>
+            <h3>{title}</h3>
+            <p>{sample ? t("Sample business") : businessName || t("Business report")}</p>
+            <p>{periodLabel}</p>
+          </header>
+          <div className="report-paper-body">
+            <div className="report-paper-meta"><b>{t("Report details")}</b><span>{total} {t("records")}</span></div>
+            <div className="report-paper-table-scroll" tabIndex={0} aria-label={t("Report records")}>
+              <table className="report-paper-table">
+                <thead><tr><th scope="col">#</th>{columns.map(([key, label]) => <th key={key} scope="col">{t(label)}</th>)}</tr></thead>
+                <tbody>
+                  {rows.map((row, index) => <tr key={index}>
+                    <td>{offset + index + 1}</td>
+                    {columns.map(([key]) => <td key={key} data-numeric={isMoneyCell(row, key)}>{getCellValue(row, key)}</td>)}
+                  </tr>)}
+                  {!rows.length && <tr><td colSpan={columns.length + 1}>{t("No records found")}</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          {sample && <div className="report-paper-watermark" aria-hidden="true">SAMPLE</div>}
+          <footer className="report-paper-footer">
+            <span>{sample ? t("Sample only · Not actual business records") : "JalVyapar · " + t("Business report")}</span>
+            <span>{t("Page")} {page} / {pages}</span>
+          </footer>
+        </article>
       </div>
-    );
-  }
-
-  return (
-    <>
-      {/* Mobile Compact Cards */}
-      <div className="space-y-2.5 md:hidden">
-        {rows.map((row, index) => {
-          const primaryColumn = columns[0];
-          const secondaryColumns = columns.slice(1);
-
-          return (
-            <article
-              key={row.id || index}
-              className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs"
-            >
-              <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-[#faf8f5]/80 px-3.5 py-2.5">
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    {primaryColumn?.[1] || "Record"}
-                  </p>
-                  <p className="mt-0.5 truncate text-xs font-bold text-slate-900">
-                    {getCellValue(row, primaryColumn?.[0])}
-                  </p>
-                </div>
-
-                <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-600">
-                  #{offset + index + 1}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 p-3.5">
-                {secondaryColumns.map(([key, label]) => {
-                  const isMoney = MONEY_KEYS.has(key);
-                  return (
-                    <div key={key} className="min-w-0">
-                      <p className="text-[10px] font-medium text-slate-400">
-                        {label}
-                      </p>
-                      <p
-                        className={`mt-0.5 break-words text-xs ${
-                          isMoney
-                            ? "font-extrabold tabular-nums text-indigo-700"
-                            : "font-semibold text-slate-700"
-                        }`}
-                      >
-                        {getCellValue(row, key)}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      {/* Desktop Ledger-Style Table */}
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[650px] text-left text-xs">
-            <thead className="border-b border-slate-100 bg-[#faf8f5]/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              <tr>
-                {columns.map(([key, label]) => {
-                  const isMoney = MONEY_KEYS.has(key);
-                  return (
-                    <th
-                      key={key}
-                      className={`whitespace-nowrap px-4 py-3 ${
-                        isMoney ? "text-right" : ""
-                      }`}
-                    >
-                      {label}
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-              {rows.map((row, index) => (
-                <tr
-                  key={row.id || index}
-                  className="transition hover:bg-[#faf8f5]/60"
-                >
-                  {columns.map(([key], colIndex) => {
-                    const isMoney = MONEY_KEYS.has(key);
-                    const isFirst = colIndex === 0;
-                    return (
-                      <td
-                        key={key}
-                        className={`whitespace-nowrap px-4 py-3 ${
-                          isMoney
-                            ? "text-right font-extrabold tabular-nums text-slate-900"
-                            : isFirst
-                            ? "font-semibold text-slate-900"
-                            : "text-slate-600"
-                        }`}
-                      >
-                        {getCellValue(row, key)}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex items-center justify-between border-t border-slate-100 bg-[#faf8f5]/50 px-4 py-2.5 text-[11px] font-medium text-slate-500">
-          <span>{amritStaticT("Showing")} {offset + 1}–{offset + rows.length} / {total} {amritStaticT("records")}</span>
-          <span className="text-indigo-600">JalVyapar Report</span>
-        </div>
-      </div>
-    </>
-  );
+    </div>
+    <p className="report-paper-note">{rows.length ? offset+1 : 0}–{offset + rows.length} / {total} {t("records")} · {t("A4 layout preview. Download PDF for final print pagination.")}</p>
+  </div>;
 }

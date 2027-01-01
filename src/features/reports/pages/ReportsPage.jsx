@@ -8,7 +8,7 @@ import ReportTable from "../components/ReportTable";
 import { REPORT_GROUPS, REPORT_ITEMS, REPORT_DESCRIPTIONS, getCurrentMonth, getMonthLabel, getPeriodLabel, getSummaryMetrics, buildReports, getColumns, getCellValue, createSampleReportData, exportReportsExcel, exportReportsPdf, exportReportsCsv } from "../utils/reportHelpers";
 import "./reports-workspace.css";
 
-const PAGE_SIZE = 40;
+
 const formats = [{id:"xlsx",label:"Excel",Icon:FileSpreadsheet,export:exportReportsExcel},{id:"pdf",label:"PDF",Icon:FileText,export:exportReportsPdf},{id:"csv",label:"CSV",Icon:Download,export:exportReportsCsv}];
 const currentDate = () => {
   const date = new Date();
@@ -86,9 +86,10 @@ export default function ReportsPage({bulk=false}) {
     const query=search.trim().toLocaleLowerCase();
     return query?selectedRows.filter(row=>columns.some(([key])=>String(row[key]??"").toLocaleLowerCase().includes(query)||getCellValue(row,key).toLocaleLowerCase().includes(query))):selectedRows;
   },[selectedRows,search,columns]);
-  const pages=Math.max(1,Math.ceil(filteredRows.length/PAGE_SIZE));
+  const pageSize=columns.length>5?12:18;
+  const pages=Math.max(1,Math.ceil(filteredRows.length/pageSize));
   const currentPage=Math.min(page,pages-1);
-  const visibleRows=filteredRows.slice(currentPage*PAGE_SIZE,(currentPage+1)*PAGE_SIZE);
+  const visibleRows=filteredRows.slice(currentPage*pageSize,(currentPage+1)*pageSize);
   const sample=source==="sample";
   const liveBlocked=source==="live"&&(!data||!range);
   const unavailableSelected=Boolean(unavailable[item.id]);
@@ -169,7 +170,7 @@ export default function ReportsPage({bulk=false}) {
           :liveBlocked?<div className="report-empty-preview"><FileText size={26}/><p>{t(loading?"Loading report data...":"Live report data is not available.")}</p><button type="button" className="report-secondary" onClick={()=>setSource("sample")}><Eye size={16}/>{t("View sample")}</button></div>
           :<>
             <div className="report-preview-toolbar"><label className="report-search"><Search size={16}/><input aria-label={t("Search records")} placeholder={t("Search records")} value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/></label><span>{t("Export includes all matching records, not only this page.")}</span></div>
-            <ReportTable rows={visibleRows} columns={columns} offset={currentPage*PAGE_SIZE} total={filteredRows.length}/>
+            <ReportTable rows={visibleRows} columns={columns} offset={currentPage*pageSize} total={filteredRows.length} title={t(item.label)} businessName={data.businessName} periodLabel={periodLabel} sample={sample} page={currentPage+1} pages={pages}/>
             {pages>1&&<div className="report-pagination"><button type="button" disabled={currentPage===0} onClick={()=>setPage(p=>Math.max(0,p-1))}><ChevronLeft size={16}/>{t("Previous")}</button><span>{currentPage+1} / {pages}</span><button type="button" disabled={currentPage>=pages-1} onClick={()=>setPage(p=>Math.min(pages-1,p+1))}>{t("Next")}<ChevronRight size={16}/></button></div>}
           </>}
         </section>
