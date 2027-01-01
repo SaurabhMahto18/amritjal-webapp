@@ -7,16 +7,114 @@ import {
   LogOut,
   Menu,
   UserRound,
-  ShieldCheck,
-  Building2,
   ArrowUpRight,
-  Sparkles,
   ArrowLeft,
   CalendarDays,
-  CreditCard,
-  Settings,
-  ChevronRight,
 } from "lucide-react";
+
+const TOPBAR_DESIGN_CSS = `
+.amrit-owner-topbar.jv-topbar {--bar-surface:#fff;--bar-ink:#172b42;--bar-muted:#56697f;--bar-line:#dce5ef;--bar-soft:#edf2fa;--bar-accent:#4144b9;--bar-hover:#e4eafb;padding:0;background:transparent;}
+html[data-theme="dark"]:not([data-theme-document]) .amrit-owner-topbar.jv-topbar {--bar-surface:#151c27;--bar-ink:#f0f5ff;--bar-muted:#b2bed0;--bar-line:#2f3b4e;--bar-soft:#202b3a;--bar-accent:#aebaff;--bar-hover:#293852;}
+.amrit-owner-topbar.jv-topbar .amrit-owner-topbar-surface {background:var(--bar-surface);color:var(--bar-ink);border:0;border-bottom:1px solid var(--bar-line);border-radius:0;box-shadow:0 4px 20px -17px #0f172a55;backdrop-filter:none;}
+.jv-topbar .jv-topbar-toolbar {display:flex;align-items:center;gap:12px;justify-content:space-between;min-height:68px;padding:9px 20px;}
+.jv-topbar .jv-topbar-left {display:flex;align-items:center;min-width:0;flex:1;gap:8px;}
+.jv-topbar .jv-topbar-title-block {min-width:0;padding-left:10px;border-left:3px solid #5b62db;}
+.jv-topbar .jv-topbar-eyebrow {display:flex;align-items:center;gap:6px;font-size:11px;font-weight:650;line-height:1.2;color:var(--bar-muted);min-width:0;}
+.jv-topbar .jv-topbar-eyebrow span:first-child {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.jv-topbar .jv-topbar-heading {color:var(--bar-ink);font-size:21px;font-weight:800;letter-spacing:-.035em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;}
+.jv-topbar .jv-topbar-right {display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.jv-topbar .jv-topbar-date {display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--bar-line);border-radius:10px;background:var(--bar-soft);color:var(--bar-muted);font-size:11px;font-weight:700;}
+.jv-topbar .jv-topbar-status {display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--bar-accent);font-weight:800;text-transform:uppercase;}
+.jv-topbar .jv-topbar-status i {width:7px;height:7px;border-radius:50%;background:#10b981;}
+.amrit-owner-topbar.jv-topbar .jv-topbar-button,.amrit-owner-topbar.jv-topbar .jv-topbar-account-trigger {min-width:38px;height:39px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--bar-line);border-radius:10px;background:var(--bar-soft);color:var(--bar-ink);padding:0 8px;}
+.jv-topbar .jv-topbar-account-trigger[aria-expanded="true"] {background:var(--bar-hover);border-color:var(--bar-accent);}
+.amrit-owner-topbar.jv-topbar :is(.jv-topbar-button,.jv-topbar-account-trigger):hover {background:var(--bar-hover);color:var(--bar-accent);}
+.jv-topbar .jv-topbar-avatar {display:grid;place-items:center;width:30px;height:30px;flex:none;overflow:hidden;border-radius:50%;background:var(--bar-surface);color:var(--bar-accent);font-size:11px;font-weight:800;border:1px solid var(--bar-line);}
+.jv-topbar .jv-topbar-avatar img {width:100%;height:100%;object-fit:contain;border-radius:50%;background:white;}
+.jv-topbar .amrit-owner-account-menu {background:var(--bar-surface);border-color:var(--bar-line);color:var(--bar-ink);border-radius:16px;box-shadow:0 18px 50px #0f172a32;}
+.jv-topbar .jv-topbar-account-summary {background:var(--bar-soft);border-color:var(--bar-line);}
+.jv-topbar .jv-topbar-account-summary .jv-topbar-account-name {color:var(--bar-ink);}
+.jv-topbar .jv-topbar-account-summary .jv-topbar-account-business {color:var(--bar-muted);}
+.jv-topbar .jv-topbar-role-strip {background:var(--bar-surface);border-color:var(--bar-line);}
+.jv-topbar .jv-topbar-role-strip .jv-topbar-role-value {color:var(--bar-accent);}
+@media(max-width:1279px){.jv-topbar .jv-topbar-date{display:none;}}
+@media(max-width:1023px){.jv-topbar .jv-topbar-toolbar{padding:8px 12px;min-height:62px;gap:8px;}}
+@media(max-width:639px){
+  .jv-topbar .jv-topbar-toolbar{min-height:62px;padding:7px 8px;gap:5px;}
+  .jv-topbar .jv-topbar-left{gap:5px;}
+  .jv-topbar .jv-topbar-title-block{padding-left:7px;border-left-width:2px;}
+  .jv-topbar .jv-topbar-heading{font-size:15px;margin-top:3px;}
+  .jv-topbar .jv-topbar-eyebrow{font-size:10px;}
+  .amrit-owner-topbar.jv-topbar .jv-topbar-button{width:33px;min-width:33px;height:35px;padding:0;}
+  .amrit-owner-topbar.jv-topbar .jv-topbar-account-trigger{width:36px;min-width:36px;height:36px;padding:0;}
+  .jv-topbar .jv-topbar-avatar{width:30px;height:30px;}
+  .jv-topbar .jv-topbar-chevron{display:none;}
+}
+
+@media(min-width:640px){.jv-topbar .jv-topbar-mobile-meta{display:none;}}
+@media(max-width:639px){.jv-topbar .jv-topbar-desktop-meta{display:none;}}
+@media(min-width:1024px){.amrit-owner-topbar.jv-topbar .jv-topbar-menu{display:none;}}
+
+/* Minimal surface: no boxed title, no decorative panel, no redundant controls. */
+.jv-topbar .jv-topbar-toolbar {min-height:64px;padding:9px 20px;gap:12px;}
+.jv-topbar .jv-topbar-left {display:flex;align-items:center;flex:1;min-width:0;gap:8px;background:transparent;border:0;padding:0;border-radius:0;}
+.jv-topbar .jv-topbar-title-block {display:flex;flex-direction:column;flex:1;min-width:0;border:0;padding:0;}
+.jv-topbar .jv-topbar-heading {order:0;margin:0;font-size:20px;font-weight:750;letter-spacing:-.025em;line-height:1.2;}
+.jv-topbar .jv-topbar-eyebrow {order:1;margin-top:3px;font-size:11px;font-weight:500;}
+.jv-topbar .jv-topbar-right {margin-left:auto;gap:14px;}
+.jv-topbar .jv-topbar-date {border:0;background:transparent;padding:0;gap:8px;font-size:12px;font-weight:600;}
+.jv-topbar .jv-topbar-status {color:var(--bar-muted);font-size:10px;letter-spacing:.035em;}
+.amrit-owner-topbar.jv-topbar .jv-topbar-button {background:transparent;border-color:transparent;border-radius:8px;min-width:36px;height:36px;padding:0 5px;color:var(--bar-muted);}
+.amrit-owner-topbar.jv-topbar .jv-topbar-account-trigger {background:transparent;border-color:transparent;border-radius:8px;height:38px;padding:0 3px;gap:5px;}
+.jv-topbar .jv-topbar-avatar {width:34px;height:34px;background:var(--bar-soft);border:1px solid var(--bar-line);}
+.jv-topbar .jv-topbar-account-trigger[aria-expanded="true"] {background:var(--bar-hover);border-color:var(--bar-line);}
+.jv-topbar .jv-topbar-menu-tools {display:flex;}
+@media(max-width:1023px){.jv-topbar .jv-topbar-toolbar{min-height:58px;padding:7px 11px;gap:8px;}.jv-topbar .jv-topbar-right{gap:8px;}}
+@media(max-width:639px){.jv-topbar .jv-topbar-toolbar{min-height:56px;padding:6px 8px;gap:5px;}.jv-topbar .jv-topbar-left{gap:4px;}.jv-topbar .jv-topbar-title-block{padding:0;}.jv-topbar .jv-topbar-heading{font-size:15px;}.jv-topbar .jv-topbar-eyebrow{font-size:10px;}.amrit-owner-topbar.jv-topbar .jv-topbar-button{min-width:32px;width:32px;height:34px;padding:0;}.amrit-owner-topbar.jv-topbar .jv-topbar-account-trigger{min-width:34px;width:34px;height:34px;}.jv-topbar .jv-topbar-avatar{width:32px;height:32px;}}
+
+/* Compact account panel, matching the simple toolbar. */
+.jv-topbar .amrit-owner-account-menu.jv-account-menu {position:absolute;right:0;top:100%;z-index:50;display:block;width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain;margin-top:9px;padding:10px;background:var(--bar-surface);border:1px solid var(--bar-line);border-radius:14px;color:var(--bar-ink);box-shadow:0 14px 42px #0f172a38;}
+.jv-topbar .jv-account-person {display:flex;align-items:center;gap:10px;padding:8px 6px 12px;min-width:0;border-bottom:1px solid var(--bar-line);}
+.jv-topbar .jv-account-person-avatar {width:44px;height:44px;border:1px solid var(--bar-line);border-radius:50%;display:grid;place-items:center;flex:none;overflow:hidden;background:var(--bar-soft);color:var(--bar-accent);font-size:14px;font-weight:800;}
+.jv-topbar .jv-account-person-avatar img {width:100%;height:100%;border-radius:50%;object-fit:contain;background:white;}
+.jv-topbar .jv-account-person-text {min-width:0;flex:1;}
+.jv-topbar .jv-account-person-name {font-size:15px;line-height:1.25;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--bar-ink);}
+.jv-topbar .jv-account-person-business {font-size:11px;color:var(--bar-muted);margin-top:3px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.jv-topbar .jv-account-role {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 6px;font-size:11px;color:var(--bar-muted);}
+.jv-topbar .jv-account-role strong {color:var(--bar-accent);font-size:10px;font-weight:750;background:var(--bar-soft);border-radius:7px;padding:4px 7px;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.jv-topbar .jv-account-preferences {display:flex;gap:7px;padding:8px;background:var(--bar-soft);border:1px solid var(--bar-line);border-radius:10px;align-items:center;}
+.jv-topbar .jv-account-actions {display:flex;flex-direction:column;gap:7px;padding-top:10px;}
+.jv-topbar .jv-account-action {display:flex;width:100%;align-items:center;gap:10px;min-height:47px;padding:8px 9px;text-align:left;border:1px solid var(--bar-line);border-radius:10px;background:transparent;color:var(--bar-ink);}
+.jv-topbar .jv-account-action:hover {background:var(--bar-soft);}
+.jv-topbar .jv-account-icon {display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:8px;background:var(--bar-soft);color:var(--bar-accent);}
+.jv-topbar .jv-account-action-text {flex:1;min-width:0;}
+.jv-topbar .jv-account-action-text strong {display:block;font-size:12px;line-height:1.3;font-weight:750;}
+.jv-topbar .jv-account-action-text small {display:block;font-size:10px;line-height:1.3;color:var(--bar-muted);margin-top:2px;}
+.jv-topbar .jv-account-action-signout {background:#fff1f2;border-color:#fecdd3;color:#b91c1c;}
+.jv-topbar .jv-account-action-signout .jv-account-icon {background:#ffe4e6;color:#b91c1c;}
+.jv-topbar .jv-account-action-signout:hover {background:#ffe4e6;}
+html[data-theme="dark"]:not([data-theme-document]) .jv-topbar .jv-account-action-signout {background:#351c28;border-color:#713144;color:#ffc3cb;}
+html[data-theme="dark"]:not([data-theme-document]) .jv-topbar .jv-account-action-signout .jv-account-icon {background:#4e2332;color:#ffc3cb;}
+html[data-theme="dark"]:not([data-theme-document]) .jv-topbar .jv-account-action-signout:hover {background:#502331;}
+
+/* Global tools are immediately reachable; the native language select stays accessible on phones. */
+.jv-topbar .jv-topbar-right {gap:9px;}
+.jv-topbar .jv-topbar-language {width:116px;position:relative;flex:none;}
+.jv-topbar .jv-topbar-language label {height:36px;min-height:36px;padding:0 7px;gap:5px;border-radius:9px;border:1px solid var(--bar-line);background:var(--bar-surface);color:var(--bar-ink);}
+.jv-topbar .jv-topbar-language label svg {color:var(--bar-accent);}
+.jv-topbar .jv-topbar-language select {color:var(--bar-ink);padding-block:0;}
+.jv-topbar .jv-topbar-language label:focus-within {outline:2px solid var(--bar-accent);outline-offset:2px;}
+.jv-topbar .jv-topbar-language [role="status"]:not(.sr-only) {position:absolute;top:100%;right:0;width:160px;padding:5px 7px;border-radius:6px;background:var(--bar-surface);box-shadow:0 4px 15px #0002;z-index:51;}
+.jv-topbar .jv-topbar-theme.amrit-theme-toggle {width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--bar-line);border-radius:9px;background:var(--bar-surface);color:var(--bar-ink);display:grid;place-items:center;flex:none;}
+.jv-topbar .jv-topbar-theme.amrit-theme-toggle:hover {background:var(--bar-hover);color:var(--bar-accent);}
+@media(max-width:639px){
+  .jv-topbar .jv-topbar-right {gap:4px;}
+  .jv-topbar .jv-topbar-language {width:34px;min-width:34px;}
+  .jv-topbar .jv-topbar-language label {width:34px;height:34px;min-height:34px;padding:0;justify-content:center;position:relative;}
+  .jv-topbar .jv-topbar-language select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+  .jv-topbar .jv-topbar-theme.amrit-theme-toggle {width:34px;height:34px;min-height:34px;}
+}
+`;
 
 function getInitials(value = "") {
   const words = String(value).trim().split(/\s+/).filter(Boolean);
@@ -97,283 +195,75 @@ export default function Topbar({
   };
 
   return (
-    <header className="amrit-owner-topbar sticky top-0 z-30 block w-full px-3 pt-2.5 sm:px-0 sm:pt-0 print:hidden">
-      {/* MAIN WRAPPER: Mobile par All-Side Rounded Floating Card, Desktop par Sleek Frosted Bar */}
-      <div className="amrit-owner-topbar-surface relative rounded-[24px] border border-white/10 bg-gradient-to-r from-[#151722] via-[#1D2032] to-[#151722] text-white shadow-[0_14px_32px_-8px_rgba(22,24,34,0.42),0_0_0_1px_rgba(255,255,255,0.05)_inset] backdrop-blur-xl sm:rounded-none sm:border-x-0 sm:border-t-0 sm:border-b sm:border-slate-200/80 sm:bg-white/90 sm:bg-none sm:text-slate-900 sm:shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05)]">
-        {/* Subtle Mobile Top Inner Glow */}
-        <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/40 to-transparent sm:hidden" />
-
-        <div className="flex min-h-[64px] items-center justify-between gap-2 px-3 py-2 sm:min-h-[70px] sm:gap-4 sm:px-6 sm:py-2.5 lg:px-8">
-          {/* LEFT: BACK BTN + MENU BTN + BREADCRUMB / TITLE */}
-          <div className="flex min-w-0 flex-1 items-center">
-            {/* SMOOTH SLIDE-IN BACK BUTTON */}
-            <div
-              className={`shrink-0 transition-all duration-200 ease-out ${
-                isNotDashboard
-                  ? "mr-2 w-9.5 scale-100 opacity-100 sm:mr-3 sm:w-9.5"
-                  : "pointer-events-none mr-0 w-0 scale-90 overflow-hidden opacity-0"
-              }`}
-            >
-              <button
-                type="button"
-                onClick={handleBackClick}
-                aria-label={t("Go back")}
-                title={t("Go back")}
-                tabIndex={isNotDashboard ? 0 : -1}
-                className="amrit-owner-topbar-control flex size-9.5 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.08] text-slate-100 transition hover:bg-white/15 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 sm:rounded-xl sm:border-slate-200/90 sm:bg-[#FAF8F5] sm:text-slate-700 sm:hover:border-indigo-300 sm:hover:bg-indigo-50 sm:hover:text-indigo-600"
-              >
-                <ArrowLeft size={17} strokeWidth={2.2} />
-              </button>
-            </div>
-
-            {/* THREE-BAR MENU BUTTON (MOBILE / TABLET) */}
-            <button
-              type="button"
-              onClick={onOpenMenu}
-              aria-label={t("Open navigation")}
-              className="amrit-owner-topbar-control mr-2.5 flex size-9.5 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.08] text-slate-100 transition hover:bg-white/15 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 sm:mr-3 sm:rounded-xl sm:border-slate-200/90 sm:bg-[#FAF8F5] sm:text-slate-700 sm:hover:border-indigo-300 sm:hover:bg-indigo-50 sm:hover:text-indigo-600 lg:hidden"
-            >
-              <Menu size={18} strokeWidth={2.1} />
-            </button>
-
-            {/* REDESIGNED DESKTOP SECTION ICON BADGE */}
-            <div className="mr-3.5 hidden size-10 shrink-0 items-center justify-center rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-[#FAF8F5] text-indigo-600 shadow-2xs md:flex">
-              <Building2 size={18} strokeWidth={2.1} />
-            </div>
-
-            {/* MOBILE FLOATING TITLE & PILL SUBTITLE */}
-            <div className="min-w-0 flex-1 pr-1 sm:hidden">
-              <div className="flex items-center gap-1.5">
-                <h1 className="amrit-owner-topbar-title truncate text-[14px] font-extrabold tracking-tight text-white">
-                  {isNotDashboard ? localizedTitle : agencyName}
-                </h1>
-                <span className="relative flex size-2 shrink-0">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
-                </span>
+    <header className="amrit-owner-topbar jv-topbar sticky top-0 z-30 block w-full print:hidden">
+      <style>{TOPBAR_DESIGN_CSS}</style>
+      <div className="amrit-owner-topbar-surface relative">
+        <div className="jv-topbar-toolbar">
+          <div className="jv-topbar-left">
+            {isNotDashboard && <button
+              type="button" onClick={handleBackClick} aria-label={t("Go back")} title={t("Go back")}
+              className="jv-topbar-button amrit-owner-topbar-control shrink-0 focus-visible:outline-2 focus-visible:outline-indigo-500"
+            ><ArrowLeft size={18} strokeWidth={2.2}/></button>}
+            <button type="button" onClick={onOpenMenu} aria-label={t("Open navigation")}
+              className="jv-topbar-button jv-topbar-menu amrit-owner-topbar-control shrink-0 focus-visible:outline-2 focus-visible:outline-indigo-500"><Menu size={18}/></button>
+            <div className="jv-topbar-title-block">
+              <div className="jv-topbar-eyebrow jv-topbar-desktop-meta">
+                <span>{agencyName}</span>
               </div>
-
-              <div className="amrit-owner-topbar-meta mt-0.5 flex items-center gap-1.5 text-[10.5px] font-medium text-slate-300/80">
-                {isNotDashboard ? (
-                  <span className="amrit-owner-topbar-business truncate text-indigo-300/90">{agencyName}</span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 truncate">
-                    <CalendarDays size={10} className="shrink-0 text-indigo-400" />
-                    <span>{formattedDate}</span>
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* REDESIGNED DESKTOP BREADCRUMB & PAGE TITLE */}
-            <div className="hidden min-w-0 flex-1 sm:block">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
-                <span className="max-w-[240px] truncate font-bold text-indigo-600">
-                  {agencyName}
-                </span>
-                <ChevronRight size={12} className="shrink-0 text-slate-300" />
-                <span className="rounded-md bg-[#FAF8F5] px-1.5 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200/70">
-                  {t("Workspace")}
-                </span>
-              </div>
-
-              <h1 className="mt-0.5 truncate text-[20px] font-black leading-tight tracking-tight text-[#161822] lg:text-[22px]">
-                {localizedTitle}
-              </h1>
+              <div className="jv-topbar-eyebrow jv-topbar-mobile-meta"><span>{isNotDashboard ? agencyName : formattedDate}</span></div>
+              <h1 className="jv-topbar-heading hidden sm:block">{localizedTitle}</h1>
+              <h1 className="jv-topbar-heading sm:hidden">{isNotDashboard ? localizedTitle : agencyName}</h1>
             </div>
           </div>
-
-          {/* RIGHT: DATE + STATUS PILL + ACCOUNT TRIGGER */}
-          <div className="flex shrink-0 items-center gap-2.5">
-            {/* DESKTOP DATE & ONLINE CAPSULE */}
-            <div className="hidden items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-[#FAF8F5] px-3 py-1.5 xl:flex">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
-                <CalendarDays size={13} className="text-indigo-600" />
-                {formattedDate}
-              </span>
-              <span className="h-3.5 w-px bg-slate-200" />
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-                </span>
-                {t("Live")}
-              </span>
+          <div className="jv-topbar-right">
+            <LanguageToggle compact className="jv-topbar-language"/>
+            <ThemeToggle compact className="jv-topbar-theme"/>
+            <div className="jv-topbar-date">
+              <CalendarDays size={15}/><span>{formattedDate}</span>
+              <span className="jv-topbar-status"><i aria-hidden="true"/>{t("Live")}</span>
             </div>
-
-            {/* ACCOUNT TRIGGER */}
             <div className="relative" ref={profileRef}>
-              <button
-                type="button"
-                onClick={() => setProfileOpen((open) => !open)}
-                aria-label={t("Open account menu")}
-                aria-expanded={profileOpen}
-                aria-haspopup="menu"
-                className={`amrit-owner-topbar-control amrit-owner-account-trigger group flex items-center text-left transition active:scale-95 sm:active:scale-100 ${
-                  profileOpen
-                    ? "rounded-2xl border border-indigo-500 bg-indigo-600 p-0 text-white shadow-sm sm:gap-2.5 sm:py-1.5 sm:pl-1.5 sm:pr-3"
-                    : "rounded-2xl border border-white/15 bg-white/[0.08] p-0 text-slate-100 hover:bg-white/15 sm:gap-2.5 sm:border-slate-200/90 sm:bg-[#FAF8F5] sm:py-1.5 sm:pl-1.5 sm:pr-3 sm:text-slate-900 sm:hover:border-indigo-300 sm:hover:bg-white sm:hover:shadow-2xs"
-                }`}
-              >
-                {/* Mobile Avatar / Logo */}
-                <span className="flex size-9.5 items-center justify-center overflow-hidden rounded-full text-xs font-extrabold sm:hidden">
-                  {profileLoading ? (
-                    <span className="size-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />
-                  ) : businessLogo ? (
-                    <img
-                      src={businessLogo}
-                      alt=""
-                      className="amrit-business-logo size-full rounded-full bg-white object-contain"
-                    />
-                  ) : (
-                    <UserRound size={17} strokeWidth={2.1} />
-                  )}
+              <button type="button" onClick={() => setProfileOpen(open => !open)}
+                aria-label={t("Open account menu")} aria-expanded={profileOpen} aria-haspopup="menu" title={userName}
+                className="jv-topbar-account-trigger amrit-owner-topbar-control amrit-owner-account-trigger focus-visible:outline-2 focus-visible:outline-indigo-500">
+                <span className="jv-topbar-avatar" aria-hidden="true">
+                  {profileLoading ? <span className="size-4 animate-spin rounded-full border-2 border-current/30 border-t-current"/>
+                    : businessLogo ? <img src={businessLogo} alt="" className="amrit-business-logo"/> : getInitials(userName)}
                 </span>
-
-                {/* Desktop Avatar / Logo */}
-                <span
-                  className={`hidden size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-extrabold tracking-wide ring-1 transition sm:flex ${
-                    profileOpen
-                      ? "bg-white text-indigo-600 ring-white/40"
-                      : "bg-white text-indigo-700 ring-slate-200/80"
-                  }`}
-                >
-                  {profileLoading ? (
-                    <span className="size-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />
-                  ) : businessLogo ? (
-                    <img
-                      src={businessLogo}
-                      alt={`${agencyName} logo`}
-                      className="amrit-business-logo size-full rounded-full bg-white object-contain"
-                    />
-                  ) : (
-                    getInitials(userName)
-                  )}
-                </span>
-
-                {/* Desktop Name & Role */}
-                <span className="hidden min-w-0 sm:block">
-                  <span
-                    className={`block max-w-[140px] truncate text-xs font-extrabold leading-tight ${
-                      profileOpen ? "text-white" : "text-slate-900"
-                    }`}
-                  >
-                    {userName}
-                  </span>
-                  <span
-                    className={`mt-0.5 block max-w-[140px] truncate text-[10px] font-semibold ${
-                      profileOpen ? "text-indigo-100" : "text-slate-500"
-                    }`}
-                  >
-                    {t(userRole)}
-                  </span>
-                </span>
-
-                <ChevronDown
-                  size={15}
-                  className={`hidden transition duration-200 sm:block ${
-                    profileOpen
-                      ? "rotate-180 text-white"
-                      : "text-slate-400 group-hover:text-indigo-600"
-                  }`}
-                />
+                <ChevronDown size={15} className={`jv-topbar-chevron transition-transform ${profileOpen ? "rotate-180" : ""}`}/>
               </button>
 
-              {/* REDESIGNED ACCOUNT DROPDOWN POPOVER */}
+              {/* COMPACT ACCOUNT PANEL */}
               {profileOpen && (
-                <div
-                  role="menu"
-                  className="amrit-owner-account-menu absolute right-0 top-full z-50 mt-2.5 w-[min(315px,calc(100vw-24px))] overflow-hidden rounded-[26px] border border-slate-200/90 bg-white text-slate-900 shadow-[0_24px_60px_-12px_rgba(15,23,42,0.24)]"
-                >
-                  {/* SOFT GRADIENT HEADER CARD */}
-                  <div className="relative border-b border-slate-100 bg-gradient-to-br from-indigo-50/90 via-[#FAF8F5] to-white px-4 pb-4 pt-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex size-13 shrink-0 items-center justify-center overflow-hidden rounded-full border border-indigo-100 bg-white text-sm font-black text-indigo-700 shadow-sm">
-                        {businessLogo ? (
-                          <img
-                            src={businessLogo}
-                            alt=""
-                            className="amrit-business-logo size-full rounded-full bg-white object-contain"
-                          />
-                        ) : (
-                          getInitials(userName)
-                        )}
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[9.5px] font-extrabold text-emerald-700 ring-1 ring-emerald-200/70">
-                            <ShieldCheck size={10} /> {t("Verified")}
-                          </span>
-                        </div>
-                        <p className="mt-1 truncate text-[15px] font-black tracking-tight text-[#161822]">
-                          {userName}
-                        </p>
-                        <p className="truncate text-[11px] font-medium text-slate-500">
-                          {agencyName}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* ROLE & WORKSPACE PILL STRIP */}
-                    <div className="mt-3 flex items-center justify-between rounded-xl border border-slate-200/70 bg-white/90 px-3 py-1.5 text-[10.5px]">
-                      <span className="font-semibold text-slate-400">{t("Account Role")}</span>
-                      <span className="inline-flex items-center gap-1 font-extrabold text-indigo-600">
-                        <Sparkles size={11} />
-                        {t(userRole)}
-                      </span>
+                <div role="menu" aria-label={t("Open account menu")} className="amrit-owner-account-menu jv-account-menu">
+                  <div className="jv-account-person">
+                    <span className="jv-account-person-avatar" aria-hidden="true">
+                      {businessLogo ? <img src={businessLogo} alt="" className="amrit-business-logo"/> : getInitials(userName)}
+                    </span>
+                    <div className="jv-account-person-text">
+                      <p className="jv-account-person-name" title={userName}>{userName}</p>
+                      <p className="jv-account-person-business" title={agencyName}>{agencyName}</p>
                     </div>
                   </div>
-
-                  {/* ACTION MENU ITEMS */}
-                  <div className="space-y-1.5 p-2.5">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <LanguageToggle compact className="min-w-0 flex-1" />
-                      <ThemeToggle compact />
-                    </div>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={handleProfile}
-                      className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200/70 bg-[#FAF8F5]/70 p-2.5 text-left transition hover:border-indigo-300 hover:bg-indigo-50/60"
-                    >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-2xs ring-1 ring-slate-200/80 transition group-hover:bg-indigo-600 group-hover:text-white group-hover:ring-indigo-600">
-                        <UserRound size={16} />
+                  <div className="jv-account-role">
+                    <span>{t("Account Role")}</span>
+                    <strong title={t(userRole)}>{t(userRole)}</strong>
+                  </div>
+                  <div className="jv-account-actions">
+                    <button type="button" role="menuitem" onClick={handleProfile} className="jv-account-action focus-visible:outline-2 focus-visible:outline-indigo-500">
+                      <span className="jv-account-icon" aria-hidden="true"><UserRound size={17}/></span>
+                      <span className="jv-account-action-text">
+                        <strong>{t("My Profile & Shop")}</strong>
+                        <small>{t("Manage agency details & preferences")}</small>
                       </span>
-
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-extrabold text-slate-900">
-                          {t("My Profile & Shop")}
-                        </p>
-                        <p className="text-[10px] text-slate-500">
-                          {t("Manage agency details & preferences")}
-                        </p>
-                      </div>
-
-                      <ArrowUpRight
-                        size={15}
-                        className="shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-indigo-600"
-                      />
+                      <ArrowUpRight size={15} className="shrink-0" aria-hidden="true"/>
                     </button>
-
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={handleLogout}
-                      className="group flex w-full items-center gap-3 rounded-2xl border border-transparent p-2.5 text-left transition hover:border-rose-200/80 hover:bg-rose-50/80"
-                    >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 transition group-hover:bg-rose-600 group-hover:text-white">
-                        <LogOut size={16} />
+                    <button type="button" role="menuitem" onClick={handleLogout} className="jv-account-action jv-account-action-signout focus-visible:outline-2 focus-visible:outline-rose-500">
+                      <span className="jv-account-icon" aria-hidden="true"><LogOut size={17}/></span>
+                      <span className="jv-account-action-text">
+                        <strong>{t("Sign Out")}</strong>
+                        <small>{t("Close active workspace session")}</small>
                       </span>
-
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-extrabold text-rose-600">
-                          {t("Sign Out")}
-                        </p>
-                        <p className="text-[10px] text-slate-400">
-                          {t("Close active workspace session")}
-                        </p>
-                      </div>
                     </button>
                   </div>
                 </div>
@@ -383,8 +273,6 @@ export default function Topbar({
         </div>
       </div>
 
-      {/* SUBTLE ACCENT LINE (DESKTOP ONLY) */}
-      <div className="hidden h-[1.5px] bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent sm:block" />
     </header>
   );
 }

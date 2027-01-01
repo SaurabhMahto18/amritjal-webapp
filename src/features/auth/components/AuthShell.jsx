@@ -41,9 +41,42 @@ function AuthVisual({ variant, t }) {
   </aside>;
 }
 
+function AuthShowcase({ variant, t }) {
+  const scene = visuals[variant];
+  const isSignup = variant === "signup";
+  return <aside className="auth-v3-showcase" aria-label={t(scene.tagline)}>
+    <div className="auth-v3-water" aria-hidden="true"><i/><i/><i/></div>
+    <div className="auth-v3-story">
+      <span className="auth-v3-kicker"><Droplets size={16}/>{t(scene.tagline)}</span>
+      <p>{t(scene.title)}</p>
+    </div>
+    <div className={`auth-v3-art auth-v3-art-${variant}`} aria-hidden="true">
+      {isSignup ? <ol className="auth-v3-steps">
+        {scene.nodes.map(([Icon, label], index) => <li key={label}>
+          <span className="auth-v3-step-number">{String(index+1).padStart(2,"0")}</span>
+          <span className="auth-v3-step-icon"><Icon size={24}/></span>
+          <span>{t(label)}</span>
+          <span className="auth-v3-step-dot"/>
+        </li>)}
+      </ol> : <div className="auth-v3-workspace">
+        <div className="auth-v3-window-bar"><span/><span/><span/><Droplets size={18}/></div>
+        <div className="auth-v3-window-grid">
+          <div className="auth-v3-window-aside"><i/><i/><i/><i/></div>
+          <div className="auth-v3-window-body">
+            {scene.nodes.map(([Icon,label])=><div className="auth-v3-mini-card" key={label}><span><Icon size={22}/></span><strong>{t(label)}</strong><i/></div>)}
+            <div className="auth-v3-wave-chart"><svg viewBox="0 0 320 100" preserveAspectRatio="none"><path d="M0 80 C35 75 48 30 82 52 S130 89 166 44 S220 57 256 27 S300 24 320 8" fill="none" stroke="currentColor" strokeWidth="3" vectorEffect="non-scaling-stroke"/></svg><i/><i/><i/></div>
+          </div>
+        </div>
+      </div>}
+    </div>
+    <div className="auth-v3-secure"><ShieldCheck size={21}/><span>{t("Secure access to your business")}</span></div>
+  </aside>;
+}
+
 export default function AuthShell({ variant, eyebrow, title, description, children }) {
   const { t } = useLanguage();
-  return <main className="auth-v2 min-h-[100dvh] bg-slate-50 text-slate-900">
+  const redesigned = variant === "login" || variant === "signup";
+  return <main className={`auth-v2 min-h-[100dvh] bg-slate-50 text-slate-900${redesigned ? " auth-v3" : ""}`} data-auth-page={variant}>
     <header className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-7 lg:px-9">
       <Link to="/" className="flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-indigo-500" aria-label={BRAND_LABEL}>
         <BrandLogo decorative/>
@@ -51,7 +84,7 @@ export default function AuthShell({ variant, eyebrow, title, description, childr
       <div className="flex items-center gap-2"><Link to="/" className="auth-v2-home hidden items-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 sm:flex"><ArrowLeft size={15}/>{t("Home")}</Link><LanguageToggle compact className="w-[116px]"/><ThemeToggle compact/></div>
     </header>
     <div className="mx-auto grid w-full max-w-[1440px] items-start gap-8 px-4 pb-5 sm:px-7 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] lg:px-9 lg:pb-10 xl:gap-12">
-      <AuthVisual variant={variant} t={t}/>
+      {redesigned ? <AuthShowcase variant={variant} t={t}/> : <AuthVisual variant={variant} t={t}/>}
       <section className="auth-v2-panel mx-auto w-full min-w-0 max-w-[510px] self-center px-1 pb-7 pt-5 sm:px-5 lg:px-7 lg:pt-9" data-auth-variant={variant}>
         <div className="mb-6 lg:mb-7">
           <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.17em] text-indigo-600"><span className="size-2 rounded-full bg-cyan-500"/>{eyebrow}</p>

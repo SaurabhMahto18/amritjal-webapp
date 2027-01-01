@@ -16,7 +16,14 @@ test("approved branding assets, protected app identity and shared layout", async
   assert.equal(LANGUAGE_STORAGE_KEY,"amrit_jal_web_language_v1");
   assert.match(await read("src/components/landing/LandingNavbar.jsx"),/<BrandLogo decorative\/>/);
   assert.match(await read("src/features/auth/components/AuthShell.jsx"),/<BrandLogo decorative\/>/);
-  assert.match(await read("src/components/layout/Sidebar.jsx"),/<BrandWordmark\/>/);
+  const sidebar = await read("src/components/layout/Sidebar.jsx");
+  assert.doesNotMatch(sidebar,/BrandWordmark|COMPACT_LOGO_PATH/);
+  assert.match(sidebar,/jv-owner-name/);
+  assert.match(sidebar,/jv-owner-dashboard-link/);
+  assert.doesNotMatch(sidebar,/toggleCollapsed|PanelLeftClose|Expand sidebar|Squeeze sidebar/);
+  const layout = await read("src/app/AppLayout.jsx");
+  assert.equal((layout.match(/ownerName=\{userName\} ownerRole=\{userRole\}/g)||[]).length,2);
+  assert.doesNotMatch(layout,/sidebarCollapsed|COLLAPSE_STORAGE_KEY|toggleSidebar/);
 });
 test("new product name works across all eight languages; no tenant string rewriting",async()=>{
   for(const {id} of LANGUAGES){

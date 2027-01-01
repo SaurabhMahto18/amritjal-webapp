@@ -39,6 +39,7 @@ import {
 
 import BusinessTrendChart from "../components/BusinessTrendChart";
 import dashboardService from "../services/dashboardService";
+import "./dashboard-desktop.css";
 
 /* =========================================
    HELPERS
@@ -323,12 +324,13 @@ function MobileFilterSelect({ value, onChange, options, label }) {
   );
 }
 
-function Section({ title, subtitle, action, children, className = "" }) {
+function Section({ title, subtitle, action, children, className = "", desktopPanel }) {
   return (
     <section
-      className={`min-w-0 rounded-[22px] border border-[#E6E4DD] bg-white p-4 shadow-[0_6px_24px_rgba(32,34,58,0.04)] sm:p-5 ${className}`}
+      data-desktop-panel={desktopPanel}
+      className={`jv-dashboard-section min-w-0 rounded-[22px] border border-[#E6E4DD] bg-white p-4 shadow-[0_6px_24px_rgba(32,34,58,0.04)] sm:p-5 ${className}`}
     >
-      <div className="mb-3.5 flex flex-wrap items-start justify-between gap-2 sm:mb-4 sm:gap-3">
+      <div className="jv-dashboard-section-heading mb-3.5 flex flex-wrap items-start justify-between gap-2 sm:mb-4 sm:gap-3">
         <div>
           <h2 className="text-[14px] font-extrabold tracking-[-0.02em] text-[#20223A] sm:text-[15px]">
             {title}
@@ -421,7 +423,7 @@ const QUICK_ACTIONS = [
 function DashboardMetric({ label, value, icon: Icon, tone, caption, className = "" }) {
   const { t } = useLanguage();
   return (
-    <article className={"min-w-0 rounded-2xl border border-[#E6E4DD] bg-white p-3.5 sm:p-4 " + className}>
+    <article className={"jv-dashboard-metric min-w-0 rounded-2xl border border-[#E6E4DD] bg-white p-3.5 sm:p-4 " + className}>
       <div className="flex items-center gap-2.5">
         <span className={"flex size-9 shrink-0 items-center justify-center rounded-xl " + tone}><Icon size={19} /></span>
         <p className="text-xs font-semibold text-slate-600">{t(label)}</p>
@@ -434,15 +436,15 @@ function DashboardMetric({ label, value, icon: Icon, tone, caption, className = 
 
 function DashboardLink({ onClick, label = "View all" }) {
   const { t } = useLanguage();
-  return <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-400">{t(label)}<ArrowRight size={14} /></button>;
+  return <button type="button" onClick={onClick} className="jv-dashboard-link inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-400">{t(label)}<ArrowRight size={14} /></button>;
 }
 
 function DashboardRows({ rows, loading, empty, type }) {
   const { t } = useLanguage();
   if (loading) return <div role="status" className="flex min-h-28 items-center justify-center gap-2 text-sm text-slate-500"><RefreshCw size={17} className="motion-safe:animate-spin" />{t("Loading...")}</div>;
-  if (!rows.length) return <div className="flex min-h-28 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-[#FAF9F5] p-4 text-center text-sm text-slate-500">{t(empty)}</div>;
+  if (!rows.length) return <div className="jv-dashboard-empty flex min-h-28 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-[#FAF9F5] p-4 text-center text-sm text-slate-500">{t(empty)}</div>;
   return (
-    <ul className="divide-y divide-slate-200" aria-label={t(type === "delivery" ? "Deliveries" : "Payments")}>
+    <ul className="jv-dashboard-rows divide-y divide-slate-200" aria-label={t(type === "delivery" ? "Deliveries" : "Payments")}>
       {rows.map(row => <li key={row.id} className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-0">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className={"flex size-9 shrink-0 items-center justify-center rounded-xl " + (type === "delivery" ? "bg-sky-50 text-sky-700" : "bg-emerald-50 text-emerald-700")}>{type === "delivery" ? <Truck size={17} /> : <HandCoins size={17} />}</span>
@@ -649,9 +651,9 @@ export default function DashboardPage() {
   }, [summary, invoiceKindFilter, invoiceDateFilter]);
 
   return (
-    <main className="amrit-dashboard-page min-h-screen w-full overflow-x-clip bg-[#F4F5F8] px-3 pb-24 pt-2 font-sans text-[#20223A] antialiased sm:px-5 sm:py-6 lg:px-8 xl:px-10">
-      <div className="relative mx-auto w-full max-w-[1720px] space-y-4 pb-16 sm:space-y-5">
-        <header className="relative overflow-hidden rounded-[22px] border border-[#E6E4DD] bg-gradient-to-r from-[#20223A] via-[#272A49] to-[#1B1D33] p-4 text-white sm:px-6 sm:py-5">
+    <main data-dashboard-tab={activeTab} className="amrit-dashboard-page jv-dashboard-desktop min-h-screen w-full overflow-x-clip bg-[#F4F5F8] px-3 pb-24 pt-2 font-sans text-[#20223A] antialiased sm:px-5 sm:py-6 lg:px-8 xl:px-10">
+      <div className="jv-dashboard-canvas relative mx-auto w-full max-w-[1720px] space-y-4 pb-16 sm:space-y-5">
+        <header className="jv-dashboard-hero relative overflow-hidden rounded-[22px] border border-[#E6E4DD] bg-gradient-to-r from-[#20223A] via-[#272A49] to-[#1B1D33] p-4 text-white sm:px-6 sm:py-5">
           <div className="pointer-events-none absolute -right-12 -top-14 size-48 rounded-full bg-indigo-500/20 blur-3xl" />
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -659,7 +661,6 @@ export default function DashboardPage() {
               <h1 className="mt-1 text-xl font-extrabold tracking-tight text-white sm:text-2xl">{activeTab === "today" ? t(getTimeGreeting()) + ", " + t("Welcome back") : t(tabLabel)}</h1>
               <p className="mt-1 text-xs text-slate-300">{formatDate(summary?.today || new Date().toISOString())}</p>
             </div>
-            <button type="button" onClick={loadDashboard} disabled={loading} aria-label={t("Refresh")} title={t("Refresh")} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/20 disabled:opacity-60"><RefreshCw size={18} className={loading ? "motion-safe:animate-spin" : ""} /></button>
           </div>
         </header>
         {error && <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"><span className="flex items-center gap-2"><AlertCircle size={18}/>{t(error)}</span><button type="button" onClick={loadDashboard} className="font-bold underline">{t("Try again")}</button></div>}
@@ -667,13 +668,13 @@ export default function DashboardPage() {
         {activeTab === "today" && <>
           <AnnouncementBanner announcement={activeAnnouncement} onOpen={() => setSelectedAnnouncement(activeAnnouncement)} />
           {isMobileOverview ? <MobileOverview summary={summary} navigate={navigate} onQuickCreate={setQuickCreate} money={money} number={number} /> : <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="jv-dashboard-metrics grid grid-cols-2 gap-3 lg:grid-cols-4">
             <DashboardMetric label="Collected today" value={money(summary?.todayCollection)} icon={HandCoins} tone="bg-emerald-100 text-emerald-700" caption={summary ? number(summary.todayPaymentCount) + " " + t("transactions") : null} className="bg-gradient-to-r from-emerald-50/80 to-white"/>
             <DashboardMetric label="Expenses today" value={money(summary?.todayExpenses)} icon={Receipt} tone="bg-rose-100 text-rose-700" caption={summary ? number(summary.todayExpenseCount) + " " + t("transactions") : null}/>
             <DashboardMetric label="Today's dispatch value" value={money(summary?.todayDeliveryValue)} icon={Truck} tone="bg-sky-50 text-sky-700" caption={summary ? number(summary.todayDeliveryCount) + " " + t("orders") : null}/>
             <DashboardMetric label="Delivered units" value={number(summary?.todayJarCount)} icon={Package} tone="bg-violet-50 text-violet-700" caption={summary?.todayReturnedJarCount != null ? number(summary.todayReturnedJarCount) + " " + t("Returned") : null}/>
           </div>
-          <Section title={t("Quick actions")} subtitle={t("One-click daily entries")}>
+          <Section desktopPanel="quick" title={t("Quick actions")} subtitle={t("One-click daily entries")}>
             <div className="grid grid-cols-4 gap-1.5 md:grid-cols-4 xl:grid-cols-8">
               {QUICK_ACTIONS.map(item => <button key={item.path} type="button" data-dashboard-action={item.path} aria-label={t(item.label)} onPointerEnter={() => warmDashboardQuickAction(item.path)} onFocus={() => warmDashboardQuickAction(item.path)} onPointerDown={() => warmDashboardQuickAction(item.path)} onClick={() => setQuickCreate(item)} className="group flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-[#E6E4DD] bg-[#FAF9F5] p-2 text-center transition hover:border-indigo-300 focus-visible:ring-2 focus-visible:ring-indigo-400 active:scale-[0.98] 2xl:flex-row 2xl:text-left">
                 <span className={"flex size-7 shrink-0 items-center justify-center rounded-lg " + item.tone}><item.icon size={16}/></span><span className="text-[10px] font-bold text-[#20223A] leading-tight">{t(item.shortLabel)}</span>
@@ -686,30 +687,30 @@ export default function DashboardPage() {
             <DashboardMetric label="Expenses today" value={money(summary?.todayExpenses)} icon={Receipt} tone="bg-rose-100 text-rose-700" caption={summary ? number(summary.todayExpenseCount) + " " + t("transactions") : null}/>
             <DashboardMetric label="Today's dispatch value" value={money(summary?.todayDeliveryValue)} icon={Truck} tone="bg-sky-50 text-sky-700" caption={summary ? number(summary.todayDeliveryCount) + " " + t("orders") : null}/>
           </div>}
-          <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-            <Section title={t("Today's delivery register")} subtitle={t("Latest delivery records")} action={<DashboardLink onClick={() => navigate("/deliveries")}/>}><DashboardRows type="delivery" rows={summary?.recentDeliveries || []} loading={loading && !summary} empty="No deliveries recorded today."/></Section>
-            <Section title={t("Recent payments")} subtitle={t("Today")} action={<DashboardLink onClick={() => navigate("/payments")}/>}><DashboardRows type="payment" rows={summary?.recentPayments || []} loading={loading && !summary} empty="No payments recorded today."/></Section>
+          <div className="jv-dashboard-activity-grid grid min-w-0 gap-4 xl:grid-cols-2">
+            <Section desktopPanel="delivery-register" title={t("Today's delivery register")} subtitle={t("Latest delivery records")} action={<DashboardLink onClick={() => navigate("/deliveries")}/>}><DashboardRows type="delivery" rows={summary?.recentDeliveries || []} loading={loading && !summary} empty="No deliveries recorded today."/></Section>
+            <Section desktopPanel="payments" title={t("Recent payments")} subtitle={t("Today")} action={<DashboardLink onClick={() => navigate("/payments")}/>}><DashboardRows type="payment" rows={summary?.recentPayments || []} loading={loading && !summary} empty="No payments recorded today."/></Section>
           </div>
-          <Section title={t("Today's agenda")} action={<DashboardLink onClick={() => navigate("/events")}/>}>
+          <Section desktopPanel="agenda" title={t("Today's agenda")} action={<DashboardLink onClick={() => navigate("/events")}/>}>
             {!summary && loading ? <p role="status" className="text-sm text-slate-500">{t("Loading...")}</p> : summary?.todayEvents?.length ? <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{summary.todayEvents.map(event => <li key={event.id} className="flex gap-3 rounded-xl border border-slate-200 bg-[#FAF9F5] p-3"><span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-pink-50 text-pink-700"><CalendarDays size={19}/></span><div className="min-w-0"><p className="font-bold text-sm text-[#20223A]">{event.title}</p><p className="text-xs text-slate-500">{[formatTime(event.startTime), formatTime(event.endTime)].filter(Boolean).join(" – ")}{event.location ? " · " + event.location : ""}</p></div></li>)}</ul> : <p className="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-500">{t("No events scheduled today.")}</p>}
           </Section>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Section title={t("Customer Dues & Recovery Health")} subtitle={t("Customer ledger balance")} action={<DashboardLink label="Open ledger" onClick={() => navigate("/ledger")}/>}>
+          <div className="jv-dashboard-health-grid grid gap-4 md:grid-cols-2">
+            <Section desktopPanel="dues" title={t("Customer Dues & Recovery Health")} subtitle={t("Customer ledger balance")} action={<DashboardLink label="Open ledger" onClick={() => navigate("/ledger")}/>}>
               <div className="flex flex-wrap items-center justify-between gap-3"><strong className="text-2xl font-extrabold text-[#20223A] tabular-nums">{money(summary ? Math.max(0,summary.outstandingBalance) : null)}</strong><p className="text-xs text-slate-500">{number(activeCount)} {t("Active customers")}</p></div>
               {summary && <><div className="mt-3 flex flex-wrap justify-between gap-2 text-xs font-semibold text-slate-500"><span>{t("Collected")} {money(summary.totalPaymentsReceived)}</span><span>{Math.round(safePercent(Math.max(0,summary.totalPaymentsReceived),Math.max(0,summary.totalPaymentsReceived)+Math.max(0,summary.outstandingBalance)))}% {t("Recovered")}</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-amber-100"><div className="h-full rounded-full bg-emerald-500" style={{width: safePercent(Math.max(0,summary.totalPaymentsReceived),Math.max(0,summary.totalPaymentsReceived)+Math.max(0,summary.outstandingBalance)) + "%"}}/></div></>}
               <div className="mt-3"><DashboardLink label="Send Due Reminders" onClick={() => navigate("/whatsapp")}/></div>
             </Section>
-            <Section title={t("Inventory watch")} subtitle={t("Active product pricing")} action={<DashboardLink label="Manage" onClick={() => navigate("/products")}/>}>
+            <Section desktopPanel="inventory" title={t("Inventory watch")} subtitle={t("Active product pricing")} action={<DashboardLink label="Manage" onClick={() => navigate("/products")}/>}>
               <ul className="divide-y divide-slate-200">{summary?.products?.slice(0,3).map(product => <li key={product.id} className="flex justify-between gap-3 py-2 text-sm"><span className="truncate font-semibold">{product.name}</span><strong className="shrink-0">{money(product.salePrice)}</strong></li>)}</ul>
               {!summary?.products?.length && <p className="text-sm text-slate-500">{t("No products configured")}</p>}
             </Section>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Section title={t("Delivery shifts")} action={<DashboardLink label="Routes" onClick={() => navigate("/routes")}/>}>
+          <div className="jv-dashboard-operations-grid grid gap-4 md:grid-cols-2">
+            <Section desktopPanel="shifts" title={t("Delivery shifts")} action={<DashboardLink label="Routes" onClick={() => navigate("/routes")}/>}>
               <div className="grid grid-cols-2 gap-2 text-sm font-semibold"><div className="rounded-xl bg-amber-50 p-3 text-amber-700">{t("Morning")}</div><div className="rounded-xl bg-indigo-50 p-3 text-indigo-700">{t("Evening")}</div></div>
               <p className="mt-2 text-xs text-slate-500">{t("View routes to manage delivery shifts.")}</p>
             </Section>
-            <Section title={t("Communication & alerts")}>
+            <Section desktopPanel="communication" title={t("Communication & alerts")}>
               <div className="flex flex-wrap gap-2"><DashboardLink label="Monthly Customer Cards" onClick={() => navigate("/monthly-card")}/><DashboardLink label="Business Analytics & Reports" onClick={() => navigate("/reports")}/></div>
             </Section>
           </div>
@@ -718,31 +719,31 @@ export default function DashboardPage() {
         </>}
 
         {activeTab === "finance" && <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="jv-dashboard-metrics grid grid-cols-2 gap-3 lg:grid-cols-4">
             <DashboardMetric label="Recorded delivery value" value={money(summary?.totalDeliveryValue)} icon={TrendingUp} tone="bg-indigo-50 text-indigo-700" caption={t("All time")}/>
             <DashboardMetric label="Payments received" value={money(summary?.totalPaymentsReceived)} icon={HandCoins} tone="bg-emerald-50 text-emerald-700" caption={t("All time")}/>
             <DashboardMetric label="Total expenses" value={money(summary?.totalExpenses)} icon={TrendingDown} tone="bg-rose-50 text-rose-700" caption={t("All time")}/>
             <DashboardMetric label="Customer due" value={money(summary?.outstandingBalance)} icon={BookOpen} tone="bg-amber-50 text-amber-700" caption={t("Customer ledger balance")}/>
           </div>
-          <Section title={t("Net collection")} subtitle={t("Payments received minus recorded expenses")} action={<div className="flex flex-wrap gap-2">{QUICK_ACTIONS.filter(a => ["/payments","/expenses"].includes(a.path)).map(item => <button type="button" key={item.path} data-dashboard-action={item.path} aria-label={t(item.label)} onPointerEnter={() => warmDashboardQuickAction(item.path)} onFocus={() => warmDashboardQuickAction(item.path)} onPointerDown={() => warmDashboardQuickAction(item.path)} onClick={() => setQuickCreate(item)} className={"flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold "+item.tone}><item.icon size={16}/>{t(item.label)}</button>)}</div>}>
+          <Section desktopPanel="net" title={t("Net collection")} subtitle={t("Payments received minus recorded expenses")} action={<div className="flex flex-wrap gap-2">{QUICK_ACTIONS.filter(a => ["/payments","/expenses"].includes(a.path)).map(item => <button type="button" key={item.path} data-dashboard-action={item.path} aria-label={t(item.label)} onPointerEnter={() => warmDashboardQuickAction(item.path)} onFocus={() => warmDashboardQuickAction(item.path)} onPointerDown={() => warmDashboardQuickAction(item.path)} onClick={() => setQuickCreate(item)} className={"flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold "+item.tone}><item.icon size={16}/>{t(item.label)}</button>)}</div>}>
             <div className="flex flex-wrap items-center justify-between gap-3"><strong className="text-2xl font-extrabold text-[#20223A] tabular-nums">{money(summary ? summary.totalPaymentsReceived - summary.totalExpenses : null)}</strong><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">{summary ? Math.round(safePercent(summary.totalPaymentsReceived,summary.totalDeliveryValue))+"% "+t("Collection rate") : "—"}</span></div>
           </Section>
 
-          <div className="min-w-0"><BusinessTrendChart data={summary?.financeTrend} /></div>
-          <div className="grid gap-4 xl:grid-cols-2">
-            <Section title={t("Expenses by category")} action={<DashboardLink onClick={() => navigate("/expenses")}/>}><ExpenseCategoryList categories={summary?.expensesByCategory || []}/></Section>
-            <Section title={t("Top selling products")} action={<DashboardLink onClick={() => navigate("/products")}/>}><ul className="divide-y divide-slate-200">{summary?.topSellingProducts?.map((product,index) => <li key={product.productId} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-bold text-[#20223A]">{index+1}. {product.productName}</p><p className="text-xs text-slate-500">{number(product.netQuantity)} {product.unit}</p></div><strong className="shrink-0 text-sm text-[#20223A]">{money(product.netSales)}</strong></li>)}</ul>{!summary?.topSellingProducts?.length && <p className="p-4 text-center text-sm text-slate-500">{t("No product sales recorded")}</p>}</Section>
+          <div className="jv-dashboard-trend min-w-0"><BusinessTrendChart data={summary?.financeTrend} /></div>
+          <div className="jv-dashboard-finance-detail grid gap-4 xl:grid-cols-2">
+            <Section desktopPanel="expense-categories" title={t("Expenses by category")} action={<DashboardLink onClick={() => navigate("/expenses")}/>}><ExpenseCategoryList categories={summary?.expensesByCategory || []}/></Section>
+            <Section desktopPanel="top-products" title={t("Top selling products")} action={<DashboardLink onClick={() => navigate("/products")}/>}><ul className="divide-y divide-slate-200">{summary?.topSellingProducts?.map((product,index) => <li key={product.productId} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-bold text-[#20223A]">{index+1}. {product.productName}</p><p className="text-xs text-slate-500">{number(product.netQuantity)} {product.unit}</p></div><strong className="shrink-0 text-sm text-[#20223A]">{money(product.netSales)}</strong></li>)}</ul>{!summary?.topSellingProducts?.length && <p className="p-4 text-center text-sm text-slate-500">{t("No product sales recorded")}</p>}</Section>
           </div>
-          <Section title={t("Today's Payment History")} action={<DashboardLink onClick={() => navigate("/payments")}/>}>
+          <Section desktopPanel="payment-history" title={t("Today's Payment History")} action={<DashboardLink onClick={() => navigate("/payments")}/>}>
             <DashboardRows type="payment" rows={summary?.recentPayments || []} loading={loading && !summary} empty="No payments recorded today."/>
           </Section>
 
-          <div className="flex flex-wrap gap-2"><DashboardLink label="Customer Ledger" onClick={() => navigate("/ledger")}/><DashboardLink label="Payments" onClick={() => navigate("/payments")}/><DashboardLink label="Reports" onClick={() => navigate("/reports")}/></div>
+          <div className="jv-dashboard-finance-links flex flex-wrap gap-2"><DashboardLink label="Customer Ledger" onClick={() => navigate("/ledger")}/><DashboardLink label="Payments" onClick={() => navigate("/payments")}/><DashboardLink label="Reports" onClick={() => navigate("/reports")}/></div>
         </>}
 
         {activeTab === "account" && <>
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Section title={t("Customer capacity")} action={<DashboardLink label="Customers" onClick={() => navigate("/customers")}/>}>
+          <div className="jv-dashboard-capacity-grid grid gap-4 lg:grid-cols-3">
+            <Section desktopPanel="capacity" title={t("Customer capacity")} action={<DashboardLink label="Customers" onClick={() => navigate("/customers")}/>}>
               <p className="text-xs font-bold text-indigo-700">{planName || t("Current plan")}</p>
               <div className="mt-3 flex items-baseline gap-2"><strong className="text-3xl font-extrabold tabular-nums text-[#20223A]">{number(activeCount)}</strong><span className="text-sm text-slate-500">{t("Active customers")}</span></div>
               {!unlimited && capacity != null && Number(capacity) > 0 && <><div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200"><div style={{width: Math.max(0,Math.min(100, Number(activeCount || 0) / Number(capacity) * 100)) + "%"}} className="h-full rounded-full bg-indigo-500"/></div><p className="mt-2 text-xs text-slate-500">{number(capacity)} {t("Customer limit")}</p></>}
@@ -750,33 +751,33 @@ export default function DashboardPage() {
               {totalCount != null && activeCount != null && <p className="mt-2 text-xs text-slate-500">{number(totalCount)} {t("Total customers")} · {number(Math.max(0,totalCount-activeCount))} {t("Other customers")}</p>}
               <div className="mt-3"><DashboardLink label="Subscription" onClick={() => navigate("/subscription")}/></div>
             </Section>
-            <Section title={t("Wallet")} action={<DashboardLink label="View" onClick={() => navigate("/wallet-transactions")}/>}>
+            <Section desktopPanel="wallet" title={t("Wallet")} action={<DashboardLink label="View" onClick={() => navigate("/wallet-transactions")}/>}>
               <span className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><Wallet size={20}/></span><p className="mt-3 text-2xl font-extrabold text-[#20223A]">{summary?.walletLinked === false ? t("Not linked") : money(summary?.walletBalance)}</p>
               <p className="mt-2 text-xs text-slate-500">{t("Wallet balance")}</p>
             </Section>
-            <Section title={t("Security deposit")}>
+            <Section desktopPanel="security" title={t("Security deposit")}>
               <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><ShieldCheck size={20}/></span><p className="mt-3 text-2xl font-extrabold text-[#20223A]">{money(summary?.securityDepositTotal)}</p>
               <p className="mt-2 text-xs text-slate-500">{number(summary?.securityDepositCount)} {t("Customers with deposits")}</p>
             </Section>
           </div>
-          <div className="grid gap-3 grid-cols-2 lg:grid-cols-3">
+          <div data-metrics="account" className="jv-dashboard-metrics grid gap-3 grid-cols-2 lg:grid-cols-3">
             <DashboardMetric label="Payment today" value={money(summary?.todayCollection)} icon={HandCoins} tone="bg-emerald-50 text-emerald-700"/>
             <DashboardMetric label="Expenses today" value={money(summary?.todayExpenses)} icon={Receipt} tone="bg-rose-50 text-rose-700"/>
             <DashboardMetric label="Today events" value={number(summary?.todayEventCount)} icon={CalendarDays} tone="bg-violet-50 text-violet-700" caption={<DashboardLink label="Manage event bookings" onClick={() => navigate("/events")}/>}/>
           </div>
-          <div className="grid gap-4 xl:grid-cols-3">
-            <Section title={t("Profit and loss")} action={<MobileFilterSelect label={t("Profit and loss date range")} value={profitDateFilter} onChange={setProfitDateFilter} options={DATE_FILTER_OPTIONS}/>}>
+          <div className="jv-dashboard-analysis-grid grid gap-4 xl:grid-cols-3">
+            <Section desktopPanel="profit" title={t("Profit and loss")} action={<MobileFilterSelect label={t("Profit and loss date range")} value={profitDateFilter} onChange={setProfitDateFilter} options={DATE_FILTER_OPTIONS}/>}>
               <p className="text-2xl font-extrabold text-[#20223A]">{money(scopedStats?.surplus)}</p><p className="text-xs text-slate-500">{t("Operating surplus")}</p>
               {[["Earning",scopedStats?.income,"bg-emerald-500"],["Expense",scopedStats?.expense,"bg-rose-500"]].map(([label,value,color])=><div className="mt-3" key={label}><div className="mb-1 flex justify-between text-xs text-slate-500"><span>{t(label)}</span><strong>{money(value)}</strong></div><div className="h-2 rounded-full bg-slate-200 overflow-hidden"><div className={"h-full rounded-full "+color} style={{width:safePercent(Math.abs(value || 0),Math.max(Math.abs(scopedStats?.income || 0),Math.abs(scopedStats?.expense || 0)))+"%"}}/></div></div>)}
             </Section>
-            <Section title={t("Payments received")} action={<MobileFilterSelect label={t("Payment date range")} value={paymentDateFilter} onChange={setPaymentDateFilter} options={DATE_FILTER_OPTIONS}/>}>
+            <Section desktopPanel="payments" title={t("Payments received")} action={<MobileFilterSelect label={t("Payment date range")} value={paymentDateFilter} onChange={setPaymentDateFilter} options={DATE_FILTER_OPTIONS}/>}>
               <p className="text-2xl font-extrabold text-[#20223A]">{money(scopedStats?.payment)}</p><p className="mt-1 text-xs text-slate-500">{number(scopedStats?.paymentCount)} {t("transactions")}</p><p className="mt-3 text-xs text-slate-500">{t("All time")} · {money(summary?.totalPaymentsReceived)}</p>
             </Section>
-            <Section title={t("Expenses")} action={<MobileFilterSelect label={t("Expense date range")} value={expenseDateFilter} onChange={setExpenseDateFilter} options={DATE_FILTER_OPTIONS}/>}>
+            <Section desktopPanel="expenses" title={t("Expenses")} action={<MobileFilterSelect label={t("Expense date range")} value={expenseDateFilter} onChange={setExpenseDateFilter} options={DATE_FILTER_OPTIONS}/>}>
               <p className="text-2xl font-extrabold text-[#20223A]">{money(scopedStats?.expenses)}</p><p className="mt-1 text-xs text-slate-500">{number(scopedStats?.expenseCount)} {t("Entries")}</p><p className="mt-3 text-xs text-slate-500">{t("All time")} · {money(summary?.totalExpenses)}</p>
             </Section>
           </div>
-          <Section title={t("Invoices")} subtitle={t("Billing activity")} action={<DashboardLink onClick={() => navigate("/invoices")}/>}>
+          <Section desktopPanel="invoices" title={t("Invoices")} subtitle={t("Billing activity")} action={<DashboardLink onClick={() => navigate("/invoices")}/>}>
             <div className="mb-4 flex flex-wrap gap-2">
               <MobileFilterSelect label={t("Filter invoices date")} value={invoiceDateFilter} onChange={setInvoiceDateFilter} options={DATE_FILTER_OPTIONS}/>
               <MobileFilterSelect label={t("Filter invoices type")} value={invoiceKindFilter} onChange={setInvoiceKindFilter} options={[["all","All"],["regular","Regular"],["event","Event"]]}/>
@@ -785,15 +786,15 @@ export default function DashboardPage() {
               {[["Total invoices",number(invoiceStats?.count)],["Total billed",money(invoiceStats?.billed)],["Paid",money(invoiceStats?.paid)],["Outstanding",money(invoiceStats?.due)]].map(([label,value]) => <div key={label} className="rounded-xl border border-slate-200 bg-[#FAF9F5] p-3"><p className="text-xs font-semibold text-slate-500">{t(label)}</p><p className="mt-2 font-extrabold text-[#20223A] tabular-nums">{value}</p></div>)}
             </div>
           </Section>
-          <Section title={t("Product deliveries")} subtitle={t("Delivery & inventory")} action={<div className="flex flex-wrap gap-2"><MobileFilterSelect label={t("Filter product deliveries type")} value={deliveryKindFilter} onChange={setDeliveryKindFilter} options={[["all","All"],["regular","Regular"],["event","Event"]]}/><MobileFilterSelect label={t("Filter product deliveries date")} value={deliveryDateFilter} onChange={setDeliveryDateFilter} options={DATE_FILTER_OPTIONS}/></div>}>
+          <Section desktopPanel="product-deliveries" title={t("Product deliveries")} subtitle={t("Delivery & inventory")} action={<div className="flex flex-wrap gap-2"><MobileFilterSelect label={t("Filter product deliveries type")} value={deliveryKindFilter} onChange={setDeliveryKindFilter} options={[["all","All"],["regular","Regular"],["event","Event"]]}/><MobileFilterSelect label={t("Filter product deliveries date")} value={deliveryDateFilter} onChange={setDeliveryDateFilter} options={DATE_FILTER_OPTIONS}/></div>}>
             <div className="grid grid-cols-3 gap-3">{[["Orders",number(scopedStats?.deliveryCount)],["Delivered units",number(scopedStats?.deliveryQty)],["Value",money(scopedStats?.deliveryValue)]].map(([label,value])=><div key={label} className="rounded-xl bg-[#FAF9F5] border border-slate-200 p-3"><p className="text-xs text-slate-500">{t(label)}</p><strong className="mt-1 block text-lg text-[#20223A]">{value}</strong></div>)}</div>
           </Section>
 
-          <Section title={t("Products")} subtitle={summary ? number(summary.productCount) + " " + t("Products") : undefined} action={<DashboardLink onClick={() => navigate("/products")}/>}>
+          <Section desktopPanel="products" title={t("Products")} subtitle={summary ? number(summary.productCount) + " " + t("Products") : undefined} action={<DashboardLink onClick={() => navigate("/products")}/>}>
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{summary?.products?.map(product => <article key={product.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#FAF9F5] p-3"><div className="flex min-w-0 items-center gap-2.5"><span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700"><Package size={18}/></span><div className="min-w-0"><p className="truncate text-sm font-bold text-[#20223A]">{product.name}</p><p className="text-xs text-slate-500">{[product.sku,product.unit].filter(Boolean).join(" · ")}</p></div></div><div className="shrink-0 text-right"><p className="text-sm font-bold text-[#20223A]">{money(product.salePrice)}</p><p className="text-[10px] text-slate-500">{t("Stock")}: {product.stockQuantity == null ? t("Not tracked") : number(product.stockQuantity)}</p></div></article>)}</div>
             {!summary?.products?.length && <p className="p-4 text-center text-sm text-slate-500">{t("No products available")}</p>}
           </Section>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{BUSINESS_TOOLS.map(group => <Section key={group.title} title={t(group.title)}><div className="space-y-1">{group.links.map(([label,path,Icon]) => <button key={path} type="button" onClick={() => navigate(path)} className="flex w-full items-center gap-2 rounded-xl p-2.5 text-left text-sm font-semibold text-[#20223A] hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-400"><Icon size={17} className="shrink-0 text-indigo-500"/><span className="flex-1">{t(label)}</span><ArrowRight size={14} className="shrink-0 text-slate-400"/></button>)}</div></Section>)}</div>
+          <div className="jv-dashboard-tools-grid grid gap-4 md:grid-cols-2 xl:grid-cols-4">{BUSINESS_TOOLS.map(group => <Section desktopPanel="tools" key={group.title} title={t(group.title)}><div className="space-y-1">{group.links.map(([label,path,Icon]) => <button key={path} type="button" onClick={() => navigate(path)} className="flex w-full items-center gap-2 rounded-xl p-2.5 text-left text-sm font-semibold text-[#20223A] hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-400"><Icon size={17} className="shrink-0 text-indigo-500"/><span className="flex-1">{t(label)}</span><ArrowRight size={14} className="shrink-0 text-slate-400"/></button>)}</div></Section>)}</div>
         </>}
 
         {/* ANNOUNCEMENT DETAILS MODAL */}

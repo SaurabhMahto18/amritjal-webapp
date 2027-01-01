@@ -15,7 +15,6 @@ import groupService from "../features/groups/services/groupService";
 import productService from "../features/products/services/productService";
 import { supabase } from "../lib/supabase/client";
 
-const COLLAPSE_STORAGE_KEY = "amrit_jal_sidebar_collapsed_v1";
 
 const PAGE_TITLES = {
   "/": "Dashboard", "/dashboard": "Dashboard", "/customers": "Customers",
@@ -91,13 +90,6 @@ function getUserRole(user) {
 
 export default function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(COLLAPSE_STORAGE_KEY) === "true";
-    } catch {
-      return false;
-    }
-  });
   const [businessProfile, setBusinessProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [recordHeader, setRecordHeader] = useState({ key: "", title: "" });
@@ -127,11 +119,6 @@ export default function AppLayout() {
     window.addEventListener("amrit-jal-open-sidebar", handleOpenSidebar);
     return () => window.removeEventListener("amrit-jal-open-sidebar", handleOpenSidebar);
   }, []);
-
-  const toggleSidebar = useCallback(() => setSidebarCollapsed(old => !old), []);
-  useEffect(() => {
-    try { localStorage.setItem(COLLAPSE_STORAGE_KEY, String(sidebarCollapsed)); } catch { /* Keep in-session state if storage is disabled. */ }
-  }, [sidebarCollapsed]);
 
   useEffect(() => {
     let active = true;
@@ -259,12 +246,12 @@ export default function AppLayout() {
 
   return (
     <div
-      style={{ "--sidebar-width": sidebarCollapsed ? "76px" : "264px" }}
+      style={{ "--sidebar-width": "264px" }}
       className="amrit-owner-workspace min-h-screen bg-[#F3F5F8] lg:flex"
     >
-      {/* The desktop rail, page and dashboard dock share one animated width. */}
+      {/* The desktop rail, page and dashboard dock share one fixed width. */}
       <aside className="amrit-desktop-sidebar fixed inset-y-0 left-0 z-40 hidden h-dvh w-[var(--sidebar-width)] overflow-hidden print:hidden lg:block">
-        <Sidebar onNavigate={closeMobileMenu} onLogout={handleLogout} collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} />
+        <Sidebar ownerName={userName} ownerRole={userRole} onNavigate={closeMobileMenu} onLogout={handleLogout} />
       </aside>
 
       {/* Main content follows the same inherited width, with no extra transition. */}
@@ -298,7 +285,7 @@ export default function AppLayout() {
           />
 
           <aside className="absolute inset-y-0 left-0 h-dvh w-[264px] max-w-[85vw] overflow-hidden shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
-            <Sidebar onNavigate={closeMobileMenu} onLogout={handleLogout} mobile collapsed={false} />
+            <Sidebar ownerName={userName} ownerRole={userRole} onNavigate={closeMobileMenu} onLogout={handleLogout} mobile />
           </aside>
 
           <button

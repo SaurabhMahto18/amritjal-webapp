@@ -1,4 +1,3 @@
-import { BrandWordmark } from "../common/BrandLogo";
 import { appVersion } from "../../pwa/pwa";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { Link, NavLink } from "react-router-dom";
@@ -11,13 +10,13 @@ import {
 
 import {
   BarChart3,
+  LayoutDashboard,
   BookOpen,
   Box,
   Package,
   CalendarDays,
   ClipboardList,
   CreditCard,
-  Droplets,
   FileSpreadsheet,
   FileText,
   LogOut,
@@ -39,34 +38,99 @@ import {
   ArrowDown,
   ArrowUpDown,
   RotateCcw,
-  PanelLeftClose,
 } from "lucide-react";
 
-const SIDEBAR_MOTION_CSS = `
-.owner-layout { --sidebar-width:280px; --sidebar-duration:320ms; --sidebar-easing:cubic-bezier(.25,.8,.25,1); display:flex; width:100%; min-height:100dvh; }
-.owner-layout[data-collapsed="true"] { --sidebar-width:76px; }
-.owner-sidebar-shell { flex:0 0 var(--sidebar-width); width:var(--sidebar-width); min-width:0; overflow:hidden; transition:flex-basis var(--sidebar-duration) var(--sidebar-easing),width var(--sidebar-duration) var(--sidebar-easing); }
-.owner-main-content { flex:1 1 0%; min-width:0; }
-.amrit-owner-sidebar { --motion:320ms cubic-bezier(.25,.8,.25,1); --label-width:200px; --label-opacity:1; --label-x:0px; --menu-gap:10px; }
-.amrit-owner-sidebar[data-collapsed="true"] { --label-width:0px; --label-opacity:0; --label-x:-8px; --menu-gap:0px; }
-.amrit-owner-sidebar .amrit-sidebar-brand-header { justify-content:flex-start; gap:0; padding-inline:14px; transition:padding var(--motion); }
-.amrit-owner-sidebar[data-collapsed="true"] .amrit-sidebar-brand-header { padding-inline:18px; }
-.amrit-sidebar-wordmark { display:flex; align-items:center; gap:var(--menu-gap); min-width:0; transition:gap var(--motion); }
-.amrit-owner-sidebar .amrit-sidebar-wordmark-text,.amrit-owner-sidebar .sidebar-motion-label { max-width:var(--label-width); opacity:var(--label-opacity); transform:translateX(var(--label-x)); white-space:nowrap; overflow:hidden; transition:max-width var(--motion),transform var(--motion),opacity 180ms ease; }
-.amrit-owner-sidebar .amrit-sidebar-action-controls { max-width:80px; overflow:hidden; opacity:var(--label-opacity); transition:max-width var(--motion),opacity 180ms ease; }
-.amrit-owner-sidebar[data-collapsed="true"] .amrit-sidebar-action-controls { max-width:0; pointer-events:none; }
-.amrit-owner-sidebar .sidebar-menu-item { justify-content:flex-start; gap:var(--menu-gap); padding-inline:10px; overflow:hidden; transition:gap var(--motion),padding var(--motion),background-color 150ms,color 150ms; }
-.amrit-owner-sidebar[data-collapsed="true"] .sidebar-menu-item { padding-inline:0; gap:0; }
-.amrit-owner-sidebar .sidebar-menu-icon { width:34px; height:32px; margin-left:0; transition:margin-left var(--motion),background-color 150ms,color 150ms; }
-.amrit-owner-sidebar[data-collapsed="true"] .sidebar-menu-icon { margin-left:12px; }
-.amrit-owner-sidebar .sidebar-group-heading { position:relative; height:16px; overflow:hidden; }
-.amrit-owner-sidebar .sidebar-group-heading h2 { opacity:var(--label-opacity); transition:opacity 180ms ease; }
-.amrit-owner-sidebar .sidebar-group-heading::after { content:""; position:absolute; left:50%; top:50%; width:24px; height:1px; background:currentColor; opacity:0; transform:translateX(-50%); transition:opacity 180ms ease; }
-.amrit-owner-sidebar[data-collapsed="true"] .sidebar-group-heading::after { opacity:.25; }
-@media(prefers-reduced-motion:reduce){.owner-sidebar-shell,.amrit-owner-sidebar *{transition:none!important;animation:none!important;}}
+const SIDEBAR_DESIGN_CSS = `
+.amrit-owner-sidebar.jv-owner-sidebar {
+  --rail-bg:#fbfcfe;--rail-ink:#26354b;--rail-muted:#53647a;--rail-line:#dce5ef;--rail-card:#eef3f9;--rail-hover:#eef3f9;--rail-selected:#e4e7fc;--rail-selected-ink:#3535a4;
+  background:var(--rail-bg);color:var(--rail-ink);border-color:var(--rail-line);
+}
+html[data-theme="dark"]:not([data-theme-document]) .amrit-owner-sidebar.jv-owner-sidebar {
+  --rail-bg:#10151e;--rail-ink:#e2e9f5;--rail-muted:#a6b1c4;--rail-line:#293344;--rail-card:#192331;--rail-hover:#202a3a;--rail-selected:#29314c;--rail-selected-ink:#d5dbff;
+  background:var(--rail-bg);color:var(--rail-ink);border-color:var(--rail-line);
+}
+html[data-theme="light"] .amrit-owner-sidebar.jv-owner-sidebar {background:var(--rail-bg);color:var(--rail-ink);border-color:var(--rail-line);}
+.jv-owner-sidebar .jv-owner-header {display:flex;flex-direction:column;gap:8px;padding:15px 15px 9px;border-bottom:1px solid var(--rail-line);background:var(--rail-bg);}
+.jv-owner-sidebar .jv-owner-identity-link {display:block;min-width:0;width:100%;padding:3px 2px;border-radius:6px;background:transparent;color:var(--rail-ink);}
+.jv-owner-sidebar .jv-owner-name {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--rail-ink);font-size:18px;line-height:1.25;font-weight:800;letter-spacing:-.035em;}
+.jv-owner-sidebar .jv-owner-role {display:flex;align-items:center;gap:6px;color:var(--rail-muted);font-size:11px;line-height:1.35;font-weight:600;margin-top:5px;}
+.jv-owner-sidebar .jv-owner-role::before {content:"";width:7px;height:7px;background:#0f9f89;border-radius:50%;flex:none;}
+.jv-owner-sidebar .jv-owner-header .amrit-sidebar-action-controls {justify-content:flex-end;width:100%;gap:5px;min-height:26px;}
+.jv-owner-sidebar .jv-owner-header .amrit-sidebar-action-controls button {width:27px;height:27px;border-radius:7px;}
+.jv-owner-sidebar .jv-owner-nav-caption {margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--rail-muted);}
+.jv-owner-sidebar .jv-owner-navigation {padding:8px 11px 12px;scrollbar-color:var(--rail-line) transparent;}
+.jv-owner-sidebar .jv-owner-group {--group-accent:#087e8b;}
+.jv-owner-sidebar .jv-owner-group[data-group="people"]{--group-accent:#5755c8;}
+.jv-owner-sidebar .jv-owner-group[data-group="billing"]{--group-accent:#197c52;}
+.jv-owner-sidebar .jv-owner-group[data-group="reports"]{--group-accent:#946514;}
+.jv-owner-sidebar .jv-owner-group[data-group="communication"]{--group-accent:#8456b4;}
+html[data-theme="dark"] .jv-owner-sidebar .jv-owner-group {--group-accent:#72d7dc;}
+html[data-theme="dark"] .jv-owner-sidebar .jv-owner-group[data-group="people"]{--group-accent:#b6b9ff;}
+html[data-theme="dark"] .jv-owner-sidebar .jv-owner-group[data-group="billing"]{--group-accent:#79d6a8;}
+html[data-theme="dark"] .jv-owner-sidebar .jv-owner-group[data-group="reports"]{--group-accent:#edca85;}
+html[data-theme="dark"] .jv-owner-sidebar .jv-owner-group[data-group="communication"]{--group-accent:#d4b4fa;}
+.jv-owner-sidebar .sidebar-group-heading {height:20px;margin-bottom:4px;padding-inline:6px;gap:7px;}
+.jv-owner-sidebar .sidebar-group-heading h2 {color:var(--rail-muted);font-size:10px;letter-spacing:.055em;text-overflow:ellipsis;min-width:0;overflow:hidden;}
+.jv-owner-sidebar .sidebar-group-heading::before {content:"";width:3px;height:12px;border-radius:1px;flex:none;background:var(--group-accent);}
+.jv-owner-sidebar .sidebar-group-heading > span {background:var(--rail-line);}
+.jv-owner-sidebar .sidebar-menu-item {min-height:36px;padding:3px 8px;gap:7px;border-radius:8px;transform:none;box-shadow:none;transition:background-color 140ms,color 140ms;}
+.jv-owner-sidebar .sidebar-menu-icon {width:28px;height:28px;border-radius:7px;color:var(--group-accent);background:transparent;}
+.jv-owner-sidebar .jv-owner-group .sidebar-menu-item:not([aria-current="page"]):hover {background:var(--rail-hover);transform:none;}
+html[data-theme="light"] .jv-owner-sidebar .jv-owner-group .sidebar-menu-item:not([aria-current="page"]) .sidebar-menu-icon svg {color:var(--group-accent)!important;}
+.jv-owner-sidebar .sidebar-menu-item[aria-current="page"] {background:var(--rail-selected);color:var(--rail-selected-ink);box-shadow:inset 3px 0 var(--rail-selected-ink);font-weight:750;}
+html[data-theme="light"] .jv-owner-sidebar .sidebar-menu-item[aria-current="page"],html[data-theme="light"] .jv-owner-sidebar .sidebar-menu-item[aria-current="page"] svg {color:var(--rail-selected-ink)!important;}
+.jv-owner-sidebar .sidebar-menu-item[aria-current="page"] .sidebar-menu-icon {color:var(--rail-selected-ink);background:transparent;}
+.jv-owner-sidebar .sidebar-menu-item[aria-current="page"] .jv-owner-chevron {color:var(--rail-selected-ink);}
+.jv-owner-sidebar .jv-owner-footer {border-color:var(--rail-line);background:var(--rail-bg);}
+.jv-owner-sidebar .jv-owner-footer .sidebar-menu-item {color:var(--rail-ink);}
+
+
+/* Fixed owner rail with grouped full-width navigation. */
+.jv-owner-sidebar .jv-owner-header {padding:0 0 8px;gap:8px;background:var(--rail-bg);}
+.jv-owner-sidebar .jv-owner-identity-link {border:0;border-radius:0;padding:18px 15px 17px;background:linear-gradient(115deg,#12344c,#185362);color:white;}
+html[data-theme="dark"] .jv-owner-sidebar .jv-owner-identity-link {background:linear-gradient(115deg,#132b40,#174955);border:0;}
+.jv-owner-sidebar .jv-owner-identity-link:hover {background:linear-gradient(115deg,#174359,#216779)!important;}
+.jv-owner-sidebar .jv-owner-identity-link .jv-owner-name {color:#fff!important;font-size:18px;letter-spacing:-.025em;}
+.jv-owner-sidebar .jv-owner-identity-link .jv-owner-role {color:#d1edf2!important;}
+.jv-owner-sidebar .jv-owner-role::before {background:#68dec2;}
+.jv-owner-sidebar .jv-owner-header .amrit-sidebar-action-controls {padding:0 12px;}
+.jv-owner-sidebar .jv-owner-navigation {padding:2px 10px 10px;}
+.jv-owner-sidebar .jv-owner-group {padding:0 0 9px;border:0;border-bottom:1px solid var(--rail-line);border-radius:0;background:transparent;}
+.jv-owner-sidebar .jv-owner-group:last-child {border-bottom:0;}
+.jv-owner-sidebar .jv-owner-group .sidebar-group-heading {height:23px;margin-bottom:5px;padding:0 1px;}
+.jv-owner-sidebar .jv-owner-group .sidebar-group-heading h2 {font-size:10px;letter-spacing:.08em;}
+
+/* Consistent dashboard-style full-width navigation buttons. */
+.jv-owner-sidebar .jv-owner-navigation[data-editing="false"] ul {display:flex;flex-direction:column;gap:5px;}
+.jv-owner-sidebar .jv-owner-navigation[data-editing="false"] ul > li {margin:0!important;min-width:0;}
+.jv-owner-sidebar .jv-owner-navigation[data-editing="false"] .sidebar-menu-item {
+  display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:9px;
+  min-height:42px;width:100%;padding:9px 11px;background:var(--rail-card);
+  border:1px solid var(--rail-line);border-radius:10px;color:var(--rail-ink);font-size:13px;font-weight:700;text-align:left;
+}
+.jv-owner-sidebar .jv-owner-navigation[data-editing="false"] .sidebar-menu-item:not([aria-current="page"]):hover {background:var(--rail-hover);border-color:var(--group-accent);}
+.jv-owner-sidebar .jv-owner-navigation[data-editing="false"] .sidebar-menu-item[aria-current="page"] {background:linear-gradient(105deg,#4338ca,#5d57d8);color:#fff!important;border-color:transparent;box-shadow:none;}
+html[data-theme="light"] .jv-owner-sidebar .jv-owner-navigation[data-editing="false"] .sidebar-menu-item[aria-current="page"],html[data-theme="dark"] .jv-owner-sidebar .jv-owner-navigation[data-editing="false"] .sidebar-menu-item[aria-current="page"] {color:#fff!important;}
+.jv-owner-sidebar .jv-owner-navigation[data-editing="false"] .sidebar-menu-item[aria-current="page"] svg {color:#fff!important;}
+.jv-owner-sidebar .jv-owner-navigation[data-editing="false"] .sidebar-menu-icon {width:18px;height:18px;flex:none;color:var(--group-accent);}
+.jv-owner-sidebar .jv-owner-navigation[data-editing="false"] .sidebar-motion-label {flex:1;display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;font-size:13px;line-height:1.25;}
+.jv-owner-sidebar .jv-owner-navigation[data-editing="false"] .sidebar-motion-label > span:first-child {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.jv-owner-sidebar .jv-owner-navigation[data-editing="false"] .jv-owner-chevron {display:block;color:var(--rail-muted);}
+.jv-owner-sidebar .jv-owner-navigation[data-editing="false"] .sidebar-menu-item[aria-current="page"] .jv-owner-chevron {color:#fff;}
+.jv-owner-sidebar .jv-owner-footer {margin:5px 10px 8px;padding:3px 5px;border-radius:9px;}
+html[data-theme="light"] .jv-owner-sidebar .jv-owner-footer .sidebar-menu-item {background:#fff1f2;color:#b91c1c!important;border:1px solid #fecdd3;}
+html[data-theme="dark"] .jv-owner-sidebar .jv-owner-footer .sidebar-menu-item {background:#341c28;color:#ffc3cb!important;border:1px solid #713144;}
+.jv-owner-sidebar .jv-owner-footer .sidebar-menu-item .sidebar-menu-icon {background:transparent;color:inherit!important;}
+.jv-owner-sidebar .jv-owner-footer .sidebar-menu-item svg {color:inherit!important;}
+html[data-theme="light"] .jv-owner-sidebar .jv-owner-footer .sidebar-menu-item:hover {background:#ffe4e6;color:#991b1b!important;}
+html[data-theme="dark"] .jv-owner-sidebar .jv-owner-footer .sidebar-menu-item:hover {background:#502331;color:#ffe4e6!important;}
+.jv-owner-sidebar .jv-owner-dashboard-link {display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:9px 11px;background:var(--rail-card);border:1px solid var(--rail-line);border-radius:10px;color:var(--rail-ink);font-size:13px;font-weight:800;}
+.jv-owner-sidebar .jv-owner-dashboard-link > span {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.jv-owner-sidebar .jv-owner-dashboard-link[aria-current="page"] {background:linear-gradient(105deg,#4338ca,#5d57d8);color:white;border-color:transparent;}
+.jv-owner-sidebar .jv-owner-dashboard-link[aria-current="page"] svg {color:white!important;}
+@media(prefers-reduced-motion:reduce){.jv-owner-sidebar *{animation:none!important;transition:none!important;}}
 `;
 
-const COMPACT_LOGO_PATH = "/jalvyapar-mark.svg";
 const STORAGE_KEY = "amrit_jal_sidebar_order_v4";
 
 const DEFAULT_GROUPS = [
@@ -193,18 +257,11 @@ function moveArrayItem(list, index, direction) {
   return copy;
 }
 
-const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false, onToggleCollapsed, mobile = false }) {
+const Sidebar = memo(function Sidebar({ onNavigate, onLogout, mobile = false, ownerName, ownerRole }) {
   const { t } = useLanguage();
   const [unreadAnnouncements, setUnreadAnnouncements] = useState(0);
   const [editOrder, setEditOrder] = useState(false);
-  const [compactLogoError, setCompactLogoError] = useState(false);
-
-  const toggleCollapsed = useCallback(() => {
-    if (mobile) return;
-    if (!collapsed) setEditOrder(false);
-    onToggleCollapsed?.();
-  }, [collapsed, mobile, onToggleCollapsed]);
-
+  const displayName = String(ownerName || "").trim() || t("Agency Owner");
   const [groups, setGroups] = useState(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -301,99 +358,47 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
   return (
     <aside
       aria-label={t("Workspace sidebar")}
-      data-collapsed={collapsed ? "true" : "false"}
-      className="amrit-owner-sidebar relative flex h-full w-full min-h-0 max-w-full flex-col overflow-hidden border-r border-indigo-500/15 bg-gradient-to-b from-[#0E1019] via-[#131624] to-[#0B0D14] text-slate-300 antialiased"
+      className="amrit-owner-sidebar jv-owner-sidebar relative flex h-full w-full min-h-0 max-w-full flex-col overflow-hidden border-r border-indigo-500/15 bg-gradient-to-b from-[#0E1019] via-[#131624] to-[#0B0D14] text-slate-300 antialiased"
     >
-      <style>{SIDEBAR_MOTION_CSS}</style>
+      <style>{SIDEBAR_DESIGN_CSS}</style>
 
-      {/* Subtle Ambient Top Glow */}
-      <div className="pointer-events-none absolute -left-10 -top-12 size-40 rounded-full bg-indigo-500/15 blur-3xl" />
-
-      {/* BRAND LOGO HEADER */}
-      <div
-        className={`amrit-sidebar-brand-header relative flex h-[84px] shrink-0 items-center border-b border-white/[0.07] bg-white/[0.015] ${
-          collapsed
-            ? "justify-center gap-0 px-2"
-            : "justify-between gap-2 px-3.5"
-        }`}
-      >
+      {/* OWNER NAME AND NAVIGATION CONTROLS */}
+      <div className="jv-owner-header relative shrink-0">
         <Link
-          to={collapsed ? "#" : "/dashboard"}
-          onClick={(event) => { if (collapsed) { event.preventDefault(); toggleCollapsed(); } else onNavigate?.(); }}
-          onKeyDown={(event) => { if (collapsed && event.key === " ") { event.preventDefault(); toggleCollapsed(); } }}
-          role={collapsed ? "button" : undefined}
-          aria-expanded={collapsed ? false : undefined}
-          aria-label={t(collapsed ? "Expand sidebar" : "Go to Dashboard")}
-          title={collapsed ? t("Expand sidebar") : "JalVyapar Dashboard"}
-          className={`group flex items-center rounded-xl transition-[opacity,background-color] duration-150 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
-            "min-w-0 flex-1 py-1 sidebar-brand-link"
-          }`}
+          to="/dashboard"
+          onClick={onNavigate}
+          aria-label={[displayName, t("Go to Dashboard")].join(" | ")}
+          title={displayName}
+          className="jv-owner-identity-link focus-visible:outline-2 focus-visible:outline-indigo-500"
         >
-          <span className="amrit-sidebar-wordmark">
-            <span className="flex size-9.5 shrink-0 items-center justify-center overflow-hidden rounded-xl transition-transform duration-200 group-hover:scale-105">
-              {!compactLogoError ? (
-                <img src={COMPACT_LOGO_PATH} alt="" width="38" height="38" decoding="async" onError={() => setCompactLogoError(true)} className="size-full object-contain" />
-              ) : (
-                <span className="flex size-full items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 text-white">
-                  <Droplets size={19} strokeWidth={2.2} />
-                </span>
-              )}
-            </span>
-            <span className="amrit-sidebar-wordmark-text min-w-0" aria-hidden={collapsed ? true : undefined}>
-              <BrandWordmark/>
-            </span>
-          </span>
+          <strong className="jv-owner-name" title={displayName}>{displayName}</strong>
+          <small className="jv-owner-role">{t(ownerRole || "Agency Owner")}</small>
         </Link>
-
-        {/* ACTION CONTROLS */}
         <div className="amrit-sidebar-action-controls flex shrink-0 items-center gap-1.5">
-          {(
-            <button
-              type="button"
-              onClick={() => setEditOrder((prev) => !prev)}
-              tabIndex={collapsed ? -1 : 0}
-              title={editOrder ? t("Done reordering") : t("Reorder menu")}
-              aria-label={editOrder ? t("Done reordering") : t("Reorder menu")}
-              aria-pressed={editOrder}
-              className={`flex size-8 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
-                editOrder
-                  ? "border-indigo-400/60 bg-indigo-600 text-white shadow-[0_4px_12px_rgba(79,70,229,0.4)]"
-                  : "border-white/10 bg-white/[0.04] text-slate-400 hover:border-indigo-400/30 hover:bg-white/[0.08] hover:text-white"
-              }`}
-            >
-              <ArrowUpDown size={14} aria-hidden="true" />
-            </button>
-          )}
-
-          {/* Only expanded desktop sidebars show the squeeze control. */}
-          {!mobile && (
-            <button
-              type="button"
-              onClick={toggleCollapsed}
-              title={t("Squeeze sidebar (icons only)")}
-              aria-label={t("Squeeze sidebar")}
-              aria-expanded={!collapsed}
-              tabIndex={collapsed ? -1 : 0}
-              className="hidden size-7.5 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-200 hover:border-indigo-400/40 hover:bg-indigo-600 hover:text-white active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 lg:flex"
-            >
-              <PanelLeftClose size={14} aria-hidden="true" />
-            </button>
-          )}
-
-          {/* MOBILE CLOSE */}
+          <span className="jv-owner-nav-caption">{t("Main navigation")}</span>
           <button
+            type="button"
+            onClick={() => setEditOrder((prev) => !prev)}
+            title={editOrder ? t("Done reordering") : t("Reorder menu")}
+            aria-label={editOrder ? t("Done reordering") : t("Reorder menu")}
+            aria-pressed={editOrder}
+            className={`flex shrink-0 items-center justify-center rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${editOrder ? "border-indigo-400/60 bg-indigo-600 text-white" : "border-white/10 bg-white/[0.04] text-slate-400 hover:bg-white/[0.08]"}`}
+          >
+            <ArrowUpDown size={14} aria-hidden="true" />
+          </button>
+          {mobile && <button
             type="button"
             onClick={onNavigate}
             aria-label={t("Close navigation")}
-            className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-200 hover:bg-rose-500/20 hover:text-rose-300 active:scale-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 lg:hidden"
+            className="flex shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.05] text-slate-300 hover:bg-rose-500/20 hover:text-rose-300 focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
           >
             <X size={16} aria-hidden="true" />
-          </button>
+          </button>}
         </div>
       </div>
 
       {/* REORDER HELPER BAR */}
-      {editOrder && !collapsed && (
+      {editOrder && (
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-indigo-400/20 bg-indigo-500/10 px-3.5 py-2 text-[11px] backdrop-blur-xs">
           <span className="truncate font-semibold text-indigo-200">
             {t("Arrange sections & links")}
@@ -423,15 +428,29 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
       {/* SCROLLABLE NAVIGATION */}
       <nav
         aria-label={t("Main navigation")}
-        className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-3.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] [scrollbar-color:#262b3d_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#262b3d] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1 ${
-          collapsed ? "space-y-3 px-2" : "space-y-4 px-3"
+        data-editing={editOrder ? "true" : "false"}
+        className={`jv-owner-navigation min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-3.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] [scrollbar-color:#262b3d_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#262b3d] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1 ${
+          "space-y-3 px-3"
         }`}
       >
+        <NavLink
+          to="/dashboard"
+          end
+          onClick={onNavigate}
+          aria-label={t("Dashboard")}
+          title={t("Dashboard")}
+          className="jv-owner-dashboard-link focus-visible:outline-2 focus-visible:outline-indigo-500"
+        >
+          <LayoutDashboard size={18} aria-hidden="true"/>
+          <span>{t("Dashboard")}</span>
+          <ChevronRight size={14} aria-hidden="true"/>
+        </NavLink>
+
         {groups.map((group, groupIndex) => {
           const headingId = `sidebar-group-${group.id}`;
 
           return (
-            <section key={group.id} aria-labelledby={headingId}>
+            <section key={group.id} className="jv-owner-group" data-group={group.id} aria-labelledby={headingId}>
                 <div className="sidebar-group-heading mb-1.5 flex items-center gap-2 px-2">
                   <h2
                     id={headingId}
@@ -474,7 +493,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
                 {group.items.map(
                   ({ label, path, icon: Icon, end }, itemIndex) => (
                     <li key={path}>
-                      {editOrder && !collapsed ? (
+                      {editOrder ? (
                         <div className="flex min-h-[38px] items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[12.5px] font-medium text-slate-200 transition-all">
                           <span
                             aria-hidden="true"
@@ -525,30 +544,21 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
                               "py-1.5 text-[12.5px] font-semibold"
                             } ${
                               isActive
-                                ? "bg-gradient-to-r from-indigo-600 to-indigo-500/90 text-white shadow-[0_6px_18px_-4px_rgba(79,70,229,0.55)] ring-1 ring-white/15"
-                                : "text-slate-300/85 hover:translate-x-0.5 hover:bg-white/[0.06] hover:text-white"
+                                ? "jv-owner-active"
+                                : "text-slate-300/85"
                             }`
                           }
                         >
                           {({ isActive }) => (
                             <>
-                              {isActive && !collapsed && (
-                                <span
-                                  aria-hidden="true"
-                                  className="absolute left-1 h-4 w-1 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9]"
-                                />
-                              )}
+
 
                               <span
                                 aria-hidden="true"
                                 className={`relative flex shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
                                   "sidebar-menu-icon"
                                 } ${
-                                  isActive
-                                    ? collapsed
-                                      ? "scale-105 text-white"
-                                      : "bg-white/15 text-white"
-                                    : "text-slate-400 group-hover:scale-105 group-hover:bg-indigo-500/15 group-hover:text-indigo-300"
+                                  isActive ? "jv-owner-selected-icon" : "jv-owner-group-icon"
                                 }`}
                               >
                                 <Icon
@@ -556,14 +566,10 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
                                   strokeWidth={2.1}
                                 />
 
-                                {collapsed &&
-                                  path === "/announcements" &&
-                                  unreadAnnouncements > 0 && (
-                                    <span className="absolute right-0.5 top-0.5 size-2 animate-pulse rounded-full bg-rose-500 ring-2 ring-[#11131E]" />
-                                  )}
+
                               </span>
 
-                              {/* Smooth Text Fade & Width Collapse */}
+                              {/* Menu label and unread count */}
                               <div
                                 className={`sidebar-motion-label flex min-w-0 items-center overflow-hidden ${
                                   "flex-1"
@@ -589,13 +595,11 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
                                     </span>
                                   )}
 
-                                {isActive && (
-                                  <ChevronRight
-                                    size={13}
-                                    aria-hidden="true"
-                                    className="ml-1 shrink-0 text-indigo-100"
-                                  />
-                                )}
+                                <ChevronRight
+                                  size={14}
+                                  aria-hidden="true"
+                                  className="jv-owner-chevron ml-1 shrink-0"
+                                />
                               </div>
                             </>
                           )}
@@ -612,8 +616,8 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
 
       {/* COMPACT DARK FOOTER */}
       <div
-        className={`shrink-0 border-t border-white/[0.07] bg-black/25 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          collapsed ? "p-2" : "p-3"
+        className={`jv-owner-footer shrink-0 border-t border-white/[0.07] bg-black/25 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          "p-3"
         }`}
       >
         <button
