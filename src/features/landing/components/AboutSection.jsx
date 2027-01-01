@@ -86,7 +86,7 @@ export default function AboutSection() {
             <div className="relative z-10 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#087E80]">{amritStaticT("One connected workspace")}</p>
-                <h3 className="mt-1 text-xl font-black tracking-tight text-[#18332F] sm:text-[22px]">{amritStaticT("Meet Amrit Jal")}</h3>
+                <h3 className="mt-1 text-xl font-black tracking-tight text-[#18332F] sm:text-[22px]">{amritStaticT("Meet JalVyapar")}</h3>
                 <p className="mt-1 text-[11px] text-[#788B85] sm:text-xs">{amritStaticT("Your business, organised in one place.")}</p>
               </div>
 
@@ -146,7 +146,7 @@ export default function AboutSection() {
             </div>
 
             <div className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 px-0.5">
-              <span className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#8A9993]">{amritStaticT("Amrit Jal · Business Management")}</span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#8A9993]">{amritStaticT("JalVyapar · Business Management")}</span>
               <span className="flex items-center gap-1.5 text-[10px] font-semibold text-[#087E80]">
                 <Droplets size={12} />{amritStaticT("Manage with clarity")}</span>
             </div>
@@ -164,7 +164,7 @@ export default function AboutSection() {
         <div className="w-full min-w-0 lg:py-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#D5E9E4] bg-white px-3 py-1.5 shadow-sm">
             <span className="size-1.5 rounded-full bg-[#35C8BE]" />
-            <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#087E80]">{amritStaticT("About Amrit Jal")}</span>
+            <span className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#087E80]">{amritStaticT("About JalVyapar")}</span>
           </div>
 
           <h2
@@ -173,7 +173,7 @@ export default function AboutSection() {
           >{amritStaticT("Less scattered work.")}<span className="block text-[#087E80]">{amritStaticT("More business clarity.")}</span>
           </h2>
 
-          <p className="mt-3 max-w-[590px] text-[12px] leading-6 text-[#71817B] sm:text-[14px] sm:leading-7">{amritStaticT("Running a water delivery business involves customers, delivery records, jars, collections and invoices. Amrit Jal brings these everyday workflows into one digital workspace.")}</p>
+          <p className="mt-3 max-w-[590px] text-[12px] leading-6 text-[#71817B] sm:text-[14px] sm:leading-7">{amritStaticT("Running a water delivery business involves customers, delivery records, jars, collections and invoices. JalVyapar brings these everyday workflows into one digital workspace.")}</p>
 
           <ul className="mt-5 grid gap-2 sm:mt-6 sm:grid-cols-2">
             {benefits.map((item) => (

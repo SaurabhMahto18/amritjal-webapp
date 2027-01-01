@@ -1,5 +1,5 @@
 // English UI keys are their own display text. Keep only non-identity legacy aliases eager.
-const en = Object.freeze({ "app.name": "Amrit Jal", "common.save": "Save", "common.cancel": "Cancel", "nav.customers": "Customers" });
+const en = Object.freeze({ "app.name": "JalVyapar", "common.save": "Save", "common.cancel": "Cancel", "nav.customers": "Customers" });
 
 export const LANGUAGE_STORAGE_KEY = "amrit_jal_web_language_v1";
 export const LANGUAGES = Object.freeze([
@@ -78,7 +78,16 @@ export function loadLanguage(value) {
 export function translate(language, key) {
   if (typeof key !== "string") return key;
   const catalog = catalogs.get(normalizeLanguage(language)) || en;
+  if (key === "app.name") return "JalVyapar";
   if (Object.hasOwn(catalog, key)) return catalog[key];
+  // Brand text changed, not the user's saved language or tenant records.
+  // Existing translated keys remain compatible with the new fixed product copy.
+  if (/JalVyapar/i.test(key)) {
+    const oldKey = key.replace(/JALVYAPAR/g, "AMRIT JAL").replace(/JalVyapar/g, "Amrit Jal");
+    if (Object.hasOwn(catalog, oldKey)) {
+      return catalog[oldKey].replace(/Amrit Jal|AMRIT JAL|अमृत जल|অমৃত জল|અમૃત જલ|அம்ரித் ஜலை|அம்ரித் ஜலில்|அம்ரித் ஜல்|అమృత్ జల్/g, "JalVyapar");
+    }
+  }
   return Object.hasOwn(en, key) ? en[key] : key;
 }
 export function translatePageTitle(language, title) {

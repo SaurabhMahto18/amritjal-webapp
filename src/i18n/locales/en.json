@@ -254,7 +254,7 @@
   "Download": "Download",
   "Back": "Back",
   "No data found": "No data found",
-  "app.name": "Amrit Jal",
+  "app.name": "JalVyapar",
   "common.save": "Save",
   "common.cancel": "Cancel",
   "nav.customers": "Customers",
@@ -2757,5 +2757,8 @@
   "Use at least 8 characters for your new password.": "Use at least 8 characters for your new password.",
   "Back to sign in": "Back to sign in",
   "If this email belongs to an account, a password reset link will be sent. Check your inbox and spam folder.": "If this email belongs to an account, a password reset link will be sent. Check your inbox and spam folder.",
-  "Password updated successfully. You can now sign in.": "Password updated successfully. You can now sign in."
+  "Password updated successfully. You can now sign in.": "Password updated successfully. You can now sign in.",
+  "Sign in to JalVyapar": "Sign in to JalVyapar",
+  "Explore JalVyapar": "Explore JalVyapar",
+  "Install JalVyapar": "Install JalVyapar"
 }

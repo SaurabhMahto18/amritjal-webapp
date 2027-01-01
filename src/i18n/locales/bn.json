@@ -1282,5 +1282,8 @@
   "Use at least 8 characters for your new password.": "নতুন পাসওয়ার্ডে অন্তত ৮টি অক্ষর রাখুন।",
   "Back to sign in": "সাইন ইনে ফিরে যান",
   "If this email belongs to an account, a password reset link will be sent. Check your inbox and spam folder.": "এই ইমেলের সঙ্গে অ্যাকাউন্ট যুক্ত থাকলে পাসওয়ার্ড রিসেট লিঙ্ক পাঠানো হবে। ইনবক্স ও স্প্যাম দেখুন।",
-  "Password updated successfully. You can now sign in.": "পাসওয়ার্ড সফলভাবে আপডেট হয়েছে। এখন সাইন ইন করতে পারেন।"
+  "Password updated successfully. You can now sign in.": "পাসওয়ার্ড সফলভাবে আপডেট হয়েছে। এখন সাইন ইন করতে পারেন।",
+  "Sign in to JalVyapar": "JalVyapar-এ সাইন ইন করুন",
+  "Explore JalVyapar": "JalVyapar ঘুরে দেখুন",
+  "Install JalVyapar": "JalVyapar ইনস্টল করুন"
 }

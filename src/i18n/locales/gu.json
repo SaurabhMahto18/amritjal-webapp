@@ -1282,5 +1282,8 @@
   "Use at least 8 characters for your new password.": "નવા પાસવર્ડમાં ઓછામાં ઓછા 8 અક્ષરો રાખો.",
   "Back to sign in": "સાઇન ઇન પર પાછા જાઓ",
   "If this email belongs to an account, a password reset link will be sent. Check your inbox and spam folder.": "આ ઇમેઇલ સાથે ખાતું જોડાયેલું હશે તો પાસવર્ડ રીસેટ લિંક મોકલાશે. ઇનબોક્સ અને સ્પામ તપાસો.",
-  "Password updated successfully. You can now sign in.": "પાસવર્ડ સફળતાપૂર્વક અપડેટ થયો. હવે સાઇન ઇન કરી શકો છો."
+  "Password updated successfully. You can now sign in.": "પાસવર્ડ સફળતાપૂર્વક અપડેટ થયો. હવે સાઇન ઇન કરી શકો છો.",
+  "Sign in to JalVyapar": "JalVyapar માં સાઇન ઇન કરો",
+  "Explore JalVyapar": "JalVyapar વિશે જાણો",
+  "Install JalVyapar": "JalVyapar ઇન્સ્ટૉલ કરો"
 }

@@ -72,7 +72,7 @@ test("no PWA registration in dev or native Capacitor", async () => {
 test("PWA icon paths exist and one package version is shown in settings and sidebar",async()=>{
   const config=await readFile(new URL("../../vite.config.js",import.meta.url),"utf8");
   assert.match(config,/injectRegister: false/);
-  for (const p of ["amrit-jal-logo-192.png","amrit-jal-logo-512.png"]){assert.ok(config.includes(p)); await access(new URL("../../public/"+p,import.meta.url));}
+  for (const p of ["jalvyapar-icon-192.png","jalvyapar-icon-512.png"]){assert.ok(config.includes(p)); await access(new URL("../../public/"+p,import.meta.url));}
   const pkg=JSON.parse(await readFile(new URL("../../package.json",import.meta.url),"utf8"));
   const lock=JSON.parse(await readFile(new URL("../../package-lock.json",import.meta.url),"utf8"));
   assert.equal(pkg.version,lock.version); assert.equal(pkg.version,lock.packages[""].version);

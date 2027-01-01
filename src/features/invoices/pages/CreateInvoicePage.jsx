@@ -95,9 +95,9 @@ const formatDate = (value) => {
 // ========================================
 
 const SEO = {
-  title: "Create Invoice | Amrit Jal",
+  title: "Create Invoice | JalVyapar",
   description:
-    "Create customer invoices in Amrit Jal by selecting a billing period, customer and eligible water jar deliveries.",
+    "Create customer invoices in JalVyapar by selecting a billing period, customer and eligible water jar deliveries.",
   robots: "noindex, nofollow, noarchive",
 };
 

@@ -232,11 +232,11 @@ export default function LedgerPage() {
   // SEO Metadata
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "Account Ledger | Amrit Jal";
+    document.title = "Account Ledger | JalVyapar";
 
     const description = upsertMeta(
       "description",
-      "Review customer ledger entries, debits, credits, and running balances in Amrit Jal."
+      "Review customer ledger entries, debits, credits, and running balances in JalVyapar."
     );
     const robots = upsertMeta("robots", "noindex, nofollow, noarchive");
 

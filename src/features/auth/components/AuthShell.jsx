@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Building2, CheckCircle2, Droplets, KeyRound, LockKeyhole, Mail, ShieldCheck, Truck, Users, Wallet } from "lucide-react";
 import LanguageToggle from "../../../components/common/LanguageToggle";
 import ThemeToggle from "../../../components/common/ThemeToggle";
+import { BrandLogo, BRAND_LABEL } from "../../../components/common/BrandLogo";
 import { useLanguage } from "../../../i18n/LanguageProvider";
 import "./auth-shell.css";
 
@@ -44,9 +45,8 @@ export default function AuthShell({ variant, eyebrow, title, description, childr
   const { t } = useLanguage();
   return <main className="auth-v2 min-h-[100dvh] bg-slate-50 text-slate-900">
     <header className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-7 lg:px-9">
-      <Link to="/" className="flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-indigo-500" aria-label="Amrit Jal">
-        <img src="/amrit-jal-logo-64.png" alt="" width="44" height="44" className="size-11 shrink-0 rounded-xl object-contain"/>
-        <span className="min-w-0 leading-tight"><span className="block text-lg font-extrabold tracking-tight text-slate-900">Amrit <span className="text-cyan-700">Jal</span></span><span className="hidden text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:block">{t("Water Delivery Software")}</span></span>
+      <Link to="/" className="flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-indigo-500" aria-label={BRAND_LABEL}>
+        <BrandLogo decorative/>
       </Link>
       <div className="flex items-center gap-2"><Link to="/" className="auth-v2-home hidden items-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 sm:flex"><ArrowLeft size={15}/>{t("Home")}</Link><LanguageToggle compact className="w-[116px]"/><ThemeToggle compact/></div>
     </header>
@@ -60,7 +60,7 @@ export default function AuthShell({ variant, eyebrow, title, description, childr
         </div>
         {children}
         <footer className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-slate-200 pt-4 text-[11px] font-medium text-slate-500">
-          <span>© {new Date().getFullYear()} Amrit Jal</span>
+          <span>© {new Date().getFullYear()} JalVyapar</span>
           <Link to="/privacy-policy" className="hover:underline">{t("Privacy Policy")}</Link>
           <Link to="/terms" className="hover:underline">{t("Terms of Service")}</Link>
         </footer>

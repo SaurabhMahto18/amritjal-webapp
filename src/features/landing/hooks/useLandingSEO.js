@@ -1,7 +1,7 @@
 
 import { useEffect } from "react";
 
-const SITE_NAME = "Amrit Jal";
+const SITE_NAME = "JalVyapar by Amrit Jal";
 const DEFAULT_THEME_COLOR = "#F7F6F0";
 
 function updateMetaTag(attribute, key, content) {

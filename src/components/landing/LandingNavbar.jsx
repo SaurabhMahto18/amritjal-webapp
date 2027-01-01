@@ -3,10 +3,14 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Building2, Calculator, ChevronDown, LayoutDashboard, LifeBuoy, Menu, UserRound, X } from "lucide-react";
 import LanguageToggle from "../common/LanguageToggle";
 import ThemeToggle from "../common/ThemeToggle";
+import { BrandLogo, BRAND_LABEL } from "../common/BrandLogo";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import "../../features/landing/styles/landing-home.css";
 import "../../features/landing/styles/public-section-design.css";
 import "../../features/landing/styles/public-header.css";
+import "../../features/landing/styles/jalvyapar-public-pages.css";
+import "../../features/landing/styles/public-editorial-motion.css";
+import "../../features/landing/styles/company-legal-redesign.css";
 
 const groups=[
  {label:"Product",Icon:LayoutDashboard,tone:"blue",links:[["Features","/features"],["How It Works","/how-it-works"],["Dashboard Preview","/dashboard-preview"]]},
@@ -16,10 +20,8 @@ const groups=[
 ];
 
 export function LandingBrand({onClick}){
- const {t}=useLanguage();
- return <Link to="/" className="al-brand" aria-label="Amrit Jal" onClick={onClick}>
-   <img src="/amrit-jal-logo-32.png" width="42" height="42" alt=""/>
-   <span><strong>Amrit <b>Jal</b></strong><small>{t("Water delivery software")}</small></span>
+ return <Link to="/" className="al-brand" aria-label={BRAND_LABEL} onClick={onClick}>
+   <BrandLogo decorative/>
  </Link>;
 }
 function NavItem({entry,isHome,pathname,onClick}){
@@ -48,17 +50,17 @@ export default function LandingNavbar(){
    <LandingBrand onClick={close}/>
    <nav className="al-nav-links aj-desktop-navigation" aria-label={t("Main navigation")}>
     {groups.slice(0,2).map(g=><div className="aj-navigation-group" key={g.label}>
-      <button type="button" className="aj-nav-trigger" aria-expanded={active===g.label} aria-controls={id+g.tone} data-nav-trigger={g.label} onClick={()=>setActive(active===g.label?null:g.label)}>{t(g.label)}<ChevronDown size={15}/></button>
+      <button type="button" className="aj-nav-trigger" aria-expanded={active===g.label} aria-controls={id+g.tone} data-nav-trigger={g.label} data-current={g.links.some(([,to])=>to===pathname)} onClick={()=>setActive(active===g.label?null:g.label)}>{t(g.label)}<ChevronDown size={15}/></button>
       {active===g.label&&<div id={id+g.tone} className={"aj-dropdown aj-menu-"+g.tone} role="group" aria-label={t(g.label)}><div className="aj-dropdown-heading"><span className="aj-dropdown-icon"><g.Icon size={20}/></span><strong>{t(g.label)}</strong></div><div className="aj-dropdown-links">{g.links.map(entry=><NavItem key={entry[1]} {...{entry,isHome,pathname,onClick:close}}/>)}</div></div>}
     </div>)}
     <Link to="/pricing" className="aj-nav-trigger aj-nav-link" aria-current={pathname==="/pricing"?"page":undefined} onClick={close}>{t("Pricing")}</Link>
     {groups.slice(2).map(g=><div className="aj-navigation-group" key={g.label}>
-      <button type="button" className="aj-nav-trigger" aria-expanded={active===g.label} aria-controls={id+g.tone} data-nav-trigger={g.label} onClick={()=>setActive(active===g.label?null:g.label)}>{t(g.label)}<ChevronDown size={15}/></button>
+      <button type="button" className="aj-nav-trigger" aria-expanded={active===g.label} aria-controls={id+g.tone} data-nav-trigger={g.label} data-current={g.links.some(([,to])=>to===pathname)} onClick={()=>setActive(active===g.label?null:g.label)}>{t(g.label)}<ChevronDown size={15}/></button>
       {active===g.label&&<div id={id+g.tone} className={"aj-dropdown aj-menu-"+g.tone} role="group" aria-label={t(g.label)}><div className="aj-dropdown-heading"><span className="aj-dropdown-icon"><g.Icon size={20}/></span><strong>{t(g.label)}</strong></div><div className="aj-dropdown-links">{g.links.map(entry=><NavItem key={entry[1]} {...{entry,isHome,pathname,onClick:close}}/>)}</div></div>}
     </div>)}
    </nav>
    <div className="al-nav-actions aj-header-actions flex items-center gap-2">
-    <div className="al-nav-lang"><LanguageToggle compact/></div><ThemeToggle/>
+    <div className="aj-utilities"><div className="al-nav-lang"><LanguageToggle compact/></div><ThemeToggle/></div>
     <Link className="aj-business-login al-signin" to="/login" onClick={close}><Building2 size={16}/><span>{t("Business Login")}</span></Link>
     <Link className="aj-customer-login" to="/customer/login" aria-label={t("Customer Login")} onClick={close}><UserRound size={16}/><span className="aj-customer-full">{t("Customer Login")}</span><span className="aj-customer-short">{t("Customer")}</span></Link>
     <Link className="al-button primary al-nav-start" to="/signup" onClick={close}>{t("Get started")}<ArrowRight size={16} aria-hidden="true"/></Link>

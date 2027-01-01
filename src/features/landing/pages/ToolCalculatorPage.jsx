@@ -14,7 +14,7 @@ import { calculatorFunctions } from "../utils/calculators";
 import "../styles/tools.css";
 
 const DEFAULT_TITLE =
-  "Amrit Jal – Water Delivery & Jar Business Management Software";
+  "JalVyapar – Water Delivery & Jar Business Management Software";
 
 export default function ToolCalculatorPage() {
   const { t: amritStaticT } = useAmritStaticLanguage();
@@ -144,7 +144,7 @@ export default function ToolCalculatorPage() {
   }
 
   return (
-    <div className="al-home min-h-screen w-full ap-public">
+    <div className="al-home min-h-screen w-full ap-public jv-calculator-page">
       <LandingNavbar />
 
       <main className="relative min-w-0">
@@ -199,10 +199,10 @@ export default function ToolCalculatorPage() {
         <section className="ap-tools bg-[#F7F9FA] px-5 py-7 sm:px-8 sm:py-9">
           <div className="mx-auto max-w-[920px]">
 
-            <div className="rounded-2xl border border-[#E1E8ED] bg-white p-4 shadow-[0_8px_28px_rgba(16,31,53,0.045)] sm:rounded-[20px] sm:p-6">
+            <div className="jv-calculator-console rounded-2xl border border-[#E1E8ED] bg-white p-4 shadow-[0_8px_28px_rgba(16,31,53,0.045)] sm:rounded-[20px] sm:p-6">
 
               {/* INPUTS */}
-              <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="jv-calculator-fields grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
 
                 {tool.fields.map((field) => (
                   <div key={field.name} className="min-w-0">
@@ -254,7 +254,7 @@ export default function ToolCalculatorPage() {
               <div
                 aria-live="polite"
                 aria-atomic="true"
-                className="mt-5 rounded-xl border border-[#DDE8E8] bg-[#F4F8F7] p-4 sm:p-5"
+                className="jv-calculator-result mt-5 rounded-xl border border-[#DDE8E8] bg-[#F4F8F7] p-4 sm:p-5"
               >
                 {result ? (
                   <>
@@ -310,7 +310,7 @@ export default function ToolCalculatorPage() {
               </div>
 
               {/* RESET */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="jv-calculator-controls mt-3 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[10px] leading-5 text-[#8291A0]">{amritStaticT("Results update automatically as you edit the values.")}</p>
 
                 <button

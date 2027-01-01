@@ -31,11 +31,11 @@ export default function LoginPage() {
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "Login | Amrit Jal";
+    document.title = "Login | JalVyapar";
 
     const metadata = {
       description:
-        "Sign in to Amrit Jal to manage customers, water jar inventory, deliveries and business payments.",
+        "Sign in to JalVyapar to manage customers, water jar inventory, deliveries and business payments.",
       robots: "noindex, nofollow",
       "theme-color": "#F8FAFC",
     };
@@ -109,7 +109,7 @@ export default function LoginPage() {
     "w-full min-w-0 bg-transparent py-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed";
 
   return (
-    <AuthShell variant="login" eyebrow={t("Welcome back")} title={t("Sign in to Amrit Jal")} description={t("Manage your customers, deliveries and business in one place.")}>
+    <AuthShell variant="login" eyebrow={t("Welcome back")} title={t("Sign in to JalVyapar")} description={t("Manage your customers, deliveries and business in one place.")}>
       <div className="auth-v2-form rounded-[22px] p-4 sm:p-6">
             <button
               type="button"

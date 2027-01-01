@@ -186,7 +186,7 @@ export default function AdminBusinesses() {
   // SEO & Private Admin Indexing Guard
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Registered Businesses | Amrit Jal HQ";
+    document.title = "Registered Businesses | JalVyapar HQ";
 
     let robotsMeta = document.querySelector('meta[name="robots"]');
     const existed = Boolean(robotsMeta);

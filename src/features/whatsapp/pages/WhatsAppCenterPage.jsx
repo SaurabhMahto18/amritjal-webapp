@@ -102,7 +102,7 @@ export default function WhatsAppCenterPage() {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = "WhatsApp Center | Amrit Jal";
+    document.title = "WhatsApp Center | JalVyapar";
     return () => {
       document.title = prev;
     };

@@ -328,7 +328,7 @@ export default function UpdatePasswordForm() {
               <h2 className="text-base font-bold tracking-tight text-[#20223A] sm:text-lg">{amritStaticT("Update Password")}</h2>
 
               <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                Change the password used to access your Amrit Jal account.
+                Change the password used to access your JalVyapar account.
               </p>
             </div>
           </div>

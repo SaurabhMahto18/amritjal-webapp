@@ -148,12 +148,12 @@ export default function BulkDeliveryPage() {
     const previousDescription = descriptionMeta?.getAttribute("content");
     const previousRobots = robotsMeta?.getAttribute("content");
 
-    document.title = "Monthly Bulk Deliveries | Amrit Jal";
+    document.title = "Monthly Bulk Deliveries | JalVyapar";
 
     const description = descriptionMeta || document.createElement("meta");
     description.name = "description";
     description.content =
-      "Manage monthly customer-wise water delivery entries, jar returns and delivery quantities in Amrit Jal.";
+      "Manage monthly customer-wise water delivery entries, jar returns and delivery quantities in JalVyapar.";
     if (!descriptionMeta) document.head.appendChild(description);
 
     const robots = robotsMeta || document.createElement("meta");

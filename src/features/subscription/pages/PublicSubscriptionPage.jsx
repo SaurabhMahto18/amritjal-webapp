@@ -1,3 +1,4 @@
+import { BrandLogo } from "../../../components/common/BrandLogo";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -369,7 +370,7 @@ function MyPlanSection({ subscription, onUpgrade }) {
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-2xs">
         <h3 className="text-sm font-bold text-slate-900 sm:text-base">{amritStaticT("No active subscription")}</h3>
         <p className="mt-1 text-xs text-slate-500">
-          Choose a plan to get started with Amrit Jal.
+          Choose a plan to get started with JalVyapar.
         </p>
         <button
           type="button"
@@ -1021,9 +1022,9 @@ export default function PublicSubscriptionPage({
   // SEO + Structured Data
   useEffect(() => {
     const pageTitle =
-      "Amrit Jal Subscription Plans | Water Jar Business Management Software";
+      "JalVyapar Subscription Plans | Water Jar Business Management Software";
     const pageDescription =
-      "Explore Amrit Jal subscription plans for water jar businesses. Manage customers, deliveries, business records and reports with flexible monthly and yearly pricing.";
+      "Explore JalVyapar subscription plans for water jar businesses. Manage customers, deliveries, business records and reports with flexible monthly and yearly pricing.";
     const pageUrl = `${window.location.origin}/subscription`;
 
     document.title = pageTitle;
@@ -1041,15 +1042,15 @@ export default function PublicSubscriptionPage({
     setMeta("description", pageDescription);
     setMeta(
       "keywords",
-      "Amrit Jal, Amrit Jal pricing, water jar business software, water delivery management software, customer management software, business management software India"
+      "JalVyapar, JalVyapar pricing, water jar business software, water delivery management software, customer management software, business management software India"
     );
-    setMeta("author", "Amrit Jal");
+    setMeta("author", "JalVyapar");
     setMeta("robots", "index, follow");
     setMeta("googlebot", "index, follow");
     setMeta("theme-color", "#faf8f5");
 
     setMeta("og:type", "website", "property");
-    setMeta("og:site_name", "Amrit Jal", "property");
+    setMeta("og:site_name", "JalVyapar", "property");
     setMeta("og:title", pageTitle, "property");
     setMeta("og:description", pageDescription, "property");
     setMeta("og:url", pageUrl, "property");
@@ -1075,7 +1076,7 @@ export default function PublicSubscriptionPage({
     const structuredData = {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: "Amrit Jal",
+      name: "JalVyapar",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description: pageDescription,
@@ -1145,18 +1146,7 @@ export default function PublicSubscriptionPage({
         {/* Compact Brand Header */}
         <header className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-2xs">
-              <Icon name="droplet" size={18} />
-            </span>
-
-            <div>
-              <p className="text-sm font-extrabold tracking-tight text-slate-900">
-                AMRIT JAL
-              </p>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Subscription Centre
-              </p>
-            </div>
+            <BrandLogo/>
           </div>
 
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-2xs">
@@ -1172,7 +1162,7 @@ export default function PublicSubscriptionPage({
           <div className="relative flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div className="max-w-xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />{amritStaticT("Amrit Jal · Subscription Centre")}</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />{amritStaticT("JalVyapar · Subscription Centre")}</span>
 
               <h1 className="mt-2 text-xl font-extrabold tracking-tight text-white sm:text-3xl">{amritStaticT("Water Jar Business")}{" "}
                 <span className="text-amber-400">Management Plans</span>
@@ -1604,7 +1594,7 @@ export default function PublicSubscriptionPage({
 
         {/* Compact Footer */}
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-4 text-[11px] text-slate-400">
-          <p>© {new Date().getFullYear()}{" " + amritStaticT("Amrit Jal · Subscription Centre")}</p>
+          <p>© {new Date().getFullYear()}{" " + amritStaticT("JalVyapar · Subscription Centre")}</p>
           <p>All prices in INR · Manual payments subject to verification</p>
         </footer>
       </div>

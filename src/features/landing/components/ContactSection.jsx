@@ -59,7 +59,7 @@ export default function ContactSection() {
               <span className="text-[#087E80]">{amritStaticT("help you.")}</span>
             </h2>
 
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">{amritStaticT("Have a question or need assistance? Get in touch with the Amrit Jal support team.")}</p>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">{amritStaticT("Have a question or need assistance? Get in touch with the JalVyapar support team.")}</p>
           </div>
 
           <a
@@ -141,7 +141,7 @@ export default function ContactSection() {
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
           <p className="text-[11px] text-slate-400">{amritStaticT("Official support availability will be announced soon.")}</p>
 
-          <span className="text-[10px] font-bold tracking-wider text-[#087E80]">{amritStaticT("AMRIT JAL · SUPPORT")}</span>
+          <span className="text-[10px] font-bold tracking-wider text-[#087E80]">{amritStaticT("JALVYAPAR · SUPPORT")}</span>
         </div>
       </div>
     </section>

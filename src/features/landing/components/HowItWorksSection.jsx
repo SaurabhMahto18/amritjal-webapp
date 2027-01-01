@@ -21,7 +21,7 @@ const steps = [
     title: "Set up your business",
     subtitle: "Start with your workspace",
     description:
-      "Access your Amrit Jal business workspace and configure the essentials for managing your water delivery operations.",
+      "Access your JalVyapar business workspace and configure the essentials for managing your water delivery operations.",
     detail: "Business workspace",
     points: [
       "Get your business workspace ready.",
@@ -115,7 +115,7 @@ export default function HowItWorksSection() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5">
               <Droplets size={14} className="text-[#39D0CB]" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#A8DAD8]">{amritStaticT("How Amrit Jal works")}</span>
+              <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#A8DAD8]">{amritStaticT("How JalVyapar works")}</span>
             </div>
 
             <h2
@@ -126,11 +126,11 @@ export default function HowItWorksSection() {
           </div>
 
           <div className="max-w-xl lg:justify-self-end">
-            <p className="text-xs leading-6 text-slate-300 sm:text-sm sm:leading-7">{amritStaticT("Amrit Jal brings customer management, daily delivery tracking, billing and business reports into one organised workspace. Follow a simple workflow to manage everyday operations.")}</p>
+            <p className="text-xs leading-6 text-slate-300 sm:text-sm sm:leading-7">{amritStaticT("JalVyapar brings customer management, daily delivery tracking, billing and business reports into one organised workspace. Follow a simple workflow to manage everyday operations.")}</p>
             <a
               href="/signup"
               className="group mt-3 inline-flex min-h-9 items-center gap-2 text-xs font-bold text-[#55D8D2] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39D0CB] focus-visible:ring-offset-4 focus-visible:ring-offset-[#061522]"
-            >{amritStaticT("Get started with Amrit Jal")}<ArrowUpRight
+            >{amritStaticT("Get started with JalVyapar")}<ArrowUpRight
                 size={15}
                 className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               />
@@ -257,7 +257,7 @@ export default function HowItWorksSection() {
             </span>
             <div>
               <h3 className="text-xs font-extrabold text-white sm:text-sm">{amritStaticT("Ready to organise your water delivery business?")}</h3>
-              <p className="mt-1 text-[10px] leading-5 text-slate-400">{amritStaticT("Bring your everyday business workflow together with Amrit Jal.")}</p>
+              <p className="mt-1 text-[10px] leading-5 text-slate-400">{amritStaticT("Bring your everyday business workflow together with JalVyapar.")}</p>
             </div>
           </div>
 

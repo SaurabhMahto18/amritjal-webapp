@@ -45,7 +45,7 @@ export default function ExpenseCreatePage() {
   // SEO: Create Expense page
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "Record Expense | Amrit Jal";
+    document.title = "Record Expense | JalVyapar";
 
     const setMeta = (name, content) => {
       let element = document.head.querySelector(`meta[name="${name}"]`);
@@ -69,7 +69,7 @@ export default function ExpenseCreatePage() {
     const cleanups = [
       setMeta(
         "description",
-        "Record and manage business expenses, payment methods and expense details in Amrit Jal."
+        "Record and manage business expenses, payment methods and expense details in JalVyapar."
       ),
       setMeta("robots", "noindex, nofollow"),
       setMeta("googlebot", "noindex, nofollow"),

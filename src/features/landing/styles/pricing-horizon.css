@@ -1,0 +1,83 @@
+/* Pricing horizon — compact two-column subscription tickets with truthful catalog data. */
+.al-home.jv-pricing-horizon .ap-product-hero{background:linear-gradient(118deg,#0a233b,#123e57 60%,#125d68)!important;padding-block:34px 40px;border-radius:0 0 48px 16px}
+.jv-price-hero-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-items:center;gap:30px;max-width:1240px;margin:auto}
+.jv-price-hero-copy{min-width:0;text-align:left}
+.jv-pricing-horizon .jv-price-hero-copy>p{margin-inline:0;max-width:560px;color:#d4e5ee!important}
+.jv-pricing-horizon .jv-price-hero-copy>.flex{justify-content:flex-start;gap:13px}
+.jv-price-hero-art{position:relative;isolation:isolate;min-width:0;border:1px solid #8bd9df55;border-radius:20px 20px 48px 20px;min-height:255px;background:radial-gradient(ellipse at 52% 50%,#2a82913b,transparent 66%),#092b3c99;display:grid;place-items:center;overflow:hidden;padding:15px}
+.jv-price-orbit{position:absolute;z-index:-1;inset:0;display:grid;place-items:center;overflow:hidden;opacity:.58}
+.jv-price-orbit img{position:absolute;top:7%;right:9%;width:58px;height:58px;object-fit:contain}
+.jv-price-orbit span{position:absolute;width:70%;aspect-ratio:1;border:1px solid #88dfe033;border-radius:50%;transform:rotate(-20deg) scaleY(.62)}
+.jv-price-orbit span:nth-of-type(2){width:90%;opacity:.42}.jv-price-orbit span:nth-of-type(3){width:110%;opacity:.3}
+@keyframes jv-price-orbit-motion{50%{transform:rotate(13deg) scaleY(.72)}}
+.jv-price-hero-art .ali-pricing-preview{background:transparent;border:0;padding:12px;min-height:190px;width:100%}
+.jv-price-hero-art .ali-price-card{background:var(--al-surface);border:1px solid #7ccdda66;box-shadow:0 15px 25px #06182855}
+.jv-price-hero-art .ali-price-card.price-1{border:2px solid #62dfe0;transform:translateY(-13px)}
+.jv-price-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px;padding:18px 20px;background:var(--al-surface);border:1px solid var(--al-line);border-radius:17px 17px 29px 17px;margin-bottom:14px}
+.jv-price-toolbar-copy{text-align:left;min-width:0}
+.jv-price-toolbar-copy h2{margin-top:10px!important}
+.jv-price-toolbar-copy p{margin-top:7px!important;max-width:650px}
+.jv-pricing-horizon .jv-billing-switch{padding:5px;align-self:center;border-color:var(--al-line)!important;background:var(--al-subtle)!important;box-shadow:none;flex-shrink:0}
+.jv-pricing-horizon .jv-billing-switch button{min-height:42px;min-width:100px;padding:8px 12px;color:var(--al-text)!important;background:transparent;border:0}
+.jv-pricing-horizon .jv-billing-switch button[aria-pressed=true]{background:#0a6f88!important;color:white!important;box-shadow:0 3px 10px #0a566323!important}
+.jv-pricing-horizon .jv-billing-switch button:focus-visible{outline:2px solid var(--al-cyan);outline-offset:3px}
+/* Ticket deck rather than repeated tall column cards. */
+.jv-pricing-horizon.ap-pricing-page .ap-price-grid,.jv-pricing-horizon.ap-pricing-page .ap-price-grid[data-plan-count="6"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;background:transparent;border:0;gap:12px;align-items:stretch}
+.jv-pricing-horizon.ap-pricing-page .ap-price-grid>.ap-price-plan-card,.jv-pricing-horizon.ap-pricing-page .ap-price-grid[data-plan-count="6"]>.ap-price-plan-card{grid-column:span 1;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.8fr);grid-template-rows:auto 1fr auto;gap:9px 14px;align-content:start;padding:17px;border-radius:13px 22px 22px 13px!important;background:var(--al-surface);min-height:0;border-left:4px solid var(--pa-fill)!important;overflow:hidden}
+.jv-pricing-horizon.ap-pricing-page .ap-price-plan-card::before{display:none}
+.jv-pricing-horizon.ap-pricing-page .ap-price-plan-card[data-popular=true]{background:linear-gradient(128deg,var(--al-surface),var(--pa-bg));border:2px solid var(--pa-fill)!important;border-left-width:4px!important}
+.jv-pricing-horizon .ap-price-plan-card>.ap-price-card-head{display:grid;grid-column:1;grid-row:1;grid-template-columns:1fr 52px;min-height:0;align-items:start;gap:7px;border:0;padding:0}
+.jv-pricing-horizon .ap-price-card-head h3{font-size:19px;line-height:1.15}.jv-pricing-horizon .ap-price-head-copy p{font-size:12px;line-height:1.45}
+.jv-pricing-horizon .ap-price-art{max-width:52px;border-radius:11px}
+.jv-pricing-horizon .ap-price-popular{color:var(--al-text)!important;background:var(--pa-light);border:1px solid var(--pa-line);font-size:9px}
+.jv-pricing-horizon .ap-price-plan-card>.ap-price-billing{grid-column:2;grid-row:1/span 2;align-self:stretch;display:flex;flex-direction:column;justify-content:center;background:var(--pa-bg);border:1px dashed var(--pa-line);border-radius:13px 18px 18px 13px;padding:13px;margin:0;min-width:0}
+.jv-pricing-horizon .ap-price-amount{gap:4px;align-items:baseline}.jv-pricing-horizon .ap-price-number{font-size:clamp(26px,2.5vw,36px);line-height:1.12;white-space:normal;overflow-wrap:anywhere}
+.jv-pricing-horizon .ap-price-label{font-size:10px;letter-spacing:.055em}
+.jv-pricing-horizon .ap-price-customer-cap{border:0;background:transparent;color:var(--pa);padding:7px 0 0;margin-top:8px;border-top:1px solid var(--pa-line);border-radius:0;font-size:11.5px;gap:5px}
+.jv-pricing-horizon .ap-price-plan-card>.ap-price-feature-box{grid-column:1;grid-row:2;align-self:start;padding:7px 0 0;border:0}
+.jv-pricing-horizon .ap-price-feature-box ul{margin-top:6px;gap:5px}
+.jv-pricing-horizon .ap-price-feature-box li{font-size:11.5px;line-height:1.45;gap:5px}
+.jv-pricing-horizon .ap-price-check{width:16px;height:16px;flex-basis:16px;border-radius:5px}
+.jv-pricing-horizon .ap-price-plan-card>.ap-price-cta{grid-column:1/-1;grid-row:3;margin:0;padding-top:0;align-self:end}
+.jv-pricing-horizon.ap-pricing-page .ap-price-plan-card a.ap-price-button{min-height:44px;border-radius:10px;padding:10px 13px;background:var(--al-subtle);border-color:var(--pa-line);color:var(--al-text);font-size:12px}
+.jv-pricing-horizon.ap-pricing-page .ap-price-plan-card a.ap-price-button:hover{background:var(--pa-bg);color:var(--pa);border-color:var(--pa)}
+.jv-pricing-horizon.ap-pricing-page .ap-price-plan-card[data-popular=true] a.ap-price-button{background:#09667b;color:#fff;border-color:#09667b}
+.jv-pricing-horizon.ap-pricing-page .ap-price-plan-card[data-popular=true] a.ap-price-button:hover{background:#084f61;color:white}
+.jv-pricing-horizon.ap-pricing-page .ap-price-grid>.ap-price-plan-card[data-plan="scale"]:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,.65fr);padding:20px}
+.jv-pricing-horizon.ap-pricing-page .ap-price-grid>.ap-price-plan-card[data-plan="scale"]:last-child:nth-child(odd)>.ap-price-card-head{grid-template-columns:minmax(0,1fr) 85px}
+.jv-pricing-horizon.ap-pricing-page .ap-price-grid>.ap-price-plan-card[data-plan="scale"]:last-child:nth-child(odd) .ap-price-art{max-width:85px}
+.jv-pricing-horizon .ap-pricing-comparison .ap-pricing-split{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:22px}
+.jv-pricing-horizon .ap-pricing-comparison .ap-pricing-intro{padding:22px;border-radius:22px 8px 22px 22px;background:var(--al-surface)}
+.jv-pricing-horizon .ap-pricing-faq .ap-pricing-content details{border-radius:7px 17px 17px 7px;padding:17px}
+.jv-pricing-horizon .ap-pricing-faq .ap-pricing-content details[open]{border-left:3px solid var(--al-cyan)!important}
+.jv-pricing-horizon .ap-pricing-benefits .ap-price-benefit-card{min-width:0;border-radius:16px 16px 34px 16px;border-top:3px solid var(--al-cyan)!important}
+.jv-pricing-horizon .ap-pricing-final>div{background:linear-gradient(120deg,#0a233b,#14495c 75%,#12616b)!important}
+@media(prefers-reduced-motion:no-preference){.jv-price-orbit span{animation:jv-price-orbit-motion 9s ease-in-out infinite}.jv-price-orbit span:nth-of-type(2){animation-delay:-3s}.jv-price-orbit span:nth-of-type(3){animation-delay:-6s}.jv-price-hero-art .ali-price-card.price-1{animation:jv-price-float 5s ease-in-out infinite}@keyframes jv-price-float{50%{transform:translateY(-20px)}}}
+@media(max-width:900px){.jv-price-hero-grid{grid-template-columns:1fr .75fr;gap:16px}.jv-price-hero-art{min-height:210px}.jv-pricing-horizon.ap-pricing-page .ap-price-grid,.jv-pricing-horizon.ap-pricing-page .ap-price-grid[data-plan-count="6"]{grid-template-columns:1fr}.jv-pricing-horizon .ap-pricing-comparison .ap-pricing-split{grid-template-columns:1fr}.jv-pricing-horizon .ap-pricing-comparison .ap-pricing-intro{padding:18px}}
+@media(max-width:680px){
+ .jv-price-hero-grid{grid-template-columns:1fr;gap:12px}
+ .jv-pricing-horizon .jv-price-hero-copy>.flex{gap:7px 10px;margin-top:14px;font-size:10px}
+ .jv-price-hero-art{min-height:130px;padding:4px;border-radius:14px 14px 27px 14px}
+ .jv-price-orbit img{width:36px;height:36px;right:5%;top:8%}
+ .jv-price-hero-art .ali-pricing-preview{min-height:125px;height:125px;padding:4px}
+ .jv-price-hero-art .ali-price-card{height:95px;max-width:70px;padding:7px}
+ .jv-price-hero-art .ali-price-card.price-1{height:112px}
+ .jv-price-toolbar{grid-template-columns:1fr;padding:12px;gap:10px;border-radius:14px}
+ .jv-pricing-horizon .jv-billing-switch{display:grid;grid-template-columns:1fr 1fr}
+ .jv-pricing-horizon .jv-billing-switch button{min-width:0}
+ .jv-pricing-horizon.ap-pricing-page .ap-price-grid>.ap-price-plan-card,.jv-pricing-horizon.ap-pricing-page .ap-price-grid[data-plan-count="6"]>.ap-price-plan-card,.jv-pricing-horizon.ap-pricing-page .ap-price-grid>.ap-price-plan-card[data-plan="scale"]:last-child:nth-child(odd){grid-column:1;grid-template-columns:minmax(0,1fr) minmax(108px,.78fr);gap:9px 8px;padding:11px}
+ .jv-pricing-horizon .ap-price-plan-card>.ap-price-card-head,.jv-pricing-horizon.ap-pricing-page .ap-price-grid>.ap-price-plan-card[data-plan="scale"]:last-child:nth-child(odd)>.ap-price-card-head{grid-template-columns:minmax(0,1fr) 35px;gap:4px;align-items:start}
+ .jv-pricing-horizon .ap-price-art,.jv-pricing-horizon.ap-pricing-page .ap-price-grid>.ap-price-plan-card[data-plan="scale"]:last-child:nth-child(odd) .ap-price-art{max-width:35px;border-radius:7px;aspect-ratio:1}
+ .jv-pricing-horizon .ap-price-card-head h3{font-size:16px}
+ .jv-pricing-horizon .ap-price-head-copy p{font-size:11px;line-height:1.4}
+ .jv-pricing-horizon .ap-price-plan-card>.ap-price-billing{padding:8px;grid-row:1/span 2}
+ .jv-pricing-horizon .ap-price-number{font-size:clamp(22px,6vw,29px)}
+ .jv-pricing-horizon .ap-price-period{font-size:10px}.jv-pricing-horizon .ap-price-customer-cap{font-size:10.5px;line-height:1.35}
+ .jv-pricing-horizon .ap-price-cap-icon{width:13px;height:13px}
+ .jv-pricing-horizon .ap-price-feature-box li{font-size:10.5px}
+ .jv-pricing-horizon .ap-price-label{font-size:9px}
+ .jv-pricing-horizon .ap-pricing-faq .ap-pricing-content details{padding:12px}
+}
+@media(max-width:350px){.jv-pricing-horizon .ap-price-plan-card>.ap-price-card-head{grid-template-columns:1fr}.jv-pricing-horizon .ap-price-art{display:none}}
+@media(prefers-reduced-motion:reduce){.jv-price-orbit span,.jv-price-hero-art .ali-price-card{animation:none!important;transition:none!important}}
+html[data-theme=dark] .al-home.jv-pricing-horizon.ap-pricing-page .ap-price-plan-card[data-popular=true] a.ap-price-button,html[data-theme=dark] .al-home.jv-pricing-horizon.ap-pricing-page .ap-price-plan-card[data-popular=true] a.ap-price-button:hover{color:#fff!important}

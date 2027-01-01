@@ -118,7 +118,7 @@ export default function SupportPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <h1 className="text-base font-bold tracking-tight text-white sm:text-lg">{amritStaticT("Support & Help Desk")}</h1>
                     <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
-                      Amrit Jal Care
+                      JalVyapar Care
                     </span>
                   </div>
 

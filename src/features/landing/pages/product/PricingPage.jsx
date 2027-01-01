@@ -1,5 +1,6 @@
 import SubpageIllustration from "../../components/SubpageIllustration";
 import "../../styles/pricing-cards.css";
+import "../../styles/pricing-horizon.css";
 import { PricingPreview, FAQArt } from "../../components/LandingIllustrations";
 import { useLanguage as useAmritStaticLanguage } from "../../../../i18n/LanguageProvider";
 
@@ -31,7 +32,7 @@ import LandingFooter from "../../../../components/landing/LandingFooter";
 
 const faqs = [
   {
-    question: "Which Amrit Jal plan should I choose?",
+    question: "Which JalVyapar plan should I choose?",
     answer:
       "Choose a plan according to the current customer capacity listed in your account. Confirm the active price, billing cycle and feature access before choosing a subscription.",
   },
@@ -43,7 +44,7 @@ const faqs = [
   {
     question: "Can I change my plan later?",
     answer:
-      "Plan changes depend on the subscription options available in your account. Check your subscription settings or contact the Amrit Jal team for assistance.",
+      "Plan changes depend on the subscription options available in your account. Check your subscription settings or contact the JalVyapar team for assistance.",
   },
   {
     question: "What happens when I reach my customer limit?",
@@ -58,7 +59,7 @@ const faqs = [
   {
     question: "How can I get custom pricing?",
     answer:
-      "If a custom-price plan is available, contact the Amrit Jal team to discuss your capacity and business requirements.",
+      "If a custom-price plan is available, contact the JalVyapar team to discuss your capacity and business requirements.",
   },
 ];
 
@@ -326,7 +327,7 @@ export default function PricingPage() {
   const visiblePlans = catalog.plans;
 
   return (
-    <div className="al-home min-h-screen w-full ap-public ap-pricing-page">
+    <div className="al-home min-h-screen w-full ap-public ap-pricing-page jv-pricing-horizon">
       <LandingNavbar />
 
       <main className="relative min-w-0">
@@ -345,7 +346,7 @@ export default function PricingPage() {
               <span aria-current="page" className="text-white">{amritStaticT("Pricing")}</span>
             </nav>
 
-            <div className="mx-auto max-w-3xl text-center">
+            <div className="jv-price-hero-grid"><div className="jv-price-hero-copy">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A8C5D1]">
                 <Sparkles size={13} className="text-[#13B8BA]" />{amritStaticT("Review your subscription options")}</span>
 
@@ -362,25 +363,25 @@ export default function PricingPage() {
                 <span className="flex items-center gap-2">
                   <Headset size={15} className="text-[#13B8BA]" />{amritStaticT("Custom business support")}</span>
               </div>
-            </div>
+            </div><div className="jv-price-hero-art" aria-hidden="true"><div className="jv-price-orbit"><img src="/jalvyapar-mark.svg" alt="" width="76" height="76"/><span/><span/><span/></div><PricingPreview/></div></div>
           </div>
         </section>
 
         {/* PRICING PLANS */}
         <section className="ap-content ap-pricing-plans bg-[#F5F9FC] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
           <div className="mx-auto max-w-[1240px]">
-            <div className="mb-8 flex flex-col items-center text-center">
+            <div className="jv-price-toolbar"><div className="jv-price-toolbar-copy">
               <SectionLabel>{amritStaticT("Find your plan")}</SectionLabel>
 
               <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Plans for every business size")}</h2>
 
               <p className="mt-3 max-w-xl text-sm leading-7 text-[#718596]">{amritStaticT("Compare customer capacity and pricing to find the plan that fits your current business requirements.")}</p>
 
-              {/* BILLING TOGGLE */}
+              </div>{/* BILLING TOGGLE */}
               <div
                 role="group"
                 aria-label={amritStaticT("Select billing cycle")}
-                className="mt-7 inline-flex items-center gap-1 rounded-xl border border-[#E0E8E9] bg-white p-1.5 shadow-sm"
+                className="jv-billing-switch inline-flex items-center gap-1 rounded-xl border border-[#E0E8E9] bg-white p-1.5 shadow-sm"
               >
                 <button
                   type="button"
@@ -455,11 +456,11 @@ export default function PricingPage() {
           </div>
         </section>
 
-        {/* WHY AMRIT JAL */}
+        {/* WHY JALVYAPAR */}
         <section className="ap-content ap-pricing-benefits bg-[#F5F9FC] px-5 py-14 sm:px-8 sm:py-16 lg:px-14">
           <div className="mx-auto max-w-[1240px]">
             <div className="mx-auto mb-9 max-w-2xl text-center">
-              <SectionLabel>{amritStaticT("Why choose Amrit Jal")}</SectionLabel>
+              <SectionLabel>{amritStaticT("Why choose JalVyapar")}</SectionLabel>
 
               <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("More organised business operations")}</h2>
             </div>
@@ -548,7 +549,7 @@ export default function PricingPage() {
               <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl">{amritStaticT("Find the right plan for")}<span className="block text-[#13B8BA]">{amritStaticT("your water business.")}</span>
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-[#A7B8C5]">{amritStaticT("Start organising your customers, deliveries and business operations with Amrit Jal.")}</p>
+              <p className="mt-4 text-sm leading-7 text-[#A7B8C5]">{amritStaticT("Start organising your customers, deliveries and business operations with JalVyapar.")}</p>
 
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link

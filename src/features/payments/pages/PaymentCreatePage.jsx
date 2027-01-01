@@ -245,7 +245,7 @@ export default function PaymentCreatePage() {
               </span>
               <h1 className="mt-1 text-lg sm:text-2xl font-extrabold tracking-tight text-white">{amritStaticT("Record Payment")}</h1>
               <p className="mt-0.5 text-xs text-slate-300">
-                Amrit Jal · Log a customer collection & generate receipt
+                JalVyapar · Log a customer collection & generate receipt
               </p>
             </div>
           </div>

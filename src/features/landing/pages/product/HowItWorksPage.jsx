@@ -101,24 +101,24 @@ const benefits = [
 
 const faqs = [
   {
-    question: "What is Amrit Jal?",
+    question: "What is JalVyapar?",
     answer:
-      "Amrit Jal is water delivery and jar business management software designed to help water suppliers organize customers, deliveries, jar inventory, payments, invoices and expenses.",
+      "JalVyapar is water delivery and jar business management software designed to help water suppliers organize customers, deliveries, jar inventory, payments, invoices and expenses.",
   },
   {
-    question: "Who can use Amrit Jal?",
+    question: "Who can use JalVyapar?",
     answer:
-      "Water jar suppliers, packaged drinking water distributors and local water delivery businesses can use Amrit Jal to manage their business operations.",
+      "Water jar suppliers, packaged drinking water distributors and local water delivery businesses can use JalVyapar to manage their business operations.",
   },
   {
     question: "Do I need technical knowledge to use it?",
     answer:
-      "Amrit Jal is designed to make common water delivery business activities easier to manage through an organized software interface.",
+      "JalVyapar is designed to make common water delivery business activities easier to manage through an organized software interface.",
   },
   {
     question: "Can I manage customer payments?",
     answer:
-      "Amrit Jal helps you maintain customer payment records and monitor outstanding balances.",
+      "JalVyapar helps you maintain customer payment records and monitor outstanding balances.",
   },
   {
     question: "Can I track water jar inventory?",
@@ -137,10 +137,10 @@ function HowItWorksPage() {
 
 
   return (
-    <>
+    <div className="al-home ap-public jv-workflow-page min-h-screen w-full">
       <LandingNavbar />
 
-      <main className="relative min-w-0 al-home min-h-screen w-full ap-public overflow-hidden">
+      <main className="relative min-w-0">
         {/* Hero */}
         <section className="ap-product-hero relative overflow-hidden bg-[#071B2D] px-4 py-20 text-white sm:px-6 lg:py-28">
           <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl" />
@@ -151,7 +151,7 @@ function HowItWorksPage() {
               <span className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-4 py-2 text-sm font-medium text-cyan-200">
                 <CheckCircle2 size={16} />{amritStaticT("Simple. Organized. Efficient.")}</span>
 
-              <h1 className="mt-6 max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">{amritStaticT("How Amrit Jal")}<span className="block text-[#13B8BA]">{amritStaticT("Works")}</span>
+              <h1 className="mt-6 max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">{amritStaticT("How JalVyapar")}<span className="block text-[#13B8BA]">{amritStaticT("Works")}</span>
               </h1>
 
               <p className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">{amritStaticT("Manage your water jar delivery business with a structured workflow. Organize customers, track deliveries, maintain jar records and manage payments from one place.")}</p>
@@ -258,7 +258,7 @@ function HowItWorksPage() {
 
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#071B2D] sm:text-4xl">{amritStaticT("Manage Your Water Delivery Business Step by Step")}</h2>
 
-            <p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-slate-600">{amritStaticT("Running a water jar business involves multiple activities every day. Amrit Jal brings important business records together to help you manage these activities through a more organized workflow.")}</p>
+            <p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-slate-600">{amritStaticT("Running a water jar business involves multiple activities every day. JalVyapar brings important business records together to help you manage these activities through a more organized workflow.")}</p>
           </div>
         </section>
 
@@ -315,7 +315,7 @@ function HowItWorksPage() {
         <section className="ap-content px-4 py-16 sm:px-6 lg:py-20">
           <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
             <div>
-              <span className="text-sm font-semibold uppercase tracking-widest text-teal-700">{amritStaticT("Why Amrit Jal")}</span>
+              <span className="text-sm font-semibold uppercase tracking-widest text-teal-700">{amritStaticT("Why JalVyapar")}</span>
 
               <h2 className="mt-3 text-3xl font-bold leading-tight text-[#071B2D] sm:text-4xl">{amritStaticT("A More Organized Way to Run Your Water Business")}</h2>
 
@@ -364,7 +364,7 @@ function HowItWorksPage() {
 
               <h2 className="mt-3 text-3xl font-bold text-[#071B2D] sm:text-4xl">{amritStaticT("Frequently Asked Questions")}</h2>
 
-              <p className="mt-4 text-slate-600">{amritStaticT("Common questions about how Amrit Jal works.")}</p>
+              <p className="mt-4 text-slate-600">{amritStaticT("Common questions about how JalVyapar works.")}</p>
             </div>
 
             <div className="ap-faq-art-wrap"><FAQArt/></div>
@@ -400,7 +400,7 @@ function HowItWorksPage() {
             <div className="relative">
               <h2 className="text-3xl font-bold sm:text-4xl">{amritStaticT("Ready to Organize Your Water Delivery Business?")}</h2>
 
-              <p className="mx-auto mt-5 max-w-2xl leading-8 text-slate-300">{amritStaticT("Start managing your customers, deliveries, jar inventory and payment records with Amrit Jal.")}</p>
+              <p className="mx-auto mt-5 max-w-2xl leading-8 text-slate-300">{amritStaticT("Start managing your customers, deliveries, jar inventory and payment records with JalVyapar.")}</p>
 
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <Link
@@ -450,7 +450,7 @@ function HowItWorksPage() {
       </main>
 
       <LandingFooter />
-    </>
+    </div>
   );
 }
 

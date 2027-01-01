@@ -1,0 +1,81 @@
+/* Company/help pages: navigation tabs, story layout, service desk, help library and guide index. */
+.arp-page .jv-resource-directory{position:relative;background:var(--al-bg);border-bottom:1px solid var(--al-line);padding:10px 0}
+.arp-page .jv-resource-directory nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.jv-resource-tab{display:flex;justify-content:space-between;align-items:center;gap:5px;min-width:0;padding:11px 13px;border:1px solid var(--al-line);background:var(--al-surface);border-radius:10px;font-size:13px;font-weight:750;color:var(--al-text);transition:background .18s,border-color .18s}
+.jv-resource-tab svg{flex:none;color:var(--al-cyan)}
+.jv-resource-tab[aria-current=page],.jv-resource-tab:hover{border-color:var(--al-cyan);background:var(--al-subtle);color:var(--al-text)}
+.arp-page[data-resource=water] .arp-hero-grid{grid-template-columns:minmax(0,1.4fr) minmax(170px,.6fr);position:relative;isolation:isolate}
+.arp-page[data-resource=water] .arp-hero-grid::after{content:"";position:absolute;right:4%;top:8%;bottom:8%;width:32%;border:1px dashed var(--al-cyan);border-radius:45%;z-index:-1;opacity:.24}
+.arp-page[data-resource=water] .arp-story{padding:clamp(15px,3vw,32px);background:linear-gradient(120deg,var(--al-surface),var(--al-subtle));border-left:4px solid var(--al-cyan)}
+.arp-page[data-resource=water] .arp-story>.arp-art{max-width:220px;justify-self:center}
+.arp-page[data-resource=mail] .arp-hero{background:linear-gradient(120deg,var(--al-surface),color-mix(in srgb,#1eaa8a 12%,var(--al-surface)))}
+.arp-page[data-resource=mail] .arp-contact{position:relative;grid-template-columns:minmax(0,1fr) minmax(130px,.32fr);padding:26px 30px;border-radius:19px 19px 43px 19px}
+.arp-page[data-resource=mail] .arp-contact>.arp-art{max-width:190px;justify-self:center}
+.arp-page[data-resource=mail] .arp-contact h3{font-size:clamp(20px,3vw,32px)}
+.arp-page[data-resource=mail] .arp-story--tips{border-left:3px solid #149771}
+.arp-page[data-resource=question] .arp-hero-grid{border-bottom:3px solid var(--al-cyan)}
+.arp-page[data-resource=question] .arp-search{align-self:start;border-radius:14px 14px 25px 14px;max-width:none}
+.arp-page[data-resource=question] .arp-faq-list details{border-radius:8px 17px 17px 8px}
+.arp-page[data-resource=guide] .arp-guide-nav{background:var(--al-subtle);padding:12px;border:1px solid var(--al-line);border-radius:16px}
+.arp-page[data-resource=guide] .arp-guide-title>.arp-art{height:auto;max-width:100px;width:100%}
+@media(min-width:950px){
+ .arp-page[data-resource=question] .arp-section--blue>.arp-shell:has(.arp-faq-list){display:grid;grid-template-columns:minmax(240px,.7fr) minmax(0,1.3fr);gap:14px 22px;align-items:start}
+ .arp-page[data-resource=question] .arp-section--blue>.arp-shell:has(.arp-faq-list)>.arp-section-heading{grid-column:1/-1;margin-bottom:0}
+ .arp-page[data-resource=question] .arp-section--blue>.arp-shell>.arp-search{grid-column:1;position:sticky;top:106px}
+ .arp-page[data-resource=question] .arp-section--blue>.arp-shell>.arp-faq-list{grid-column:2;grid-template-columns:1fr}
+ .arp-page[data-resource=guide] .arp-section--blue>.arp-shell:has(.arp-guide-list){display:grid;grid-template-columns:minmax(215px,.45fr) minmax(0,1.55fr);gap:14px 22px;align-items:start}
+ .arp-page[data-resource=guide] .arp-section--blue>.arp-shell:has(.arp-guide-list)>.arp-section-heading{grid-column:1/-1}
+ .arp-page[data-resource=guide] .arp-guide-nav{grid-column:1;display:grid;position:sticky;top:106px;margin:0}
+ .arp-page[data-resource=guide] .arp-guide-list{grid-column:2}
+}
+/* Legal reader: title, contents rail, document chapter cards. */
+.ap-public.jv-legal-page .ap-legal{background:var(--al-bg);padding-block:28px 38px}
+.ap-public.jv-legal-page .ap-legal>div{max-width:1200px!important;border-radius:24px 24px 36px 24px!important;padding:clamp(14px,3vw,32px)!important}
+.ap-public.jv-legal-page .ap-legal-head{position:relative;border:1px solid var(--al-line)!important;border-left:5px solid var(--al-cyan)!important;padding:22px!important;background:linear-gradient(120deg,var(--al-surface),var(--al-subtle));border-radius:13px 26px 26px 13px!important}
+.ap-public.jv-legal-page .ap-legal-head .ap-heading-art{max-width:140px}
+.ap-public.jv-legal-page .ap-legal-head h1{font-size:clamp(27px,3.3vw,44px)!important;line-height:1.13!important}
+.jv-legal-reading{display:grid;grid-template-columns:minmax(205px,.4fr) minmax(0,1.6fr);gap:22px;align-items:start}
+.jv-legal-sidebar{display:grid;gap:9px;align-self:start;position:sticky;top:95px;min-width:0;max-height:calc(100vh - 108px);overflow:auto;padding-right:3px;scrollbar-width:thin}
+.jv-legal-desktop-toc,.jv-legal-related,.jv-legal-mobile-toc{border:1px solid var(--al-line);background:var(--al-subtle);border-radius:15px;padding:12px;min-width:0}
+.jv-legal-desktop-toc h2,.jv-legal-related h2{display:flex;align-items:center;gap:8px;font-size:14px!important;font-weight:850;color:var(--al-text);margin:0 0 9px;padding-bottom:9px;border-bottom:1px solid var(--al-line)}
+.jv-legal-desktop-toc h2 svg,.jv-legal-mobile-toc summary svg{color:var(--al-cyan);flex:none}
+.jv-legal-desktop-toc a,.jv-legal-mobile-toc a{display:flex;align-items:start;gap:7px;padding:7px 5px;border-radius:7px;color:var(--al-text);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.jv-legal-index{color:var(--al-cyan);font-weight:850;flex:none;font-variant-numeric:tabular-nums}
+.jv-legal-related a{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 5px;color:var(--al-muted);font-size:11px;font-weight:700;border-radius:7px;overflow-wrap:anywhere}
+.jv-legal-related a svg{flex:none;color:var(--al-cyan)}
+.jv-legal-sidebar a:hover,.jv-legal-sidebar a[aria-current=page]{background:var(--al-surface);color:var(--al-cyan)}
+.jv-legal-body{min-width:0}
+.ap-public.jv-legal-page .jv-policy-chapter{scroll-margin-top:105px;border:1px solid var(--al-line)!important;padding:18px!important;border-radius:12px 20px 20px 12px;background:var(--al-surface);margin-top:0!important}
+.ap-public.jv-legal-page .jv-policy-chapter+.jv-policy-chapter{margin-top:10px!important}
+.ap-public.jv-legal-page .jv-policy-chapter:target{border-color:var(--al-cyan)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--al-cyan) 12%,transparent)}
+.ap-public.jv-legal-page .jv-policy-chapter h2{font-size:16px!important;font-weight:850;padding-left:8px;border-left:3px solid var(--al-cyan)}
+.ap-public.jv-legal-page .jv-policy-chapter p,.ap-public.jv-legal-page .jv-policy-chapter li{font-size:14px!important;line-height:1.75!important}
+.jv-legal-mobile-toc{display:none}
+@media(max-width:800px){
+ .jv-legal-reading{grid-template-columns:1fr;gap:12px}
+ .jv-legal-sidebar{position:static;max-height:none;display:block;overflow:visible;padding:0}
+ .jv-legal-desktop-toc,.jv-legal-related{display:none}
+ .jv-legal-mobile-toc{display:block;padding:0 10px;overflow:hidden}
+ .jv-legal-mobile-toc summary{display:grid;grid-template-columns:18px 1fr 16px;align-items:center;gap:7px;min-height:44px;cursor:pointer;list-style:none;font-size:13px}
+ .jv-legal-mobile-toc summary::-webkit-details-marker{display:none}
+ .jv-legal-mobile-toc[open] summary>svg:last-child{transform:rotate(180deg)}
+ .jv-legal-mobile-toc nav{padding:5px 0 9px;border-top:1px solid var(--al-line);max-height:280px;overflow:auto}
+ .jv-legal-mobile-toc nav a{padding:9px 5px;font-size:12px}
+ .ap-public.jv-legal-page .jv-policy-chapter{padding:13px!important}
+ .ap-public.jv-legal-page .ap-legal-head{padding:13px!important}
+ .ap-public.jv-legal-page .ap-legal-head .ap-heading-art{max-width:27%}
+}
+@media(max-width:680px){
+ .arp-page .jv-resource-directory nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .jv-resource-tab{min-height:39px;font-size:11.5px;padding:7px 9px}
+ .arp-page[data-resource=water] .arp-hero-grid{grid-template-columns:minmax(0,1fr) 82px;gap:8px}
+ .arp-page[data-resource=mail] .arp-contact{padding:13px;grid-template-columns:minmax(0,1fr) 85px}
+ .arp-page[data-resource=mail] .arp-contact h3{font-size:17px}
+ .arp-page[data-resource=guide] .arp-guide-nav{padding:8px;gap:5px}
+ .ap-public.jv-legal-page .ap-legal{padding:12px!important}
+ .ap-public.jv-legal-page .ap-legal>div{padding:10px!important}
+ .ap-public.jv-legal-page .ap-legal>div>.py-8{padding-block:16px}
+ .ap-public.jv-legal-page .jv-policy-chapter p,.ap-public.jv-legal-page .jv-policy-chapter li{font-size:13.5px!important;line-height:1.75!important}
+}
+@media(max-width:350px){.arp-page[data-resource=water] .arp-hero-grid{grid-template-columns:1fr}.arp-page[data-resource=mail] .arp-contact{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.jv-resource-tab,.jv-legal-sidebar *{transition:none!important;animation:none!important}}

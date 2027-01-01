@@ -377,7 +377,7 @@ function CommandPaletteModal({ open, onClose, onSelectPath }) {
         {/* Footer Hint */}
         <div className="hidden items-center justify-between border-t border-slate-800 bg-black/30 px-4 py-2 font-mono text-[10px] text-slate-500 sm:flex">
           <span>↑↓ Navigate · ↵ Open</span>
-          <span>AMRIT JAL HQ · QUICK JUMP</span>
+          <span>JALVYAPAR HQ · QUICK JUMP</span>
         </div>
       </div>
     </div>
@@ -429,7 +429,7 @@ export default function AdminLayout() {
   // SEO Protection
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = `${activeItem?.label || "Super Admin"} | Amrit Jal HQ`;
+    document.title = `${activeItem?.label || "Super Admin"} | JalVyapar HQ`;
 
     let robotsMeta = document.querySelector('meta[name="robots"]');
     const existingRobotsMeta = Boolean(robotsMeta);
@@ -599,14 +599,14 @@ export default function AdminLayout() {
         >
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 shadow-md shadow-emerald-500/25">
-              <Terminal size={18} strokeWidth={2.5} />
+              <img src="/jalvyapar-mark.svg" alt="" width="34" height="34" className="size-[34px] object-contain"/>
               <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#090D16] bg-emerald-400" />
             </div>
 
             <div className={`min-w-0 ${sidebarCollapsed ? "lg:hidden" : ""}`}>
                 <div className="flex items-center gap-1.5">
                   <h1 className="truncate text-sm font-extrabold tracking-tight text-white">
-                    Amrit Jal
+                    JalVyapar
                   </h1>
                   <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-300">
                     HQ

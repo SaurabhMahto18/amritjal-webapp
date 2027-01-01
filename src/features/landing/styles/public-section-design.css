@@ -12,7 +12,8 @@ html[data-theme=dark] .al-home{--sec-blue:#080e1b;--sec-aqua:#061418;--sec-viole
 .al-home main>section.al-workflow{--section-tone:var(--sec-aqua);background:radial-gradient(ellipse at 8% 20%,color-mix(in srgb,var(--sec-ink) 8%,transparent),transparent 42%),linear-gradient(145deg,var(--section-tone),var(--al-bg));border-block:1px solid var(--al-line)}
 .al-home main>section.al-workflow:not([id]){--section-tone:var(--sec-violet)}
 .al-home main>section#pricing{margin-block:38px}
-.al-home main>section#pricing>.al-pricing{background:linear-gradient(120deg,var(--sec-sand),var(--al-surface))}
+/* The signature homepage owns its dark pricing surface and paired foreground colors. */
+.al-home:not(.jv-signature-home) main>section#pricing>.al-pricing{background:linear-gradient(120deg,var(--sec-sand),var(--al-surface))}
 /* Full-width subpage sections intentionally get subtle, different canvases.
    The pricing page and new resource/legal pages own their specifically designed backgrounds. */
 .al-home.ap-public:not(.ap-pricing-page) main>section.ap-content,.al-home.ap-public main>section.ap-tools:not(.tools-hero){--section-tone:var(--sec-blue);position:relative;isolation:isolate;background:linear-gradient(135deg,var(--section-tone),var(--al-bg))!important;border-block:1px solid color-mix(in srgb,var(--al-line) 70%,transparent)}

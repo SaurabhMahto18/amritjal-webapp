@@ -254,7 +254,7 @@
   "Download": "Download",
   "Back": "Wapas",
   "No data found": "Koi data nahi mila",
-  "app.name": "Amrit Jal",
+  "app.name": "JalVyapar",
   "common.save": "Save karein",
   "common.cancel": "Cancel karein",
   "nav.customers": "Customers",
@@ -2757,5 +2757,8 @@
   "Use at least 8 characters for your new password.": "Naye password mein kam se kam 8 characters rakhein.",
   "Back to sign in": "Sign in par wapas jaayein",
   "If this email belongs to an account, a password reset link will be sent. Check your inbox and spam folder.": "Agar is email se account juda hai, password reset link bheja jayega. Inbox aur spam check karein.",
-  "Password updated successfully. You can now sign in.": "Password update ho gaya. Ab sign in kar sakte hain."
+  "Password updated successfully. You can now sign in.": "Password update ho gaya. Ab sign in kar sakte hain.",
+  "Sign in to JalVyapar": "JalVyapar mein sign in karein",
+  "Explore JalVyapar": "JalVyapar explore karein",
+  "Install JalVyapar": "JalVyapar install karein"
 }

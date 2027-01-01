@@ -61,7 +61,7 @@ export default function CustomerCreatePage() {
     const description = descriptionMeta || document.createElement("meta");
     const robots = robotsMeta || document.createElement("meta");
 
-    document.title = "Add Customer | Amrit Jal";
+    document.title = "Add Customer | JalVyapar";
 
     description.name = "description";
     description.content =
@@ -252,7 +252,7 @@ export default function CustomerCreatePage() {
           </div>
 
           <p className="text-[10px] font-medium text-slate-400">
-            Amrit Jal · Customer Management
+            JalVyapar · Customer Management
           </p>
         </footer>
       </div>

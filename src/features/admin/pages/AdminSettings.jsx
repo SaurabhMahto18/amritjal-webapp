@@ -300,7 +300,7 @@ export default function AdminSettings() {
   // SEO & Private Admin Indexing Guard
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Console Settings | Amrit Jal HQ";
+    document.title = "Console Settings | JalVyapar HQ";
 
     let robotsMeta = document.querySelector('meta[name="robots"]');
     const existed = Boolean(robotsMeta);
@@ -591,7 +591,7 @@ export default function AdminSettings() {
   function handleExportDiagnostics() {
     const payload = {
       exported_at: new Date().toISOString(),
-      console: "Amrit Jal HQ",
+      console: "JalVyapar HQ",
       operator: {
         uuid: user?.id || null,
         email: user?.email || null,
@@ -757,7 +757,7 @@ export default function AdminSettings() {
               </div>
 
               <p className="mt-0.5 text-xs text-slate-400">
-                Amrit Jal HQ Platform Operator · Active since{" "}
+                JalVyapar HQ Platform Operator · Active since{" "}
                 <span className="text-slate-200">
                   {formatDate(admin?.created_at || user?.created_at)}
                 </span>
@@ -1443,7 +1443,7 @@ export default function AdminSettings() {
               <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-emerald-400">
                 Session Shield Active
               </p>
-              <h2 className="mt-1 text-lg font-bold text-white">{amritStaticT("Amrit Jal HQ Locked")}</h2>
+              <h2 className="mt-1 text-lg font-bold text-white">{amritStaticT("JalVyapar HQ Locked")}</h2>
               <p className="mt-1 truncate text-xs text-slate-400">
                 {user?.email || "HQ Operator"}
               </p>

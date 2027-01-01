@@ -1,0 +1,14 @@
+.jv-brand-asset{display:inline-flex;flex-shrink:0;align-items:center;line-height:0;max-width:100%;min-width:0}
+.jv-brand-asset img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain;border-radius:0}
+.jv-brand-asset .jv-brand-dark{display:none}
+html[data-theme="dark"] .jv-brand-asset .jv-brand-light{display:none}
+html[data-theme="dark"] .jv-brand-asset .jv-brand-dark{display:block}
+.jv-lockup{width:172px;aspect-ratio:675/232}
+.jv-wordmark{width:116px;aspect-ratio:430/125}
+.jv-mark{object-fit:contain}
+.al-brand .jv-lockup img{width:100%;height:auto;border-radius:0}
+.aj-public-header .al-brand .jv-lockup{width:166px}
+.aj-public-header .al-brand .jv-lockup img{width:100%;height:auto}
+@media(max-width:1300px){.aj-public-header .al-brand .jv-lockup{width:150px}}
+@media(max-width:460px){.aj-public-header .al-brand .jv-lockup{width:124px}.auth-v2 .jv-lockup{width:138px}}
+.amrit-sidebar-wordmark .jv-wordmark{width:112px}

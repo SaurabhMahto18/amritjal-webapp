@@ -14,7 +14,7 @@ export default function ToolsPage() {
 
 
   return (
-    <div className="al-home min-h-screen w-full ap-public">
+    <div className="al-home min-h-screen w-full ap-public jv-tool-directory">
       <LandingNavbar />
 
       <main className="relative min-w-0">

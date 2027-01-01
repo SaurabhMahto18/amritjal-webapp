@@ -43,7 +43,7 @@ export default function AdminLogin() {
   // ======================================
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "Super Admin Login | Amrit Jal HQ";
+    document.title = "Super Admin Login | JalVyapar HQ";
 
     let robotsMeta = document.querySelector('meta[name="robots"]');
     const existed = Boolean(robotsMeta);
@@ -158,7 +158,7 @@ export default function AdminLogin() {
           <div className="mt-4 space-y-1">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300">
               <Lock size={10} />
-              <span>AMRIT JAL HQ</span>
+              <span>JALVYAPAR HQ</span>
             </div>
 
             <h1 className="pt-1 text-sm font-bold tracking-tight text-white sm:text-base">
@@ -205,13 +205,13 @@ export default function AdminLogin() {
             <div className="relative flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-slate-950 shadow-md shadow-emerald-500/30">
-                  <Terminal size={20} strokeWidth={2.5} />
+                  <img src="/jalvyapar-mark.svg" alt="" width="34" height="34" className="size-[34px] object-contain"/>
                 </div>
 
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h1 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
-                      Amrit Jal
+                      JalVyapar
                     </h1>
                     <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-emerald-300">
                       HQ
@@ -354,7 +354,7 @@ export default function AdminLogin() {
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-emerald-600"
               >
                 <ArrowLeft size={13} />
-                <span>Return to Amrit Jal</span>
+                <span>Return to JalVyapar</span>
               </Link>
             </div>
           </div>

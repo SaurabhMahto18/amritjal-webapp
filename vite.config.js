@@ -14,18 +14,18 @@ export default defineConfig({
       injectRegister: false,
 
       includeAssets: [
-        "amrit-jal-logo-180.png",
-        "amrit-jal-logo-32.png",
+        "jalvyapar-icon-180.png",
+        "jalvyapar-icon-32.png",
         "favicon.ico",
-        "amrit-jal-logo.svg",
+        "jalvyapar-icon.svg",
       ],
 
       manifest: {
         id: "/",
-        name: "Amrit Jal - Water Supply Management",
-        short_name: "Amrit Jal",
+        name: "JalVyapar by Amrit Jal - Water Business Management",
+        short_name: "JalVyapar",
         description:
-          "Manage customers, deliveries, payments, invoices and water supply operations with Amrit Jal.",
+          "Manage customers, deliveries, payments, invoices and water supply operations with JalVyapar.",
 
         start_url: "/dashboard",
         scope: "/",
@@ -39,12 +39,12 @@ export default defineConfig({
 
         icons: [
           {
-            src: "/amrit-jal-logo-192.png",
+            src: "/jalvyapar-icon-192.png",
             sizes: "192x192",
             type: "image/png",
           },
           {
-            src: "/amrit-jal-logo-512.png",
+            src: "/jalvyapar-icon-512.png",
             sizes: "512x512",
             type: "image/png",
           },

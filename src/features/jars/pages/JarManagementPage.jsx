@@ -208,7 +208,7 @@ export default function JarManagementPage() {
       }
       node.setAttribute("content", content);
     };
-    document.title = "Jar Management | Amrit Jal";
+    document.title = "Jar Management | JalVyapar";
     setMeta(
       "description",
       "Manage product-wise water jar inventory, opening stock, employee transfers, customer deliveries, returns and stock reconciliation."

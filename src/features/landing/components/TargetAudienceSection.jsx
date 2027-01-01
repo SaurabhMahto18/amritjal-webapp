@@ -190,7 +190,7 @@ export default function TargetAudienceSection() {
           >{amritStaticT("Built for the way")}<span className="block text-[#087E80]">{amritStaticT("your water business works.")}</span>
           </h2>
 
-          <p className="mx-auto mt-3 max-w-[600px] text-[12px] leading-6 text-[#A6BBB5] sm:text-[14px]">{amritStaticT("From local water jar suppliers to expanding distribution agencies, Amrit Jal brings your everyday customer, delivery and business operations into one organised place.")}</p>
+          <p className="mx-auto mt-3 max-w-[600px] text-[12px] leading-6 text-[#A6BBB5] sm:text-[14px]">{amritStaticT("From local water jar suppliers to expanding distribution agencies, JalVyapar brings your everyday customer, delivery and business operations into one organised place.")}</p>
         </header>
 
         <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:mt-8 lg:grid-cols-4 lg:gap-3">

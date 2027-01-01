@@ -1,3 +1,4 @@
+import { BrandWordmark } from "../common/BrandLogo";
 import { appVersion } from "../../pwa/pwa";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import { Link, NavLink } from "react-router-dom";
@@ -65,7 +66,7 @@ const SIDEBAR_MOTION_CSS = `
 @media(prefers-reduced-motion:reduce){.owner-sidebar-shell,.amrit-owner-sidebar *{transition:none!important;animation:none!important;}}
 `;
 
-const COMPACT_LOGO_PATH = "/amrit-jal-logo-180.png";
+const COMPACT_LOGO_PATH = "/jalvyapar-mark.svg";
 const STORAGE_KEY = "amrit_jal_sidebar_order_v4";
 
 const DEFAULT_GROUPS = [
@@ -323,7 +324,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
           role={collapsed ? "button" : undefined}
           aria-expanded={collapsed ? false : undefined}
           aria-label={t(collapsed ? "Expand sidebar" : "Go to Dashboard")}
-          title={collapsed ? t("Expand sidebar") : "Amrit Jal Dashboard"}
+          title={collapsed ? t("Expand sidebar") : "JalVyapar Dashboard"}
           className={`group flex items-center rounded-xl transition-[opacity,background-color] duration-150 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-indigo-400/40 ${
             "min-w-0 flex-1 py-1 sidebar-brand-link"
           }`}
@@ -339,8 +340,7 @@ const Sidebar = memo(function Sidebar({ onNavigate, onLogout, collapsed = false,
               )}
             </span>
             <span className="amrit-sidebar-wordmark-text min-w-0" aria-hidden={collapsed ? true : undefined}>
-              <strong className="block whitespace-nowrap text-lg font-black text-[#20223A]">Amrit <span className="text-cyan-700">Jal</span></strong>
-              <small className="block whitespace-nowrap text-[7px] font-bold tracking-wide text-slate-500">WATER DELIVERY SOFTWARE</small>
+              <BrandWordmark/>
             </span>
           </span>
         </Link>

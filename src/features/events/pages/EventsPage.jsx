@@ -26,9 +26,9 @@ import EventTable from "../components/EventTable";
 import EventFormModal from "../components/EventFormModal";
 
 const SEO = {
-  title: "Events Management | Amrit Jal",
+  title: "Events Management | JalVyapar",
   description:
-    "Manage customer events, event bookings, water jar delivery quantities, payments, and outstanding balances in Amrit Jal.",
+    "Manage customer events, event bookings, water jar delivery quantities, payments, and outstanding balances in JalVyapar.",
   robots: "noindex, nofollow, noarchive",
 };
 

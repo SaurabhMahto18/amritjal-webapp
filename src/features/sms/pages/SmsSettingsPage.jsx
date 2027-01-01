@@ -141,7 +141,7 @@ export default function SmsSettingsPage() {
   const reminder = { ...DEFAULT_REMINDER, ...(rawReminder || {}) };
 
   useEffect(() => {
-    document.title = "SMS & WhatsApp Settings | Amrit Jal";
+    document.title = "SMS & WhatsApp Settings | JalVyapar";
 
     const setMeta = (name, content) => {
       let meta = document.querySelector(`meta[name="${name}"]`);
@@ -155,12 +155,12 @@ export default function SmsSettingsPage() {
 
     setMeta(
       "description",
-      "Manage customer-wise SMS and WhatsApp notifications, delivery alerts, payment messages and automated payment reminders in Amrit Jal."
+      "Manage customer-wise SMS and WhatsApp notifications, delivery alerts, payment messages and automated payment reminders in JalVyapar."
     );
     setMeta("robots", "noindex, nofollow");
 
     return () => {
-      document.title = "Amrit Jal";
+      document.title = "JalVyapar";
     };
   }, []);
 
@@ -307,7 +307,7 @@ export default function SmsSettingsPage() {
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-bold tracking-wider text-indigo-600 uppercase">
-                  Amrit Jal Workspace
+                  JalVyapar Workspace
                 </span>
                 <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
                   MESSAGING ENGINE

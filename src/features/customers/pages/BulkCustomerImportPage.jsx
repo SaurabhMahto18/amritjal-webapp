@@ -307,7 +307,7 @@ export default function BulkCustomerImportPage() {
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "Bulk Customer Import | Amrit Jal";
+    document.title = "Bulk Customer Import | JalVyapar";
     return () => {
       document.title = previousTitle;
     };
@@ -1308,7 +1308,7 @@ export default function BulkCustomerImportPage() {
         {/* FOOTER */}
         <footer className="flex flex-wrap items-center justify-center gap-1.5 pb-3 pt-1 text-center text-[11px] font-semibold text-slate-400">
           <ShieldCheck size={14} className="text-indigo-600" />
-          <span className="text-slate-600">Amrit Jal</span>
+          <span className="text-slate-600">JalVyapar</span>
           <span>·</span>
           <span>Customer Records Management</span>
         </footer>

@@ -135,7 +135,7 @@ export default function AdminPageHeader({
           location.pathname.startsWith(item.match)
       ) || {
         title: "Super Admin",
-        subtitle: "Amrit Jal Platform Control",
+        subtitle: "JalVyapar Platform Control",
         icon: ShieldCheck,
       }
     );

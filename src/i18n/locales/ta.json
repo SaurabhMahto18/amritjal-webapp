@@ -1282,5 +1282,8 @@
   "Use at least 8 characters for your new password.": "புதிய கடவுச்சொல்லில் குறைந்தது 8 எழுத்துகள் பயன்படுத்தவும்.",
   "Back to sign in": "உள்நுழைவுக்குத் திரும்பவும்",
   "If this email belongs to an account, a password reset link will be sent. Check your inbox and spam folder.": "இந்த மின்னஞ்சலுடன் கணக்கு இணைக்கப்பட்டிருந்தால் கடவுச்சொல் மீட்டமைப்பு இணைப்பு அனுப்பப்படும். இன்பாக்ஸ் மற்றும் ஸ்பேமைச் சரிபார்க்கவும்.",
-  "Password updated successfully. You can now sign in.": "கடவுச்சொல் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டது. இப்போது உள்நுழையலாம்."
+  "Password updated successfully. You can now sign in.": "கடவுச்சொல் வெற்றிகரமாகப் புதுப்பிக்கப்பட்டது. இப்போது உள்நுழையலாம்.",
+  "Sign in to JalVyapar": "JalVyapar-இல் உள்நுழையுங்கள்",
+  "Explore JalVyapar": "JalVyapar-ஐ ஆராயுங்கள்",
+  "Install JalVyapar": "JalVyapar-ஐ நிறுவுங்கள்"
 }

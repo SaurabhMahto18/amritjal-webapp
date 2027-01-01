@@ -120,7 +120,7 @@ export default function SuspendedBusinessPage() {
         </button>
 
         <p className="mt-4 text-xs text-slate-400">
-          Amrit Jal Business Console
+          JalVyapar Business Console
         </p>
 
       </section>

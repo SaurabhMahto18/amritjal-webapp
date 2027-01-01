@@ -254,7 +254,7 @@
   "Download": "डाउनलोड",
   "Back": "वापस",
   "No data found": "कोई डेटा नहीं मिला",
-  "app.name": "अमृत जल",
+  "app.name": "JalVyapar",
   "common.save": "सहेजें",
   "common.cancel": "रद्द करें",
   "nav.customers": "ग्राहक",
@@ -2757,5 +2757,8 @@
   "Use at least 8 characters for your new password.": "नए पासवर्ड में कम से कम 8 अक्षर रखें।",
   "Back to sign in": "साइन इन पर वापस जाएँ",
   "If this email belongs to an account, a password reset link will be sent. Check your inbox and spam folder.": "यदि इस ईमेल से खाता जुड़ा है, तो पासवर्ड रीसेट लिंक भेजा जाएगा। इनबॉक्स और स्पैम देखें।",
-  "Password updated successfully. You can now sign in.": "पासवर्ड सफलतापूर्वक अपडेट हुआ। अब साइन इन कर सकते हैं।"
+  "Password updated successfully. You can now sign in.": "पासवर्ड सफलतापूर्वक अपडेट हुआ। अब साइन इन कर सकते हैं।",
+  "Sign in to JalVyapar": "JalVyapar में लॉग इन करें",
+  "Explore JalVyapar": "JalVyapar जानें",
+  "Install JalVyapar": "JalVyapar इंस्टॉल करें"
 }

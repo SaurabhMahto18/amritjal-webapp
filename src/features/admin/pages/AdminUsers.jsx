@@ -337,7 +337,7 @@ export default function AdminUsers() {
   // SEO Protection: Prevent search engine indexing of internal admin routes
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Admin Users & Permissions | Amrit Jal HQ";
+    document.title = "Admin Users & Permissions | JalVyapar HQ";
 
     let metaRobots = document.querySelector('meta[name="robots"]');
     const createdMeta = !metaRobots;

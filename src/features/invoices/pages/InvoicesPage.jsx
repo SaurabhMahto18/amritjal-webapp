@@ -156,9 +156,9 @@ const getStatusClass = (status) => {
 // ========================================
 
 const SEO = {
-  title: "Invoices & Billing | Amrit Jal",
+  title: "Invoices & Billing | JalVyapar",
   description:
-    "Manage customer invoices, payments, outstanding balances, billing records and invoice history with Amrit Jal.",
+    "Manage customer invoices, payments, outstanding balances, billing records and invoice history with JalVyapar.",
   robots: "noindex, nofollow, noarchive",
 };
 

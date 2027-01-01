@@ -18,11 +18,11 @@ export default function PwaNotice() {
   if (!update && !install) return null;
   const Icon = update ? RefreshCw : Download;
   return (
-    <section aria-label={t(update ? "App update available" : "Install Amrit Jal")} className="fixed left-3 right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-[1100] sm:left-auto sm:w-96 rounded-2xl border border-slate-200 bg-white p-3 text-slate-900 shadow-xl motion-safe:transition-all print:hidden sm:right-5">
+    <section aria-label={t(update ? "App update available" : "Install JalVyapar")} className="fixed left-3 right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-[1100] sm:left-auto sm:w-96 rounded-2xl border border-slate-200 bg-white p-3 text-slate-900 shadow-xl motion-safe:transition-all print:hidden sm:right-5">
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600"><Icon size={20} className={state.updating ? "motion-safe:animate-spin" : ""} /></span>
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-extrabold" role="status">{t(update ? "App update available" : "Install Amrit Jal")}</div>
+          <div className="text-sm font-extrabold" role="status">{t(update ? "App update available" : "Install JalVyapar")}</div>
           <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{t(update ? "Save your work before updating." : "Open the app directly from your home screen.")}</p>
           {update && state.error && <p role="alert" className="mt-1 text-xs text-red-600">{t("Update failed. Please try again.")}</p>}
           {!update && showSteps && <p className="mt-1 flex items-start gap-1.5 text-xs text-slate-600"><Share size={14} className="shrink-0"/>{t("In Safari, tap Share, then Add to Home Screen.")}</p>}

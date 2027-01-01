@@ -383,12 +383,12 @@ export default function ProductsPage() {
     const description = descriptionMeta || document.createElement("meta");
     const robots = robotsMeta || document.createElement("meta");
 
-    document.title = "Products & Inventory | Amrit Jal";
+    document.title = "Products & Inventory | JalVyapar";
 
     description.setAttribute("name", "description");
     description.setAttribute(
       "content",
-      "Manage your Amrit Jal product catalog, product categories, jar pricing, inventory, stock availability and product records."
+      "Manage your JalVyapar product catalog, product categories, jar pricing, inventory, stock availability and product records."
     );
 
     robots.setAttribute("name", "robots");

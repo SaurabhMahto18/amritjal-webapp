@@ -649,7 +649,7 @@ function FeatureDetailsModal({ feature, onClose }) {
         <div className="flex items-start gap-3 pr-10">
           <FeatureIcon icon={Icon} />
           <div className="min-w-0">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#0C9295]">{amritStaticT("FEATURE") + " "}{feature.number} · AMRIT JAL
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#0C9295]">{amritStaticT("FEATURE") + " "}{feature.number} · JALVYAPAR
             </p>
             <h3
               id="feature-modal-title"

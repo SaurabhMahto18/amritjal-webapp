@@ -52,7 +52,7 @@ export async function loginPlatformAdmin(email, password) {
 
     if (isAdmin !== true) {
       throw new Error(
-        "You are not authorized to access the Amrit Jal Admin Panel."
+        "You are not authorized to access the JalVyapar Admin Panel."
       );
     }
 

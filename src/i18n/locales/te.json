@@ -1282,5 +1282,8 @@
   "Use at least 8 characters for your new password.": "కొత్త పాస్‌వర్డ్‌లో కనీసం 8 అక్షరాలు ఉండాలి.",
   "Back to sign in": "సైన్ ఇన్‌కు తిరిగి వెళ్లండి",
   "If this email belongs to an account, a password reset link will be sent. Check your inbox and spam folder.": "ఈ ఇమెయిల్‌తో ఖాతా ఉంటే పాస్‌వర్డ్ రీసెట్ లింక్ పంపబడుతుంది. ఇన్‌బాక్స్ మరియు స్పామ్ తనిఖీ చేయండి.",
-  "Password updated successfully. You can now sign in.": "పాస్‌వర్డ్ విజయవంతంగా అప్‌డేట్ అయింది. ఇప్పుడు సైన్ ఇన్ చేయవచ్చు."
+  "Password updated successfully. You can now sign in.": "పాస్‌వర్డ్ విజయవంతంగా అప్‌డేట్ అయింది. ఇప్పుడు సైన్ ఇన్ చేయవచ్చు.",
+  "Sign in to JalVyapar": "JalVyapar లో సైన్ ఇన్ చేయండి",
+  "Explore JalVyapar": "JalVyapar ను తెలుసుకోండి",
+  "Install JalVyapar": "JalVyapar ను ఇన్‌స్టాల్ చేయండి"
 }

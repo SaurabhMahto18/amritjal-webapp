@@ -17,7 +17,7 @@ export default function FAQSection() {
   const [active, setActive] = useState(0);
 
   const whatsappMessage =
-    "Hello Amrit Jal, I have a question about your water business management app.";
+    "Hello JalVyapar, I have a question about your water business management app.";
 
   return (
     <section
@@ -49,7 +49,7 @@ export default function FAQSection() {
           >{amritStaticT("Questions?")}<span className="block text-[#35C8BE]">{amritStaticT("We have answers.")}</span>
           </h2>
 
-          <p className="mt-3 max-w-sm text-[12px] leading-6 text-[#A6BBB5] sm:text-[13px]">{amritStaticT("Find quick answers about using Amrit Jal to manage your water delivery business. If you need a hand, our team is just a message away.")}</p>
+          <p className="mt-3 max-w-sm text-[12px] leading-6 text-[#A6BBB5] sm:text-[13px]">{amritStaticT("Find quick answers about using JalVyapar to manage your water delivery business. If you need a hand, our team is just a message away.")}</p>
 
           <a
             href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
@@ -57,7 +57,7 @@ export default function FAQSection() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={amritStaticT("Chat with the Amrit Jal team on WhatsApp")}
+            aria-label={amritStaticT("Chat with the JalVyapar team on WhatsApp")}
             className="group mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#0D9F9B] px-4 py-2 text-[11px] font-extrabold text-white shadow-[0_8px_22px_rgba(13,159,155,0.20)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#0B8582] hover:shadow-[0_12px_26px_rgba(13,159,155,0.25)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#35C8BE]/25"
           >
             <MessageCircle size={15} />{amritStaticT("Chat with our team")}<ArrowUpRight
@@ -160,7 +160,7 @@ export default function FAQSection() {
             </span>
             <div className="min-w-0">
               <p className="text-[11px] font-extrabold text-[#EAF4F1]">{amritStaticT("Didn't find your answer?")}</p>
-              <p className="mt-1 text-[10px] leading-5 text-[#A1B9B3]">{amritStaticT("Contact our team for help with Amrit Jal and your water delivery business.")}</p>
+              <p className="mt-1 text-[10px] leading-5 text-[#A1B9B3]">{amritStaticT("Contact our team for help with JalVyapar and your water delivery business.")}</p>
             </div>
             <a
               href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(

@@ -558,7 +558,7 @@ export default function RegistrationRequestsPage() {
   // SEO Protection: Prevent search engine indexing of internal admin routes
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Registration Requests | Amrit Jal HQ";
+    document.title = "Registration Requests | JalVyapar HQ";
 
     let metaRobots = document.querySelector('meta[name="robots"]');
     const createdMeta = !metaRobots;

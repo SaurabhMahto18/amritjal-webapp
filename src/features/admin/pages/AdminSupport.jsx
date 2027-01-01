@@ -253,7 +253,7 @@ export default function AdminSupport() {
   // SEO & Private Admin Indexing Guard
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Support Desk | Amrit Jal HQ";
+    document.title = "Support Desk | JalVyapar HQ";
 
     let robotsMeta = document.querySelector('meta[name="robots"]');
     const existed = Boolean(robotsMeta);

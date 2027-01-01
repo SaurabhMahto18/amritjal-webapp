@@ -225,7 +225,7 @@ export default function AdminSubscriptions() {
   // SEO Protection: Prevent search engine indexing of internal admin routes
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Subscriptions & Billing | Amrit Jal HQ";
+    document.title = "Subscriptions & Billing | JalVyapar HQ";
 
     let metaRobots = document.querySelector('meta[name="robots"]');
     const createdMeta = !metaRobots;

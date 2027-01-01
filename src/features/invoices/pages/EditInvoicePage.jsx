@@ -431,11 +431,11 @@ export default function InvoiceEditPage() {
       ? formatInvoiceNumber(invoice.invoice_number)
       : "Edit Invoice";
 
-    document.title = `Edit ${invoiceNum} | Amrit Jal`;
+    document.title = `Edit ${invoiceNum} | JalVyapar`;
 
     const description = upsertMeta(
       "description",
-      `Edit invoice dates, deliveries, lost jar charges and discount for ${invoiceNum} in Amrit Jal.`
+      `Edit invoice dates, deliveries, lost jar charges and discount for ${invoiceNum} in JalVyapar.`
     );
     const robots = upsertMeta("robots", "noindex, nofollow, noarchive");
 

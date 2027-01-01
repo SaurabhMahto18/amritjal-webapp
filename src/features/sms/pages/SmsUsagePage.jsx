@@ -144,7 +144,7 @@ export default function SmsUsagePage() {
   const [logs, setLogs] = useState(SAMPLE_DISPATCH_LOGS);
 
   useEffect(() => {
-    document.title = "SMS & WhatsApp Usage | Amrit Jal";
+    document.title = "SMS & WhatsApp Usage | JalVyapar";
 
     const setMeta = (name, content) => {
       let meta = document.querySelector(`meta[name="${name}"]`);
@@ -158,12 +158,12 @@ export default function SmsUsagePage() {
 
     setMeta(
       "description",
-      "Track SMS and WhatsApp message usage, delivery rates, failed logs, and credit consumption in Amrit Jal."
+      "Track SMS and WhatsApp message usage, delivery rates, failed logs, and credit consumption in JalVyapar."
     );
     setMeta("robots", "noindex, nofollow");
 
     return () => {
-      document.title = "Amrit Jal";
+      document.title = "JalVyapar";
     };
   }, []);
 

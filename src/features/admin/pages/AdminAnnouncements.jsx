@@ -909,7 +909,7 @@ export default function AdminAnnouncements() {
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Broadcast Centre | Amrit Jal HQ";
+    document.title = "Broadcast Centre | JalVyapar HQ";
 
     let robotsMeta = document.querySelector('meta[name="robots"]');
     const existed = Boolean(robotsMeta);

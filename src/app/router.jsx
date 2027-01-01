@@ -456,7 +456,7 @@ function PlaceholderPage({ title, description }) {
       <div className="mx-auto max-w-7xl">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-cyan-700">
-            Amrit Jal Module
+            JalVyapar Module
           </p>
 
           <h1 className="mt-2 text-2xl font-bold text-slate-900">
@@ -659,7 +659,7 @@ export default function AppRouter() {
           path="/blog"
           element={
             <PlaceholderPage
-              title="Amrit Jal Blog"
+              title="JalVyapar Blog"
               description="Water delivery business tips, water management guides and industry updates."
             />
           }

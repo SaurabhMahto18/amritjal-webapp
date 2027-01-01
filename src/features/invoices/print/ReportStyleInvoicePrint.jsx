@@ -121,7 +121,7 @@ export default function ReportStyleInvoicePrint() {
     const descriptionMeta = description || document.createElement("meta");
     const robotsMeta = robots || document.createElement("meta");
 
-    document.title = "Detailed Invoice Report | Amrit Jal";
+    document.title = "Detailed Invoice Report | JalVyapar";
     descriptionMeta.name = "description";
     descriptionMeta.content =
       "Detailed monthly customer invoice and 31-day delivery report.";

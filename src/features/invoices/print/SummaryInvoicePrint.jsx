@@ -65,7 +65,7 @@ export default function SummaryInvoicePrint() {
     const description = descriptionMeta || document.createElement("meta");
     const robots = robotsMeta || document.createElement("meta");
 
-    document.title = "Invoice Summary | Amrit Jal";
+    document.title = "Invoice Summary | JalVyapar";
     description.name = "description";
     description.content = "Customer invoice summary.";
     robots.name = "robots";

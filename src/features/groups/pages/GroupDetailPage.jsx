@@ -282,14 +282,14 @@ export default function GroupDetailPage() {
     const robots = robotsMeta || document.createElement("meta");
 
     const groupName = group?.name || "Customer Group";
-    document.title = `${groupName} | Group Details | Amrit Jal`;
+    document.title = `${groupName} | Group Details | JalVyapar`;
 
     description.setAttribute("name", "description");
     description.setAttribute(
       "content",
       group
-        ? `Manage ${groupName} customer group, assigned customers, delivery areas, jar balances and outstanding accounts in Amrit Jal.`
-        : "Manage customer groups, assigned customers and delivery area records in Amrit Jal."
+        ? `Manage ${groupName} customer group, assigned customers, delivery areas, jar balances and outstanding accounts in JalVyapar.`
+        : "Manage customer groups, assigned customers and delivery area records in JalVyapar."
     );
     robots.setAttribute("name", "robots");
     robots.setAttribute("content", "noindex, nofollow");

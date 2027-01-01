@@ -21,7 +21,7 @@ export default function CustomerAccessPage(){
       <div className="flex gap-3 items-start"><LockKeyhole className="shrink-0 text-[#087E85]" size={23}/><div><h2 className="text-base font-bold text-[#173451]">{t("Continue via your water supplier")}</h2><p className="mt-2 text-sm leading-6 text-[#64748B]">{t("Please contact your water supplier for the account access method they provide. Do not enter or share your password on an unsupported page.")}</p></div></div>
      </div>
      <div className="mt-5 flex flex-wrap items-center gap-3 justify-center"><Link to="/contact" className="al-button primary">{t("Contact support")}</Link><Link to="/login" className="al-button secondary"><Building2 size={17}/>{t("Business Login")}</Link></div>
-     <div className="mt-8 border-t border-[#E5E9ED] pt-5"><Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#087E85] hover:underline"><ArrowLeft size={16}/>{t("Back to Amrit Jal")}</Link></div>
+     <div className="mt-8 border-t border-[#E5E9ED] pt-5"><Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#087E85] hover:underline"><ArrowLeft size={16}/>{t("Back to JalVyapar")}</Link></div>
     </div>
    </section>
   </main>

@@ -1,3 +1,4 @@
+import { BrandLogo } from "../../../components/common/BrandLogo";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -140,9 +141,7 @@ export default function AuthConfirmedPage({ confirmation = false }) {
           {isError && <AlertCircle size={30} />}
         </div>
 
-        <h1 className="mt-5 text-2xl font-bold text-slate-900">
-          Amrit Jal
-        </h1>
+        <h1 className="mt-5 flex justify-center"><BrandLogo/></h1>
 
         <h2 className="mt-3 text-lg font-semibold text-slate-800">
           {isLoading && amritStaticT("Verifying your email")}

@@ -1,14 +1,14 @@
 
 export const faqs = [
   {
-    question: "What is Amrit Jal?",
+    question: "What is JalVyapar?",
     answer:
-      "Amrit Jal is a business management application designed to help water delivery businesses organise customers, deliveries, jar operations, payments, invoices and everyday business activities in one place.",
+      "JalVyapar is a business management application designed to help water delivery businesses organise customers, deliveries, jar operations, payments, invoices and everyday business activities in one place.",
   },
   {
-    question: "Who can use Amrit Jal?",
+    question: "Who can use JalVyapar?",
     answer:
-      "Amrit Jal is designed for water jar suppliers, RO water businesses, local water distributors and businesses managing regular drinking water deliveries to homes and offices.",
+      "JalVyapar is designed for water jar suppliers, RO water businesses, local water distributors and businesses managing regular drinking water deliveries to homes and offices.",
   },
   {
     question: "Can I manage customer records?",
@@ -21,7 +21,7 @@ export const faqs = [
       "Yes. You can record daily deliveries, track jar quantities and maintain customer-wise delivery records.",
   },
   {
-    question: "Does Amrit Jal support jar management?",
+    question: "Does JalVyapar support jar management?",
     answer:
       "Yes. Jar Management is part of the application's operations toolkit, helping you manage jar-related business operations.",
   },
@@ -33,7 +33,7 @@ export const faqs = [
   {
     question: "Can I generate customer invoices?",
     answer:
-      "Yes. Amrit Jal supports customer invoice creation and billing management. Previous outstanding balances can also be included separately in applicable invoices.",
+      "Yes. JalVyapar supports customer invoice creation and billing management. Previous outstanding balances can also be included separately in applicable invoices.",
   },
   {
     question: "Can I record cash, UPI and bank transfer payments?",
@@ -51,9 +51,9 @@ export const faqs = [
       "Yes. You can record business expenses and review financial activity to maintain better visibility over your business operations.",
   },
   {
-    question: "Does Amrit Jal provide business reports?",
+    question: "Does JalVyapar provide business reports?",
     answer:
-      "Amrit Jal includes reporting and analytics features that help you review business activity and understand your operational and financial records.",
+      "JalVyapar includes reporting and analytics features that help you review business activity and understand your operational and financial records.",
   },
   {
     question: "How do I access the application?",

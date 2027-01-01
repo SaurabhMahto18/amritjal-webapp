@@ -73,7 +73,7 @@ const SECTIONS = [
 
 const DEFAULTS = {
   general: {
-    platform_name: "Amrit Jal",
+    platform_name: "JalVyapar",
     support_email: "",
     support_phone: "",
     website_url: "",
@@ -690,7 +690,7 @@ export default function AdminConfiguration() {
           <div className="mt-3 flex items-start gap-2 rounded-xl border border-slate-200/70 bg-[#faf8f5] p-2.5 text-[11px] leading-relaxed text-slate-500">
             <Info size={13} className="mt-0.5 shrink-0 text-indigo-600" />
             <span>
-              Settings save per category and apply centrally across Amrit Jal.
+              Settings save per category and apply centrally across JalVyapar.
             </span>
           </div>
         </aside>
@@ -738,7 +738,7 @@ export default function AdminConfiguration() {
                     onChange={(value) =>
                       updateField("general", "platform_name", value)
                     }
-                    placeholder="Amrit Jal"
+                    placeholder="JalVyapar"
                   />
                 </Field>
 

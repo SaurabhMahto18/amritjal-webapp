@@ -80,11 +80,11 @@ export default function DeliveriesPage() {
     const oldDescription = previousDescription?.getAttribute("content");
     const oldRobots = previousRobots?.getAttribute("content");
 
-    document.title = "Deliveries | Amrit Jal";
+    document.title = "Deliveries | JalVyapar";
     description.setAttribute("name", "description");
     description.setAttribute(
       "content",
-      "Manage daily customer water deliveries, jar quantities, delivery shifts and customer-wise delivery records in Amrit Jal."
+      "Manage daily customer water deliveries, jar quantities, delivery shifts and customer-wise delivery records in JalVyapar."
     );
     robots.setAttribute("name", "robots");
     robots.setAttribute("content", "noindex, nofollow");

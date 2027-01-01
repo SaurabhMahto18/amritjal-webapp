@@ -31,8 +31,8 @@ export default function EmployeeDetailPage() {
     const robots = previousRobots || document.createElement("meta");
 
     document.title = employee?.name
-      ? `${employee.name} | Amrit Jal`
-      : "Employee Profile | Amrit Jal";
+      ? `${employee.name} | JalVyapar`
+      : "Employee Profile | JalVyapar";
     description.setAttribute("name", "description");
     description.setAttribute(
       "content",

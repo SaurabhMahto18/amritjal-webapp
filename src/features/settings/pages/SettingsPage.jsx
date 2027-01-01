@@ -403,7 +403,7 @@ export default function SettingsPage() {
 
   // SEO metadata
   useEffect(() => {
-    document.title = "Settings | Amrit Jal";
+    document.title = "Settings | JalVyapar";
 
     const setMeta = (name, content) => {
       let element = document.querySelector(`meta[name="${name}"]`);
@@ -417,7 +417,7 @@ export default function SettingsPage() {
 
     setMeta(
       "description",
-      "Manage your Amrit Jal account, agency profile, wallet, bank details, UPI settings and business information."
+      "Manage your JalVyapar account, agency profile, wallet, bank details, UPI settings and business information."
     );
     setMeta("robots", "noindex, nofollow, noarchive");
     setMeta("googlebot", "noindex, nofollow, noarchive");

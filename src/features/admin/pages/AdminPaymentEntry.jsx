@@ -126,7 +126,7 @@ export default function AdminPaymentEntry() {
   // SEO & Private Admin Indexing Guard
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Record Manual Payment | Amrit Jal HQ";
+    document.title = "Record Manual Payment | JalVyapar HQ";
 
     let robotsMeta = document.querySelector('meta[name="robots"]');
     const existed = Boolean(robotsMeta);

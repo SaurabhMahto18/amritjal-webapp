@@ -60,8 +60,8 @@ export default function AdminBusinessDetails() {
     const prevTitle = document.title;
     const bizName = data?.business?.name;
     document.title = bizName
-      ? `${bizName} · Business Inspector | Amrit Jal HQ`
-      : "Business Inspector | Amrit Jal HQ";
+      ? `${bizName} · Business Inspector | JalVyapar HQ`
+      : "Business Inspector | JalVyapar HQ";
 
     let robotsMeta = document.querySelector('meta[name="robots"]');
     const existed = Boolean(robotsMeta);

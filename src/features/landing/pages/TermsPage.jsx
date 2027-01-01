@@ -1,3 +1,4 @@
+import LegalContents from "../components/LegalContents";
 import { PageHeadingArt } from "../components/SubpageIllustration";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
@@ -10,8 +11,8 @@ const termsSections = [
   {
     title: "1. INTRODUCTION AND ACCEPTANCE OF TERMS",
     paragraphs: [
-      "Welcome to Amrit Jal. These Terms and Conditions govern your access to and use of the Amrit Jal website, web application, software, tools and related services (collectively referred to as the \"Services\").",
-      "Amrit Jal is a business management platform designed to help water jar suppliers, RO water businesses, water distributors and delivery-based businesses manage their daily operations.",
+      "Welcome to JalVyapar (by Amrit Jal). These Terms and Conditions govern your access to and use of the JalVyapar website, web application, software, tools and related services (collectively referred to as the \"Services\").",
+      "JalVyapar is a business management platform designed to help water jar suppliers, RO water businesses, water distributors and delivery-based businesses manage their daily operations.",
       "By accessing, registering for or using any part of the Services, you acknowledge that you have read, understood and agreed to these Terms and Conditions. If you do not agree with these terms, you should discontinue using the Services.",
       "These Terms apply to all visitors, registered users, business owners, employees and other individuals accessing the platform."
     ],
@@ -19,9 +20,9 @@ const termsSections = [
   {
     title: "2. DEFINITIONS",
     paragraphs: [
-      "\"Amrit Jal\", \"we\", \"our\" or \"us\" refers to Saurabh Kumar, operating the Amrit Jal application and related services from Barhog, Bind, Nalanda, Bihar, India.",
+      "\"JalVyapar\", \"we\", \"our\" or \"us\" refers to Saurabh Kumar, operating the JalVyapar application and related services from Barhog, Bind, Nalanda, Bihar, India.",
       "\"User\" refers to any person who visits, registers for or uses the website or application.",
-      "\"Business Owner\" refers to the individual or organisation that creates and manages a business account on Amrit Jal.",
+      "\"Business Owner\" refers to the individual or organisation that creates and manages a business account on JalVyapar.",
       "\"Customer\" refers to an individual or organisation whose details are entered into the application by a registered business.",
       "\"Account\" refers to a registered user or business profile created to access the Services.",
       "\"Business Data\" refers to information entered or generated through the platform, including customer details, deliveries, payments, invoices, expenses, employee records and reports.",
@@ -61,7 +62,7 @@ const termsSections = [
       {
         title: "(A) Permitted Use",
         paragraphs: [
-          "You may use Amrit Jal to manage legitimate business activities, including customer records, water jar deliveries, jar operations, employee information, payments, invoices, expenses and business reports.",
+          "You may use JalVyapar to manage legitimate business activities, including customer records, water jar deliveries, jar operations, employee information, payments, invoices, expenses and business reports.",
           "You may use the features available under your account and applicable subscription or access plan."
         ],
       },
@@ -84,7 +85,7 @@ const termsSections = [
         title: "(A) Accuracy of Information",
         paragraphs: [
           "You are responsible for ensuring that customer details, mobile numbers, delivery quantities, payment entries, invoices, employee records and other business information entered into the application are accurate.",
-          "Amrit Jal does not independently verify every business record entered by users."
+          "JalVyapar does not independently verify every business record entered by users."
         ],
       },
       {
@@ -116,7 +117,7 @@ const termsSections = [
       {
         title: "(A) Pricing Plans",
         paragraphs: [
-          "Amrit Jal may offer free access, trial plans and paid subscription plans.",
+          "JalVyapar may offer free access, trial plans and paid subscription plans.",
           "The applicable plan, customer limits, included features and subscription charges will be displayed or communicated through the official platform before purchase.",
           "Features and pricing may differ between plans."
         ],
@@ -148,7 +149,7 @@ const termsSections = [
   {
     title: "7. PAYMENTS, INVOICES AND FINANCIAL RECORDS",
     paragraphs: [
-      "Amrit Jal may provide tools to record customer payments, delivery charges, outstanding balances, invoices, expenses and other financial transactions.",
+      "JalVyapar may provide tools to record customer payments, delivery charges, outstanding balances, invoices, expenses and other financial transactions.",
       "The business owner is responsible for reviewing and verifying all financial entries, calculations, invoice details and payment records.",
       "Recording a payment in the application does not independently confirm that funds have been received by a bank, payment provider or other financial institution.",
       "Any third-party payment gateway or payment service used in connection with the platform may be governed by separate terms and conditions.",
@@ -168,7 +169,7 @@ const termsSections = [
   {
     title: "9. DATA PRIVACY AND SECURITY",
     paragraphs: [
-      "Your use of the Services is also governed by the Amrit Jal Privacy Policy, which explains how information may be collected, used, stored and processed.",
+      "Your use of the Services is also governed by the JalVyapar Privacy Policy, which explains how information may be collected, used, stored and processed.",
       "We take reasonable measures intended to protect application information and maintain the security of our Services.",
       "However, no website, software platform, database or electronic transmission can be guaranteed to be completely secure.",
       "You are responsible for protecting your account credentials, devices and business access permissions.",
@@ -180,7 +181,7 @@ const termsSections = [
     paragraphs: [
       "Certain features may depend on third-party services, including hosting providers, database services, payment gateways, messaging platforms, analytics tools and other external technologies.",
       "Third-party services may have their own terms, privacy policies, availability conditions and technical limitations.",
-      "Amrit Jal is not responsible for independent interruptions, failures or changes in third-party services, except to the extent required by applicable law.",
+      "JalVyapar is not responsible for independent interruptions, failures or changes in third-party services, except to the extent required by applicable law.",
       "Your use of an external service may require you to accept that provider's terms separately."
     ],
   },
@@ -190,7 +191,7 @@ const termsSections = [
       {
         title: "(A) Platform Ownership",
         paragraphs: [
-          "The Amrit Jal name, branding, logos, website design, application interface, software components and original platform content may be protected by applicable intellectual property laws.",
+          "The JalVyapar name, branding, logos, website design, application interface, software components and original platform content may be protected by applicable intellectual property laws.",
           "You may not copy, reproduce, distribute, modify or commercially exploit protected platform material without appropriate written permission."
         ],
       },
@@ -204,7 +205,7 @@ const termsSections = [
       {
         title: "(C) Restrictions",
         paragraphs: [
-          "You must not claim ownership of Amrit Jal branding or represent the platform as your own software.",
+          "You must not claim ownership of JalVyapar branding or represent the platform as your own software.",
           "Unauthorised use of platform content, logos or intellectual property is prohibited."
         ],
       },
@@ -213,7 +214,7 @@ const termsSections = [
   {
     title: "12. SERVICE AVAILABILITY AND MAINTENANCE",
     paragraphs: [
-      "We aim to provide reliable access to Amrit Jal. However, uninterrupted availability cannot be guaranteed.",
+      "We aim to provide reliable access to JalVyapar. However, uninterrupted availability cannot be guaranteed.",
       "The Services may occasionally be unavailable due to maintenance, software updates, infrastructure issues, network failures, security incidents or circumstances outside our reasonable control.",
       "We may update, modify, suspend or discontinue individual features when necessary for maintenance, security, operational or business reasons, subject to applicable law.",
       "We will make reasonable efforts to minimise disruption where practicable."
@@ -231,7 +232,7 @@ const termsSections = [
   {
     title: "14. LIMITATION OF LIABILITY",
     paragraphs: [
-      "To the extent permitted by applicable law, Amrit Jal shall not be liable for indirect, incidental, special or consequential losses arising from the use of, or inability to use, the Services.",
+      "To the extent permitted by applicable law, JalVyapar shall not be liable for indirect, incidental, special or consequential losses arising from the use of, or inability to use, the Services.",
       "This may include loss of business opportunities, loss of anticipated profits, interruption of operations or loss of data, subject to applicable legal requirements.",
       "Nothing in these Terms excludes or limits liability that cannot legally be excluded or limited under applicable law.",
       "You remain responsible for maintaining appropriate business records, verifying important transactions and taking reasonable precautions to protect your information."
@@ -243,12 +244,12 @@ const termsSections = [
       {
         title: "(A) User-Initiated Termination",
         paragraphs: [
-          "You may stop using Amrit Jal and request account closure by contacting the support team.",
+          "You may stop using JalVyapar and request account closure by contacting the support team.",
           "Any outstanding payment obligations or other responsibilities accrued before account closure may continue to apply."
         ],
       },
       {
-        title: "(B) Suspension by Amrit Jal",
+        title: "(B) Suspension by JalVyapar",
         paragraphs: [
           "We may restrict, suspend or terminate access where there is suspected fraud, unauthorised access, security risk, misuse of the Services or a material violation of these Terms.",
           "Where reasonably possible and legally permitted, we may provide notice or an opportunity to resolve the issue."
@@ -274,7 +275,7 @@ const termsSections = [
     title: "17. GOVERNING LAW AND DISPUTES",
     paragraphs: [
       "These Terms and Conditions shall be interpreted in accordance with the laws of India, subject to applicable legal requirements.",
-      "Any disputes arising in connection with the Services should first be raised with the Amrit Jal team so that the parties may attempt to resolve them through good-faith communication.",
+      "Any disputes arising in connection with the Services should first be raised with the JalVyapar team so that the parties may attempt to resolve them through good-faith communication.",
       "Disputes may be brought before courts or authorities having jurisdiction under applicable Indian law. Nothing in these Terms limits any statutory rights or remedies that cannot lawfully be waived."
     ],
   },
@@ -287,9 +288,9 @@ const termsSections = [
   },
 ];
 
-function LegalSection({ section }) {
+function LegalSection({ section, index }) {
   return (
-    <section className="border-b border-[#E7EAE8] pb-6 last:border-b-0">
+    <section id={"policy-section-"+(index+1)} className="jv-policy-chapter border-b border-[#E7EAE8] pb-6 last:border-b-0">
       <h2 className="text-[15px] font-bold leading-7 text-[#173451] sm:text-[17px]">
         {section.title}
       </h2>
@@ -338,7 +339,7 @@ export default function TermsPage() {
 
 
   return (
-    <div className="al-home min-h-screen w-full ap-public">
+    <div className="al-home min-h-screen w-full ap-public jv-legal-page">
       <LandingNavbar />
 
       <main className="relative min-w-0" id="main-content">
@@ -361,7 +362,7 @@ export default function TermsPage() {
               <p className="mt-4 max-w-4xl text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
                 These Terms and Conditions describe the rules,
                 responsibilities and conditions applicable to your
-                access to and use of the Amrit Jal website and
+                access to and use of the JalVyapar website and
                 business management application. Please read them
                 carefully before using our Services.
               </p>
@@ -372,7 +373,7 @@ export default function TermsPage() {
             {/* INTRODUCTION */}
             <div className="py-8">
               <p className="text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
-                Amrit Jal provides digital tools for managing water
+                JalVyapar provides digital tools for managing water
                 delivery and related business operations. By using
                 our platform, you agree to follow these Terms,
                 together with our Privacy Policy and any additional
@@ -381,20 +382,20 @@ export default function TermsPage() {
             </div>
 
             {/* TERMS CONTENT */}
-            <div className="space-y-7">
-              {termsSections.map((section) => (
+            <LegalContents sections={termsSections}><div className="space-y-7">
+              {termsSections.map((section,index) => (
                 <LegalSection
                   key={section.title}
-                  section={section}
+                  section={section} index={index}
                 />
               ))}
-            </div>
+            </div></LegalContents>
 
             {/* PRIVACY LINK */}
             <div className="mt-8 rounded-xl border border-[#E2E8E8] bg-[#F7F8F5] p-5">
               <h2 className="text-[13px] font-bold text-[#173451]">{amritStaticT("Also read our Privacy Policy")}</h2>
 
-              <p className="mt-1.5 text-[13px] leading-6 text-[#64748B]">{amritStaticT("Learn how Amrit Jal handles account information and business data.")}</p>
+              <p className="mt-1.5 text-[13px] leading-6 text-[#64748B]">{amritStaticT("Learn how JalVyapar handles account information and business data.")}</p>
 
               <Link
                 to="/privacy-policy"
@@ -411,7 +412,7 @@ export default function TermsPage() {
               <Link
                 to="/"
                 className="text-[13px] font-semibold text-[#087E85] hover:underline"
-              >{amritStaticT("← Back to Amrit Jal")}</Link>
+              >{amritStaticT("← Back to JalVyapar")}</Link>
             </div>
           </div>
         </section>

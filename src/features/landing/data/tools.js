@@ -9,9 +9,9 @@ export const tools = [
       "Estimate your household's water expense from consumption, jar size and price per jar.",
     category: "Home",
     icon: "water",
-    seoTitle: "Home Water Expense Calculator | Amrit Jal",
+    seoTitle: "Home Water Expense Calculator | JalVyapar",
     seoDescription:
-      "Estimate household water consumption, monthly jar requirements and water expenses with the free Amrit Jal calculator.",
+      "Estimate household water consumption, monthly jar requirements and water expenses with the free JalVyapar calculator.",
     fields: [
       {
         name: "people",
@@ -62,9 +62,9 @@ export const tools = [
       "Record your Total Dissolved Solids (TDS) reading and understand what the number means.",
     category: "Water Quality",
     icon: "flask",
-    seoTitle: "Water TDS Calculator & Checker | Amrit Jal",
+    seoTitle: "Water TDS Calculator & Checker | JalVyapar",
     seoDescription:
-      "Check your water TDS reading with the free Amrit Jal TDS checker and understand the result.",
+      "Check your water TDS reading with the free JalVyapar TDS checker and understand the result.",
     fields: [
       {
         name: "tds",
@@ -86,7 +86,7 @@ export const tools = [
       "Estimate profit from water jar deliveries using sales, jar cost, delivery, staff and other expenses.",
     category: "Business",
     icon: "truck",
-    seoTitle: "Water Jar Delivery Profit Calculator | Amrit Jal",
+    seoTitle: "Water Jar Delivery Profit Calculator | JalVyapar",
     seoDescription:
       "Calculate water jar delivery revenue, expenses and estimated monthly profit using this free business calculator.",
     fields: [
@@ -147,7 +147,7 @@ export const tools = [
       "Enter a pH reading and see where it falls on the 0–14 pH scale.",
     category: "Water Quality",
     icon: "ph",
-    seoTitle: "Water pH Calculator & Checker | Amrit Jal",
+    seoTitle: "Water pH Calculator & Checker | JalVyapar",
     seoDescription:
       "Check your water pH reading and understand its position on the acidic, neutral and alkaline scale.",
     fields: [

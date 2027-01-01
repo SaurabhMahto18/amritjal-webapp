@@ -38,7 +38,7 @@ export default function ReportsPage() {
   useEffect(() => {
     const previousTitle = document.title;
     const description =
-      "Monthly business, sales, delivery, payment, expense and employee reports for Amrit Jal.";
+      "Monthly business, sales, delivery, payment, expense and employee reports for JalVyapar.";
 
     let meta = document.querySelector('meta[name="description"]');
     let robots = document.querySelector('meta[name="robots"]');
@@ -58,7 +58,7 @@ export default function ReportsPage() {
     const previousDescription = meta.content;
     const previousRobots = robots.content;
 
-    document.title = "Monthly Reports | Amrit Jal";
+    document.title = "Monthly Reports | JalVyapar";
     meta.content = description;
     robots.content = "noindex,nofollow";
 

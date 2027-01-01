@@ -104,7 +104,7 @@ export default function ExpensesPage() {
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Expenses | Amrit Jal";
+    document.title = "Expenses | JalVyapar";
     return () => {
       document.title = prevTitle;
     };

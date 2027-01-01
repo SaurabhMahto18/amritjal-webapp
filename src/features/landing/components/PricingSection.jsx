@@ -266,7 +266,7 @@ export default function PricingSection() {
             <Droplets size={15} />{" " + amritStaticT("PRICING FOR WATER BUSINESSES")}</span>
           <h2 id="pricing-heading" className="mt-5 text-3xl font-black tracking-tight text-[#202B2A] sm:text-4xl lg:text-5xl">{amritStaticT("Simple plans.") + " "}<span className="text-[#087E80]">{amritStaticT("Room to grow.")}</span>
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">{amritStaticT("Choose an Amrit Jal plan based on your customer base and the needs of your water delivery business.")}</p>
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">{amritStaticT("Choose an JalVyapar plan based on your customer base and the needs of your water delivery business.")}</p>
         </header>
 
         <div className="mt-6 flex justify-center px-4 sm:mt-10">

@@ -30,10 +30,10 @@ import { authService } from "../services/authService";
 import { beginGoogleSignupIntent, consumeGoogleSignupIntent, GOOGLE_SIGNUP_INTENT_KEY } from "../services/googleSignupIntent";
 import TermsAcceptance from "../components/TermsAcceptance";
 
-const SEO_TITLE = "Create Account | Amrit Jal";
+const SEO_TITLE = "Create Account | JalVyapar";
 
 const SEO_DESCRIPTION =
-  "Create your Amrit Jal account to manage water delivery, customers, jar inventory and business payments.";
+  "Create your JalVyapar account to manage water delivery, customers, jar inventory and business payments.";
 
 function updateMeta(name, content, attribute = "name") {
   let element = document.head.querySelector(
@@ -977,7 +977,7 @@ export default function SignupPage() {
           </div>
 
           <p className="mt-5 text-center text-xs leading-5 text-slate-400">
-            {t("By creating an account, you agree to use Amrit Jal responsibly.")}
+            {t("By creating an account, you agree to use JalVyapar responsibly.")}
           </p>
 
     </AuthShell>

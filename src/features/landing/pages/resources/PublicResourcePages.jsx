@@ -22,9 +22,9 @@ const topics = [
 ];
 
 const faqs = [
-  { category: "Getting started", q: "Who is Amrit Jal for?", a: "Amrit Jal is designed for RO water suppliers, jar, bottle and can delivery businesses, custom water products and water distribution operators.", to: "/features", action: "Explore all features" },
+  { category: "Getting started", q: "Who is JalVyapar for?", a: "JalVyapar is designed for RO water suppliers, jar, bottle and can delivery businesses, custom water products and water distribution operators.", to: "/features", action: "Explore all features" },
   { category: "Getting started", q: "How do I create a business account?", a: "Use Create account to submit your business registration for review. After approval, sign in with your business account and follow the on-screen instructions.", to: "/signup", action: "Create account" },
-  { category: "Getting started", q: "Does Amrit Jal support different languages?", a: "The webapp offers English, Hindi and Hinglish, with light and dark appearance settings.", to: "/", action: "Back to home" },
+  { category: "Getting started", q: "Does JalVyapar support different languages?", a: "The webapp offers English, Hindi and Hinglish, with light and dark appearance settings.", to: "/", action: "Back to home" },
   { category: "Daily operations", q: "Can I record daily and bulk deliveries?", a: "Yes. Customer management, groups and daily or bulk delivery workflows are available. Plan limits may apply.", to: "/solutions/delivery-management", action: "Explore delivery management" },
   { category: "Daily operations", q: "Can I track empty jars and payments?", a: "Yes. The workspace includes jar management, delivery records, customer payments and ledger tools.", to: "/solutions/water-jar-suppliers", action: "Explore jar management" },
   { category: "Daily operations", q: "Can I manage custom water products?", a: "The workspace supports product records and different container types, with assigned customer rates and default quantities. Check the available product and stock settings for your business.", to: "/solutions/water-distribution", action: "Explore water distribution" },
@@ -101,7 +101,7 @@ function Art({ kind = "dashboard", Icon = Droplets, hero = false }) {
 function PageFrame({ title, kicker, lead, art, Icon, children }) {
 
   const { t } = useLanguage();
-  return <div className="al-home arp-page min-h-screen w-full">
+  return <div className="al-home arp-page min-h-screen w-full" data-resource={art}>
     <LandingNavbar/>
     <main id="main-content">
       <section className="arp-hero">
@@ -110,6 +110,7 @@ function PageFrame({ title, kicker, lead, art, Icon, children }) {
           <Art kind={art} Icon={Icon} hero/>
         </div>
       </section>
+      <div className="jv-resource-directory"><nav className="arp-shell" aria-label={t("Company & Help")}>{[["About","/about","water"],["Contact","/contact","mail"],["Help Center","/help","question"],["Business Guides","/guides","guide"]].map(([name,path,key])=><Link key={path} className="jv-resource-tab" aria-current={art===key?"page":undefined} to={path}>{t(name)}<ArrowRight size={15}/></Link>)}</nav></div>
       {children}
     </main>
     <LandingFooter/>
@@ -125,20 +126,20 @@ function ResourceCard({ icon: Icon, art, title, body, to, action }) {
 }
 function EndPanel({ title, body, to, action, secondaryTo, secondaryAction }) {
   const { t } = useLanguage();
-  return <section className="arp-section arp-section--plain"><div className="arp-shell"><div className="arp-end"><div><p className="arp-kicker"><Droplets size={16}/> {t("Amrit Jal")}</p><h2>{t(title)}</h2><p>{t(body)}</p></div><div className="arp-actions"><Link className="al-button primary" to={to}>{t(action)} <ArrowRight size={17}/></Link>{secondaryTo && <Link className="al-button secondary" to={secondaryTo}>{t(secondaryAction)}</Link>}</div></div></div></section>;
+  return <section className="arp-section arp-section--plain"><div className="arp-shell"><div className="arp-end"><div><p className="arp-kicker"><Droplets size={16}/> {t("JalVyapar")}</p><h2>{t(title)}</h2><p>{t(body)}</p></div><div className="arp-actions"><Link className="al-button primary" to={to}>{t(action)} <ArrowRight size={17}/></Link>{secondaryTo && <Link className="al-button secondary" to={secondaryTo}>{t(secondaryAction)}</Link>}</div></div></div></section>;
 }
 
 export function AboutPage() {
   const { t } = useLanguage();
-  return <PageFrame title="About Amrit Jal" kicker="About" lead="A business management workspace built around the real daily needs of water suppliers and water delivery teams." art="water" Icon={Droplets}>
-    <Section title="Business records, not scattered registers" subtitle="Amrit Jal brings everyday water supply operations into one organised workspace.">
+  return <PageFrame title="About JalVyapar" kicker="About" lead="A business management workspace built around the real daily needs of water suppliers and water delivery teams." art="water" Icon={Droplets}>
+    <Section title="Business records, not scattered registers" subtitle="JalVyapar brings everyday water supply operations into one organised workspace.">
       <div className="arp-story">
-        <div className="arp-story-copy"><h3>{t("Designed around water delivery businesses")}</h3><p>{t("From customer profiles and daily delivery entries to empty jars, billing, collections and operating expenses, water businesses need records that connect to each other.")}</p><p>{t("Amrit Jal is a business software platform that helps organise those activities. The public website explains the product; the account workspace is where business records are maintained.")}</p><Link to="/how-it-works" className="arp-link">{t("See how it works")} <ArrowRight size={15}/></Link></div>
+        <div className="arp-story-copy"><h3>{t("Designed around water delivery businesses")}</h3><p>{t("From customer profiles and daily delivery entries to empty jars, billing, collections and operating expenses, water businesses need records that connect to each other.")}</p><p>{t("JalVyapar is a business software platform that helps organise those activities. The public website explains the product; the account workspace is where business records are maintained.")}</p><Link to="/how-it-works" className="arp-link">{t("See how it works")} <ArrowRight size={15}/></Link></div>
         <Art kind="dashboard" Icon={LayoutDashboard} hero/>
       </div>
     </Section>
     <Section title="What the workspace brings together" subtitle="Explore the tools available for water jar, bottle, can and other water product businesses." tone="blue"><div className="arp-grid grid gap-3 min-w-0">{topics.map(topic=><ResourceCard key={topic.title} {...topic}/>)}</div></Section>
-    <Section title="Explore before you decide" subtitle="Get a better feel for what Amrit Jal offers and find the plan that suits your needs.">
+    <Section title="Explore before you decide" subtitle="Get a better feel for what JalVyapar offers and find the plan that suits your needs.">
       <div className="arp-grid grid gap-3 min-w-0">
         <ResourceCard icon={LayoutDashboard} art="dashboard" title="Dashboard Preview" body="Look around the illustrative customer, delivery and inventory views." to="/dashboard-preview" action="Explore dashboard preview"/>
         <ResourceCard icon={BookOpen} art="guide" title="Business Guides" body="Find practical ways to organise your everyday water business records." to="/guides" action="Read business guides"/>
@@ -152,7 +153,7 @@ export function AboutPage() {
 export function ContactPage() {
   const { t } = useLanguage();
   const mailHref = "mailto:" + supportEmail;
-  return <PageFrame title="Get in touch with Amrit Jal" kicker="Contact & Support" lead="Have a question about the product or need help with your workspace? Use the available support channel below." art="mail" Icon={Headphones}>
+  return <PageFrame title="Get in touch with JalVyapar" kicker="Contact & Support" lead="Have a question about the product or need help with your workspace? Use the available support channel below." art="mail" Icon={Headphones}>
     <Section title="Contact channel" subtitle="Contact the team directly using the published email address." tone="blue">
       <div className="arp-contact">
         <div><span className="arp-contact-label"><Mail size={17}/> {t("Email Support")}</span><h3><a href={mailHref}>{supportEmail}</a></h3><p>{t("Product enquiries and assistance")}</p><a className="al-button primary" href={mailHref}>{t("Compose email")} <ArrowUpRight size={16}/></a><p className="arp-note">{t("Opens your email application. No message is sent automatically.")}</p></div>
@@ -183,7 +184,7 @@ export function HelpCenterPage() {
     return faqs.filter(faq=>(!category || faq.category===category) && (!term || [faq.q,faq.a,faq.category,t(faq.q),t(faq.a),t(faq.category)].join(" ").toLowerCase().includes(term)));
   }, [query,category,t]);
 
-  return <PageFrame title="Amrit Jal Help Center" kicker="Help Center" lead="Find practical answers about the water business workspace, getting started, daily entries, billing and account support." art="question" Icon={CircleHelp}>
+  return <PageFrame title="JalVyapar Help Center" kicker="Help Center" lead="Find practical answers about the water business workspace, getting started, daily entries, billing and account support." art="question" Icon={CircleHelp}>
     <Section title="Find an answer" subtitle="Search the questions below or select a category." tone="blue">
       <div className="arp-search"><div className="arp-search-field"><Search size={19}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} aria-label={t("Search questions")} placeholder={t("Search questions")}/>{query&&<button type="button" aria-label={t("Clear search")} onClick={()=>setQuery("")}><X size={18}/></button>}</div>
       <div className="arp-category-group" aria-label={t("Question categories")}>{[["","All"],...categories.map(c=>[c,c])].map(([value,label])=><button key={label} type="button" aria-pressed={category===value} className={category===value?"arp-chip arp-chip--active":"arp-chip"} onClick={()=>setCategory(value)}>{t(label)}</button>)}</div></div>

@@ -1,9 +1,10 @@
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, ArrowRight, Droplets, FileQuestion, LoaderCircle, RefreshCw, ShieldAlert, WifiOff } from "lucide-react";
+import { AlertCircle, ArrowRight, FileQuestion, LoaderCircle, RefreshCw, ShieldAlert, WifiOff } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import LanguageToggle from "./LanguageToggle";
 import ThemeToggle from "./ThemeToggle";
+import { BrandLogo } from "./BrandLogo";
 import { APP_STATES, resolveAppStateKind } from "./appState";
 
 const tones = {
@@ -57,10 +58,7 @@ export default function AppStatePage({
     <main data-app-state={stateKind} className="flex min-h-screen min-h-dvh flex-col bg-slate-50 text-slate-900">
       <header className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
         <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm">
-            <Droplets size={22} strokeWidth={2.1} />
-          </span>
-          <span className="text-base font-extrabold tracking-tight text-slate-900">Amrit Jal</span>
+          <BrandLogo/>
         </div>
         <div className="flex items-center gap-2">
           <LanguageToggle compact className="w-[112px]" />
@@ -93,7 +91,7 @@ export default function AppStatePage({
           </div>}
         </section>
       </div>
-      <footer className="pb-5 text-center text-xs font-medium text-slate-500">Amrit Jal</footer>
+      <footer className="pb-5 text-center text-xs font-medium text-slate-500">JalVyapar</footer>
     </main>
   );
 }

@@ -98,7 +98,7 @@ export default function BusinessChallengesSection() {
             <span className="text-[#0C9295]">{amritStaticT("better management.")}</span>
           </h2>
 
-          <p className="mt-5 max-w-[490px] text-[14px] leading-7 text-[#647789] sm:text-[15px]">{amritStaticT("Registers, spreadsheets and scattered messages make everyday work harder than it needs to be. Bring your customers, deliveries, inventory and payments together with Amrit Jal.")}</p>
+          <p className="mt-5 max-w-[490px] text-[14px] leading-7 text-[#647789] sm:text-[15px]">{amritStaticT("Registers, spreadsheets and scattered messages make everyday work harder than it needs to be. Bring your customers, deliveries, inventory and payments together with JalVyapar.")}</p>
 
           {/* Highlight */}
           <div className="mt-6 flex max-w-[470px] items-center gap-3 rounded-2xl border border-[#DCEBEF] bg-white p-4 shadow-[0_5px_20px_rgba(7,27,45,0.035)]">
@@ -178,7 +178,7 @@ export default function BusinessChallengesSection() {
 
                       <div className="min-w-0">
                         <div className="mb-1.5 flex items-center gap-2">
-                          <span className="text-[9px] font-extrabold uppercase tracking-[0.13em] text-[#087E80]">{amritStaticT("With Amrit Jal")}</span>
+                          <span className="text-[9px] font-extrabold uppercase tracking-[0.13em] text-[#087E80]">{amritStaticT("With JalVyapar")}</span>
                         </div>
 
                         <p className="text-[11px] font-semibold leading-[1.7] text-[#385B60] sm:text-xs">

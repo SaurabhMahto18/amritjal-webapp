@@ -32,9 +32,9 @@ function useAnnouncementSEO() {
   useEffect(() => {
     const previousTitle = document.title;
     const description =
-      "View important platform announcements, billing updates, maintenance notices and business updates from Amrit Jal.";
+      "View important platform announcements, billing updates, maintenance notices and business updates from JalVyapar.";
 
-    document.title = "Announcements | Amrit Jal";
+    document.title = "Announcements | JalVyapar";
 
     const updateMeta = (name, content) => {
       let element = document.querySelector(`meta[name="${name}"]`);
@@ -299,7 +299,7 @@ function AnnouncementDetails({ announcement, onClose }) {
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-white sm:text-sm">{amritStaticT("Announcement Notice")}</h3>
               <p className="text-[10px] text-slate-400">
-                Amrit Jal Communication Centre
+                JalVyapar Communication Centre
               </p>
             </div>
           </div>
@@ -378,7 +378,7 @@ function AnnouncementDetails({ announcement, onClose }) {
 function EmptyState({ hasFilters, activeFilter, onClear }) {
   const { t: amritStaticT } = useAmritStaticLanguage();
   let title = "No announcements yet";
-  let description = "New updates from the Amrit Jal team will appear here.";
+  let description = "New updates from the JalVyapar team will appear here.";
 
   if (hasFilters) {
     title = "No matching announcements";

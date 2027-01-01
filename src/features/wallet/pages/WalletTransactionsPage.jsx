@@ -37,7 +37,7 @@ export default function WalletTransactionsPage() {
   // SEO: Private Wallet Transactions Page
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = "Wallet Transactions | Amrit Jal";
+    document.title = "Wallet Transactions | JalVyapar";
 
     const setMeta = (name, content) => {
       let element = document.head.querySelector(`meta[name="${name}"]`);
@@ -64,7 +64,7 @@ export default function WalletTransactionsPage() {
     const cleanups = [
       setMeta(
         "description",
-        "View and manage wallet transactions, filter payments and review transaction history in Amrit Jal."
+        "View and manage wallet transactions, filter payments and review transaction history in JalVyapar."
       ),
       setMeta("robots", "noindex, nofollow"),
       setMeta("googlebot", "noindex, nofollow"),

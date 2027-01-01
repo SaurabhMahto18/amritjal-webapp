@@ -75,11 +75,11 @@ export default function EmployeesPage() {
     const oldDescription = previousDescription?.getAttribute("content");
     const oldRobots = previousRobots?.getAttribute("content");
 
-    document.title = "Employees | Amrit Jal";
+    document.title = "Employees | JalVyapar";
     description.setAttribute("name", "description");
     description.setAttribute(
       "content",
-      "Manage employee profiles, fixed monthly salaries, personal expenses and daily jar dispatch in Amrit Jal."
+      "Manage employee profiles, fixed monthly salaries, personal expenses and daily jar dispatch in JalVyapar."
     );
     robots.setAttribute("name", "robots");
     robots.setAttribute("content", "noindex, nofollow");

@@ -95,7 +95,7 @@ export default function HeroSection() {
 
             <img
               src="/images/landing/dashboard-desktop.png"
-              alt={amritStaticT("Amrit Jal desktop dashboard")}
+              alt={amritStaticT("JalVyapar desktop dashboard (demo account)")}
               className="block h-auto w-full object-contain"
               loading="eager"
               fetchPriority="high"
@@ -108,7 +108,7 @@ export default function HeroSection() {
 
             <img
               src="/images/landing/dashboard-mobile.png"
-              alt={amritStaticT("Amrit Jal mobile dashboard")}
+              alt={amritStaticT("JalVyapar mobile dashboard (demo account)")}
               className="block h-auto w-full object-contain"
               loading="eager"
             />

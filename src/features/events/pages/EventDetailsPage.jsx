@@ -182,7 +182,7 @@ export default function EventDetailsPage() {
     const previousDescription = descriptionMeta?.content;
     const previousRobots = robotsMeta?.content;
 
-    document.title = `${eventName} | Event Details | Amrit Jal`;
+    document.title = `${eventName} | Event Details | JalVyapar`;
 
     if (descriptionMeta) {
       descriptionMeta.content = `Manage bookings, deliveries, payments and details for ${eventName}.`;

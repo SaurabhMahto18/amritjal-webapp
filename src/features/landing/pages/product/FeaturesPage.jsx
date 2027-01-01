@@ -217,9 +217,9 @@ const workflow = [
 
 const faqs = [
   {
-    question: "What is Amrit Jal?",
+    question: "What is JalVyapar?",
     answer:
-      "Amrit Jal is a water delivery and jar business management platform designed to help water jar suppliers, RO water businesses and distributors organise their daily business operations.",
+      "JalVyapar is a water delivery and jar business management platform designed to help water jar suppliers, RO water businesses and distributors organise their daily business operations.",
   },
   {
     question: "Which business activities can I manage?",
@@ -229,10 +229,10 @@ const faqs = [
   {
     question: "Can I manage customer delivery records?",
     answer:
-      "Yes. Amrit Jal helps you maintain customer-wise delivery records and track delivery quantities and history.",
+      "Yes. JalVyapar helps you maintain customer-wise delivery records and track delivery quantities and history.",
   },
   {
-    question: "Is Amrit Jal suitable for small water jar businesses?",
+    question: "Is JalVyapar suitable for small water jar businesses?",
     answer:
       "Yes. The platform is designed for water jar suppliers, RO water businesses and water distributors looking to organise their business operations.",
   },
@@ -242,7 +242,7 @@ const faqs = [
       "The separate route management, load/unload, employee payments, employee leaves and bulk reports pages are not yet complete. Employee detail screens offer their own supported records. Business account access and plan eligibility apply.",
   },
   {
-    question: "Can I access Amrit Jal from mobile?",
+    question: "Can I access JalVyapar from mobile?",
     answer:
       "The landing experience is designed to be responsive across mobile, tablet and desktop screens. Application access depends on your account and supported platform features.",
   },
@@ -347,7 +347,7 @@ export default function FeaturesPage() {
 
 
   return (
-    <div className="al-home min-h-screen w-full ap-public">
+    <div className="al-home min-h-screen w-full ap-public jv-features-page">
       <LandingNavbar />
 
       <main className="relative min-w-0">
@@ -421,7 +421,7 @@ export default function FeaturesPage() {
 
                       <div>
                         <p className="text-xs font-extrabold text-white">
-                          Amrit Jal
+                          JalVyapar
                         </p>
                         <p className="mt-0.5 text-[9px] text-[#8FA8B8]">{amritStaticT("Business Overview")}</p>
                       </div>
@@ -590,7 +590,7 @@ export default function FeaturesPage() {
               <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Get your business organised")}<span className="block text-[#087E80]">{amritStaticT("in three simple steps.")}</span>
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-[#718596]">{amritStaticT("Bring your everyday business activities into one organised workflow with Amrit Jal. Some workflows depend on your plan and account access.")}</p>
+              <p className="mt-4 text-sm leading-7 text-[#718596]">{amritStaticT("Bring your everyday business activities into one organised workflow with JalVyapar. Some workflows depend on your plan and account access.")}</p>
             </div>
 
             <WorkflowShowcase steps={workflow.map(item=>[item.number,item.icon,item.title,item.description])} t={amritStaticT}/>
@@ -608,7 +608,7 @@ export default function FeaturesPage() {
               <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Designed around your")}<span className="block text-[#087E80]">{amritStaticT("everyday operations.")}</span>
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-[#718596]">{amritStaticT("Whether you supply water jars locally or manage a distribution business, Amrit Jal helps you keep important business activities organised.")}</p>
+              <p className="mt-4 text-sm leading-7 text-[#718596]">{amritStaticT("Whether you supply water jars locally or manage a distribution business, JalVyapar helps you keep important business activities organised.")}</p>
 
               <Link
                 to="/solutions/water-jar-suppliers"
@@ -676,7 +676,7 @@ export default function FeaturesPage() {
 
               <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] text-[#071B2D] sm:text-4xl">{amritStaticT("Questions about our features")}</h2>
 
-              <p className="mt-3 text-sm leading-7 text-[#718596]">{amritStaticT("Find answers about the Amrit Jal platform and its business management capabilities.")}</p>
+              <p className="mt-3 text-sm leading-7 text-[#718596]">{amritStaticT("Find answers about the JalVyapar platform and its business management capabilities.")}</p>
             </div>
 
             <div className="ap-faq-art-wrap"><FAQArt/></div>
@@ -722,7 +722,7 @@ export default function FeaturesPage() {
               <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] text-white sm:text-4xl">{amritStaticT("Ready to organise your")}<span className="block text-[#13B8BA]">{amritStaticT("water business?")}</span>
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-[#A7B8C5]">{amritStaticT("Bring your customers, deliveries, inventory and business records together with Amrit Jal.")}</p>
+              <p className="mt-4 text-sm leading-7 text-[#A7B8C5]">{amritStaticT("Bring your customers, deliveries, inventory and business records together with JalVyapar.")}</p>
 
               <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link

@@ -16,7 +16,7 @@ test('25 unique public routes (draft policies excluded from indexing) with canon
     assert.equal(meta.canonical, origin + route);
     assert.equal(meta.robots, DRAFT_PUBLIC_ROUTES.includes(route) ? 'noindex, follow' : 'index, follow');
     assert.ok(meta.description.length > 50);
-    assert.equal(meta.social['og:image'], origin + '/amrit-jal-logo-512.png');
+    assert.equal(meta.social['og:image'], origin + '/jalvyapar-icon-512.png');
     assert.ok(!JSON.stringify(meta.schema).includes('aggregateRating'));
     titles.add(meta.title);
   }
@@ -36,7 +36,7 @@ test('single HTML head, existing logo assets, valid sitemap only public', () => 
   assert.equal((index.match(/<head>/g) || []).length, 1);
   assert.ok(!index.includes('YOUR-DOMAIN'));
   assert.ok(index.includes('amrit_jal_theme_v1'));
-  for (const asset of ['/favicon.ico','/amrit-jal-logo.svg','/amrit-jal-logo-32.png','/amrit-jal-logo-180.png','/amrit-jal-logo-512.png']) {
+  for (const asset of ['/favicon.ico','/jalvyapar-icon.svg','/jalvyapar-icon-32.png','/jalvyapar-icon-180.png','/jalvyapar-icon-512.png']) {
     assert.ok(fs.existsSync('public'+asset));
   }
   const sitemap = fs.readFileSync('public/sitemap.xml', 'utf8');

@@ -24,7 +24,7 @@ export const dateText = (value) => {
 
 // Main page layout
 export function PageShell({
-  eyebrow = "Amrit Jal · Subscription",
+  eyebrow = "JalVyapar · Subscription",
   title,
   subtitle,
   action,

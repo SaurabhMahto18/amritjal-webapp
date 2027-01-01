@@ -265,7 +265,7 @@ export default function PrinterSettings() {
               <h1 className="text-2xl font-bold text-[#24262B]">{amritStaticT("Printer Settings")}</h1>
 
               <p className="text-sm text-gray-500">
-                Amrit Jal Bluetooth thermal printer
+                JalVyapar Bluetooth thermal printer
               </p>
             </div>
           </div>
@@ -478,7 +478,7 @@ export default function PrinterSettings() {
         )}
 
         <p className="text-center text-xs text-gray-500">
-          Amrit Jal · Thermal Printer Configuration
+          JalVyapar · Thermal Printer Configuration
         </p>
       </div>
     </div>

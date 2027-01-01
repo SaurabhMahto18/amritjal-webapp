@@ -67,9 +67,9 @@ const displayDate = (value) => {
 };
 
 const SEO = {
-  title: "Payments | Amrit Jal",
+  title: "Payments | JalVyapar",
   description:
-    "Manage customer payments, cash collections, UPI transfers, bank payments, payment records and printable receipts in Amrit Jal.",
+    "Manage customer payments, cash collections, UPI transfers, bank payments, payment records and printable receipts in JalVyapar.",
   robots: "noindex, nofollow, noarchive",
 };
 

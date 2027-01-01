@@ -1,3 +1,4 @@
+import LegalContents from "../components/LegalContents";
 import { PageHeadingArt } from "../components/SubpageIllustration";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 
@@ -10,9 +11,9 @@ const privacySections = [
   {
     title: "1. INTRODUCTION",
     paragraphs: [
-      "Amrit Jal is operated by Saurabh Kumar in Barhog, Bind, Nalanda, Bihar, India. We respect your privacy and are committed to handling personal and business information responsibly.",
-      "This Privacy Policy explains what information may be collected, how it may be used, stored, shared and protected when you visit our website or use the Amrit Jal business management application.",
-      "Amrit Jal provides digital management tools for water jar suppliers, RO water businesses, water distributors and other delivery-based businesses.",
+      "JalVyapar (by Amrit Jal) is operated by Saurabh Kumar in Barhog, Bind, Nalanda, Bihar, India. We respect your privacy and are committed to handling personal and business information responsibly.",
+      "This Privacy Policy explains what information may be collected, how it may be used, stored, shared and protected when you visit our website or use the JalVyapar business management application.",
+      "JalVyapar provides digital management tools for water jar suppliers, RO water businesses, water distributors and other delivery-based businesses.",
       "By accessing or using our Services, you acknowledge that you have read this Privacy Policy. This policy should be read together with our Terms and Conditions."
     ],
   },
@@ -22,7 +23,7 @@ const privacySections = [
       {
         title: "(A) Personal Information",
         paragraphs: [
-          "When you register for or use Amrit Jal, we may collect personal information such as your name, mobile number, email address and other contact details.",
+          "When you register for or use JalVyapar, we may collect personal information such as your name, mobile number, email address and other contact details.",
           "We may also collect information that you voluntarily provide when contacting our support team, requesting a demo or communicating with us.",
           "Account authentication may involve your email address, credentials supplied to the authentication service, account identifiers, verification status and session information. If you use Google sign-in, the authentication provider may supply identification information permitted by that sign-in process."
         ],
@@ -62,7 +63,7 @@ const privacySections = [
   {
     title: "3. HOW WE USE YOUR INFORMATION",
     paragraphs: [
-      "We may use the information collected through Amrit Jal for the following purposes:"
+      "We may use the information collected through JalVyapar for the following purposes:"
     ],
     bullets: [
       "To create, manage and authenticate user and business accounts.",
@@ -83,7 +84,7 @@ const privacySections = [
       {
         title: "(A) Business User Responsibility",
         paragraphs: [
-          "Business owners and authorised users are responsible for the information they enter into Amrit Jal.",
+          "Business owners and authorised users are responsible for the information they enter into JalVyapar.",
           "You should ensure that customer and employee information is collected and processed lawfully and that appropriate permissions or notices are provided where required."
         ],
       },
@@ -110,7 +111,7 @@ const privacySections = [
         title: "(A) Electronic Storage",
         paragraphs: [
           "Information submitted through the application may be stored and processed using electronic databases and infrastructure services.",
-          "Amrit Jal may use third-party technology providers for hosting, database management, application infrastructure and related technical services."
+          "JalVyapar may use third-party technology providers for hosting, database management, application infrastructure and related technical services."
         ],
       },
       {
@@ -176,7 +177,7 @@ const privacySections = [
       "Security measures may include access restrictions, authentication mechanisms, infrastructure safeguards and other controls appropriate to the Services.",
       "However, no internet transmission, electronic storage system or software platform can be guaranteed to be completely secure.",
       "Users are responsible for maintaining strong passwords, protecting login credentials, using trusted devices and restricting access to authorised individuals.",
-      "If you suspect unauthorised access to your account, you should contact the Amrit Jal team promptly."
+      "If you suspect unauthorised access to your account, you should contact the JalVyapar team promptly."
     ],
   },
   {
@@ -228,14 +229,14 @@ const privacySections = [
     paragraphs: [
       "Our website or application may contain links to third-party websites, platforms or services.",
       "These external services operate independently and may have their own privacy policies, security practices and terms of use.",
-      "We are not responsible for the privacy practices or content of third-party websites that are not operated by Amrit Jal.",
+      "We are not responsible for the privacy practices or content of third-party websites that are not operated by JalVyapar.",
       "We recommend reviewing the relevant privacy policy before providing personal information to any external service."
     ],
   },
   {
     title: "12. CHILDREN'S PRIVACY",
     paragraphs: [
-      "Amrit Jal is designed for business management and is not intended to be directed towards children.",
+      "JalVyapar is designed for business management and is not intended to be directed towards children.",
       "We do not knowingly seek to collect personal information directly from children in connection with independent account registration.",
       "If you believe that a child's personal information has been submitted to the platform without appropriate authorisation, please contact us so that the matter can be reviewed."
     ],
@@ -260,16 +261,16 @@ const privacySections = [
   {
     title: "15. CONTACT AND PRIVACY REQUESTS",
     paragraphs: [
-      "For questions about this Privacy Policy, access or correction requests, or grievances about data handling, contact Saurabh Kumar, the Amrit Jal support and grievance contact, at care.amritjal@gmail.com (Barhog, Bind, Nalanda, Bihar, India).",
+      "For questions about this Privacy Policy, access or correction requests, or grievances about data handling, contact Saurabh Kumar, the JalVyapar support and grievance contact, at care.amritjal@gmail.com (Barhog, Bind, Nalanda, Bihar, India).",
       "Please provide sufficient information about your request so that we can identify the relevant account and review the matter.",
       "We may request reasonable verification before disclosing or modifying personal information."
     ],
   },
 ];
 
-function PrivacySection({ section }) {
+function PrivacySection({ section, index }) {
   return (
-    <section className="border-b border-[#E7EAE8] pb-6 last:border-b-0">
+    <section id={"policy-section-"+(index+1)} className="jv-policy-chapter border-b border-[#E7EAE8] pb-6 last:border-b-0">
       <h2 className="text-[15px] font-bold leading-7 text-[#173451] sm:text-[17px]">
         {section.title}
       </h2>
@@ -339,7 +340,7 @@ export default function PrivacyPolicyPage() {
 
 
   return (
-    <div className="al-home min-h-screen w-full ap-public">
+    <div className="al-home min-h-screen w-full ap-public jv-legal-page">
       <LandingNavbar />
 
       <main className="relative min-w-0">
@@ -360,7 +361,7 @@ export default function PrivacyPolicyPage() {
               <h1 className="mt-3 text-[27px] font-bold tracking-tight text-[#173451] sm:text-[32px]">{amritStaticT("Privacy Policy")}</h1>
 
               <p className="mt-4 max-w-4xl text-[13px] leading-[1.8] text-[#405168] sm:text-[14px] sm:leading-[1.75]">
-                This Privacy Policy explains how Amrit Jal collects,
+                This Privacy Policy explains how JalVyapar collects,
                 uses, stores, processes and protects information when
                 you visit our website or use our business management
                 application. Please read this document carefully
@@ -376,26 +377,26 @@ export default function PrivacyPolicyPage() {
                 We recognise that personal information and business
                 records are important. This policy describes the
                 categories of information that may be processed
-                through Amrit Jal and the responsibilities of both
+                through JalVyapar and the responsibilities of both
                 the platform and its users.
               </p>
             </div>
 
             {/* POLICY CONTENT */}
-            <div className="space-y-7">
-              {privacySections.map((section) => (
+            <LegalContents sections={privacySections}><div className="space-y-7">
+              {privacySections.map((section,index) => (
                 <PrivacySection
                   key={section.title}
-                  section={section}
+                  section={section} index={index}
                 />
               ))}
-            </div>
+            </div></LegalContents>
 
             {/* TERMS LINK */}
             <div className="mt-8 rounded-xl border border-[#E2E8E8] bg-[#F7F8F5] p-5">
               <h2 className="text-sm font-bold text-[#173451]">{amritStaticT("Also read our Terms & Conditions")}</h2>
 
-              <p className="mt-2 text-sm leading-6 text-[#64748B]">{amritStaticT("Understand the rules and conditions governing your use of Amrit Jal.")}</p>
+              <p className="mt-2 text-sm leading-6 text-[#64748B]">{amritStaticT("Understand the rules and conditions governing your use of JalVyapar.")}</p>
 
               <Link
                 to="/terms"
@@ -413,7 +414,7 @@ export default function PrivacyPolicyPage() {
               <Link
                 to="/"
                 className="text-sm font-semibold text-[#087E85] hover:underline"
-              >{amritStaticT("← Back to Amrit Jal")}</Link>
+              >{amritStaticT("← Back to JalVyapar")}</Link>
             </div>
           </div>
         </section>

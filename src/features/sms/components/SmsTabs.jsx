@@ -60,7 +60,7 @@ export default function SmsTabs({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-bold tracking-wider text-indigo-600 uppercase">
-              Amrit Jal Workspace
+              JalVyapar Workspace
             </span>
             <span
               className={`rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase ${

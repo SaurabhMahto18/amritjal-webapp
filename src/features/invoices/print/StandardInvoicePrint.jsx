@@ -68,10 +68,10 @@ export default function StandardInvoicePrint() {
     const description = descriptionMeta || document.createElement("meta");
     const robots = robotsMeta || document.createElement("meta");
 
-    document.title = "Standard Invoice Print | Amrit Jal";
+    document.title = "Standard Invoice Print | JalVyapar";
     description.name = "description";
     description.content =
-      "Preview and print customer invoices in the Amrit Jal business console.";
+      "Preview and print customer invoices in the JalVyapar business console.";
     robots.name = "robots";
     robots.content = "noindex, nofollow, noarchive";
 

@@ -223,10 +223,10 @@ export default function GroupsPage() {
     const description = descriptionMeta || document.createElement("meta");
     const robots = robotsMeta || document.createElement("meta");
 
-    document.title = "Customer Groups | Amrit Jal";
+    document.title = "Customer Groups | JalVyapar";
     description.name = "description";
     description.content =
-      "Manage customer groups, delivery areas, customer assignments, jar balances, outstanding dues and advances in Amrit Jal.";
+      "Manage customer groups, delivery areas, customer assignments, jar balances, outstanding dues and advances in JalVyapar.";
     robots.name = "robots";
     robots.content = "noindex, nofollow";
 

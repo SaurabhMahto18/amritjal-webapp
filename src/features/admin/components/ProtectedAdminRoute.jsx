@@ -82,7 +82,7 @@ export default function ProtectedAdminRoute() {
           <div className="mt-4 space-y-1">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
               <Lock size={10} />
-              <span>{t("Amrit Jal Security")}</span>
+              <span>{t("JalVyapar Security")}</span>
             </div>
 
             <h1 className="pt-1 text-sm font-bold tracking-tight text-white sm:text-base">

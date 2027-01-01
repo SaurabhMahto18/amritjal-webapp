@@ -814,7 +814,7 @@ export default function CustomerDetailPage() {
         ? customer.name.trim()
         : "Customer";
 
-    document.title = `${name} | Customer Profile | Amrit Jal`;
+    document.title = `${name} | Customer Profile | JalVyapar`;
 
     const description = document.querySelector('meta[name="description"]');
     if (description) {
@@ -824,8 +824,8 @@ export default function CustomerDetailPage() {
       ].filter(Boolean);
 
       description.content = details.length
-        ? `Manage ${name}'s customer profile, delivery history, payments, invoices and account details in Amrit Jal. ${details.join(". ")}.`
-        : `Manage ${name}'s customer profile, delivery history, payments, invoices and account details in Amrit Jal.`;
+        ? `Manage ${name}'s customer profile, delivery history, payments, invoices and account details in JalVyapar. ${details.join(". ")}.`
+        : `Manage ${name}'s customer profile, delivery history, payments, invoices and account details in JalVyapar.`;
     }
   }, [customer]);
 
@@ -1726,7 +1726,7 @@ export default function CustomerDetailPage() {
             className="text-indigo-600"
             aria-hidden="true"
           />
-          <span>Amrit Jal · Customer Account</span>
+          <span>JalVyapar · Customer Account</span>
         </footer>
       </div>
     </CustomerDetailLayout>

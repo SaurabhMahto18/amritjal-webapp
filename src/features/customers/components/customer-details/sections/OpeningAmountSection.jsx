@@ -317,7 +317,7 @@ function OpeningAmountSection({
                 setSuccess("");
               }}
               icon={ArrowDownCircle}
-              title="Due Before Amrit Jal"
+              title="Due Before JalVyapar"
               description="Previous outstanding balance owed by customer"
             />
           </div>

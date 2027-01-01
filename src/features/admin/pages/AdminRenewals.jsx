@@ -200,7 +200,7 @@ function buildWhatsAppReminderUrl(subscription) {
           subscription.daysRemaining === 1 ? "" : "s"
         }`;
 
-  const message = `Namaste ${businessName},\n\nThis is a friendly reminder from *Amrit Jal HQ*. Your *${planName}* (${
+  const message = `Namaste ${businessName},\n\nThis is a friendly reminder from *JalVyapar HQ*. Your *${planName}* (${
     subscription.billing_cycle || "standard"
   }) subscription is due for renewal *${daysText}* on *${expiryText}*.\n\nPlease renew on time to ensure uninterrupted service for your customers. Thank you!`;
 
@@ -431,7 +431,7 @@ export default function AdminRenewals() {
   // SEO Protection: Prevent search engine indexing of internal admin routes
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Renewals & Expirations | Amrit Jal HQ";
+    document.title = "Renewals & Expirations | JalVyapar HQ";
 
     let metaRobots = document.querySelector('meta[name="robots"]');
     const createdMeta = !metaRobots;

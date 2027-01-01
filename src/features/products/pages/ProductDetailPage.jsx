@@ -151,10 +151,10 @@ export default function ProductDetailPage() {
     const robots = robotsMeta || document.createElement("meta");
 
     const productName = product?.name || "Product";
-    const pageTitle = `${productName} | Product Details | Amrit Jal`;
+    const pageTitle = `${productName} | Product Details | JalVyapar`;
     const pageDescription = product
-      ? `View ${productName} product information, SKU, category, pricing, current stock, inventory value and stock transaction history in Amrit Jal.`
-      : "Manage product information, pricing, inventory and stock transactions in Amrit Jal.";
+      ? `View ${productName} product information, SKU, category, pricing, current stock, inventory value and stock transaction history in JalVyapar.`
+      : "Manage product information, pricing, inventory and stock transactions in JalVyapar.";
 
     document.title = pageTitle;
 

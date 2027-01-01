@@ -218,7 +218,7 @@ export default function AdminPlans() {
   // SEO & Private Admin Indexing Guard
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Subscription Plans | Amrit Jal HQ";
+    document.title = "Subscription Plans | JalVyapar HQ";
 
     let robotsMeta = document.querySelector('meta[name="robots"]');
     const existed = Boolean(robotsMeta);

@@ -49,7 +49,7 @@ function getPaymentStatus(total, paid, status) {
 
 const SEO = {
   description:
-    "View customer invoice details, billing period, delivery items, payments and outstanding balance in Amrit Jal.",
+    "View customer invoice details, billing period, delivery items, payments and outstanding balance in JalVyapar.",
   robots: "noindex, nofollow, noarchive",
 };
 
@@ -445,12 +445,12 @@ export default function InvoiceDetailPage() {
       ? formatInvoiceNumber(invoice.invoice_number)
       : "Invoice Details";
 
-    document.title = `${invoiceNumber} | Invoice | Amrit Jal`;
+    document.title = `${invoiceNumber} | Invoice | JalVyapar`;
 
     const descriptionContent = invoice
       ? `Invoice ${invoiceNumber} for ${
           customer?.name || "customer"
-        }. View invoice items, billing period, payment status and outstanding balance in Amrit Jal.`
+        }. View invoice items, billing period, payment status and outstanding balance in JalVyapar.`
       : SEO.description;
 
     const description = upsertMeta("description", descriptionContent);

@@ -90,12 +90,12 @@ export default function CustomerEditPage() {
     const customerName =
       customer?.name || customer?.customerName || "Customer";
 
-    document.title = `Edit ${customerName} | Amrit Jal`;
+    document.title = `Edit ${customerName} | JalVyapar`;
 
     description.name = "description";
     description.content = customer
-      ? `Update ${customerName}'s contact details, delivery preferences, jar rates and account information in Amrit Jal.`
-      : "Edit customer details, delivery preferences and account information in Amrit Jal.";
+      ? `Update ${customerName}'s contact details, delivery preferences, jar rates and account information in JalVyapar.`
+      : "Edit customer details, delivery preferences and account information in JalVyapar.";
 
     robots.name = "robots";
     robots.content = "noindex, nofollow";
@@ -299,7 +299,7 @@ export default function CustomerEditPage() {
         {/* COMPACT FOOTER */}
         <footer className="flex flex-wrap items-center justify-center gap-2 pb-4 pt-1 text-center text-[11px] font-semibold text-slate-400">
           <ShieldCheck size={14} className="text-indigo-600" aria-hidden="true" />
-          <span className="text-slate-600">Amrit Jal</span>
+          <span className="text-slate-600">JalVyapar</span>
           <span>·</span>
           <span>Customer Records Management</span>
         </footer>

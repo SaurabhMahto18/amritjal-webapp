@@ -376,11 +376,11 @@ export default function ThermalInvoicePrint() {
     const description = previousDescription || document.createElement("meta");
     const robots = previousRobots || document.createElement("meta");
 
-    document.title = "Thermal Receipt Print | Amrit Jal";
+    document.title = "Thermal Receipt Print | JalVyapar";
     description.setAttribute("name", "description");
     description.setAttribute(
       "content",
-      "Private thermal invoice printing page for Amrit Jal."
+      "Private thermal invoice printing page for JalVyapar."
     );
     robots.setAttribute("name", "robots");
     robots.setAttribute("content", "noindex, nofollow, noarchive");
@@ -1931,7 +1931,7 @@ export default function ThermalInvoicePrint() {
                     <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
                       Is browser mein Web Bluetooth supported nahi hai. Direct
                       Bluetooth printing ke liye <strong>Google Chrome</strong> ya{" "}
-                      <strong>Microsoft Edge</strong> (HTTPS par) ya Amrit Jal
+                      <strong>Microsoft Edge</strong> (HTTPS par) ya JalVyapar
                       Android app use karein.
                     </div>
                   )}
