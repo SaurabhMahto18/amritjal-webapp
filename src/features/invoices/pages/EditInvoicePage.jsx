@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -1073,7 +1074,7 @@ export default function InvoiceEditPage() {
             ) : (
               <>
                 {/* DESKTOP TABLE */}
-                <div className="hidden overflow-x-auto rounded-xl border border-[#E6E3DC] md:block">
+                <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto rounded-xl border border-[#E6E3DC] md:block">
                   <table className="w-full min-w-[820px] text-left text-sm">
                     <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       <tr>
@@ -1216,10 +1217,10 @@ export default function InvoiceEditPage() {
                       })}
                     </tbody>
                   </table>
-                </div>
+                </div>)}</ResponsiveOnly>
 
                 {/* MOBILE DELIVERY CARDS */}
-                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:hidden">
+                <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:hidden">
                   {deliveryLines.map((line) => {
                     const checked = selectedLineIds.some(
                       (id) => String(id) === String(line.id)
@@ -1324,7 +1325,7 @@ export default function InvoiceEditPage() {
                       </div>
                     );
                   })}
-                </div>
+                </div>)}</ResponsiveOnly>
               </>
             )}
           </div>

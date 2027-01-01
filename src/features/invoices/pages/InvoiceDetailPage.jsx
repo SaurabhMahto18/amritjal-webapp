@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useState } from "react";
@@ -771,7 +772,7 @@ export default function InvoiceDetailPage() {
           ) : (
             <>
               {/* MOBILE ITEM LIST */}
-              <div className="divide-y divide-[#E6E3DC]/70 md:hidden">
+              <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-[#E6E3DC]/70 md:hidden">
                 {items.map((item, index) => (
                   <article key={item.id || index} className="px-4 py-3">
                     <div className="flex items-start justify-between gap-3">
@@ -804,10 +805,10 @@ export default function InvoiceDetailPage() {
                     </div>
                   </article>
                 ))}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* DESKTOP TABLE */}
-              <div className="hidden overflow-x-auto md:block">
+              <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[650px] text-left text-sm">
                   <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
@@ -844,7 +845,7 @@ export default function InvoiceDetailPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </div>)}</ResponsiveOnly>
             </>
           )}
         </section>

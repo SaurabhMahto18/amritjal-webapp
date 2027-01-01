@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { formatCurrency } from "../utils/invoiceUtils";
-import { validateInvoicePayment } from "../utils/invoiceValidation";
+import { validateInvoicePayment } from "../services/invoiceValidation";
 
 // ========================================
 // HELPERS & CONSTANTS

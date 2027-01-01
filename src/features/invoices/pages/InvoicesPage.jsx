@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   useCallback,
@@ -1182,15 +1183,15 @@ export default function InvoicesPage() {
         )}
 
         {/* REDESIGNED MOBILE HEADER & 4-COLUMN SUMMARY */}
-        <MobileCompactSummary summary={summary} loading={loading} />
+        <ResponsiveOnly at="sm" wide={false}>{()=>(<MobileCompactSummary summary={summary} loading={loading} />)}</ResponsiveOnly>
 
         {/* REDESIGNED DESKTOP EXECUTIVE HEADER + 5-CARD KPI STRIP */}
-        <DesktopExecutiveHeader
+        <ResponsiveOnly at="sm" wide={true}>{()=>(<DesktopExecutiveHeader
           summary={summary}
           loading={loading}
           onExportCsv={handleExportCsv}
           hasInvoices={filteredInvoices.length > 0}
-        />
+        />)}</ResponsiveOnly>
 
         {/* SEARCH + FILTERS */}
         <section data-aj-mobile-toolbar className="rounded-2xl border border-[#E6E3DC] bg-white p-2.5 shadow-2xs sm:p-4">
@@ -1435,7 +1436,7 @@ export default function InvoicesPage() {
           ) : (
             <>
               {/* COMPACT MOBILE CARDS */}
-              <div className="space-y-2 bg-[#FAF9F5]/60 p-2.5 md:hidden">
+              <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="space-y-2 bg-[#FAF9F5]/60 p-2.5 md:hidden">
                 {visibleInvoices.map((invoice) => (
                   <InvoiceMobileCard
                     key={invoice.id}
@@ -1445,10 +1446,10 @@ export default function InvoicesPage() {
                     deleting={deletingInvoiceId === invoice.id}
                   />
                 ))}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* DETAILED DESKTOP TABLE */}
-              <div className="hidden overflow-x-auto md:block">
+              <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[1000px] text-left text-sm">
                   <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
@@ -1611,7 +1612,7 @@ export default function InvoicesPage() {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* PROGRESSIVE LOAD MORE */}
               {hasMore && (

@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import {
@@ -786,7 +787,7 @@ export default function CustomerLeavesSection({
         ) : (
           <>
             {/* Mobile Cards */}
-            <div className="space-y-2.5 bg-[#FAF9F5] p-2.5 sm:hidden">
+            <ResponsiveOnly at="sm" wide={false}>{()=>(<div data-jv-motion-list="true" className="space-y-2.5 bg-[#FAF9F5] p-2.5 sm:hidden">
               {filteredLeaves.map((leave, index) => {
                 const from = getFromDate(leave);
                 const to = getToDate(leave);
@@ -854,10 +855,10 @@ export default function CustomerLeavesSection({
                   </article>
                 );
               })}
-            </div>
+            </div>)}</ResponsiveOnly>
 
             {/* Desktop Table */}
-            <div className="hidden overflow-x-auto sm:block">
+            <ResponsiveOnly at="sm" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[750px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -935,7 +936,7 @@ export default function CustomerLeavesSection({
                   })}
                 </tbody>
               </table>
-            </div>
+            </div>)}</ResponsiveOnly>
           </>
         )}
 

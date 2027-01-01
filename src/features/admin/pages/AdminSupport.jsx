@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -663,7 +664,7 @@ export default function AdminSupport() {
         ) : (
           <>
             {/* MOBILE CARD FEED (< md) */}
-            <div className="divide-y divide-slate-100 md:hidden">
+            <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 md:hidden">
               {filteredTickets.map((ticket) => (
                 <button
                   key={ticket.id}
@@ -706,10 +707,10 @@ export default function AdminSupport() {
                   />
                 </button>
               ))}
-            </div>
+            </div>)}</ResponsiveOnly>
 
             {/* DESKTOP TABLE (>= md) */}
-            <div className="hidden overflow-x-auto md:block">
+            <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
               <table className="w-full text-left">
                 <thead className="bg-slate-50 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
@@ -781,7 +782,7 @@ export default function AdminSupport() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>)}</ResponsiveOnly>
           </>
         )}
       </div>

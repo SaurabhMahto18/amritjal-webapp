@@ -1,6 +1,8 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { PwaSettings } from "../../../pwa/PwaNotice";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import LoadingState from "../../../components/common/LoadingState";
 import {
   UserRound,
   LockKeyhole,
@@ -25,17 +27,17 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import UserProfileForm from "../components/UserProfileForm";
-import UpdatePasswordForm from "../components/UpdatePasswordForm";
-import WalletAmountForm from "../components/WalletAmountForm";
-import BusinessProfileForm from "../components/BusinessProfileForm";
-import BankDetailsForm from "../components/BankDetailsForm";
-import UPIDetailsForm from "../components/UPIDetailsForm";
-import AgencyLocationForm from "../components/AgencyLocationForm";
-import AdditionalDetailsForm from "../components/AdditionalDetailsForm";
-import JarPricingDefaultsForm from "../components/JarPricingDefaultsForm";
-import InvoiceBillingRulesForm from "../components/InvoiceBillingRulesForm";
-import DeliveryScheduleForm from "../components/DeliveryScheduleForm";
+const UserProfileForm=lazy(()=>import("../components/UserProfileForm"));
+const UpdatePasswordForm=lazy(()=>import("../components/UpdatePasswordForm"));
+const WalletAmountForm=lazy(()=>import("../components/WalletAmountForm"));
+const BusinessProfileForm=lazy(()=>import("../components/BusinessProfileForm"));
+const BankDetailsForm=lazy(()=>import("../components/BankDetailsForm"));
+const UPIDetailsForm=lazy(()=>import("../components/UPIDetailsForm"));
+const AgencyLocationForm=lazy(()=>import("../components/AgencyLocationForm"));
+const AdditionalDetailsForm=lazy(()=>import("../components/AdditionalDetailsForm"));
+const JarPricingDefaultsForm=lazy(()=>import("../components/JarPricingDefaultsForm"));
+const InvoiceBillingRulesForm=lazy(()=>import("../components/InvoiceBillingRulesForm"));
+const DeliveryScheduleForm=lazy(()=>import("../components/DeliveryScheduleForm"));
 
 import { jarService } from "../../jars/services/jarService";
 import { getOwnerWallet } from "../services/walletService";
@@ -329,7 +331,9 @@ export default function SettingsPage() {
   const [jarBalance, setJarBalance] = useState(null);
   const [walletBalance, setWalletBalance] = useState(null);
 
-  const [balanceLoading, setBalanceLoading] = useState(true);
+  const [balancePending,setBalancePending]=useState({jars:true,wallet:true});
+  const balanceLoading=balancePending.jars||balancePending.wallet;
+  const balanceRequests=useRef({jars:0,wallet:0});
   const [balanceErrors, setBalanceErrors] = useState({
     jars: false,
     wallet: false,
@@ -349,31 +353,20 @@ export default function SettingsPage() {
     }
   }, []);
 
-  // Load balances
-  const loadBalances = useCallback(async () => {
-    setBalanceLoading(true);
-
-    try {
-      const [jarResult, walletResult] = await Promise.allSettled([
-        jarService.getInventorySummary(),
-        getOwnerWallet(),
-      ]);
-
-      if (jarResult.status === "fulfilled") {
-        setJarBalance(Number(jarResult.value.available));
-      }
-
-      if (walletResult.status === "fulfilled") {
-        setWalletBalance(Number(walletResult.value.balance));
-      }
-
-      setBalanceErrors({
-        jars: jarResult.status === "rejected",
-        wallet: walletResult.status === "rejected",
-      });
-    } finally {
-      setBalanceLoading(false);
-    }
+  // Refresh only the balance affected by an event. No counterpart data read.
+  const loadBalances=useCallback(async(scope)=>{
+    const kinds=scope==="jars"||scope==="wallet"?[scope]:["jars","wallet"];
+    await Promise.all(kinds.map(async kind=>{
+      const seq=++balanceRequests.current[kind];
+      setBalancePending(old=>({...old,[kind]:true}));
+      try{
+        const value=kind==="jars"?await jarService.getAvailableStock():Number((await getOwnerWallet()).balance);
+        if(seq!==balanceRequests.current[kind])return;
+        if(kind==="jars")setJarBalance(Number(value));else setWalletBalance(Number(value));
+        setBalanceErrors(old=>({...old,[kind]:false}));
+      }catch(error){if(seq===balanceRequests.current[kind])setBalanceErrors(old=>({...old,[kind]:true}));}
+      finally{if(seq===balanceRequests.current[kind])setBalancePending(old=>({...old,[kind]:false}));}
+    }));
   }, []);
 
   useEffect(() => {
@@ -381,8 +374,8 @@ export default function SettingsPage() {
     void loadBalances();
 
     const handleBusinessUpdate = () => void loadAgencyBranding();
-    const handleJarUpdate = () => void loadBalances();
-    const handleWalletUpdate = () => void loadBalances();
+    const handleJarUpdate = () => void loadBalances("jars");
+    const handleWalletUpdate = () => void loadBalances("wallet");
 
     window.addEventListener("amrit-jal-business-updated", handleBusinessUpdate);
     window.addEventListener("amrit-jal-jars-updated", handleJarUpdate);
@@ -456,7 +449,7 @@ export default function SettingsPage() {
         {/* =====================================
             MOBILE LAYOUT (< 1024px) — SINGLE UNIFIED HEADER
         ===================================== */}
-        <div className="flex min-h-screen flex-col lg:hidden">
+        <ResponsiveOnly at="lg" wide={false}>{()=>(<div className="flex min-h-screen flex-col lg:hidden">
           <header className="relative overflow-hidden rounded-b-[28px] bg-gradient-to-br from-[#171B35] via-[#30366A] to-[#5965D8] px-4 pb-5 pt-4 text-white shadow-[0_20px_50px_rgba(23,27,53,0.22)]">
             <div className="pointer-events-none absolute -right-12 -top-16 size-48 rounded-full border-[28px] border-white/[0.08]" />
             <div className="pointer-events-none absolute -bottom-20 left-1/3 size-40 rounded-full bg-[#C6F36A]/[0.10] blur-3xl" />
@@ -590,7 +583,7 @@ export default function SettingsPage() {
           <main className="flex-1 px-3 pb-24 pt-3.5">
             {activeMobileDetail && activeItem && ActiveComponent ? (
               <div className="overflow-hidden rounded-[22px] border border-[#E6E4DD] bg-white p-3.5 shadow-[0_6px_24px_rgba(32,34,58,0.04)]">
-                <ActiveComponent />
+                <Suspense fallback={<LoadingState message="Loading settings..." compact/>}><ActiveComponent /></Suspense>
               </div>
             ) : (
               <>
@@ -645,12 +638,12 @@ export default function SettingsPage() {
               </>
             )}
           </main>
-        </div>
+        </div>)}</ResponsiveOnly>
 
         {/* =====================================
             DESKTOP LAYOUT (>= 1024px) — REDESIGNED LEFT HEADER + NATURAL STICKY SIDEBAR
         ===================================== */}
-        <div className="hidden items-start gap-6 lg:grid lg:grid-cols-[315px_minmax(0,1fr)]">
+        <ResponsiveOnly at="lg" wide={true}>{()=>(<div className="hidden items-start gap-6 lg:grid lg:grid-cols-[315px_minmax(0,1fr)]">
           {/* LEFT SIDEBAR: Natural height (no locked box), sticks smoothly at top-6 when scrolling right panel */}
           <aside className="self-start rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)] lg:sticky lg:top-6">
             {/* Redesigned Executive Sidebar Header */}
@@ -805,9 +798,9 @@ export default function SettingsPage() {
 
           {/* SCROLLABLE RIGHT DETAIL PANEL */}
           <main className="min-w-0">
-            {ActiveComponent && <ActiveComponent />}
+            {ActiveComponent && <Suspense fallback={<LoadingState message="Loading settings..." compact/>}><ActiveComponent /></Suspense>}
           </main>
-        </div>
+        </div>)}</ResponsiveOnly>
       </div>
 
       {/* ACCOUNT CLOSURE MODAL */}

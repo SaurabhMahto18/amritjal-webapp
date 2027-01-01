@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -876,7 +877,7 @@ export default function AdminUsers() {
           ) : (
             <>
               {/* MOBILE COMPACT ADMIN CARDS (< lg) */}
-              <div className="divide-y divide-slate-100 lg:hidden">
+              <ResponsiveOnly at="lg" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 lg:hidden">
                 {filteredAdmins.map((admin) => {
                   const isSelf = admin.user_id === currentUserId;
 
@@ -923,10 +924,10 @@ export default function AdminUsers() {
                     </article>
                   );
                 })}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* DESKTOP TABLE (lg+) */}
-              <div className="hidden overflow-x-auto lg:block">
+              <ResponsiveOnly at="lg" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto lg:block">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
                     <tr>
@@ -996,7 +997,7 @@ export default function AdminUsers() {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </div>)}</ResponsiveOnly>
             </>
           )}
 

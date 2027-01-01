@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
@@ -82,7 +83,7 @@ export default function ReportOverview({ metrics = [] }) {
   return (
     <section className="space-y-2.5">
       {/* Desktop: All 8 cards in 4-col grid */}
-      <div className="hidden gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+      <ResponsiveOnly at="sm" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4">
         {metrics.map((item) => (
           <MetricCard
             key={item.key}
@@ -94,10 +95,10 @@ export default function ReportOverview({ metrics = [] }) {
             accent={item.accent}
           />
         ))}
-      </div>
+      </div>)}</ResponsiveOnly>
 
       {/* Mobile: 2x2 grid with toggle for remaining metrics */}
-      <div className="space-y-2 sm:hidden">
+      <ResponsiveOnly at="sm" wide={false}>{()=>(<div data-jv-motion-list="true" className="space-y-2 sm:hidden">
         <div className="grid grid-cols-2 gap-2.5">
           {visibleMetrics.map((item) => (
             <MetricCard
@@ -130,7 +131,7 @@ export default function ReportOverview({ metrics = [] }) {
             )}
           </button>
         )}
-      </div>
+      </div>)}</ResponsiveOnly>
     </section>
   );
 }

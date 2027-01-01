@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { memo, useMemo, useState } from "react";
 import {
@@ -730,17 +731,17 @@ function UnbalancedProductsSection({
             ) : (
               <>
                 {/* Mobile cards */}
-                <div className="grid grid-cols-1 gap-2.5 md:hidden">
+                <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="grid grid-cols-1 gap-2.5 md:hidden">
                   {filteredProducts.map((product, index) => (
                     <ProductBalanceCard
                       key={product.productId || product.id || index}
                       product={product}
                     />
                   ))}
-                </div>
+                </div>)}</ResponsiveOnly>
 
                 {/* Desktop table */}
-                <div className="hidden overflow-hidden rounded-[20px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)] md:block">
+                <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-hidden rounded-[20px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)] md:block">
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[720px] border-collapse text-left text-sm">
                       <thead>
@@ -842,7 +843,7 @@ function UnbalancedProductsSection({
                       </tbody>
                     </table>
                   </div>
-                </div>
+                </div>)}</ResponsiveOnly>
               </>
             )}
           </section>

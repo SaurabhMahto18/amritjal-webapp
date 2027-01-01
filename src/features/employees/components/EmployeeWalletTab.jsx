@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -386,7 +387,7 @@ export default function EmployeeWalletTab({ employee, month }) {
           {filtered.length ? (
             <>
               {/* MOBILE TRANSACTION CARDS */}
-              <div className="divide-y divide-slate-100 sm:hidden">
+              <ResponsiveOnly at="sm" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 sm:hidden">
                 {filtered.map((r) => {
                   const credit = r.direction === "credit";
                   return (
@@ -435,10 +436,10 @@ export default function EmployeeWalletTab({ employee, month }) {
                     </article>
                   );
                 })}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* DESKTOP LEDGER TABLE */}
-              <div className="hidden overflow-x-auto sm:block">
+              <ResponsiveOnly at="sm" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[640px] text-left text-xs">
                   <thead className="border-b border-slate-100 bg-[#faf8f5]/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
@@ -494,7 +495,7 @@ export default function EmployeeWalletTab({ employee, month }) {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </div>)}</ResponsiveOnly>
             </>
           ) : (
             <div className="p-6">

@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   useCallback,
@@ -1203,7 +1204,7 @@ export default function CreateInvoicePage() {
               !deliveryError &&
               deliveries.length > 0 && (
                 <>
-                  <div className="hidden overflow-x-auto rounded-xl border border-[#E6E3DC] md:block">
+                  <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto rounded-xl border border-[#E6E3DC] md:block">
                     <table className="w-full min-w-[700px] text-left text-sm">
                       <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                         <tr>
@@ -1280,10 +1281,10 @@ export default function CreateInvoicePage() {
                         })}
                       </tbody>
                     </table>
-                  </div>
+                  </div>)}</ResponsiveOnly>
 
                   {/* MOBILE DELIVERY CARDS */}
-                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 md:hidden">
+                  <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 md:hidden">
                     {deliveries.map((delivery) => {
                       const id = getDeliveryId(delivery);
                       const checked = selectedDeliveryIds.some(
@@ -1332,7 +1333,7 @@ export default function CreateInvoicePage() {
                         </label>
                       );
                     })}
-                  </div>
+                  </div>)}</ResponsiveOnly>
                 </>
               )}
           </div>

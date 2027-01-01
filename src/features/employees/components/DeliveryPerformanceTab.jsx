@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -426,7 +427,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
           {filtered.length ? (
             <>
               {/* Mobile Compact Trip Cards */}
-              <div className="divide-y divide-slate-100 md:hidden">
+              <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 md:hidden">
                 {filtered.map((r) => {
                   const pendingCount = Number(r.pending_jars || 0);
 
@@ -512,10 +513,10 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                     </article>
                   );
                 })}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* Desktop Ledger Table */}
-              <div className="hidden overflow-x-auto md:block">
+              <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[740px] text-left text-xs">
                   <thead className="border-b border-slate-100 bg-[#faf8f5]/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
@@ -598,7 +599,7 @@ export default function DeliveryPerformanceTab({ employee, month }) {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </div>)}</ResponsiveOnly>
             </>
           ) : (
             <div className="p-6">

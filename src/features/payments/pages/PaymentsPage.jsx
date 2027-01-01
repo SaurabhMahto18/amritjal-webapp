@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import "../../../styles/modal-theme.css";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -1289,7 +1290,7 @@ export default function PaymentsPage() {
           ) : (
             <>
               {/* Mobile Cards */}
-              <div className="divide-y divide-[#E6E3DC]/70 md:hidden">
+              <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-[#E6E3DC]/70 md:hidden">
                 {visiblePayments.map((payment) => {
                   const receiver = getReceiverName(payment);
                   return (
@@ -1337,10 +1338,10 @@ export default function PaymentsPage() {
                     </button>
                   );
                 })}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* Desktop / Tablet Table */}
-              <div className="hidden overflow-x-auto md:block">
+              <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[780px] table-auto text-left text-sm">
                   <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-xs font-bold uppercase tracking-wider text-slate-500">
                     <tr>
@@ -1447,7 +1448,7 @@ export default function PaymentsPage() {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* Footer Record Count */}
               <div className="flex items-center justify-between gap-2 border-t border-[#E6E3DC] bg-[#FAF9F5] px-4 py-3 sm:px-5">

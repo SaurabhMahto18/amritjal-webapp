@@ -9,7 +9,7 @@ import {
   Droplets,
   Lock,
 } from "lucide-react";
-import CustomerForm from "../CustomerForm";
+import CustomerForm from "../../CustomerForm";
 
 const formatRate = (value) =>
   new Intl.NumberFormat("en-IN", {

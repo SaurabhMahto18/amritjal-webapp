@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -922,7 +923,7 @@ export default function BulkCustomerImportPage() {
             </div>
 
             {/* MOBILE SELECTABLE CARDS */}
-            <div className="space-y-2.5 bg-[#FAF9F5] p-3 sm:hidden">
+            <ResponsiveOnly at="sm" wide={false}>{()=>(<div data-jv-motion-list="true" className="space-y-2.5 bg-[#FAF9F5] p-3 sm:hidden">
               {filteredReviewRows.length > 0 ? (
                 filteredReviewRows.map((row) => (
                   <SelectableCustomerCard
@@ -937,10 +938,10 @@ export default function BulkCustomerImportPage() {
                   No customers match your current filter.
                 </div>
               )}
-            </div>
+            </div>)}</ResponsiveOnly>
 
             {/* DESKTOP SELECTABLE TABLE */}
-            <div className="hidden max-h-[540px] overflow-auto sm:block">
+            <ResponsiveOnly at="sm" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden max-h-[540px] overflow-auto sm:block">
               <table className="w-full min-w-[840px] border-collapse text-left text-sm">
                 <thead className="sticky top-0 z-10 border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500 shadow-2xs">
                   <tr>
@@ -1043,7 +1044,7 @@ export default function BulkCustomerImportPage() {
                   )}
                 </tbody>
               </table>
-            </div>
+            </div>)}</ResponsiveOnly>
 
             {/* DESKTOP BOTTOM ACTION BAR */}
             <div className="hidden items-center justify-between gap-4 border-t border-[#F1EFEA] bg-[#FAF9F5]/80 px-6 py-4 sm:flex">

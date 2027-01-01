@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -715,7 +716,7 @@ export default function CustomerInvoicesSection({
       ) : (
         <>
           {/* PC / DESKTOP VIEW (>= 1024px): CLEAN EXECUTIVE TABLE */}
-          <section className="hidden min-w-0 overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)] lg:block">
+          <ResponsiveOnly at="lg" wide={true}>{()=>(<section data-jv-motion-list="true" className="hidden min-w-0 overflow-hidden rounded-[24px] border border-[#E6E4DD] bg-white shadow-[0_8px_28px_rgba(32,34,58,0.04)] lg:block">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1EFEA] px-5 py-3.5">
               <div>
                 <h3 className="text-base font-extrabold text-[#20223A]">{amritStaticT("Invoice History")}</h3>
@@ -829,10 +830,10 @@ export default function CustomerInvoicesSection({
                 </tbody>
               </table>
             </div>
-          </section>
+          </section>)}</ResponsiveOnly>
 
           {/* MOBILE & TABLET VIEW (< 1024px): SCREENSHOT-STYLE PERIOD CARDS */}
-          <div className="space-y-4 lg:hidden">
+          <ResponsiveOnly at="lg" wide={false}>{()=>(<div data-jv-motion-list="true" className="space-y-4 lg:hidden">
             {filteredInvoices.map((invoice) => {
               const invoiceRef = getInvoiceNumber(invoice);
               const start = invoice.startDate || invoice.start_date;
@@ -962,7 +963,7 @@ export default function CustomerInvoicesSection({
                 </div>
               );
             })}
-          </div>
+          </div>)}</ResponsiveOnly>
         </>
       )}
     </section>

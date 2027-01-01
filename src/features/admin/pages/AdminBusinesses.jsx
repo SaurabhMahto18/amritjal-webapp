@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -550,7 +551,7 @@ export default function AdminBusinesses() {
         ) : (
           <>
             {/* MOBILE COMPACT BUSINESS CARDS (< lg) */}
-            <div className="divide-y divide-slate-100 lg:hidden">
+            <ResponsiveOnly at="lg" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 lg:hidden">
               {filteredBusinesses.map((business) => {
                 const isSuspended =
                   accessStatuses[business.id]?.is_suspended === true;
@@ -642,10 +643,10 @@ export default function AdminBusinesses() {
                   </div>
                 );
               })}
-            </div>
+            </div>)}</ResponsiveOnly>
 
             {/* DESKTOP TABLE (>= lg) */}
-            <div className="hidden overflow-x-auto lg:block">
+            <ResponsiveOnly at="lg" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto lg:block">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
@@ -752,7 +753,7 @@ export default function AdminBusinesses() {
                   })}
                 </tbody>
               </table>
-            </div>
+            </div>)}</ResponsiveOnly>
           </>
         )}
 

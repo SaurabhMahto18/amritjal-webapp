@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   useCallback,
@@ -1914,7 +1915,7 @@ export default function AdminRevenue() {
           </div>
 
           {/* MOBILE COMPACT TRANSACTION CARDS (< lg) */}
-          <div className="divide-y divide-slate-100 lg:hidden">
+          <ResponsiveOnly at="lg" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 lg:hidden">
             {paginatedTransactions.length === 0 ? (
               <div className="px-5 py-12 text-center text-xs text-slate-500">
                 No transactions match your active filters.
@@ -2002,10 +2003,10 @@ export default function AdminRevenue() {
                 );
               })
             )}
-          </div>
+          </div>)}</ResponsiveOnly>
 
           {/* DESKTOP TABLE (lg+) */}
-          <div className="hidden overflow-x-auto lg:block">
+          <ResponsiveOnly at="lg" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto lg:block">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 <tr>
@@ -2112,7 +2113,7 @@ export default function AdminRevenue() {
                 )}
               </tbody>
             </table>
-          </div>
+          </div>)}</ResponsiveOnly>
 
           {/* PAGINATION FOOTER */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-4 py-3 sm:px-5">

@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -1124,7 +1125,7 @@ export default function CustomerPaymentsSection({
         ) : (
           <>
             {/* Mobile payment cards */}
-            <div className="space-y-2.5 bg-[#FAF9F5] p-2.5 sm:p-4 md:hidden">
+            <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="space-y-2.5 bg-[#FAF9F5] p-2.5 sm:p-4 md:hidden">
               {filteredPayments.map((payment, index) => {
                 const mode = getMode(payment);
                 const date = getPaymentDate(payment);
@@ -1207,10 +1208,10 @@ export default function CustomerPaymentsSection({
                   </article>
                 );
               })}
-            </div>
+            </div>)}</ResponsiveOnly>
 
             {/* Desktop table */}
-            <div className="hidden overflow-x-auto md:block">
+            <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[850px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -1302,7 +1303,7 @@ export default function CustomerPaymentsSection({
                   })}
                 </tbody>
               </table>
-            </div>
+            </div>)}</ResponsiveOnly>
           </>
         )}
 

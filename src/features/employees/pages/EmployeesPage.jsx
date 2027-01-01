@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -366,7 +367,7 @@ export default function EmployeesPage() {
           ) : (
             <>
               {/* MOBILE LIST VIEW */}
-              <div className="divide-y divide-slate-100 sm:hidden">
+              <ResponsiveOnly at="sm" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 sm:hidden">
                 {filteredEmployees.map((employee) => (
                   <article
                     key={employee.id}
@@ -423,10 +424,10 @@ export default function EmployeesPage() {
                     </div>
                   </article>
                 ))}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* DESKTOP TABLE VIEW */}
-              <div className="hidden overflow-x-auto sm:block">
+              <ResponsiveOnly at="sm" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[700px] text-left text-sm">
                   <thead className="bg-slate-50/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
@@ -504,7 +505,7 @@ export default function EmployeesPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </div>)}</ResponsiveOnly>
             </>
           )}
 

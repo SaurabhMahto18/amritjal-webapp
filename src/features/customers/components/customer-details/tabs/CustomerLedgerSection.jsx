@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../../../i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import {
@@ -785,17 +786,17 @@ export default function CustomerLedgerSection({
         ) : (
           <>
             {/* Mobile Cards (< 768px) */}
-            <div className="space-y-2.5 bg-[#FAF9F5] p-2.5 sm:p-4 md:hidden">
+            <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="space-y-2.5 bg-[#FAF9F5] p-2.5 sm:p-4 md:hidden">
               {filteredEntries.map((entry, index) => (
                 <TransactionCard
                   key={entry.id || `${getRawDate(entry)}-${index}`}
                   entry={entry}
                 />
               ))}
-            </div>
+            </div>)}</ResponsiveOnly>
 
             {/* Desktop Table (>= 768px) */}
-            <DesktopLedgerTable entries={filteredEntries} />
+            <ResponsiveOnly at="md" wide={true}>{()=>(<DesktopLedgerTable entries={filteredEntries} />)}</ResponsiveOnly>
           </>
         )}
 

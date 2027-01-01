@@ -1658,9 +1658,7 @@ export default function CustomerDetailPage() {
                           : "bg-white text-slate-500 ring-1 ring-[#ECEAE2] group-hover:text-indigo-600 lg:bg-[#FAF9F5]"
                       }`}
                     >
-                      <Icon size={15} className="sm:hidden" />
-                      <Icon size={16} className="hidden sm:block lg:hidden" />
-                      <Icon size={17} className="hidden lg:block" />
+                      <Icon size={17} className="size-[15px] sm:size-4 lg:size-[17px]"/>
                     </span>
 
                     <span className="min-w-0 lg:flex-1">

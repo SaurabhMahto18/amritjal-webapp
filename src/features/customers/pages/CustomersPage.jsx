@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -802,7 +803,7 @@ export default function CustomersPage() {
               {/* =====================================
                   MOBILE LAYOUT (< 768px) — SAME SLOT DUE / ADVANCE
               ===================================== */}
-              <div className="space-y-2.5 bg-[#FAF9F5] p-2.5 md:hidden">
+              <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="space-y-2.5 bg-[#FAF9F5] p-2.5 md:hidden">
                 {filteredCustomers.map((customer) => {
                   const metrics = customerMetricsMap[customer.id] || {};
                   const isSelected = selectedIds.has(customer.id);
@@ -942,12 +943,12 @@ export default function CustomersPage() {
                     </SwipeToDelete>
                   );
                 })}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* =====================================
                   TABLET & DESKTOP TABLE (>= 768px) — SAME COLUMN DUE / ADVANCE
               ===================================== */}
-              <div className="hidden overflow-x-auto md:block">
+              <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[940px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -1102,7 +1103,7 @@ export default function CustomersPage() {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* TABLE FOOTER */}
               <footer className="flex flex-col gap-1.5 border-t border-[#F1EFEA] bg-[#FAF9F5]/80 px-4 py-3 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-5">

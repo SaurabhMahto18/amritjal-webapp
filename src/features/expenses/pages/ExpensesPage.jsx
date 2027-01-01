@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -493,7 +494,7 @@ export default function ExpensesPage() {
           ) : (
             <>
               {/* Mobile Compact List */}
-              <div className="divide-y divide-slate-100 md:hidden">
+              <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 md:hidden">
                 {filteredExpenses.map((expense) => (
                   <article
                     key={expense.id}
@@ -534,10 +535,10 @@ export default function ExpensesPage() {
                     </div>
                   </article>
                 ))}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* Desktop Ledger-Style Table */}
-              <div className="hidden overflow-x-auto md:block">
+              <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-slate-100 bg-[#faf8f5]/70 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     <tr>
@@ -604,7 +605,7 @@ export default function ExpensesPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </div>)}</ResponsiveOnly>
             </>
           )}
         </section>

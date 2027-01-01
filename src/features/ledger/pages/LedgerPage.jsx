@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import {
   useCallback,
@@ -404,23 +405,23 @@ export default function LedgerPage() {
         ) : (
           <>
             {/* COMPACT MOBILE SUMMARY BANNER */}
-            <MobileCompactLedgerSummary
+            <ResponsiveOnly at="sm" wide={false}>{()=>(<MobileCompactLedgerSummary
               openingBalance={openingBalance}
               totalDebit={ledgerData.totalDebit}
               totalCredit={ledgerData.totalCredit}
               closingBalance={ledgerData.outstanding}
               loading={loading}
-            />
+            />)}</ResponsiveOnly>
 
             {/* DESKTOP SUMMARY CARDS */}
-            <div className="hidden sm:block">
+            <ResponsiveOnly at="sm" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden sm:block">
               <LedgerSummaryCards
                 openingBalance={openingBalance}
                 totalDebit={ledgerData.totalDebit}
                 totalCredit={ledgerData.totalCredit}
                 closingBalance={ledgerData.outstanding}
               />
-            </div>
+            </div>)}</ResponsiveOnly>
 
             {/* FILTERS */}
             <LedgerFilters

@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -811,7 +812,7 @@ export default function JarManagementPage() {
           ) : (
             <>
               {/* Mobile Transaction Cards */}
-              <div className="divide-y divide-[#E6E3DC]/70 md:hidden">
+              <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-[#E6E3DC]/70 md:hidden">
                 {visibleTransactions.map((tx) => (
                   <article key={tx.id} className="space-y-1.5 p-3">
                     <div className="flex items-start justify-between gap-2.5">
@@ -872,10 +873,10 @@ export default function JarManagementPage() {
                     )}
                   </article>
                 ))}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* Desktop Table */}
-              <div className="hidden overflow-x-auto md:block">
+              <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[920px] text-left text-sm">
                   <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-xs font-bold uppercase tracking-wider text-slate-500">
                     <tr>
@@ -936,7 +937,7 @@ export default function JarManagementPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </div>)}</ResponsiveOnly>
             </>
           )}
 

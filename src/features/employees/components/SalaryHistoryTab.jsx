@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -395,7 +396,7 @@ export default function SalaryHistoryTab({ employee, month }) {
             {filteredTransactions.length ? (
               <>
                 {/* Mobile Cards */}
-                <div className="divide-y divide-slate-100 sm:hidden">
+                <ResponsiveOnly at="sm" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 sm:hidden">
                   {filteredTransactions.map((t) => {
                     const meta = TRANSACTION_TYPES.find(
                       (item) => item.value === t.transaction_type
@@ -440,10 +441,10 @@ export default function SalaryHistoryTab({ employee, month }) {
                       </article>
                     );
                   })}
-                </div>
+                </div>)}</ResponsiveOnly>
 
                 {/* Desktop Table */}
-                <div className="hidden overflow-x-auto sm:block">
+                <ResponsiveOnly at="sm" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto sm:block">
                   <table className="w-full min-w-[540px] text-left text-xs">
                     <thead className="border-b border-slate-100 bg-[#faf8f5]/80 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                       <tr>
@@ -478,7 +479,7 @@ export default function SalaryHistoryTab({ employee, month }) {
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </div>)}</ResponsiveOnly>
               </>
             ) : (
               <div className="p-6">

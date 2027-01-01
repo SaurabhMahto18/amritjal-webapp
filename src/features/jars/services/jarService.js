@@ -1,5 +1,6 @@
 
 import { supabase } from "../../../lib/supabase/client";
+import { readCompletePages, readIdBatches } from "../../deliveries/services/readCompletePages.js";
 
 const TABLE = "jar_transactions";
 const CUSTOMERS = "customers";
@@ -72,76 +73,34 @@ async function getBusinessContext() {
   return { user, businessId };
 }
 
-async function fetchTransactions(businessId) {
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select("*")
-    .eq("business_id", businessId)
-    .order("transaction_date", { ascending: false })
-    .order("created_at", { ascending: false });
 
-  if (error) throw error;
-
-  const rows = data || [];
-
-  const ids = (key) => [
-    ...new Set(rows.map((row) => row[key]).filter(Boolean)),
+ // Bounded, ordered reads keep warehouse totals correct for larger businesses.
+async function fetchTransactionRows(businessId,columns="*"){
+  return readCompletePages(opts=>supabase.from(TABLE).select(columns,opts)
+    .eq("business_id",businessId).order("transaction_date",{ascending:false})
+    .order("created_at",{ascending:false}).order("id",{ascending:true}),1000);
+}
+async function normalizeTransactions(rows,businessId,known={},includeNames=true){
+  const fields=[
+    ["customers","customer_id",CUSTOMERS],
+    ["products","product_id",PRODUCTS],
+    ["employees","employee_id",EMPLOYEES],
   ];
-
-  const customerIds = ids("customer_id");
-  const productIds = ids("product_id");
-  const employeeIds = ids("employee_id");
-
-  const [customerRows, productRows, employeeRows] =
-    await Promise.all([
-      customerIds.length
-        ? supabase
-            .from(CUSTOMERS)
-            .select("id,name")
-            .eq("business_id", businessId)
-            .in("id", customerIds)
-        : Promise.resolve({ data: [], error: null }),
-
-      productIds.length
-        ? supabase
-            .from(PRODUCTS)
-            .select("id,name")
-            .eq("business_id", businessId)
-            .in("id", productIds)
-        : Promise.resolve({ data: [], error: null }),
-
-      employeeIds.length
-        ? supabase
-            .from(EMPLOYEES)
-            .select("id,name")
-            .eq("business_id", businessId)
-            .in("id", employeeIds)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
-
-  for (const result of [
-    customerRows,
-    productRows,
-    employeeRows,
-  ]) {
-    if (result.error) throw result.error;
-  }
-
-  const mapById = (items) =>
-    new Map(
-      (items || []).map((item) => [
-        item.id,
-        item.name || "",
-      ])
-    );
-
-  const names = {
-    customers: mapById(customerRows.data),
-    products: mapById(productRows.data),
-    employees: mapById(employeeRows.data),
-  };
-
-  return rows.map((row) => normalize(row, names));
+  const names=Object.fromEntries(fields.map(([kind])=>[kind,new Map((known[kind]||[]).map(row=>[row.id,row.name||""]))]));
+  if(includeNames)await Promise.all(fields.map(async([kind,key,table])=>{
+    const missing=[...new Set(rows.map(row=>row[key]).filter(id=>id&&!names[kind].has(id)))];
+    const found=await readIdBatches(missing,async ids=>{
+      const {data,error}=await supabase.from(table).select("id,name").eq("business_id",businessId).in("id",ids);
+      if(error)throw error;
+      return data||[];
+    });
+    for(const row of found)names[kind].set(row.id,row.name||"");
+  }));
+  return rows.map(row=>normalize(row,names));
+}
+async function fetchTransactions(businessId){
+  const rows=await fetchTransactionRows(businessId);
+  return normalizeTransactions(rows,businessId);
 }
 
 function validate(input = {}) {
@@ -349,12 +308,9 @@ function buildSummary(transactions, products) {
 
   const customerRows = [...customerBalances.values()];
 
-  const productRows = [...byProduct.values()].map((item) => ({
-    ...item,
-    totalWithCustomers: customerRows
-      .filter((row) => row.productId === item.productId)
-      .reduce((sum, row) => sum + row.outstanding, 0),
-  }));
+  const totalsByProduct=new Map();
+  for(const row of customerRows)totalsByProduct.set(row.productId,(totalsByProduct.get(row.productId)||0)+row.outstanding);
+  const productRows=[...byProduct.values()].map(item=>({...item,totalWithCustomers:totalsByProduct.get(item.productId)||0}));
 
   return {
     products: productRows,
@@ -412,58 +368,21 @@ async function getProducts() {
   return fetchProducts(businessId);
 }
 
-async function fetchProducts(businessId) {
-
-  const { data, error } = await supabase
-    .from(PRODUCTS)
-    .select("id,name")
-    .eq("business_id", businessId)
-    .order("name", { ascending: true });
-
-  if (error) throw error;
-
-  return data || [];
-}
+async function fetchProducts(businessId){return readCompletePages(opts=>supabase.from(PRODUCTS).select("id,name",opts).eq("business_id",businessId).order("name",{ascending:true}).order("id",{ascending:true}),1000);}
 
 async function getCustomers() {
   const { businessId } = await getBusinessContext();
   return fetchCustomers(businessId);
 }
 
-async function fetchCustomers(businessId) {
-
-  const { data, error } = await supabase
-    .from(CUSTOMERS)
-    .select("id,name,phone,status,archived")
-    .eq("business_id", businessId)
-    .eq("archived", false)
-    .order("name", { ascending: true });
-
-  if (error) throw error;
-
-  return (data || []).map((row) => ({
-    ...row,
-    name: row.name || "",
-  }));
-}
+async function fetchCustomers(businessId){const rows=await readCompletePages(opts=>supabase.from(CUSTOMERS).select("id,name,phone,status,archived",opts).eq("business_id",businessId).eq("archived",false).order("name",{ascending:true}).order("id",{ascending:true}),1000);return rows.map(row=>({...row,name:row.name||""}));}
 
 async function getEmployees() {
   const { businessId } = await getBusinessContext();
   return fetchEmployees(businessId);
 }
 
-async function fetchEmployees(businessId) {
-
-  const { data, error } = await supabase
-    .from(EMPLOYEES)
-    .select("id,name")
-    .eq("business_id", businessId)
-    .order("name", { ascending: true });
-
-  if (error) throw error;
-
-  return data || [];
-}
+async function fetchEmployees(businessId){return readCompletePages(opts=>supabase.from(EMPLOYEES).select("id,name",opts).eq("business_id",businessId).order("name",{ascending:true}).order("id",{ascending:true}),1000);}
 
 async function getTransactions() {
   const { businessId } = await getBusinessContext();
@@ -471,24 +390,25 @@ async function getTransactions() {
   return fetchTransactions(businessId);
 }
 
-async function getWorkspace() {
-  const { businessId } = await getBusinessContext();
-  const [transactions, products, customers, employees] = await Promise.all([
-    fetchTransactions(businessId),
-    fetchProducts(businessId),
-    fetchCustomers(businessId),
-    fetchEmployees(businessId),
-  ]);
-  return [transactions, products, customers, employees, buildSummary(transactions, products)];
+async function getWorkspace(){
+  const {businessId}=await getBusinessContext();
+  const [rows,products,customers,employees]=await Promise.all([fetchTransactionRows(businessId),fetchProducts(businessId),fetchCustomers(businessId),fetchEmployees(businessId)]);
+  // Reuse the records already fetched; look up historical archived names only when missing.
+  const transactions=await normalizeTransactions(rows,businessId,{products,customers,employees});
+  return [transactions,products,customers,employees,buildSummary(transactions,products)];
 }
-
-async function getInventorySummary() {
-  const [transactions, products] = await Promise.all([
-    getTransactions(),
-    getProducts(),
-  ]);
-
-  return buildSummary(transactions, products);
+async function getInventorySummary({includeNames=true}={}){
+  const {businessId}=await getBusinessContext();
+  const [rows,products]=await Promise.all([fetchTransactionRows(businessId),fetchProducts(businessId)]);
+  const transactions=await normalizeTransactions(rows,businessId,{products},includeNames);
+  return buildSummary(transactions,products);
+}
+// Numeric warehouse snapshot does not need customer/employee identities or notes.
+async function getAvailableStock(){
+  const {businessId}=await getBusinessContext();
+  const [rows,products]=await Promise.all([fetchTransactionRows(businessId,"id,product_id,employee_id,movement_type,quantity,adjustment_direction,transaction_date,created_at"),fetchProducts(businessId)]);
+  const ids=new Set(products.map(p=>p.id));
+  return rows.reduce((sum,row)=>ids.has(row.product_id)?sum+warehouseEffect(normalize(row)):sum,0);
 }
 
 async function getCustomerJarBalance(customerId) {
@@ -701,6 +621,7 @@ export const jarService = {
   getEmployees,
   getTransactions,
   getInventorySummary,
+  getAvailableStock,
   getWorkspace,
   getCustomerJarBalance,
   getCustomerBalances,

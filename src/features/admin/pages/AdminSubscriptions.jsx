@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase";
@@ -882,7 +883,7 @@ export default function AdminSubscriptions() {
             ) : (
               <>
                 {/* MOBILE COMPACT CARD LIST (< lg) */}
-                <div className="divide-y divide-slate-100 lg:hidden">
+                <ResponsiveOnly at="lg" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 lg:hidden">
                   {filteredSubscriptions.map((item) => (
                     <article key={item.id} className="space-y-3 p-4">
                       <div className="flex items-start justify-between gap-2.5">
@@ -951,10 +952,10 @@ export default function AdminSubscriptions() {
                       </div>
                     </article>
                   ))}
-                </div>
+                </div>)}</ResponsiveOnly>
 
                 {/* DESKTOP COMPACT TABLE (lg+) */}
-                <div className="hidden overflow-x-auto lg:block">
+                <ResponsiveOnly at="lg" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto lg:block">
                   <table className="w-full text-left text-sm">
                     <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       <tr>
@@ -1043,7 +1044,7 @@ export default function AdminSubscriptions() {
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </div>)}</ResponsiveOnly>
               </>
             )}
 
@@ -1532,7 +1533,7 @@ function PaymentManagementPanel({
         ) : (
           <>
             {/* Mobile Payment Cards (< lg) */}
-            <div className="divide-y divide-slate-100 lg:hidden">
+            <ResponsiveOnly at="lg" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 lg:hidden">
               {payments.map((payment) => (
                 <article key={payment.id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-2.5">
@@ -1574,10 +1575,10 @@ function PaymentManagementPanel({
                   </button>
                 </article>
               ))}
-            </div>
+            </div>)}</ResponsiveOnly>
 
             {/* Desktop Payment Table (lg+) */}
-            <div className="hidden overflow-x-auto lg:block">
+            <ResponsiveOnly at="lg" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto lg:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-100 bg-slate-50/70 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   <tr>
@@ -1645,7 +1646,7 @@ function PaymentManagementPanel({
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>)}</ResponsiveOnly>
           </>
         )}
       </div>

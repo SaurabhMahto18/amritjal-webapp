@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -1274,7 +1275,7 @@ export default function AdminAnnouncements() {
         ) : (
           <>
             {/* MOBILE COMPACT BROADCAST CARDS (< md) */}
-            <div className="divide-y divide-slate-100 md:hidden">
+            <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 md:hidden">
               {filteredAnnouncements.map((item) => {
                 const thumbUrl =
                   item.image_url || item.imageUrl || item.banner_url;
@@ -1365,10 +1366,10 @@ export default function AdminAnnouncements() {
                   </div>
                 );
               })}
-            </div>
+            </div>)}</ResponsiveOnly>
 
             {/* DESKTOP TABLE (>= md) */}
-            <div className="hidden overflow-x-auto md:block">
+            <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
@@ -1493,7 +1494,7 @@ export default function AdminAnnouncements() {
                   })}
                 </tbody>
               </table>
-            </div>
+            </div>)}</ResponsiveOnly>
           </>
         )}
 

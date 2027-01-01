@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -810,7 +811,7 @@ export default function EventsPage() {
           ) : (
             <>
               {/* MOBILE EVENT CARDS */}
-              <div className="space-y-2.5 bg-[#FAF9F5]/60 p-2.5 md:hidden">
+              <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="space-y-2.5 bg-[#FAF9F5]/60 p-2.5 md:hidden">
                 {filteredEvents.map((event) => (
                   <EventMobileCard
                     key={event.id}
@@ -820,16 +821,16 @@ export default function EventsPage() {
                     onDelete={remove}
                   />
                 ))}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* DESKTOP TABLE */}
-              <div className="hidden md:block">
+              <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden md:block">
                 <EventTable
                   events={filteredEvents}
                   onEdit={openEdit}
                   onDelete={remove}
                 />
-              </div>
+              </div>)}</ResponsiveOnly>
             </>
           )}
         </section>

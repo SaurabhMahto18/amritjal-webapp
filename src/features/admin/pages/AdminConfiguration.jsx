@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import BrandedLoadingState from "../../../components/common/LoadingState";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -594,7 +595,7 @@ export default function AdminConfiguration() {
       )}
 
       {/* MOBILE HORIZONTAL SECTION PILLS (< lg) */}
-      <nav
+      <ResponsiveOnly at="lg" wide={false}>{()=>(<nav
         aria-label={amritStaticT("Configuration sections mobile")}
         className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] lg:hidden"
       >
@@ -618,12 +619,12 @@ export default function AdminConfiguration() {
             </button>
           );
         })}
-      </nav>
+      </nav>)}</ResponsiveOnly>
 
       {/* MAIN TWO-COLUMN LAYOUT */}
       <div className="grid items-start gap-4 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-5">
         {/* DESKTOP SECTION SIDEBAR (>= lg) */}
-        <aside className="sticky top-20 hidden rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-2xs lg:block">
+        <ResponsiveOnly at="lg" wide={true}>{()=>(<aside className="sticky top-20 hidden rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-2xs lg:block">
           <p className="px-3 pb-2 pt-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
             Settings Categories
           </p>
@@ -684,7 +685,7 @@ export default function AdminConfiguration() {
               Settings save per category and apply centrally across JalVyapar.
             </span>
           </div>
-        </aside>
+        </aside>)}</ResponsiveOnly>
 
         {/* ACTIVE SECTION PANEL WITH SMOOTH ENTRANCE */}
         <section

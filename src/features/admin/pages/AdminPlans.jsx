@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { adminPlanService } from "../services/adminPlanService";
@@ -601,7 +602,7 @@ export default function AdminPlans() {
         ) : (
           <>
             {/* MOBILE COMPACT PLAN CARDS (< md) */}
-            <div className="divide-y divide-slate-100 md:hidden">
+            <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-slate-100 md:hidden">
               {filteredPlans.map((plan) => {
                 const isCustom = plan.is_custom || plan.max_customers == null;
                 const priceDisplay =
@@ -696,10 +697,10 @@ export default function AdminPlans() {
                   </div>
                 );
               })}
-            </div>
+            </div>)}</ResponsiveOnly>
 
             {/* DESKTOP TABLE (>= md) */}
-            <div className="hidden overflow-x-auto md:block">
+            <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>
@@ -800,7 +801,7 @@ export default function AdminPlans() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>)}</ResponsiveOnly>
           </>
         )}
       </section>

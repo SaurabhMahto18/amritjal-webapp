@@ -1,0 +1,4 @@
+/* Brief feedback for the active record view; no delays or per-row effects. */
+@keyframes jv-record-view-in {from{opacity:.94;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media screen and (prefers-reduced-motion:no-preference){[data-jv-motion-list="true"]{animation:jv-record-view-in 150ms ease-out both}}
+@media print,(prefers-reduced-motion:reduce){[data-jv-motion-list="true"]{animation:none!important;transform:none!important}}

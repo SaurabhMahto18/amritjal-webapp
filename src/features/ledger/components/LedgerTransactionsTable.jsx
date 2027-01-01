@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -146,7 +147,7 @@ export default function LedgerTransactionsTable({
       ) : (
         <>
           {/* COMPACT MOBILE TRANSACTION CARDS */}
-          <div className="divide-y divide-[#E6E3DC]/70 bg-[#FAF9F5]/50 md:hidden">
+          <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-[#E6E3DC]/70 bg-[#FAF9F5]/50 md:hidden">
             {visibleTransactions.map((tx, index) => {
               const debit = Number(tx.debit || 0);
               const credit = Number(tx.credit || 0);
@@ -248,10 +249,10 @@ export default function LedgerTransactionsTable({
                 </p>
               </div>
             </div>
-          </div>
+          </div>)}</ResponsiveOnly>
 
           {/* DESKTOP TABLE */}
-          <div className="hidden w-full overflow-x-auto md:block">
+          <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden w-full overflow-x-auto md:block">
             <table className="w-full min-w-[850px] text-left text-sm">
               <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <tr>
@@ -357,7 +358,7 @@ export default function LedgerTransactionsTable({
                 </tr>
               </tfoot>
             </table>
-          </div>
+          </div>)}</ResponsiveOnly>
 
           {/* PROGRESSIVE LOAD MORE */}
           {hasMore && (

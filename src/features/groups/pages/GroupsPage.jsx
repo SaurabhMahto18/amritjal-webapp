@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -545,7 +546,7 @@ export default function GroupsPage() {
           ) : (
             <>
               {/* Mobile swipeable executive cards */}
-              <div className="space-y-2.5 bg-[#FAF9F5] p-2.5 sm:hidden">
+              <ResponsiveOnly at="sm" wide={false}>{()=>(<div data-jv-motion-list="true" className="space-y-2.5 bg-[#FAF9F5] p-2.5 sm:hidden">
                 {filteredGroups.map((group) => {
                   const pastDue = Number(group.pastDue ?? group.past_due ?? 0);
                   const currentDue = Number(
@@ -679,10 +680,10 @@ export default function GroupsPage() {
                     </div>
                   );
                 })}
-              </div>
+              </div>)}</ResponsiveOnly>
 
               {/* Desktop data table */}
-              <div className="hidden overflow-x-auto sm:block">
+              <ResponsiveOnly at="sm" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[1000px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#ECEAE2] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -783,7 +784,7 @@ export default function GroupsPage() {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </div>)}</ResponsiveOnly>
             </>
           )}
 

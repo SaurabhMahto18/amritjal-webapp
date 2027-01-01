@@ -1,3 +1,4 @@
+import ResponsiveOnly from "../../../components/common/ResponsiveOnly";
 import { useLanguage as useAmritStaticLanguage } from "../../../i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import {
@@ -352,7 +353,7 @@ export default function LedgerTable({
       ) : (
         <>
           {/* MOBILE TRANSACTION CARDS */}
-          <div className="divide-y divide-[#E6E3DC]/70 md:hidden">
+          <ResponsiveOnly at="md" wide={false}>{()=>(<div data-jv-motion-list="true" className="divide-y divide-[#E6E3DC]/70 md:hidden">
             {visibleTransactions.map((transaction, index) => {
               const transactionId =
                 transaction.id ?? `${currentPage}-${index}`;
@@ -424,10 +425,10 @@ export default function LedgerTable({
                 </article>
               );
             })}
-          </div>
+          </div>)}</ResponsiveOnly>
 
           {/* DESKTOP TRANSACTION TABLE */}
-          <div className="hidden overflow-x-auto md:block">
+          <ResponsiveOnly at="md" wide={true}>{()=>(<div data-jv-motion-list="true" className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="border-b border-[#E6E3DC] bg-[#FAF9F5] text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <tr>
@@ -514,7 +515,7 @@ export default function LedgerTable({
                 })}
               </tbody>
             </table>
-          </div>
+          </div>)}</ResponsiveOnly>
 
           {/* COMPACT PAGINATION FOOTER */}
           <div className="flex items-center justify-between gap-2 border-t border-[#E6E3DC] bg-[#FAF9F5] px-3.5 py-2.5 text-xs text-slate-500 sm:px-5">
